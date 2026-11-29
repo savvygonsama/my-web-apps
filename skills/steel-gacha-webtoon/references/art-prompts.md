@@ -21,7 +21,7 @@
 | 이지 청록 / 무광 회색 | #2A8F96 / #A3A9B0 |
 | 타래 철사 / 소용돌이 | #5F646B / #A0722A |
 | 큐피 남색 / 리본 | #3F428F / #D9DEE3 |
-| 꼿꼿이 몸 | #5B6675 |
+| 마트 몸 | #5B6675 |
 | 은색 몸체 / 얼굴판 | #C5CBD2 / #EEF0F2 |
 | 벽 / 테이블 / 바닥 / 노란 보행선 | #E3E9EF / #D8C9B0 / #D0D5DA / #E8C547 |
 | 밤 벽 / 맑은 하늘 / 비 하늘 | #2E3A55 / #BFE0F2 / #9AA4AE |
@@ -31,7 +31,7 @@
 `PO, SSIAL and DOGEUM are the same height. EG is slightly shorter. The top of TARAE's head ring is level with the top of PO's crest. KKOTKKOT is half a head taller than PO.`
 
 ## 원본 그림 (시트 프롬프트에 첨부)
-`steel-grade-gacha/src/img/` — 포오 `poo.jpg` · 씨알 `ssial.jpg` · 도금이 `dogeum.jpg` · 이지 `eg_secc.jpg` · 타래 `wr_swrm.jpg` · 꼿꼿이 `c_mart.jpg` · 큐피 `qp_1470.jpg` · 말랑이 `c_bh.jpg` · 동안이 `c_eddq.jpg`
+`steel-grade-gacha/src/img/` — 포오 `poo.jpg` · 씨알 `ssial.jpg` · 도금이 `dogeum.jpg` · 이지 `eg_secc.jpg` · 타래 `wr_swrm.jpg` · 마트 `c_mart.jpg` · 큐피 `qp_1470.jpg` · 말랑이 `c_bh.jpg` · 동안이 `c_eddq.jpg`
 
 ## 캐릭터 시트
 모두 새 메시지로 하나씩 보내고 원본 그림을 첨부한다. 마음에 드는 시트는 저장해 두고 이후 화마다 첨부한다.
@@ -142,7 +142,7 @@ Bottom row, 4 expressions: (1) happy grin, (2) curious head tilt with a "?" abov
 Small label "TARAE" at the top. Keep ring, coil, spiral and wire thickness consistent.
 ```
 
-### 꼿꼿이 (c_mart.jpg)
+### 마트 (c_mart.jpg)
 ```
 Create a CHARACTER SHEET for a 4-panel webtoon character named KKOTKKOT. Landscape image (3:2), plain off-white background.
 
