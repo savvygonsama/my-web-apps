@@ -1,12 +1,12 @@
-# 신캐릭터 2D 시트 프롬프트 (신입: 마트 · 알시 / 보류: 후끈이)
+# 신캐릭터 2D 시트 프롬프트 (신입: 마트 · 알스 / 보류: 후끈이)
 
 - 도구: Gemini 「스틸가챠s 작화」 Gem (STYLE LOCK G1이 지침에 들어 있음).
 - 첨부: 그 캐릭터의 `SHEETREF_*.jpg` **한 장만**. 보드 위쪽 = 앱 피규어(디자인 원본), 아래쪽 = 기존 가족 시트(배치·그림체 견본).
 - 한 채팅에 한 캐릭터. 어긋나면 "Edit the attached image. Keep EVERYTHING exactly the same, and change ONLY this: …"로 한 가지씩 고친다.
-- **신입사원 3인방(사용자 지시, 2026-11-28)**: 마트(옛 이름 꼿꼿이)·알시·후끈이만 신입으로 먼저 등장. **큐피는 나중에**(신입 아님, 사원증 없음, 시트도 그때 그린다). 앱 피규어에 조끼가 없으니 **조끼를 입히지 않는다.** 신입 표시는 목에 건 **사원증 하나**뿐(줄 색 = 집 색: 꼿꼿이 파랑, 알시 보라, 후끈이 빨강. 카드 글자 = 등급). **가슴 로고(엠블럼)는 셋 다 피규어 그대로 유지**하고 사원증은 그 아래 배 높이에 단다.
-- **이름 변경(2026-11-29)**: 꼿꼿이 → **마트**(알시와 이름 대비). 신입은 마트·알시 둘만, 후끈이는 보류. 받은 시트의 제목 KKOTKKOTI는 이미지에서 직접 MART로 고쳤고, 다시 그릴 때는 아래 프롬프트의 KKOTKKOTI를 MART로 바꿔 쓴다.
-- **첫 결과(2026-11-28)**: 후끈이·알시 통과. 꼿꼿이는 'eyebrows tilt down toward the middle'을 화난 눈썹(안쪽 끝이 내려감)으로 그려서, **바깥 끝이 내려가는 공손한 눈썹**으로 문장을 고쳤고, 수정 요청 한 번으로 통과. 눈썹 방향은 '안쪽/바깥쪽 끝'으로 적는다.
-- 결과 파일 이름: `s00-mart.webp`, `s00-alsi.webp`, `s00-hukkeun.webp`, `s00-qp.webp` (1200×800, 기존 시트와 같은 규격).
+- **신입사원 3인방(사용자 지시, 2026-11-28)**: 마트(옛 이름 꼿꼿이)·알스·후끈이만 신입으로 먼저 등장. **큐피는 나중에**(신입 아님, 사원증 없음, 시트도 그때 그린다). 앱 피규어에 조끼가 없으니 **조끼를 입히지 않는다.** 신입 표시는 목에 건 **사원증 하나**뿐(줄 색 = 집 색: 꼿꼿이 파랑, 알스 보라, 후끈이 빨강. 카드 글자 = 등급). **가슴 로고(엠블럼)는 셋 다 피규어 그대로 유지**하고 사원증은 그 아래 배 높이에 단다.
+- **이름 변경(2026-11-29)**: 꼿꼿이 → **마트**(알스와 이름 대비). 신입은 마트·알스 둘만, 후끈이는 보류. 받은 시트의 제목 KKOTKKOTI는 이미지에서 직접 MART로 고쳤고, 다시 그릴 때는 아래 프롬프트의 KKOTKKOTI를 MART로 바꿔 쓴다.
+- **첫 결과(2026-11-28)**: 후끈이·알스 통과. 꼿꼿이는 'eyebrows tilt down toward the middle'을 화난 눈썹(안쪽 끝이 내려감)으로 그려서, **바깥 끝이 내려가는 공손한 눈썹**으로 문장을 고쳤고, 수정 요청 한 번으로 통과. 눈썹 방향은 '안쪽/바깥쪽 끝'으로 적는다.
+- 결과 파일 이름: `s00-mart.webp`, `s00-als.webp`, `s00-hukkeun.webp`, `s00-qp.webp` (1200×800, 기존 시트와 같은 규격).
 
 ## 공통 머리말 (네 프롬프트 맨 앞에 똑같이 붙는다)
 
@@ -64,12 +64,12 @@ BOTTOM ROW (left to right):
 DO NOT: no vest, no bending at the waist anywhere, no round soft body, no rounded helmet, no metallic shine, no robot details (no bolts, antennas, screens), no extra text, no other characters.
 ```
 
-## 2. 알시 (도금이네 1470H, Al-Si 핫프레스포밍) — 첨부 `SHEETREF_ALSI.jpg`
+## 2. 알스 (도금이네 1470H, Al-Si 핫프레스포밍) — 첨부 `SHEETREF_ALS.jpg`
 
 ```
 [공통 머리말 붙이기]
 
-CHARACTER: ALSI — a new employee, cousin of the galvanized family. Same family, different outfit: its coating is aluminium-silicon, not zinc, and it is very proud of that "outfit". Confident, a little vain, cheerful: the rookie who cares most about its work outfit. It goes into a hot furnace and comes out dark bronze.
+CHARACTER: ALS — a new employee, cousin of the galvanized family. Same family, different outfit: its coating is aluminium-silicon, not zinc, and it is very proud of that "outfit". Confident, a little vain, cheerful: the rookie who cares most about its work outfit. It goes into a hot furnace and comes out dark bronze.
 
 DESIGN (translate the top figurines into flat 2D):
 - BEFORE HEATING (main look): round smooth body suit in flat light silver #C5CBD2, one flat tone, no shine. Round dome helmet in the same silver with THIN PURPLE SEAM LINES #7C5D91 (one line around the face opening, one line over the top). Round light face plate #EEF0F2.
@@ -79,7 +79,7 @@ DESIGN (translate the top figurines into flat 2D):
 - Thin purple seam lines also at the wrists, waist and ankles.
 - AFTER HEATING (only in pose 4): the same character and pose shape, but the suit and helmet become flat dark bronze #5A4E4B and every seam line becomes copper orange #C9733A. Lanyard stays purple, ID card stays white. Face plate stays light.
 
-TITLE PILL: ALSI
+TITLE PILL: ALS
 
 TOP ROW (left to right):
 1. FRONT — standing, one mitten hand lightly patting its own silver sleeve, proud small smile.
