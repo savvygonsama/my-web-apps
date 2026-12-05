@@ -27,6 +27,7 @@ CAST = [
     ("EG", KIT / "06_sheet_EG.jpg", None),
     ("TARAE", KIT / "07_sheet_TARAE.jpg", (190, 292)),
     ("MART", NEW / "s00-mart.webp", (190, 270)),
+    ("ALS", NEW / "s00-als.webp", NEW / "emblem-als.png"),  # 엠블럼은 가열 후 칸에서 잘라 은색으로 바꾼 것
 ]
 
 FONT_DIRS = [Path("/usr/share/fonts/opentype/inter")]
@@ -60,8 +61,8 @@ for n, _, _ in CAST:
     c[near] = BG  # 시트마다 다른 바탕색을 보드 바탕색으로
     fronts[n] = Image.fromarray(c)
 
-S = 1.45  # 모든 캐릭터 같은 배율
-W, PAD = 1800, 40
+S = 1.3  # 모든 캐릭터 같은 배율
+W, PAD = 2100, 40
 col = (W - 2 * PAD) // len(CAST)
 maxh = max(int(f.height * S) for f in fronts.values())
 base = 120 + maxh  # 발바닥 기준선
@@ -96,10 +97,19 @@ y0 = base + 80
 d.text((PAD, y0), "CHEST EMBLEMS (never change the shape, symbol or colors; size = about 1/3 of the chest width)", font=font(26), fill=INK)
 y1 = y0 + 50
 ems = [(n, c) for n, _, c in CAST if c]
-ew = 230
+# 같은 캐릭터의 다른 모습(가열 후 알스)도 엠블럼 확대에 넣는다: (표시 이름, 시트 이름, 중심)
+EXTRA = [("ALS hot", "ALS", (995, 262))]
+for label, n, c in EXTRA:
+    sheets[label] = sheets[n]
+    ems.append((label, c))
+ew = 200
 gap = (W - 2 * PAD - ew * (len(ems) + 1)) // len(ems)
-for i, (n, (cx, cy)) in enumerate(ems):
-    e = sheets[n].crop((cx - 40, cy - 40, cx + 40, cy + 40)).resize((ew, ew), Image.LANCZOS)
+for i, (n, c) in enumerate(ems):
+    if isinstance(c, Path):
+        e = Image.open(c).convert("RGB").resize((ew, ew), Image.LANCZOS)
+    else:
+        cx, cy = c
+        e = sheets[n].crop((cx - 40, cy - 40, cx + 40, cy + 40)).resize((ew, ew), Image.LANCZOS)
     x = PAD + i * (ew + gap)
     board.paste(e, (x, y1))
     d.rectangle([x, y1, x + ew, y1 + ew], outline=INK, width=3)
@@ -112,4 +122,5 @@ d.text((x, y1 + 150), "TEAL | GREY.", font=font(26), fill=INK)
 
 board = board.crop((0, 0, W, y1 + ew + 60))
 board.save(OUT, quality=90)
+print({n: round((base - t) / S) for n, t in tops.items()})
 print(OUT, board.size)
