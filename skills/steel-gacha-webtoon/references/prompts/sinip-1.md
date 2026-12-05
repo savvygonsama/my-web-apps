@@ -1,6 +1,8 @@
 # 신입사원 ① 「1470」 한 번에 요청판 (10컷, 2026-12-05)
 
-- 첨부: `assets/kit/REF_BOARD_MART_SSIAL_DOGEUM_PO.jpg` 한 장 (기존 보드 아래에 마트 시트를 붙였다).
+- **먼저 G2 전제사항**(`style-lock.md`)을 첨부 2장과 함께 보내고 "G2 OK"를 받은 뒤 아래를 보낸다.
+- 첨부: `assets/kit/REF_BOARD_MART_SSIAL_DOGEUM_PO.jpg`(기존 보드 아래에 마트 시트) + `assets/kit/LOCK_BOARD.jpg`.
+- 2026-12-05 고침: 눈썹 인사(B7)를 웃으며 감은 눈 + 일자 눈썹으로, A1에 LOCK 보드.
 - 마트 첫 등장 화. 대사는 사용자가 "설명 부족"이라 해서 8컷 → 10컷으로 늘리고 이유를 한 줄씩 넣었다. 7컷 대사는 사용자가 "김 30% 세일입니다."로 정함.
 - 고정 사물: 카트(C5), 마트의 '눈썹 2밀리'(B6).
 
@@ -8,7 +10,7 @@
 Create 10 SEPARATE images for one episode of an ongoing Korean webtoon, one image per scene, in order from scene 1 to scene 10. Each image is ONE single full-bleed portrait image, ratio 2:3 (1024 x 1536). Never combine scenes into one image, never draw a comic page with multiple panels, no borders. If you can only make one image per reply, make scene 1 and wait; I will type "next" for each following scene. Every rule below applies to EVERY image. Never improvise anything I did not ask for.
 
 PART A — ART STYLE (identical in every image)
-A1. The attached REFERENCE BOARD is the absolute standard. TOP ROW, left and middle: two STYLE ANCHOR pages. Copy their line weight, flat colors, body proportions, face size, bubble size and amount of background detail exactly. TOP ROW, right: the five characters together. BELOW, in this order: the character sheets of SSIAL, DOGEUM, PO, and at the very BOTTOM the sheet of MART (the new character). Copy designs only: NEVER copy any text, speech bubbles, labels, flames, sparkles, oil bottles, brushes, towels or the rooms from the board. Never use the "no vest" version of PO. If anything I write conflicts with the board, follow the board.
+A1. The attached REFERENCE BOARD is the absolute standard. TOP ROW, left and middle: two STYLE ANCHOR pages. Copy their line weight, flat colors, body proportions, face size, bubble size and amount of background detail exactly. TOP ROW, right: the five characters together. BELOW, in this order: the character sheets of SSIAL, DOGEUM, PO, and at the very BOTTOM the sheet of MART (the new character). Copy designs only: NEVER copy any text, speech bubbles, labels, flames, sparkles, oil bottles, brushes, towels or the rooms from the board. Never use the "no vest" version of PO. The second attachment, the LOCK BOARD, fixes every character's height, head-to-body ratio and chest emblem: follow it in every image (STYLE LOCK G2). If anything I write conflicts with the boards, follow the boards.
 A2. OUTLINES: one single uniform dark charcoal line (#2B2F36), thin-to-medium, about 3 px on a 1024 px wide image, exactly as thin as the STYLE ANCHOR pages, on everything. NOT thick, NOT bold marker lines, no sketchy or double lines.
 A3. COLORING: flat cel fill only. NO gradients, NO soft shading, NO highlights or shine, NO texture, NO 3D look, NO glow, NO light rays. The only shadow: one soft flat oval under each character's feet.
 A4. SATURATION: soft and slightly muted, exactly like the STYLE ANCHOR pages. Never boost saturation or contrast.
@@ -30,7 +32,7 @@ B3. PO: light silver-grey body (#C5CBD2), ONE tall teardrop-shaped crest whose t
 B4. MART (new): dark steel navy body and helmet (#4A5A72 with flat facets #5E6E86), drawn as FLAT FACETS with straight edges like a cut gem. Angular faceted helmet framing a RECTANGULAR light face plate. Two small dot eyes, a tiny straight mouth, and TWO THICK STRAIGHT HORIZONTAL EYEBROWS (short black bars), always visible. NO VEST. A round light-grey chest emblem (#C5CBD2) with dots, fully visible. A blue lanyard strap (#2A6DA8) with a white ID card at BELLY level, the card reads exactly "1470M". Blocky mittens and blocky boots.
 B5. MART's POSTURE (every scene): perfectly upright, back straight like a ruler, arms straight down or straight forward, legs straight. It NEVER bends at the waist, never leans, never bows with its body.
 B6. MART's "EYEBROW 2 MM" (LOCKED, used in scenes 5 and 10): the body and face stay calm and straight, only BOTH eyebrows sit a little HIGHER than usual, still perfectly straight and level. A tiny hidden happiness. Not surprised eyes, not a big smile.
-B7. MART's "EYEBROW BOW" (scene 3 only): copy the sheet's EYEBROW BOW: eyes closed as two short lines, both eyebrows tilted so the OUTER ends are lower than the inner ends (soft, humble), small calm mouth. NOT an angry face: the inner ends must NOT point down. The body stays perfectly straight.
+B7. MART's "EYEBROW BOW" (scene 3 only): a polite greeting face, copy the sheet's EYEBROW BOW: eyes closed as two gentle upward arcs (smiling closed eyes), both eyebrows stay perfectly STRAIGHT and LEVEL and sit slightly lower, a small closed smile. NEVER tilt the eyebrows (tilted eyebrows look sad or scolded). The body stays perfectly straight.
 
 PART C — SETS
 C1. OFFICE: light beige wall (#F3E6D3), light wood desks with plain monitors (blank screens), a potted plant, a window with daylight, light grey floor. On the wall a cork NOTICE BOARD with one white paper. The paper reads exactly, in two lines: "인사 발령" (big) and "신입사원 마트" (smaller).

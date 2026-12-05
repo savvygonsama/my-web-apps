@@ -77,7 +77,61 @@ No text, no labels.
 
 - **유아틱해짐(기가 스파 8컷판, 2026-11-28)**: 사용자 "그림체가 너무 유아틱". 기준판과 비교한 원인: 얼굴이 화면 절반을 채우는 큰 머리 클로즈업, 화면 40%를 덮는 큰 말풍선·큰 글씨, 목에 두른 흰 수건이 **아기 턱받이처럼** 보임, 땀방울·노란 강조선, 소품이 거의 없는 빈 배경, 굵은 선. 대책(A5): 머리는 화면 높이의 1/5 이하, 무릎 위나 전신으로 몸통·팔·조끼가 보이게, 화면 40% 이상을 소품 있는 방으로, 말풍선은 폭 절반 이하·글자 약 45px, 땀방울·강조선 금지(꼭 필요하면 한 컷에 하나), 수건은 선반·벤치 위에만, 선은 3px.
 
-### STYLE LOCK G1 (Gemini용, 글자 그대로 붙여 넣기)
+- **컷마다 엠블럼·키·비율이 바뀜(2026-12-05, 사용자)**: "가슴의 엠블렘이 자꾸 바뀌거나 지나치게 키가 커지거나 작아지거나 얼굴과 몸 비율이 안맞거나". 원인: 시트는 캐릭터마다 따로 있어 **서로의 키를 비교할 그림이 없었고**, 엠블럼은 시트 속에서 작아 Gemini가 대충 비슷한 무늬로 새로 그렸다. 비율은 "2.2 heads"라는 말 하나뿐이었다. 대책: **LOCK 보드**(`assets/kit/LOCK_BOARD.jpg`, `scripts/make_lock_board.py`로 만듦: 모든 캐릭터 앞모습을 같은 배율로 발을 한 줄에 맞춰 세우고, 엠블럼을 크게 잘라 보여 줌)를 **매 화 두 번째 첨부**로 고정하고, 아래 **STYLE LOCK G2**를 매 채팅 첫 메시지로 보낸다.
+
+## 매 화 작화를 시작하는 법 (G2, 반드시 이 순서)
+1. Gem 「스틸가챠s 작화」에서 **새 채팅**.
+2. **첫 메시지 = 전제사항**: 첨부 2장(그 화 참고 보드 `REF_BOARD_*.jpg` + `LOCK_BOARD.jpg`) + 아래 STYLE LOCK G2 글 전체. 그림은 그리지 말고 "G2 OK"와 캐릭터별 엠블럼 한 줄씩만 답하게 한다. 답의 엠블럼 설명이 틀리면 바로잡고 나서 넘어간다.
+3. **두 번째 메시지 = 그 화 장면 프롬프트** (`prompts/` 파일).
+4. 장면을 이어 받을 때는 `next` 대신 **`next — G2 check: emblems, heights and head-to-body ratio exactly as the LOCK BOARD.`** 을 보낸다.
+5. 한 장이라도 엠블럼·키·비율이 어긋나면 그 장면만: **`Redraw scene N. G2 broken: <어긋난 것>. Copy the LOCK BOARD exactly.`**
+6. 4장쯤마다 또는 흔들리기 시작하면 LOCK 보드를 다시 첨부한다.
+- Claude는 화마다 프롬프트를 줄 때 **[1] G2 전제사항 메시지 → [2] 장면 프롬프트** 두 덩어리로 준다. [1]을 빼먹지 않는다. 새 캐릭터가 나오면 G2의 R3(키)·R5(엠블럼)에 줄을 더하고 `make_lock_board.py`의 CAST에 넣어 LOCK 보드를 다시 만든다.
+
+### STYLE LOCK G2 (전제사항, 글자 그대로 붙여 넣기. G1을 대신한다)
+```
+STYLE LOCK G2 — the drawing rules of my webtoon "스틸가챠s". Read them now and keep them for EVERY image in this chat. Do NOT draw anything for this message. Reply only "G2 OK" and then one short line per character describing its chest emblem, so I can check you understood.
+
+ATTACHMENTS (they are the law; if my words and the images disagree, follow the images)
+1. REFERENCE BOARD: STYLE ANCHOR pages on top, character sheets below.
+2. LOCK BOARD: every character at the SAME SCALE with the feet on one line, and big close-ups of every chest emblem.
+
+R1. SAME ARTIST: every image looks like the next page drawn by the same artist as the STYLE ANCHOR pages. One thin uniform charcoal outline (#2B2F36, about 3 px on a 1024 px wide image), flat cel colors, soft muted saturation. No gradients, no shine, no 3D, no texture, no glow.
+
+R2. BODY PROPORTION (LOCKED, every character, every image):
+ - Total height about 2.2 heads. The head (helmet included, crest not included) is about 45% of the whole height, the torso about 30%, the legs about 25%.
+ - The head is about as wide as the torso. Never a small head on a long body, never a huge head on a tiny body.
+ - Short stubby legs, round mitten hands without fingers, boots exactly as on the sheets.
+ - Never stretch a character taller or thinner, never squash it shorter. No long legs, no necks, no adult bodies, no baby bodies.
+
+R3. RELATIVE HEIGHT (copy the LOCK BOARD line-up): PO, SSIAL, DOGEUM and EG are the same height from feet to top of head. The top of TARAE's head ring is level with the tip of PO's crest. MART is the tallest: the top of its helmet is slightly above the tip of PO's crest. When characters stand on the same floor their feet are on one line and these heights stay true in every image. A character further away is smaller only because of distance.
+
+R4. FACES: the face plate keeps the same shape and size on the head as on the sheet (PO, SSIAL, DOGEUM: big rounded face plate; MART: rectangle with cut corners; EG: split face). Eyes are small solid black dots or short lines like the sheets. SSIAL always has two short slanted eyebrows. MART always has two thick STRAIGHT eyebrows. PO, DOGEUM, EG and TARAE have no eyebrows.
+
+R5. CHEST EMBLEMS (LOCKED — copy the LOCK BOARD close-ups, never invent a new symbol):
+ - PO: round badge with a white ring on the red vest; inside split vertically, left half dark charcoal with two thin crack lines, right half silver, a white droplet in the center.
+ - SSIAL: round badge with a white ring on the blue vest; inside four light grey circles (two on top, two at the bottom) and one white horizontal bar across the middle.
+ - DOGEUM: a HEXAGON (points left and right), not a circle, on the purple vest; filled with three light grey horizontal stripes separated by two dark lines.
+ - TARAE: a small round bronze disc with a dark spiral, on the front of its coil body at belly height.
+ - EG: NO emblem. The whole body is split down the middle: muted teal on the viewer's left, grey on the right.
+ - MART: round light grey badge with a dark ring, NO vest; inside two rows of three dark dots separated by one horizontal bar. Below it, at belly level, a white ID card "1470M" on a blue lanyard.
+ - Every emblem: centered on the chest, about one third of the chest width. Never bigger, never smaller, never moved, never missing, never swapped between characters.
+
+R6. VESTS: PO red, SSIAL blue, DOGEUM purple — sleeveless, V collar, V-pointed hem. EG, TARAE and MART never wear a vest.
+
+R7. CAMERA AND ROOM: medium-wide, knees-up or full body. One head is at most one fifth of the image height. At least 40% of every image is the room with real props. No giant close-up faces unless I ask for one.
+
+R8. CLEAN: no sweat drops, no emphasis lines, no motion lines, no sparkles, no blush, no anime eyes, no towels on bodies, no extra characters, no logos, no brands.
+
+R9. FORMAT: one single full-bleed portrait image per scene, 2:3 (1024 x 1536). No panels, no borders, no captions unless I ask.
+
+R10. TEXT: only the exact Korean text I give, in clean white oval bubbles, each bubble at most half the image width. If you cannot write it exactly, leave the bubble empty.
+
+R11. CHECK BEFORE EVERY IMAGE: compare with the LOCK BOARD — (a) each emblem matches its close-up, (b) the heights match the line-up, (c) the head-to-body ratio matches, (d) the line weight matches the STYLE ANCHOR. If one check fails, fix it before showing the image.
+```
+
+### STYLE LOCK G1 (옛 판. G2로 대신함)
+Gem 「스틸가챠s 작화」의 지침도 G2로 바꾼다. 이때 G2의 첫 문단("Read them now … Reply only …")은 빼고 R1~R11만 넣고, Gem 파일 첨부가 되면 LOCK 보드도 넣어 둔다. 그래도 매 채팅 첫 메시지 G2 전제사항은 그대로 보낸다.
 ```
 STYLE LOCK G1 — apply to EVERY image in this webtoon.
 1. REFERENCE FIRST: the attached STYLE ANCHOR images are the absolute standard. Copy their line weight, colors, proportions, face style and amount of detail exactly. If my words and the anchor disagree, follow the anchor.

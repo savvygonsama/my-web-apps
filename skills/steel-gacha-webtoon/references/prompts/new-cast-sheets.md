@@ -6,6 +6,7 @@
 - **신입사원 3인방(사용자 지시, 2026-11-28)**: 마트(옛 이름 꼿꼿이)·알스·후끈이만 신입으로 먼저 등장. **큐피는 나중에**(신입 아님, 사원증 없음, 시트도 그때 그린다). 앱 피규어에 조끼가 없으니 **조끼를 입히지 않는다.** 신입 표시는 목에 건 **사원증 하나**뿐(줄 색 = 집 색: 꼿꼿이 파랑, 알스 보라, 후끈이 빨강. 카드 글자 = 등급). **가슴 로고(엠블럼)는 셋 다 피규어 그대로 유지**하고 사원증은 그 아래 배 높이에 단다.
 - **이름 변경(2026-11-29)**: 꼿꼿이 → **마트**(알스와 이름 대비). 신입은 마트·알스 둘만, 후끈이는 보류. 받은 시트의 제목 KKOTKKOTI는 이미지에서 직접 MART로 고쳤고, 다시 그릴 때는 아래 프롬프트의 KKOTKKOTI를 MART로 바꿔 쓴다.
 - **첫 결과(2026-11-28)**: 후끈이·알스 통과. 꼿꼿이는 'eyebrows tilt down toward the middle'을 화난 눈썹(안쪽 끝이 내려감)으로 그려서, **바깥 끝이 내려가는 공손한 눈썹**으로 문장을 고쳤고, 수정 요청 한 번으로 통과. 눈썹 방향은 '안쪽/바깥쪽 끝'으로 적는다.
+- **눈썹 인사 다시 정함(2026-12-05)**: 바깥쪽이 처진 눈썹도 사용자가 "혼나서 시무룩해 보인다"고 해서, 눈썹은 일자·수평 그대로 두고 웃으며 감은 눈 + 작은 미소로 바꿨다. 받은 시트의 두 칸은 PIL로 얼굴만 고쳐 그렸다.
 - 결과 파일 이름: `s00-mart.webp`, `s00-als.webp`, `s00-hukkeun.webp`, `s00-qp.webp` (1200×800, 기존 시트와 같은 규격).
 
 ## 공통 머리말 (네 프롬프트 맨 앞에 똑같이 붙는다)
@@ -53,11 +54,11 @@ TOP ROW (left to right):
 1. FRONT — standing at attention, arms straight down, ID card hanging perfectly straight.
 2. SIDE (RIGHT) — facing the viewer's right, body a perfectly straight vertical line.
 3. BACK — back view, faceted helmet back and faceted back, lanyard strap around the neck.
-4. EYEBROW BOW — body exactly as straight as FRONT, NOT bent at all. A POLITE greeting face: eyes closed as two short lines, both eyebrows lowered and tilted so the OUTER ends are lower than the inner ends (a soft, humble look), small calm mouth. NOT an angry face: the inner ends of the eyebrows must NOT point down.
+4. EYEBROW BOW — body exactly as straight as FRONT, NOT bent at all. A POLITE greeting face: eyes closed as two gentle upward arcs (smiling closed eyes), both eyebrows stay STRAIGHT and LEVEL and sit slightly lower, a small closed smile. Never tilt the eyebrows (tilted looks sad or scolded).
 
 BOTTOM ROW (left to right):
 1. SERIOUS — straight eyebrows, straight mouth.
-2. EYEBROW BOW — the same polite face as top pose 4: eyes closed lines, eyebrows with the OUTER ends lower (soft, humble), never the angry slant.
+2. EYEBROW BOW — the same polite face as top pose 4: smiling closed eyes, straight level eyebrows slightly lower, small smile.
 3. SMALL SMILE — eyebrows raised just a little, tiny curved smile.
 4. STUCK — eyes wide round dots, mouth a small wavy line, eyebrows pushed up high (it tried to bend and could not).
 
