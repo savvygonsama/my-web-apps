@@ -28,7 +28,7 @@
 | 기름 틴트 | #E7B65C (반투명, 물기는 흰 김 선으로만 표현해 구분) |
 
 ## 상대 키 (모든 에피소드 프롬프트 LAYOUT에 한 줄 넣기)
-`PO, SSIAL and DOGEUM are the same height. EG is slightly shorter. The top of TARAE's head ring is level with the top of PO's crest. KKOTKKOT is half a head taller than PO.`
+`PO, SSIAL, DOGEUM and EG are the same height. The top of TARAE's head ring is level with the tip of PO's crest. MART is the tallest: the top of its helmet is slightly above the tip of PO's crest.` (2026-12-05, LOCK 보드 실측으로 고침. G2 R3와 같은 문장)
 
 ## 원본 그림 (시트 프롬프트에 첨부)
 `steel-grade-gacha/src/img/` — 포오 `poo.jpg` · 씨알 `ssial.jpg` · 도금이 `dogeum.jpg` · 이지 `eg_secc.jpg` · 타래 `wr_swrm.jpg` · 마트 `c_mart.jpg` · 큐피 `qp_1470.jpg` · 말랑이 `c_bh.jpg` · 동안이 `c_eddq.jpg`
