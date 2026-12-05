@@ -42,6 +42,7 @@ local function flat(v: Vector3): Vector3
 	local f = Vector3.new(v.X, 0, v.Z)
 	return f.Magnitude > 1e-3 and f.Unit or Vector3.new(0, 0, -1)
 end
+local Energy = require(script.Parent:WaitForChild("Energy"))
 local function part(size: Vector3, color: Color3, material: Enum.Material?, alpha: number?, shape: string?): Part
 	local p = Instance.new("Part")
 	p.Anchored = true
@@ -59,6 +60,7 @@ local function part(size: Vector3, color: Color3, material: Enum.Material?, alph
 		p.Shape = Enum.PartType.Cylinder
 	end
 	p.Parent = folder
+	Energy.apply(p)
 	return p
 end
 local function fadeOut(p: BasePart, time: number, goal: { [string]: any }?)

@@ -21,6 +21,7 @@ local V = Vector3.new
 local CF = CFrame.new
 local WHITE = Color3.new(1, 1, 1)
 
+local Energy = require(script.Parent:WaitForChild("Energy"))
 local function piece(size: Vector3, cf: CFrame, color: Color3, alpha: number?, shape: Enum.PartType?): Part
 	local p = Instance.new("Part")
 	p.Anchored = true
@@ -37,6 +38,7 @@ local function piece(size: Vector3, cf: CFrame, color: Color3, alpha: number?, s
 	p.Size = size
 	p.CFrame = cf
 	p.Parent = folder
+	Energy.apply(p)
 	return p
 end
 local function tween(p: Instance, t: number, goal: { [string]: any }, style: Enum.EasingStyle?, dir: Enum.EasingDirection?)
@@ -3824,29 +3826,8 @@ end
 --   flashL: 화면에 색을 덮는 것에 더해 둘레를 실제로 밝히는 빛이 확 켜졌다 사그라진다
 ------------------------------------------------------------------------
 local function epiece(size: Vector3, cf: CFrame, color: Color3, alpha: number?, shape: Enum.PartType?): Part
-	local p = piece(size, cf, color, alpha, shape)
-	local thin = math.min(size.X, size.Y, size.Z)
-	local big = math.max(size.X, size.Y, size.Z)
-	if thin >= 0.5 then
-		p.Material = Enum.Material.ForceField
-		if big >= 4 then
-			local e = Instance.new("ParticleEmitter")
-			e.Texture = TEX_SPARK
-			e.Color = ColorSequence.new(color:Lerp(WHITE, 0.5), color)
-			e.LightEmission = 1
-			e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, math.clamp(big * 0.06, 0.4, 2.2)), NumberSequenceKeypoint.new(1, 0) })
-			e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.2), NumberSequenceKeypoint.new(1, 1) })
-			e.Lifetime = NumberRange.new(0.35, 0.7)
-			e.Rate = math.clamp(big * 3, 15, 90)
-			e.Speed = NumberRange.new(0.5, 2.5)
-			e.SpreadAngle = Vector2.new(180, 180)
-			e.Shape = Enum.ParticleEmitterShape.Box
-			e.ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume
-			e.Drag = 2
-			e.Parent = p
-		end
-	end
-	return p
+	-- 3.99.94판: piece 가 Energy.apply 를 거치게 되어 (게임 전체 연출 파일 공통) 여기서는 그대로 넘긴다
+	return piece(size, cf, color, alpha, shape)
 end
 local function flashL(at: Vector3, color: Color3, size: number, strength: number?, dur: number?)
 	pcall(Fx.flash, at, color, size, strength or 2, dur or 0.3)

@@ -53,6 +53,7 @@ end
 local function ground(at: Vector3): Vector3
 	return Vector3.new(at.X, at.Y - 2.7, at.Z)
 end
+local Energy = require(script.Parent:WaitForChild("Energy"))
 local function part(size: Vector3, color: Color3, material: Enum.Material?, alpha: number?, shape: string?): BasePart
 	local p: BasePart
 	if shape == "wedge" then
@@ -76,6 +77,7 @@ local function part(size: Vector3, color: Color3, material: Enum.Material?, alph
 	p.Material = material or Enum.Material.SmoothPlastic
 	p.Transparency = alpha or 0
 	p.Parent = folder
+	Energy.apply(p)
 	return p
 end
 local function fadeOut(p: BasePart, time: number, goal: { [string]: any }?)

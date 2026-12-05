@@ -1093,6 +1093,18 @@ local function skill(slot: string)
 		startMove(slot)
 	end
 end
+-- 3.99.94판 기술 전시관 (테스트 메뉴): 손으로 누르는 것과 똑같이 기술을 쓴다
+do
+	local Showcase = require(script:WaitForChild("Showcase"))
+	Showcase.init({
+		skill = skill,
+		myStyle = myStyle,
+		request = function(a: string, b: any?)
+			Request:FireServer(a, b)
+		end,
+	})
+	UI.showcase = Showcase
+end
 
 local function guardDown()
 	if training == "dummy" then

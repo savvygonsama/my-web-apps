@@ -29,6 +29,7 @@ local folder = Instance.new("Folder")
 folder.Name = "KwonUlts"
 folder.Parent = workspace
 
+local Energy = require(script.Parent:WaitForChild("Energy"))
 local function piece(size: Vector3, color: Color3, material: Enum.Material?, shape: Enum.PartType?, transparency: number?): Part
 	local p = Instance.new("Part")
 	p.Anchored = true
@@ -44,6 +45,7 @@ local function piece(size: Vector3, color: Color3, material: Enum.Material?, sha
 	end
 	p.Transparency = transparency or 0
 	p.Parent = folder
+	Energy.apply(p)
 	return p
 end
 local function tween(inst: Instance, time: number, goal: { [string]: any }, style: Enum.EasingStyle?, dir: Enum.EasingDirection?)

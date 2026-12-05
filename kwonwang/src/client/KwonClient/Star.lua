@@ -33,6 +33,7 @@ function Star.init(o: any)
 	opts = o or {}
 end
 
+local Energy = require(script.Parent:WaitForChild("Energy"))
 local function newPart(size: Vector3, color: Color3, material: Enum.Material?, alpha: number?, shape: string?): BasePart
 	local p: BasePart
 	if shape == "wedge" then
@@ -56,6 +57,7 @@ local function newPart(size: Vector3, color: Color3, material: Enum.Material?, a
 	p.Material = material or Enum.Material.Neon
 	p.Transparency = alpha or 0
 	p.Parent = folder
+	Energy.apply(p)
 	return p
 end
 local function tween(inst: Instance, time: number, goal: { [string]: any }, style: Enum.EasingStyle?, dir: Enum.EasingDirection?)

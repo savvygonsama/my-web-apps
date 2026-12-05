@@ -51,6 +51,7 @@ end
 ------------------------------------------------------------------------
 -- 조각 만들기
 ------------------------------------------------------------------------
+local Energy = require(script.Parent:WaitForChild("Energy"))
 local function part(size: Vector3, color: Color3, material: Enum.Material?, alpha: number?, shape: string?): BasePart
 	local p: BasePart
 	if shape == "wedge" then
@@ -74,6 +75,7 @@ local function part(size: Vector3, color: Color3, material: Enum.Material?, alph
 	p.Color = color
 	p.Material = material or Enum.Material.Neon
 	p.Transparency = alpha or 0
+	Energy.apply(p)
 	return p
 end
 -- 타원체 (공 모양 조각은 크기가 한 가지로 묶여 길쭉해지지 않는다: 네모 조각에 구 모양 덧씌우기)

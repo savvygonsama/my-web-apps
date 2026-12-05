@@ -11,6 +11,7 @@ local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local UI = {}
 UI.productRows = {} :: { any } -- 3.40판 개발자 상품 줄
 UI.passArts = nil :: any -- 3.42판 상점 미리보기 (init.client가 넣는다)
+UI.showcase = nil :: any -- 3.99.94판 기술 전시관 (init.client가 넣는다)
 -- 3.42판 상점의 권법 게임패스 미리보기: 내 몸을 본뜬 모형에 그 권법 · 강화 단계의 꾸밈을 입혀 천천히 돌린다
 UIB.showcases = {} :: { any }
 function UIB.renderShowcase(sc: any, lv: number)
@@ -3198,6 +3199,24 @@ function UIB.buildTest()
 		{ "✨ 업적 오라 다음 (업적 없이 보기)", "testAchAura" }, { "✨ 업적 오라 끄기", "testAchAura", "off" },
 		{ "🟡 전설 하나", "testAchTier", 4 }, { "🔴 신화 하나 (탈것·오라)", "testAchTier", 5 }, { "🏆 업적 창 열기", "", client = function()
 			UI.openPage("ach")
+		end },
+	})
+	-- 3.99.94판 기술 전시관: 권법 79개의 기술을 목인 앞에서 차례로 쓴다 (화면 위의 판으로 이전 · 멈춤 · 다음 · 끝)
+	section("🎬 기술 전시관", {
+		{ "🎬 처음부터 (상급 → 신)", "", close = true, client = function()
+			if UI.showcase then
+				UI.showcase.start(false)
+			end
+		end },
+		{ "🎬 지금 든 권법부터", "", close = true, client = function()
+			if UI.showcase then
+				UI.showcase.start(true)
+			end
+		end },
+		{ "⏹ 전시관 끝", "", client = function()
+			if UI.showcase then
+				UI.showcase.stop()
+			end
 		end },
 	})
 	section("📜 이야기·사부", {

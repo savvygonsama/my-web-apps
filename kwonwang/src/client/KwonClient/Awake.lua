@@ -42,6 +42,7 @@ local function rootOf(m: Instance?): BasePart?
 	local r = m and m:FindFirstChild("HumanoidRootPart")
 	return (r and r:IsA("BasePart")) and r or nil
 end
+local Energy = require(script.Parent:WaitForChild("Energy"))
 local function part(size: Vector3, color: Color3, material: Enum.Material?, alpha: number?, shape: string?): Part
 	local p = Instance.new("Part")
 	p.Anchored = true
@@ -59,6 +60,7 @@ local function part(size: Vector3, color: Color3, material: Enum.Material?, alph
 		p.Shape = Enum.PartType.Cylinder
 	end
 	p.Parent = folder
+	Energy.apply(p)
 	return p
 end
 local function fadeOut(p: BasePart, time: number, goal: { [string]: any }?)

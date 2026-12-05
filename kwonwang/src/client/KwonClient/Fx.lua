@@ -81,6 +81,7 @@ end
 ------------------------------------------------------------------------
 local TEX_FIRE_AURA = "rbxasset://textures/particles/fire_main.dds"
 local TEX_SPARK_AURA = "rbxasset://textures/particles/sparkles_main.dds"
+local Energy = require(script.Parent:WaitForChild("Energy"))
 local function piece(size: Vector3, color: Color3, material: Enum.Material?, shape: Enum.PartType?, transparency: number?): Part
 	local p = Instance.new("Part")
 	p.Anchored = true
@@ -96,6 +97,7 @@ local function piece(size: Vector3, color: Color3, material: Enum.Material?, sha
 	end
 	p.Transparency = transparency or 0
 	p.Parent = folder
+	Energy.apply(p)
 	return p
 end
 

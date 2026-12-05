@@ -6124,6 +6124,22 @@ local function testAction(player: Player, p: Profile, action: string, arg: any)
 			end
 			Push:FireClient(player, "learned", { style = sd.id, hidden = sd.hidden == true })
 		end
+	elseif action == "testShowStyle" then
+		-- 3.99.94판 기술 전시관: 권법을 조용히 바꿔 든다 (배우는 연출 없이). 내공 무한 · 쿨 없음도 켠다
+		local sd = type(arg) == "string" and Config.STYLE_BY_ID[arg]
+		if sd then
+			p.styles[sd.id] = true
+			p.style = sd.id
+			local m = Calc.mastery(p, sd.id)
+			m.lv = Config.MASTERY_MAX
+			m.xp = 0
+			TEST_INF[player] = true
+			if f then
+				f.chi = (f :: any).chiMax or Config.CHI_MAX
+				f.cds = {}
+				f.model:SetAttribute("TestInf", true)
+			end
+		end
 	elseif action == "testTrainTp" then
 		-- 수련 자리로 순간이동
 		if f and type(arg) == "string" then

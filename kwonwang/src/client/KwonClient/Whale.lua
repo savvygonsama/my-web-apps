@@ -28,6 +28,7 @@ local folder = Instance.new("Folder")
 folder.Name = "KwonWhale"
 folder.Parent = workspace
 
+local Energy = require(script.Parent:WaitForChild("Energy"))
 local function newPart(size: Vector3, color: Color3, material: Enum.Material?, alpha: number?, shape: string?): BasePart
 	local p: BasePart
 	if shape == "wedge" then
@@ -51,6 +52,7 @@ local function newPart(size: Vector3, color: Color3, material: Enum.Material?, a
 	p.Material = material or Enum.Material.SmoothPlastic
 	p.Transparency = alpha or 0
 	p.Parent = folder
+	Energy.apply(p)
 	return p
 end
 

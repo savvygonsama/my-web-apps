@@ -36,6 +36,7 @@ local function near(pos: Vector3, d: number): boolean
 	local cam = workspace.CurrentCamera
 	return cam ~= nil and (cam.CFrame.Position - pos).Magnitude < d
 end
+local Energy = require(script.Parent:WaitForChild("Energy"))
 local function part(size: Vector3, color: Color3, alpha: number, shape: Enum.PartType?, life: number): Part
 	local p = Instance.new("Part")
 	p.Anchored = true
@@ -52,6 +53,7 @@ local function part(size: Vector3, color: Color3, alpha: number, shape: Enum.Par
 	end
 	p.Parent = folder
 	Debris:AddItem(p, life + 0.1)
+	Energy.apply(p)
 	return p
 end
 -- 빛 한 번: 켜졌다가 사그라든다
@@ -133,6 +135,53 @@ local function column(g: Vector3, w: number, color: Color3, life: number)
 end
 
 -- 기술을 쓸 때 (내 몸 · 남의 몸 모두. Fx.cast에서 부른다)
+-- 3.99.94판 여운: 기술이 끝난 자리에 그 권법 빛깔의 불티가 천천히 오르고, 옅은 연기가 흩어지며, 오의는 땅의 빛이 천천히 식는다
+local TEX_SMOKE = "rbxasset://textures/particles/smoke_main.dds"
+local function afterglow(r: BasePart, c: Color3, c2: Color3, big: boolean, ult: boolean)
+	if Perf.low then
+		return
+	end
+	local pos = r.Position
+	local holder = part(Vector3.new(ult and 8 or 4, 0.4, ult and 8 or 4), c, 1, nil, 3)
+	holder.Position = groundOf(pos) + Vector3.new(0, 0.6, 0)
+	local em = Instance.new("ParticleEmitter")
+	em.Texture = TEX_SPARK
+	em.Color = ColorSequence.new(c2, c)
+	em.LightEmission = 1
+	em.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.25), NumberSequenceKeypoint.new(1, 0) })
+	em.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(1, 1) })
+	em.Lifetime = NumberRange.new(1.0, 1.8)
+	em.Rate = ult and 40 or 14
+	em.Speed = NumberRange.new(1, 3)
+	em.SpreadAngle = Vector2.new(30, 30)
+	em.Acceleration = Vector3.new(0, 3, 0)
+	em.Drag = 1
+	em.Shape = Enum.ParticleEmitterShape.Box
+	em.EmissionDirection = Enum.NormalId.Top
+	em.Parent = holder
+	local sm = Instance.new("ParticleEmitter")
+	sm.Texture = TEX_SMOKE
+	sm.Color = ColorSequence.new(c:Lerp(Color3.new(0, 0, 0), 0.55))
+	sm.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, ult and 3 or 1.6), NumberSequenceKeypoint.new(1, ult and 7 or 3.5) })
+	sm.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.82), NumberSequenceKeypoint.new(1, 1) })
+	sm.Lifetime = NumberRange.new(1.4, 2.2)
+	sm.Rate = ult and 10 or 4
+	sm.Speed = NumberRange.new(0.5, 1.5)
+	sm.Acceleration = Vector3.new(0, 1, 0)
+	sm.RotSpeed = NumberRange.new(-20, 20)
+	sm.Rotation = NumberRange.new(0, 360)
+	sm.Shape = Enum.ParticleEmitterShape.Box
+	sm.Parent = holder
+	task.delay(ult and 1.1 or 0.5, function()
+		em.Enabled = false
+		sm.Enabled = false
+	end)
+	if ult then
+		-- 오의가 터진 땅: 빛이 천천히 식는다
+		local glow = flatDisc(groundOf(pos) + Vector3.new(0, 0.1, 0), big and 14 or 10, c2, 0.55, 2.4)
+		tween(glow, 2.3, { Transparency = 1, Color = c })
+	end
+end
 function Grand.cast(styleId: any, slot: any, model: Model, dur: number)
 	if type(slot) ~= "string" or (slot ~= "E" and slot ~= "R" and slot ~= "G" and slot ~= "X" and slot ~= "H") then
 		return
@@ -150,6 +199,13 @@ function Grand.cast(styleId: any, slot: any, model: Model, dur: number)
 		return
 	end
 	if slot == "E" or slot == "R" then
+		-- 3.99.94판: 짧게 모으는 박자 (빛가루가 몸으로 빨려 든다) → 터짐 → 끝난 뒤 여운
+		sparks(pos, c, 10, 10, true)
+		task.delay(math.max(0.3, dur), function()
+			if r.Parent then
+				afterglow(r, c, c2, false, false)
+			end
+		end)
 		flashLight(pos + Vector3.new(0, 1, 0), c2, 20, 3, 0.45)
 		Fx.ring(g + Vector3.new(0, 0.3, 0), c2, 2, 12, 0.35)
 		task.delay(0.06, function()
@@ -187,6 +243,12 @@ function Grand.cast(styleId: any, slot: any, model: Model, dur: number)
 		end
 		if big and opts.tint and near(p2, 140) then
 			pcall(opts.tint, c2, 0.18, 0.35)
+		end
+	end)
+	-- 3.99.94판 여운: 오의 · 초 오의가 끝난 뒤
+	task.delay(math.max(0.6, dur), function()
+		if r.Parent then
+			afterglow(r, c, c2, big, true)
 		end
 	end)
 end
