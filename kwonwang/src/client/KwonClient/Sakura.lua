@@ -56,6 +56,7 @@ local function pinkAt(i: number?): Color3
 end
 
 -- 떠다니는 조각 (물리 없음)
+local Energy = require(script.Parent:WaitForChild("Energy"))
 local function part(size: Vector3, color: Color3, material: Enum.Material?, alpha: number?, ell: boolean?): Part
 	local p = Instance.new("Part")
 	p.Anchored = true
@@ -73,6 +74,7 @@ local function part(size: Vector3, color: Color3, material: Enum.Material?, alph
 		mesh.Parent = p
 	end
 	p.Parent = folder
+	Energy.apply(p)
 	return p
 end
 

@@ -28,6 +28,7 @@ function Null.init(o: any)
 	opts = o or {}
 end
 
+local Energy = require(script.Parent:WaitForChild("Energy"))
 local function part(size: Vector3, color: Color3, material: Enum.Material?, alpha: number?): Part
 	local q = Instance.new("Part")
 	q.Anchored = true
@@ -40,6 +41,7 @@ local function part(size: Vector3, color: Color3, material: Enum.Material?, alph
 	q.Material = material or Enum.Material.SmoothPlastic
 	q.Transparency = alpha or 0
 	q.Parent = folder
+	Energy.apply(q)
 	return q
 end
 local function tween(inst: Instance, time: number, goal: { [string]: any }, style: Enum.EasingStyle?, dir: Enum.EasingDirection?)

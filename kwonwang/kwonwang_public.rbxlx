@@ -22,7 +22,7 @@
 local Config = {}
 
 Config.GAME_TITLE = "권왕"
-Config.VERSION = "3.99.92" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
+Config.VERSION = "3.99.93" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
 -- 스튜디오와 게임 주인은 테스트 계정 (기록 저장 안 함, 테스트 창).
 -- 공개판(public.project.json)으로 만들면 ReplicatedStorage.KwonBuild가 들어가 테스트가 모두 꺼진다
 local buildMod = script.Parent and script.Parent:FindFirstChild("KwonBuild")
@@ -3055,8 +3055,19 @@ table.insert(Config.Styles, {
 			mech = { kind = "cone", range = 20, angle = 80, delay = 0.15, dur = 0.45, every = 0.15, hit = hit(0, 0, 0, 20, 40, 0.5, 26), guardBreak = true, fx = "bell" } },
 		R = { id = "cjR", name = "금종조", desc = "몸을 금빛 종으로 덮고 1.2초 동안 둘레를 울린다. 그동안 오는 공격은 모두 되받아친다", pose = "cj_dome", dur = 0.6, cd = 11, chi = 25,
 			mech = { kind = "reflect", dur = 1.2, radius = 12, hit = hit(0, 0, 0, 26, 40, 0.6, 20), wave = hit(0, 0, 0, 46, 70, 0.8, 34, 10) } },
-		G = { id = "cjG", name = "천종만향", desc = "하늘에 거대한 종이 걸리고 열 번 울린다. 울릴 때마다 둘레로 파동이 퍼져 모두 친다", pose = "cj_heavenbell", dur = 2.2, cd = 30, chi = 100, armor = true,
-			mech = { kind = "zone", at = "self", radius = 24, dur = 2.0, every = 0.2, delay = 0.25, hit = hit(0, 0, 0, 26, 36, 0.4, 12, 4), fx = "bell" } },
+		G = { id = "cjG", name = "천종만향", desc = "하늘에서 거대한 금종이 내려와 나를 덮는다. 종이 열 번 울릴 때마다 둘레 24칸으로 소리의 물결이 퍼져 모두 치고, 마지막 울림은 크게 터진다", pose = "cj_heavenbell", dur = 2.2, cd = 30, chi = 100, armor = true,
+			mech = { kind = "forgeSeq", steps = {
+				{ t = 0.25, shape = "circle", at = "self", radius = 24, life = 2.0, vfx = "bellDescend", hit = hit(0, 0, 0, 26, 30, 0.4, 6) },
+				{ t = 0.45, shape = "circle", at = "self", radius = 24, vfx = "bellToll", hit = hit(0, 0, 0, 26, 30, 0.4, 6) },
+				{ t = 0.65, shape = "circle", at = "self", radius = 24, vfx = "bellToll", hit = hit(0, 0, 0, 26, 30, 0.4, 6) },
+				{ t = 0.85, shape = "circle", at = "self", radius = 24, vfx = "bellToll", hit = hit(0, 0, 0, 26, 30, 0.4, 6) },
+				{ t = 1.05, shape = "circle", at = "self", radius = 24, vfx = "bellToll", hit = hit(0, 0, 0, 26, 30, 0.4, 6) },
+				{ t = 1.25, shape = "circle", at = "self", radius = 24, vfx = "bellToll", hit = hit(0, 0, 0, 26, 30, 0.4, 6) },
+				{ t = 1.45, shape = "circle", at = "self", radius = 24, vfx = "bellToll", hit = hit(0, 0, 0, 26, 30, 0.4, 6) },
+				{ t = 1.65, shape = "circle", at = "self", radius = 24, vfx = "bellToll", hit = hit(0, 0, 0, 26, 30, 0.4, 6) },
+				{ t = 1.85, shape = "circle", at = "self", radius = 24, vfx = "bellToll", hit = hit(0, 0, 0, 26, 30, 0.4, 6) },
+				{ t = 2.05, shape = "circle", at = "self", radius = 26, vfx = "bellToll", big = true, hit = hit(0, 0, 0, 26, 60, 0.8, 30, 10) },
+			} } },
 	},
 })
 -- 윤회 · 명경권: 맑은 거울의 주먹. 거울 속 내가 되받아 친다 (한 번 환생한 몸)
@@ -3091,8 +3102,13 @@ table.insert(Config.Styles, {
 			counterHit = { pose = "mg_counter", tp = true, hit = hit(0, 7, 5, 39, 44, 0.8, 30) } },
 		R = { id = "xmR", name = "경중분신", desc = "둘레의 적 넷 앞에 거울 속의 내가 하나씩 나타나 두 번씩 친다", pose = "mg_summon", dur = 0.8, cd = 10, chi = 25,
 			mech = { kind = "clones", n = 4, range = 28, delay = 0.3, every = 0.1, hitsEach = 2, hit = hit(0, 0, 0, 26, 26, 0.5, 10, 6) } },
-		G = { id = "xmG", name = "만경회랑", desc = "둘레에 거울이 열 장 선다. 거울마다 빛이 튀어 둘레의 적 열에게 차례로 꽂힌다", pose = "mg_gallery", dur = 1.9, cd = 30, chi = 100, armor = true,
-			mech = { kind = "targets", n = 10, range = 34, delay = 0.35, stagger = 0.1, radius = 6, hit = hit(0, 0, 0, 42, 46, 0.7, 12, 8), fx = "mirror" } },
+		G = { id = "xmG", name = "만경회랑", desc = "둘레에 거울 열 장이 솟아 원을 이룬다. 거울과 거울 사이를 빛이 꺾여 튀며 둘레의 적 열에게 두 번 꽂히고, 마지막에 거울이 모두 깨지며 조각이 사방으로 터진다", pose = "mg_gallery", dur = 1.9, cd = 30, chi = 100, armor = true,
+			mech = { kind = "forgeSeq", steps = {
+				{ t = 0.25, shape = "circle", at = "self", radius = 1, life = 1.4, vfx = "mirrorRing" },
+				{ t = 0.6, at = "each", n = 10, range = 34, radius = 6, vfx = "mirrorBounce", hit = hit(0, 0, 0, 30, 40, 0.5, 6) },
+				{ t = 1.0, at = "each", n = 10, range = 34, radius = 6, vfx = "mirrorBounce", hit = hit(0, 0, 0, 30, 40, 0.5, 6) },
+				{ t = 1.45, shape = "circle", at = "self", radius = 16, vfx = "mirrorShards", big = true, hit = hit(0, 0, 0, 40, 60, 0.8, 24, 8) },
+			} } },
 		X = { id = "xmX", name = "천경파쇄", desc = "초 오의. 하늘과 땅이 거울이 된다. 둘레의 적 여덟 앞에 거울 속의 내가 셋씩 나타나 몰아치고 마지막에 거울이 모두 깨지며 둘레가 터진다", pose = "mg_shatter", dur = 3.0, cd = 50, chi = 140, armor = true,
 			mech = { kind = "clones", n = 8, range = 40, delay = 0.6, every = 0.12, hitsEach = 3, hit = hit(0, 0, 0, 48, 50, 0.6, 10, 6) } },
 	},
@@ -3128,23 +3144,30 @@ table.insert(Config.Styles, {
 	},
 	heavy = { id = "ccrH", name = "항룡파천장", pose = "ccr_cannon", dur = 0.55, lunge = 0, proj = { speed = 120, life = 0.6, radius = 6, dmg = 28, posture = 40, stun = 0.6, kb = 36, size = 5, pierce = true }, hits = {}, chargeMult = 2.4 },
 	skills = {
-		E = { id = "ccrE", name = "황룡유회", desc = "금빛 용의 기운이 앞의 적을 모두 꿰뚫고 나아간다", pose = "ccr_coil", dur = 0.6, cd = 7, chi = 20,
-			proj = { speed = 90, life = 0.8, radius = 8, dmg = 38, posture = 50, stun = 0.7, kb = 40, size = 8, pierce = true }, hits = {} },
-		R = { id = "ccrR", name = "비룡천", desc = "용처럼 솟구치며 둘레의 적을 모두 하늘로 올려 친다", pose = "ccr_soar", dur = 0.8, cd = 10, chi = 25, jump = 40,
-			mech = { kind = "launch", delay = 0.15, radius = 14, stun = 1.2, up = 55, hitAt = 0.45, hit = hit(0, 0, 0, 42, 70, 0.8, 10, 20) } },
+		E = { id = "ccrE", name = "황룡유회", desc = "금빛 용 한 마리가 손에서 풀려나 앞으로 30칸을 헤엄쳐 나가며 적을 꿰뚫고, 끝에서 몸을 틀어 같은 길로 되돌아온다", pose = "ccr_coil", dur = 0.8, cd = 7, chi = 20,
+			mech = { kind = "forgeSeq", steps = {
+				{ t = 0.12, shape = "line", at = "self", length = 30, width = 8, vfx = "goldSerpent", hit = hit(0, 0, 0, 22, 30, 0.5, 10) },
+				{ t = 0.5, shape = "line", at = "self", length = 30, width = 8, vfx = "goldSerpentBack", hit = hit(0, 0, 0, 18, 26, 0.5, 24, 6) },
+			} } },
+		R = { id = "ccrR", name = "비룡천", desc = "등에 금빛 용의 날개가 펼쳐지며 솟구쳐 둘레의 적을 모두 하늘로 올려 치고, 날개를 접으며 내려와 한 번 더 내리친다", pose = "ccr_soar", dur = 0.9, cd = 10, chi = 25,
+			mech = { kind = "forgeSeq", steps = {
+				{ t = 0.2, shape = "circle", at = "self", radius = 14, vfx = "dragonWingRise", hit = hit(0, 0, 0, 30, 40, 1.2, 10, 55) },
+				{ t = 0.65, shape = "circle", at = "self", radius = 14, vfx = "dragonWingFall", hit = hit(0, 0, 0, 20, 30, 0.6, 30, -10) },
+			} } },
 		G = { id = "ccrG", name = "천룡파천", desc = "구름을 찢고 하늘보다 큰 천룡 한 마리가 머리를 내민다. 천룡이 앞으로 길게 내리꽂히며 지나는 길을 휩쓸고, 땅에 박힌 자리에서 용의 비늘이 사방으로 터진다", pose = "ccr_nine", dur = 2.0, cd = 30, chi = 100, armor = true,
 			mech = { kind = "forgeSeq", steps = {
 				{ t = 0.2, shape = "circle", at = "self", radius = 1, life = 0.9, vfx = "crSkyTear" },
 				{ t = 1.0, shape = "line", at = "self", length = 40, width = 12, vfx = "crDragonDive", big = true, hit = hit(0, 0, 0, 90, 160, 1.2, 40, 10) },
 				{ t = 1.4, shape = "circle", at = "front", dist = 34, radius = 14, vfx = "crScaleBurst", hit = hit(0, 0, 0, 60, 100, 0.9, 40, 20) },
 			} } },
-		X = { id = "ccrX", name = "천룡멸세", desc = "초 오의. 하늘이 갈라지며 산만 한 황금 천룡이 내려온다. 여덟 번 내리꽂히고 마지막에 앞으로 하늘을 태우는 숨을 뿜는다", pose = "ccr_heaven", dur = 3.4, cd = 50, chi = 140, armor = true,
-			mech = { kind = "avatar", look = "dragon", dur = 4.0, scale = 2.2, strikes = {
-				{ t = 0.9, at = "targets", n = 2, radius = 12, hit = hit(0, 0, 0, 42, 60, 0.8, 20, 30) },
-				{ t = 1.2, at = "targets", n = 2, radius = 12, hit = hit(0, 0, 0, 42, 60, 0.8, 20, 30) },
-				{ t = 1.5, at = "targets", n = 2, radius = 12, hit = hit(0, 0, 0, 42, 60, 0.8, 20, 30) },
-				{ t = 1.8, at = "targets", n = 2, radius = 12, hit = hit(0, 0, 0, 42, 60, 0.8, 20, 30) },
-				{ t = 2.9, at = "front", dist = 20, radius = 26, hit = hit(0, 0, 0, 156, 280, 1.6, 90) },
+		X = { id = "ccrX", name = "용린천개", desc = "초 오의 (그동안 무적). 하늘이 금빛 용의 비늘로 뒤덮여 둘레 30칸에 비늘의 지붕이 선다. 비늘이 칼날처럼 네 번 쏟아져 적 여덟을 베고, 마지막에 지붕 전체가 한 점으로 모여 여의주가 되었다가 터진다", pose = "ccr_heaven", dur = 3.4, cd = 50, chi = 140, armor = true,
+			mech = { kind = "forgeSeq", iframes = true, steps = {
+				{ t = 0.1, shape = "circle", at = "self", radius = 30, life = 3.0, vfx = "scaleDome" },
+				{ t = 0.8, at = "each", n = 8, range = 34, radius = 7, vfx = "scaleRain", hit = hit(0, 0, 0, 42, 50, 0.5, 8, 6) },
+				{ t = 1.3, at = "each", n = 8, range = 34, radius = 7, vfx = "scaleRain", hit = hit(0, 0, 0, 42, 50, 0.5, 8, 6) },
+				{ t = 1.8, at = "each", n = 8, range = 34, radius = 7, vfx = "scaleRain", hit = hit(0, 0, 0, 42, 50, 0.5, 8, 6) },
+				{ t = 2.3, at = "each", n = 8, range = 34, radius = 7, vfx = "scaleRain", hit = hit(0, 0, 0, 42, 50, 0.5, 8, 6) },
+				{ t = 3.0, shape = "circle", at = "self", radius = 30, vfx = "pearlBurst", big = true, hit = hit(0, 0, 0, 156, 240, 1.8, 80, 30) },
 			} } },
 	},
 })
@@ -54481,6 +54504,7 @@ end
 local function ground(at: Vector3): Vector3
 	return Vector3.new(at.X, at.Y - 2.7, at.Z)
 end
+local Energy = require(script.Parent:WaitForChild("Energy"))
 local function part(size: Vector3, color: Color3, material: Enum.Material?, alpha: number?, shape: string?): BasePart
 	local q = Instance.new("Part")
 	if shape == "ball" then
@@ -54498,6 +54522,7 @@ local function part(size: Vector3, color: Color3, material: Enum.Material?, alph
 	q.Material = material or Enum.Material.SmoothPlastic
 	q.Transparency = alpha or 0
 	q.Parent = folder
+	Energy.apply(q)
 	return q
 end
 local function fadeOut(p: BasePart, time: number, goal: { [string]: any }?)
@@ -56808,6 +56833,7 @@ local function flat(v: Vector3): Vector3
 end
 
 -- 떠다니는 조각 (물리 없음)
+local Energy = require(script.Parent:WaitForChild("Energy"))
 local function part(size: Vector3, color: Color3, material: Enum.Material?, alpha: number?, shape: string?): Part
 	local p = Instance.new("Part")
 	p.Anchored = true
@@ -56827,6 +56853,7 @@ local function part(size: Vector3, color: Color3, material: Enum.Material?, alph
 		p.Shape = Enum.PartType.Cylinder
 	end
 	p.Parent = folder
+	Energy.apply(p)
 	return p
 end
 
@@ -57534,6 +57561,51 @@ return Drunk
         </Item>
         <Item class="ModuleScript" referent="34">
           <Properties>
+            <string name="Name">Energy</string>
+            <string name="Source"><![CDATA[-- 권왕 3.99.93판: 연출 부품 다듬기 (후반 권법 연출 파일들이 함께 쓴다)
+--   꽉 찬 네온 덩어리 (공 · 원통 · 막대) 가 장난감처럼 보였다. 두께 0.5칸 이상인 네온 부품은 일렁이는 기운 재질 (ForceField) 로,
+--   4칸 넘게 큰 것은 그 모양대로 빛가루가 피어오르게 한다. 가는 선 · 작은 소품은 그대로
+local Energy = {}
+
+local SPARK = "rbxasset://textures/particles/sparkles_main.dds"
+local WHITE = Color3.new(1, 1, 1)
+
+function Energy.apply(p: BasePart)
+	if p.Material ~= Enum.Material.Neon then
+		return
+	end
+	local s = p.Size
+	local thin = math.min(s.X, s.Y, s.Z)
+	local big = math.max(s.X, s.Y, s.Z)
+	if thin < 0.5 then
+		return
+	end
+	p.Material = Enum.Material.ForceField
+	if big >= 4 then
+		local e = Instance.new("ParticleEmitter")
+		e.Name = "EnergyDust"
+		e.Texture = SPARK
+		e.Color = ColorSequence.new(p.Color:Lerp(WHITE, 0.5), p.Color)
+		e.LightEmission = 1
+		e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, math.clamp(big * 0.06, 0.4, 2.2)), NumberSequenceKeypoint.new(1, 0) })
+		e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.2), NumberSequenceKeypoint.new(1, 1) })
+		e.Lifetime = NumberRange.new(0.35, 0.7)
+		e.Rate = math.clamp(big * 3, 15, 90)
+		e.Speed = NumberRange.new(0.5, 2.5)
+		e.SpreadAngle = Vector2.new(180, 180)
+		e.Shape = Enum.ParticleEmitterShape.Box
+		e.ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume
+		e.Drag = 2
+		e.Parent = p
+	end
+end
+
+return Energy
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="35">
+          <Properties>
             <string name="Name">Forest</string>
             <string name="Source"><![CDATA[-- 권왕 2.7판: 만목신권의 숲 (화면). 대나무 창 · 소용돌이치는 잎 · 천 년 은행나무
 -- 가시·꽃봉오리·나무 정령 대신 곧고 깨끗한 생김새로: 마디가 있는 대나무, 납작한 타원 잎, 풀결 재질의 금빛 우듬지
@@ -58141,7 +58213,7 @@ return Forest
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="35">
+        <Item class="ModuleScript" referent="36">
           <Properties>
             <string name="Name">ForgeFx</string>
             <string name="Source"><![CDATA[-- 권왕 3.99.23판: 권법 제작소 권법 셋의 기술 연출 (서버 장치 forgeSeq → skillfx "forgeStart" · "forgeStep")
@@ -63949,6 +64021,284 @@ VFX.godMandalaClose = function(d)
 		shake(1.8)
 	end)
 end
+------------------------------------------------------------------------
+-- 3.99.93판 후반 권법 새 기술: 천종신권 G · 명경권 G · 초·천룡파천장 E · R · X
+------------------------------------------------------------------------
+-- 🔔 천종만향: 하늘에서 거대한 금종이 내려와 나를 덮고 열 번 울린다
+local BELL, BELL2 = Color3.fromRGB(255, 205, 90), Color3.fromRGB(255, 245, 205)
+local bellOf: { [any]: { BasePart } } = {}
+VFX.bellDescend = function(d)
+	local r0 = rootOf(d.m)
+	local g = ground(d.at)
+	local c = r0 and V(r0.Position.X, g.Y, r0.Position.Z) or g
+	local life = d.life or 2
+	-- 종: 둥근 머리 · 몸통 · 넓은 입 (기운 재질이라 안이 비쳐 보인다)
+	local parts = {
+		epiece(V(9, 6, 9), CF(c + V(0, 60 + 13, 0)), BELL, 0.45, Enum.PartType.Ball),
+		epiece(V(10, 8, 10), CF(c + V(0, 60 + 8, 0)) * CFrame.Angles(0, 0, math.rad(90)), BELL, 0.5, Enum.PartType.Cylinder),
+		epiece(V(1.2, 14, 14), CF(c + V(0, 60 + 3.6, 0)) * CFrame.Angles(0, 0, math.rad(90)), BELL2, 0.35, Enum.PartType.Cylinder),
+	}
+	parts[2].Size = V(8, 10, 10)
+	for _, p in ipairs(parts) do
+		tween(p, 0.3, { CFrame = p.CFrame - V(0, 60, 0) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+		Debris:AddItem(p, life + 0.5)
+		task.delay(life, function()
+			tween(p, 0.4, { CFrame = p.CFrame + V(0, 40, 0), Transparency = 1 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+		end)
+	end
+	if d.m then
+		bellOf[d.m] = parts
+	end
+	task.delay(0.3, function()
+		flashL(c + V(0, 6, 0), BELL2, 30, 4, 0.3)
+		Fx.ring(c + V(0, 0.4, 0), BELL, 4, 40, 0.5)
+		Fx.debris(c, 10, 18)
+		pcall(Fx.sound, "heavy", 1, 0.5, c)
+		shake(1)
+	end)
+end
+VFX.bellToll = function(d)
+	local g = ground(d.at)
+	local r = d.radius or 24
+	local parts = d.m and bellOf[d.m]
+	-- 종이 살짝 흔들리고, 소리의 물결이 세 겹으로 퍼진다
+	if parts then
+		local sway = (math.random() < 0.5 and -1 or 1) * math.rad(4)
+		for _, p in ipairs(parts) do
+			local base = p.CFrame
+			tween(p, 0.06, { CFrame = base * CFrame.Angles(sway, 0, 0) })
+			task.delay(0.07, function()
+				tween(p, 0.12, { CFrame = base })
+			end)
+		end
+	end
+	for k = 1, 3 do
+		task.delay((k - 1) * 0.05, function()
+			Fx.ring(g + V(0, 1 + k * 1.5, 0), k == 1 and BELL2 or BELL, 1.6, r * (1.2 + k * 0.35), 0.45)
+		end)
+	end
+	pcall(Fx.sound, "ping", 0.5, 0.45, g)
+	if d.big then
+		flashL(g + V(0, 6, 0), BELL2, r * 2.6, 6, 0.4)
+		bloom(1.2, 0.6)
+		Fx.debris(g, 14, 26)
+		shake(1.4)
+		if d.m then
+			bellOf[d.m] = nil
+		end
+	else
+		shake(0.3)
+	end
+end
+-- 🪞 만경회랑: 둘레에 거울 열 장이 솟고 빛이 거울 사이를 꺾여 튄다
+local MIR, MIR2 = Color3.fromRGB(200, 230, 255), Color3.fromRGB(255, 255, 255)
+local mirrorsOf: { [any]: { Vector3 } } = {}
+VFX.mirrorRing = function(d)
+	local r0 = rootOf(d.m)
+	local g = ground(d.at)
+	local c = r0 and V(r0.Position.X, g.Y, r0.Position.Z) or g
+	local life = d.life or 1.4
+	local pts = {}
+	for i = 1, 10 do
+		local a = i / 10 * math.pi * 2
+		local p = c + V(math.cos(a) * 14, 0, math.sin(a) * 14)
+		table.insert(pts, p + V(0, 4, 0))
+		local m = epiece(V(4, 7, 0.3), CFrame.lookAt(p - V(0, 4, 0), c - V(0, 4, 0)), MIR, 0.35)
+		m.Material = Enum.Material.Glass
+		m.Reflectance = 0.6
+		tween(m, 0.25, { CFrame = CFrame.lookAt(p + V(0, 3.5, 0), c + V(0, 3.5, 0)) }, Enum.EasingStyle.Back)
+		Debris:AddItem(m, life + 0.4)
+		task.delay(life, function()
+			fadeOut(m, 0.2)
+		end)
+		local edge = epiece(V(4.2, 0.15, 0.35), CFrame.lookAt(p + V(0, 7, 0), c + V(0, 7, 0)), MIR2, 0.1)
+		Debris:AddItem(edge, life + 0.4)
+		task.delay(life, function()
+			fadeOut(edge, 0.2)
+		end)
+	end
+	if d.m then
+		mirrorsOf[d.m] = pts
+	end
+	pcall(Fx.sound, "shatter", 0.3, 1.6, c)
+end
+VFX.mirrorBounce = function(d)
+	local at = (d.at :: Vector3) + V(0, 2.5, 0)
+	local pts = d.m and mirrorsOf[d.m]
+	if pts then
+		-- 거울 셋을 거쳐 꺾여 들어간다
+		local a = pts[math.random(#pts)]
+		local b = pts[math.random(#pts)]
+		gStroke(a, b, 0.05, 0.35, 0, MIR2, MIR, true, 0.25)
+		task.delay(0.05, function()
+			gStroke(b, at, 0.05, 0.4, 0, MIR2, MIR, true, 0.25)
+		end)
+	end
+	task.delay(0.1, function()
+		gEmit(at, TEX_SPARK, MIR2, MIR, 10, 0.5, 10, 0.3)
+	end)
+end
+VFX.mirrorShards = function(d)
+	local g = ground(d.at)
+	local pts = d.m and mirrorsOf[d.m]
+	if d.m then
+		mirrorsOf[d.m] = nil
+	end
+	for _, p in ipairs(pts or {}) do
+		for _ = 1, 4 do
+			local sh = piece(V(0.8 + math.random(), 1 + math.random(), 0.1), CF(p) * CFrame.Angles(math.random() * 6, math.random() * 6, 0), MIR, 0.2)
+			sh.Material = Enum.Material.Glass
+			sh.Reflectance = 0.6
+			local out = (p - g) * V(1, 0, 1)
+			out = out.Magnitude > 0.1 and out.Unit or V(1, 0, 0)
+			tween(sh, 0.5, { CFrame = sh.CFrame + out * (8 + math.random() * 8) + V(0, math.random() * 4 - 3, 0), Transparency = 1 })
+			Debris:AddItem(sh, 0.55)
+		end
+	end
+	flashL(g + V(0, 4, 0), MIR2, 34, 4, 0.3)
+	Fx.ring(g + V(0, 0.4, 0), MIR, 3, 34, 0.4)
+	pcall(Fx.sound, "shatter", 0.9, 1, g)
+	shake(0.8)
+end
+-- 🐉 초·천룡파천장 ------------------------------------------------------
+local GDR, GDR2 = Color3.fromRGB(255, 205, 70), Color3.fromRGB(255, 250, 220)
+VFX.goldSerpent = function(d)
+	local from = (d.from :: Vector3) + V(0, 2.6, 0)
+	local look = lookOf(d)
+	local len = d.length or 30
+	local right = V(-look.Z, 0, look.X)
+	gSerpent(function(u)
+		return from + look * len * u + right * math.sin(u * math.pi * 3) * 2.5 + V(0, math.sin(u * math.pi * 2) * 1, 0)
+	end, 0.3, 14, 1.4, GDR, GDR2, 0.025)
+	pcall(Fx.sound, "swing", 0.6, 0.8, from)
+end
+VFX.goldSerpentBack = function(d)
+	local from = (d.from :: Vector3) + V(0, 2.6, 0)
+	local look = lookOf(d)
+	local len = d.length or 30
+	local right = V(-look.Z, 0, look.X)
+	-- 끝에서 몸을 틀어 같은 길로 되돌아온다
+	gSerpent(function(u)
+		local k = 1 - u
+		return from + look * len * k - right * math.sin(k * math.pi * 3) * 2.5 + V(0, 1.5, 0)
+	end, 0.3, 14, 1.4, GDR, GDR2, 0.025)
+	task.delay(0.3, function()
+		flashL(from, GDR2, 16, 2, 0.2)
+	end)
+end
+VFX.dragonWingRise = function(d)
+	local r0 = rootOf(d.m)
+	local c = (r0 and r0.Position or (d.at :: Vector3)) + V(0, 3, 0)
+	local look = lookOf(d)
+	local right = V(-look.Z, 0, look.X)
+	-- 등 뒤로 금빛 용 날개 (뼈대 다섯 줄씩)
+	for s = -1, 1, 2 do
+		for i = 1, 5 do
+			local a = math.rad(15 + i * 16)
+			local tip = c - look * 1.5 + right * s * math.cos(a) * 11 + V(0, math.sin(a) * 9, 0)
+			gStroke(c - look, tip, 0.1, 0.5, 0.2, GDR2, GDR, true, 0.5)
+		end
+	end
+	gEmit(c, TEX_SPARK, GDR2, GDR, 24, 0.7, 16, 0.6, 1, V(0, 14, 0))
+	Fx.ring(ground(c) + V(0, 0.4, 0), GDR, 3, (d.radius or 14) * 2.2, 0.4)
+	pcall(Fx.sound, "swing", 0.8, 0.6, c)
+	shake(0.6)
+end
+VFX.dragonWingFall = function(d)
+	local g = ground(d.at)
+	local r = d.radius or 14
+	gSwirl(function()
+		return g + V(0, 3, 0)
+	end, 10, r, 4, 0.3, GDR, GDR2, { width = 0.5, trail = 0.3, converge = true, speed = 3 })
+	flashL(g + V(0, 3, 0), GDR2, r * 2.4, 3, 0.25)
+	Fx.debris(g, 10, 18)
+	shake(0.8)
+end
+-- 용린천개: 하늘이 금빛 비늘로 덮이고, 비늘이 칼날처럼 쏟아진 뒤 여의주로 모여 터진다
+local function scale(at: Vector3, look: Vector3?, k: number?): Part
+	local s = k or 1
+	local p = epiece(V(1.6 * s, 0.25 * s, 2.2 * s), look and CFrame.lookAt(at, at + look) or CF(at), GDR, 0.1)
+	return p
+end
+VFX.scaleDome = function(d)
+	local g = ground(d.at)
+	local r = d.radius or 30
+	local life = d.life or 3
+	if camNear(g, 170) then
+		domainTitle("龍鱗天蓋", "용린천개 · 비늘의 하늘", 2)
+	end
+	-- 비늘 마흔 장이 둘레 하늘에 반구로 걸려 천천히 돈다
+	local list = {}
+	for i = 1, 40 do
+		local a = i * 2.4
+		local h = (i % 5) / 5
+		local p = scale(g, nil, 2.2)
+		Debris:AddItem(p, life + 0.4)
+		table.insert(list, { p = p, a = a, h = h })
+	end
+	local t0 = os.clock()
+	local conn
+	conn = RunService.RenderStepped:Connect(function()
+		local t = os.clock() - t0
+		if t > life then
+			conn:Disconnect()
+			for _, it in ipairs(list) do
+				fadeOut(it.p, 0.2)
+			end
+			return
+		end
+		for _, it in ipairs(list) do
+			local a = it.a + t * 0.4
+			local rr = r * (0.55 + it.h * 0.4)
+			local pos = g + V(math.cos(a) * rr, 18 + (1 - it.h) * 12, math.sin(a) * rr)
+			it.p.CFrame = CFrame.lookAt(pos, g + V(0, 6, 0))
+		end
+	end)
+	flashL(g + V(0, 24, 0), GDR2, 40, 3, 0.4)
+	shake(0.6)
+end
+VFX.scaleRain = function(d)
+	local at = (d.at :: Vector3) + V(0, 2, 0)
+	for k = 1, 3 do
+		local from = at + V((math.random() - 0.5) * 12, 26 + k * 3, (math.random() - 0.5) * 12)
+		task.delay(k * 0.04, function()
+			local p = scale(from, at - from, 1.6)
+			tween(p, 0.14, { CFrame = CFrame.lookAt(at, at + (at - from)) }, Enum.EasingStyle.Linear)
+			gStroke(from, at, 0.14, 0.25, 0, GDR2, GDR, true, 0.25)
+			task.delay(0.14, function()
+				fadeOut(p, 0.15)
+				gEmit(at, TEX_SPARK, GDR2, GDR, 6, 0.4, 8, 0.3)
+			end)
+		end)
+	end
+	shake(0.2)
+end
+VFX.pearlBurst = function(d)
+	local g = ground(d.at)
+	local r = d.radius or 30
+	local c = g + V(0, 12, 0)
+	-- 여의주: 비늘이 모두 모여 이룬 금빛 구슬이 커졌다가 터진다
+	gSwirl(function()
+		return c
+	end, 24, r, 14, 0.35, GDR, GDR2, { width = 0.6, trail = 0.4, converge = true, speed = 3 })
+	local pearl = epiece(V(2, 2, 2), CF(c), GDR2, 0.1, Enum.PartType.Ball)
+	tween(pearl, 0.35, { Size = V(9, 9, 9) })
+	task.delay(0.36, function()
+		fadeOut(pearl, 0.2, V(20, 20, 20))
+		bloom(2, 0.8)
+		flashL(c, GDR2, r * 3, 8, 0.45)
+		Fx.ring(g + V(0, 0.5, 0), GDR, 6, r * 2.4, 0.7)
+		for i = 1, 20 do
+			local a = i / 20 * math.pi * 2
+			local p = scale(c, V(math.cos(a), 0.2, math.sin(a)), 1.8)
+			tween(p, 0.5, { CFrame = p.CFrame + V(math.cos(a), 0.1, math.sin(a)) * r, Transparency = 1 })
+			Debris:AddItem(p, 0.55)
+		end
+		Fx.debris(g, 18, 32)
+		pcall(Fx.sound, "shatter", 1, 0.6, g)
+		shake(2)
+	end)
+end
 -- 맞힐 때: 별가루 / 금모래
 -- 북두개천 (초 칠성보권 X): 북두낙성의 하늘을 더 크고 길게, 둘레에 잔별 고리를 하나 더
 VFX.dipperHeaven = function(d)
@@ -64075,7 +64425,7 @@ return ForgeFx
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="36">
+        <Item class="ModuleScript" referent="37">
           <Properties>
             <string name="Name">Fx</string>
             <string name="Source"><![CDATA[-- 권왕: 타격감 (불꽃, 충격파, 잔상, 숫자, 권법마다 다른 빛)
@@ -67010,7 +67360,7 @@ return Fx
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="37">
+        <Item class="ModuleScript" referent="38">
           <Properties>
             <string name="Name">Gacha</string>
             <string name="Source"><![CDATA[-- 권왕: 심법 뽑기 연출. 두루마리가 떨리며 빛나고 (가장 높은 등급의 빛깔), 터진 뒤 카드가 한 장씩 뒤집힌다
@@ -67191,7 +67541,7 @@ return Gacha
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="38">
+        <Item class="ModuleScript" referent="39">
           <Properties>
             <string name="Name">Gallery</string>
             <string name="Source"><![CDATA[-- 권왕 3.66판: 배틀그라운드 권법 전시장의 내 화면 몫 (전시장 자체는 서버가 짓는다: StyleHall.lua)
@@ -67410,7 +67760,7 @@ return Gallery
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="39">
+        <Item class="ModuleScript" referent="40">
           <Properties>
             <string name="Name">Geuk</string>
             <string name="Source"><![CDATA[-- 권왕 3.1판: 극 권법 (극 일월신권) 의 기술과 일월극변 (화면)
@@ -67452,6 +67802,7 @@ end
 local function ground(at: Vector3): Vector3
 	return Vector3.new(at.X, at.Y - 2.7, at.Z)
 end
+local Energy = require(script.Parent:WaitForChild("Energy"))
 local function part(size: Vector3, color: Color3, material: Enum.Material?, alpha: number?, shape: string?): BasePart
 	local q = Instance.new("Part")
 	if shape == "ball" then
@@ -67469,6 +67820,7 @@ local function part(size: Vector3, color: Color3, material: Enum.Material?, alph
 	q.Material = material or Enum.Material.Neon
 	q.Transparency = alpha or 0
 	q.Parent = folder
+	Energy.apply(q)
 	return q
 end
 local function fadeOut(p: BasePart, time: number, goal: { [string]: any }?)
@@ -69054,7 +69406,7 @@ return Geuk
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="40">
+        <Item class="ModuleScript" referent="41">
           <Properties>
             <string name="Name">Gourd</string>
             <string name="Source"><![CDATA[-- 권왕 2.9판: 진 취팔선권 (취선) 의 기술 (화면). 호리병, 술의 강, 여덟 신선의 그림자
@@ -69469,7 +69821,7 @@ return Gourd
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="41">
+        <Item class="ModuleScript" referent="42">
           <Properties>
             <string name="Name">Grand</string>
             <string name="Source"><![CDATA[-- 권왕 3.48판: 모든 권법에 함께 얹는 연출 한 겹 (권법마다의 연출은 그대로 두고 그 위에)
@@ -69692,7 +70044,7 @@ return Grand
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="42">
+        <Item class="ModuleScript" referent="43">
           <Properties>
             <string name="Name">Ink</string>
             <string name="Source"><![CDATA[-- 권왕 2.7판: 진 무극신권의 먹과 붓 (화면)
@@ -70160,7 +70512,7 @@ return Ink
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="43">
+        <Item class="ModuleScript" referent="44">
           <Properties>
             <string name="Name">Lang</string>
             <string name="Source"><![CDATA[-- 권왕 3.53판: 영어 화면 (내 화면에서만 글자를 바꾼다. 서버 · 다른 사람은 그대로)
@@ -70524,7 +70876,7 @@ return Lang
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="44">
+        <Item class="ModuleScript" referent="45">
           <Properties>
             <string name="Name">LangEN</string>
             <string name="Source"><![CDATA[-- 권왕 영어 사전 (코드 안의 한국어 글자 → 영어). tools: tools/lang/gen.py 로 만든다
@@ -76078,11 +76430,18 @@ return {
 	["한결"] = "Han-gyeol",
 	["두 번 깨달은 뒤, 한 번 환생한 몸으로"] = "after two enlightenments and one rebirth,",
 	["두 번 깨달은 뒤,"] = "after two enlightenments,",
+	["하늘에서 거대한 금종이 내려와 나를 덮는다. 종이 열 번 울릴 때마다 둘레 24칸으로 소리의 물결이 퍼져 모두 치고, 마지막 울림은 크게 터진다"] = "A giant golden bell descends from the sky and covers you. Each of its ten tolls sends waves of sound across 24 studs to strike everything, and the last toll bursts big",
+	["둘레에 거울 열 장이 솟아 원을 이룬다. 거울과 거울 사이를 빛이 꺾여 튀며 둘레의 적 열에게 두 번 꽂히고, 마지막에 거울이 모두 깨지며 조각이 사방으로 터진다"] = "Ten mirrors rise in a circle around you. Light bends and bounces between the mirrors to strike ten nearby foes twice, and at last every mirror shatters and the shards burst outward",
+	["금빛 용 한 마리가 손에서 풀려나 앞으로 30칸을 헤엄쳐 나가며 적을 꿰뚫고, 끝에서 몸을 틀어 같은 길로 되돌아온다"] = "A golden dragon is released from your hand, swimming 30 studs ahead to pierce foes, then twists at the end and returns along the same path",
+	["등에 금빛 용의 날개가 펼쳐지며 솟구쳐 둘레의 적을 모두 하늘로 올려 치고, 날개를 접으며 내려와 한 번 더 내리친다"] = "Golden dragon wings spread on your back as you soar, launching every foe around you into the sky, then fold your wings to drop down and strike once more",
+	["용린천개"] = "Canopy of Dragon Scales",
+	["초 오의 (그동안 무적). 하늘이 금빛 용의 비늘로 뒤덮여 둘레 30칸에 비늘의 지붕이 선다. 비늘이 칼날처럼 네 번 쏟아져 적 여덟을 베고, 마지막에 지붕 전체가 한 점으로 모여 여의주가 되었다가 터진다"] = "Supreme ultimate (invincible meanwhile). The sky is covered in golden dragon scales, raising a canopy of scales over 30 studs. The scales rain down like blades four times to cut eight foes, and at last the whole canopy gathers into a single point, becomes a dragon pearl and bursts",
+	["용린천개 · 비늘의 하늘"] = "Canopy of Dragon Scales · a sky of scales",
 }
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="45">
+        <Item class="ModuleScript" referent="46">
           <Properties>
             <string name="Name">Mount</string>
             <string name="Source"><![CDATA[-- 권왕: 탈것 (화면마다 직접 그린다). 몸에 "Mount" 표시가 붙은 사람 아래에 말·범·구름·청룡을 빚는다
@@ -77381,7 +77740,7 @@ return Mount
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="46">
+        <Item class="ModuleScript" referent="47">
           <Properties>
             <string name="Name">Mujo</string>
             <string name="Source"><![CDATA[-- 권왕 3.6판: 무상권 (화면). 모든 것은 지나간다: 금 간 사기, 재로 빚은 나, 시드는 꽃, 다 흐르는 모래시계, 깨지는 거울
@@ -77412,6 +77771,7 @@ function Mujo.init(o: any)
 	opts = o or {}
 end
 
+local Energy = require(script.Parent:WaitForChild("Energy"))
 local function part(size: Vector3, color: Color3, material: Enum.Material?, alpha: number?, shape: string?): BasePart
 	local p: BasePart
 	if shape == "wedge" then
@@ -77435,6 +77795,7 @@ local function part(size: Vector3, color: Color3, material: Enum.Material?, alph
 	p.Material = material or Enum.Material.SmoothPlastic
 	p.Transparency = alpha or 0
 	p.Parent = folder
+	Energy.apply(p)
 	return p
 end
 local function tween(inst: Instance, time: number, goal: { [string]: any }, style: Enum.EasingStyle?, dir: Enum.EasingDirection?)
@@ -78209,7 +78570,7 @@ return Mujo
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="47">
+        <Item class="ModuleScript" referent="48">
           <Properties>
             <string name="Name">Music</string>
             <string name="Source"><![CDATA[-- 권왕: 배경 음악. 있는 곳에 따라 바꾸고 바뀔 때 천천히 겹쳐 넘긴다 (Config.MUSIC의 번호가 0이면 조용하다)
@@ -78275,7 +78636,7 @@ return Music
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="48">
+        <Item class="ModuleScript" referent="49">
           <Properties>
             <string name="Name">Null</string>
             <string name="Source"><![CDATA[-- 권왕 3.8판: 공백권 (화면). 지워진 것, 있어서는 안 되는 빈칸
@@ -78308,6 +78669,7 @@ function Null.init(o: any)
 	opts = o or {}
 end
 
+local Energy = require(script.Parent:WaitForChild("Energy"))
 local function part(size: Vector3, color: Color3, material: Enum.Material?, alpha: number?): Part
 	local q = Instance.new("Part")
 	q.Anchored = true
@@ -78320,6 +78682,7 @@ local function part(size: Vector3, color: Color3, material: Enum.Material?, alph
 	q.Material = material or Enum.Material.SmoothPlastic
 	q.Transparency = alpha or 0
 	q.Parent = folder
+	Energy.apply(q)
 	return q
 end
 local function tween(inst: Instance, time: number, goal: { [string]: any }, style: Enum.EasingStyle?, dir: Enum.EasingDirection?)
@@ -80898,7 +81261,7 @@ return Null
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="49">
+        <Item class="ModuleScript" referent="50">
           <Properties>
             <string name="Name">PassArts</string>
             <string name="Source"><![CDATA[-- 권왕 3.43판: 게임패스 권법 둘의 화면 (모습 · 기술 연출 다시)
@@ -83201,7 +83564,7 @@ return PassArts
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="50">
+        <Item class="ModuleScript" referent="51">
           <Properties>
             <string name="Name">Perf</string>
             <string name="Source"><![CDATA[-- 3.18판: 가벼운 그래픽. 맵의 작은 장식 (풀 포기·들꽃·이끼·덤불·갈대·마른 가지·물웅덩이)을 내 화면에서만 걷는다
@@ -83260,7 +83623,7 @@ return Perf
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="51">
+        <Item class="ModuleScript" referent="52">
           <Properties>
             <string name="Name">Plum</string>
             <string name="Source"><![CDATA[-- 권왕 2.9판: 진 매화난무권 (설중매) 의 기술 (화면). 눈 속에 피는 붉은 매화
@@ -83665,7 +84028,7 @@ return Plum
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="52">
+        <Item class="ModuleScript" referent="53">
           <Properties>
             <string name="Name">Polish</string>
             <string name="Source"><![CDATA[-- 권왕 1.7: 모든 권법의 기술 연출 보완 (수치는 그대로, 보이는 것만)
@@ -84006,7 +84369,7 @@ return Polish
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="53">
+        <Item class="ModuleScript" referent="54">
           <Properties>
             <string name="Name">Reaper</string>
             <string name="Source"><![CDATA[-- 권왕 1.9판: 초월 권법 초·혈마신수의 화면
@@ -84054,6 +84417,7 @@ local function flat(v: Vector3): Vector3
 	local f = Vector3.new(v.X, 0, v.Z)
 	return f.Magnitude > 1e-3 and f.Unit or Vector3.new(0, 0, -1)
 end
+local Energy = require(script.Parent:WaitForChild("Energy"))
 local function part(size: Vector3, color: Color3, material: Enum.Material?, alpha: number?, shape: string?): Part
 	local p = Instance.new("Part")
 	p.Anchored = true
@@ -84071,6 +84435,7 @@ local function part(size: Vector3, color: Color3, material: Enum.Material?, alph
 		p.Shape = Enum.PartType.Cylinder
 	end
 	p.Parent = folder
+	Energy.apply(p)
 	return p
 end
 local function fadeOut(p: BasePart, time: number, goal: { [string]: any }?)
@@ -84956,7 +85321,7 @@ return Reaper
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="54">
+        <Item class="ModuleScript" referent="55">
           <Properties>
             <string name="Name">Royal</string>
             <string name="Source"><![CDATA[-- 권왕 3.10판: 권왕신권의 오의 · 초 오의 (화면)
@@ -84985,6 +85350,7 @@ function Royal.init(o: any)
 	opts = o or {}
 end
 
+local Energy = require(script.Parent:WaitForChild("Energy"))
 local function part(size: Vector3, color: Color3, material: Enum.Material?, alpha: number?, shape: string?): BasePart
 	local p: BasePart
 	if shape == "wedge" then
@@ -85008,6 +85374,7 @@ local function part(size: Vector3, color: Color3, material: Enum.Material?, alph
 	p.Material = material or Enum.Material.SmoothPlastic
 	p.Transparency = alpha or 0
 	p.Parent = folder
+	Energy.apply(p)
 	return p
 end
 local function tween(inst: Instance, time: number, goal: { [string]: any }, style: Enum.EasingStyle?, dir: Enum.EasingDirection?)
@@ -85590,7 +85957,7 @@ return Royal
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="55">
+        <Item class="ModuleScript" referent="56">
           <Properties>
             <string name="Name">Sakura</string>
             <string name="Source"><![CDATA[-- 권왕: 초월 권법 초·매화난무권의 화면 (벚꽃 부채, 흩날리는 꽃잎, 천본앵, 초 오의 만앵참월)
@@ -85651,6 +86018,7 @@ local function pinkAt(i: number?): Color3
 end
 
 -- 떠다니는 조각 (물리 없음)
+local Energy = require(script.Parent:WaitForChild("Energy"))
 local function part(size: Vector3, color: Color3, material: Enum.Material?, alpha: number?, ell: boolean?): Part
 	local p = Instance.new("Part")
 	p.Anchored = true
@@ -85668,6 +86036,7 @@ local function part(size: Vector3, color: Color3, material: Enum.Material?, alph
 		mesh.Parent = p
 	end
 	p.Parent = folder
+	Energy.apply(p)
 	return p
 end
 
@@ -86877,7 +87246,7 @@ return Sakura
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="56">
+        <Item class="ModuleScript" referent="57">
           <Properties>
             <string name="Name">Samsara</string>
             <string name="Source"><![CDATA[-- 권왕 3.0판: 환생 권법 넷 (윤회권 · 업화권 · 무상권 · 권왕신권) 의 몸에 두르는 것과 기술 (화면)
@@ -86929,6 +87298,7 @@ end
 local function ground(at: Vector3): Vector3
 	return Vector3.new(at.X, at.Y - 2.7, at.Z)
 end
+local Energy = require(script.Parent:WaitForChild("Energy"))
 local function part(size: Vector3, color: Color3, material: Enum.Material?, alpha: number?, shape: string?): BasePart
 	local q = Instance.new("Part")
 	if shape == "ball" then
@@ -86946,6 +87316,7 @@ local function part(size: Vector3, color: Color3, material: Enum.Material?, alph
 	q.Material = material or Enum.Material.SmoothPlastic
 	q.Transparency = alpha or 0
 	q.Parent = folder
+	Energy.apply(q)
 	return q
 end
 local function fadeOut(p: BasePart, time: number, goal: { [string]: any }?)
@@ -89907,7 +90278,7 @@ return Samsara
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="57">
+        <Item class="ModuleScript" referent="58">
           <Properties>
             <string name="Name">Sin</string>
             <string name="Source"><![CDATA[-- 권왕 3.27판: 신 삼재권을 얻는 컷씬.
@@ -89952,6 +90323,7 @@ local TRIO = { SKY, EARTH, HUMAN }
 local function tween(inst: Instance, time: number, goal: { [string]: any }, style: Enum.EasingStyle?, dir: Enum.EasingDirection?)
 	TweenService:Create(inst, TweenInfo.new(math.max(0.01, time), style or Enum.EasingStyle.Quad, dir or Enum.EasingDirection.Out), goal):Play()
 end
+local Energy = require(script.Parent:WaitForChild("Energy"))
 local function part(size: Vector3, color: Color3, material: Enum.Material?, alpha: number?, shape: string?): BasePart
 	local q = Instance.new("Part")
 	if shape == "ball" then
@@ -89969,6 +90341,7 @@ local function part(size: Vector3, color: Color3, material: Enum.Material?, alph
 	q.Material = material or Enum.Material.Neon
 	q.Transparency = alpha or 0
 	q.Parent = folder
+	Energy.apply(q)
 	return q
 end
 local function fadeOut(p: BasePart, time: number, goal: { [string]: any }?)
@@ -91401,7 +91774,7 @@ return Sin
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="58">
+        <Item class="ModuleScript" referent="59">
           <Properties>
             <string name="Name">SkillFx</string>
             <string name="Source"><![CDATA[-- 권왕 1.8: 기술마다 다른 이펙트 (수치·연출은 그대로, 보이는 모양만)
@@ -92009,7 +92382,7 @@ return SkillFx
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="59">
+        <Item class="ModuleScript" referent="60">
           <Properties>
             <string name="Name">Speed</string>
             <string name="Source"><![CDATA[-- 권왕 3.22판: 극 광속권의 화면. 빛과 소리 (하늘색 · 흰색 · 금빛 줄)
@@ -92047,6 +92420,7 @@ local function near(pos: Vector3, d: number): boolean
 	local cam = workspace.CurrentCamera
 	return cam ~= nil and (cam.CFrame.Position - pos).Magnitude < d
 end
+local Energy = require(script.Parent:WaitForChild("Energy"))
 local function part(size: Vector3, color: Color3, material: Enum.Material?, alpha: number?, shape: string?): BasePart
 	local q = Instance.new("Part")
 	if shape == "ball" then
@@ -92064,6 +92438,7 @@ local function part(size: Vector3, color: Color3, material: Enum.Material?, alph
 	q.Material = material or Enum.Material.Neon
 	q.Transparency = alpha or 0
 	q.Parent = folder
+	Energy.apply(q)
 	return q
 end
 local function fadeOut(p: BasePart, time: number, goal: { [string]: any }?)
@@ -92921,7 +93296,7 @@ return Speed
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="60">
+        <Item class="ModuleScript" referent="61">
           <Properties>
             <string name="Name">Star</string>
             <string name="Source"><![CDATA[-- 권왕 3.4판: 초·성하신권 (화면). 오른손의 별 지팡이, 마법진, 별, 은하수, 성천궁 (남색 돔과 별자리)
@@ -94062,7 +94437,7 @@ return Star
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="61">
+        <Item class="ModuleScript" referent="62">
           <Properties>
             <string name="Name">Titles</string>
             <string name="Source"><![CDATA[-- 권왕 3.13판: 머리 위 칭호 (업적). 업적 등급이 높을수록 화려하다
@@ -94297,7 +94672,7 @@ return Titles
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="62">
+        <Item class="ModuleScript" referent="63">
           <Properties>
             <string name="Name">UI</string>
             <string name="Source"><![CDATA[-- 권왕: 화면 (체력·균형·내공 막대, 기술 칸, 창, 수련 놀이, 알림)
@@ -99933,7 +100308,7 @@ return UI
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="63">
+        <Item class="ModuleScript" referent="64">
           <Properties>
             <string name="Name">Ult2</string>
             <string name="Source"><![CDATA[-- 권왕 2.0판: 새 오의들의 화면
@@ -101212,7 +101587,7 @@ return Ult2
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="64">
+        <Item class="ModuleScript" referent="65">
           <Properties>
             <string name="Name">Ults</string>
             <string name="Source"><![CDATA[-- 권왕: 오의 연출 (권법마다 전혀 다른 종류)
@@ -103895,7 +104270,7 @@ return Ults
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="65">
+        <Item class="ModuleScript" referent="66">
           <Properties>
             <string name="Name">Whale</string>
             <string name="Source"><![CDATA[-- 권왕 2.7판: 고대의 고래 (화면). 초·창해신권의 초 오의와 진 창해신권 고래강림이 함께 쓴다
@@ -105005,7 +105380,7 @@ return Whale
       </Item>
     </Item>
   </Item>
-  <Item class="Workspace" referent="66">
+  <Item class="Workspace" referent="67">
     <Properties>
       <string name="Name">Workspace</string>
       <float name="Gravity">196.2</float>

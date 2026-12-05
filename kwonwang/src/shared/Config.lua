@@ -2,7 +2,7 @@
 local Config = {}
 
 Config.GAME_TITLE = "권왕"
-Config.VERSION = "3.99.92" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
+Config.VERSION = "3.99.93" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
 -- 스튜디오와 게임 주인은 테스트 계정 (기록 저장 안 함, 테스트 창).
 -- 공개판(public.project.json)으로 만들면 ReplicatedStorage.KwonBuild가 들어가 테스트가 모두 꺼진다
 local buildMod = script.Parent and script.Parent:FindFirstChild("KwonBuild")
@@ -3035,8 +3035,19 @@ table.insert(Config.Styles, {
 			mech = { kind = "cone", range = 20, angle = 80, delay = 0.15, dur = 0.45, every = 0.15, hit = hit(0, 0, 0, 20, 40, 0.5, 26), guardBreak = true, fx = "bell" } },
 		R = { id = "cjR", name = "금종조", desc = "몸을 금빛 종으로 덮고 1.2초 동안 둘레를 울린다. 그동안 오는 공격은 모두 되받아친다", pose = "cj_dome", dur = 0.6, cd = 11, chi = 25,
 			mech = { kind = "reflect", dur = 1.2, radius = 12, hit = hit(0, 0, 0, 26, 40, 0.6, 20), wave = hit(0, 0, 0, 46, 70, 0.8, 34, 10) } },
-		G = { id = "cjG", name = "천종만향", desc = "하늘에 거대한 종이 걸리고 열 번 울린다. 울릴 때마다 둘레로 파동이 퍼져 모두 친다", pose = "cj_heavenbell", dur = 2.2, cd = 30, chi = 100, armor = true,
-			mech = { kind = "zone", at = "self", radius = 24, dur = 2.0, every = 0.2, delay = 0.25, hit = hit(0, 0, 0, 26, 36, 0.4, 12, 4), fx = "bell" } },
+		G = { id = "cjG", name = "천종만향", desc = "하늘에서 거대한 금종이 내려와 나를 덮는다. 종이 열 번 울릴 때마다 둘레 24칸으로 소리의 물결이 퍼져 모두 치고, 마지막 울림은 크게 터진다", pose = "cj_heavenbell", dur = 2.2, cd = 30, chi = 100, armor = true,
+			mech = { kind = "forgeSeq", steps = {
+				{ t = 0.25, shape = "circle", at = "self", radius = 24, life = 2.0, vfx = "bellDescend", hit = hit(0, 0, 0, 26, 30, 0.4, 6) },
+				{ t = 0.45, shape = "circle", at = "self", radius = 24, vfx = "bellToll", hit = hit(0, 0, 0, 26, 30, 0.4, 6) },
+				{ t = 0.65, shape = "circle", at = "self", radius = 24, vfx = "bellToll", hit = hit(0, 0, 0, 26, 30, 0.4, 6) },
+				{ t = 0.85, shape = "circle", at = "self", radius = 24, vfx = "bellToll", hit = hit(0, 0, 0, 26, 30, 0.4, 6) },
+				{ t = 1.05, shape = "circle", at = "self", radius = 24, vfx = "bellToll", hit = hit(0, 0, 0, 26, 30, 0.4, 6) },
+				{ t = 1.25, shape = "circle", at = "self", radius = 24, vfx = "bellToll", hit = hit(0, 0, 0, 26, 30, 0.4, 6) },
+				{ t = 1.45, shape = "circle", at = "self", radius = 24, vfx = "bellToll", hit = hit(0, 0, 0, 26, 30, 0.4, 6) },
+				{ t = 1.65, shape = "circle", at = "self", radius = 24, vfx = "bellToll", hit = hit(0, 0, 0, 26, 30, 0.4, 6) },
+				{ t = 1.85, shape = "circle", at = "self", radius = 24, vfx = "bellToll", hit = hit(0, 0, 0, 26, 30, 0.4, 6) },
+				{ t = 2.05, shape = "circle", at = "self", radius = 26, vfx = "bellToll", big = true, hit = hit(0, 0, 0, 26, 60, 0.8, 30, 10) },
+			} } },
 	},
 })
 -- 윤회 · 명경권: 맑은 거울의 주먹. 거울 속 내가 되받아 친다 (한 번 환생한 몸)
@@ -3071,8 +3082,13 @@ table.insert(Config.Styles, {
 			counterHit = { pose = "mg_counter", tp = true, hit = hit(0, 7, 5, 39, 44, 0.8, 30) } },
 		R = { id = "xmR", name = "경중분신", desc = "둘레의 적 넷 앞에 거울 속의 내가 하나씩 나타나 두 번씩 친다", pose = "mg_summon", dur = 0.8, cd = 10, chi = 25,
 			mech = { kind = "clones", n = 4, range = 28, delay = 0.3, every = 0.1, hitsEach = 2, hit = hit(0, 0, 0, 26, 26, 0.5, 10, 6) } },
-		G = { id = "xmG", name = "만경회랑", desc = "둘레에 거울이 열 장 선다. 거울마다 빛이 튀어 둘레의 적 열에게 차례로 꽂힌다", pose = "mg_gallery", dur = 1.9, cd = 30, chi = 100, armor = true,
-			mech = { kind = "targets", n = 10, range = 34, delay = 0.35, stagger = 0.1, radius = 6, hit = hit(0, 0, 0, 42, 46, 0.7, 12, 8), fx = "mirror" } },
+		G = { id = "xmG", name = "만경회랑", desc = "둘레에 거울 열 장이 솟아 원을 이룬다. 거울과 거울 사이를 빛이 꺾여 튀며 둘레의 적 열에게 두 번 꽂히고, 마지막에 거울이 모두 깨지며 조각이 사방으로 터진다", pose = "mg_gallery", dur = 1.9, cd = 30, chi = 100, armor = true,
+			mech = { kind = "forgeSeq", steps = {
+				{ t = 0.25, shape = "circle", at = "self", radius = 1, life = 1.4, vfx = "mirrorRing" },
+				{ t = 0.6, at = "each", n = 10, range = 34, radius = 6, vfx = "mirrorBounce", hit = hit(0, 0, 0, 30, 40, 0.5, 6) },
+				{ t = 1.0, at = "each", n = 10, range = 34, radius = 6, vfx = "mirrorBounce", hit = hit(0, 0, 0, 30, 40, 0.5, 6) },
+				{ t = 1.45, shape = "circle", at = "self", radius = 16, vfx = "mirrorShards", big = true, hit = hit(0, 0, 0, 40, 60, 0.8, 24, 8) },
+			} } },
 		X = { id = "xmX", name = "천경파쇄", desc = "초 오의. 하늘과 땅이 거울이 된다. 둘레의 적 여덟 앞에 거울 속의 내가 셋씩 나타나 몰아치고 마지막에 거울이 모두 깨지며 둘레가 터진다", pose = "mg_shatter", dur = 3.0, cd = 50, chi = 140, armor = true,
 			mech = { kind = "clones", n = 8, range = 40, delay = 0.6, every = 0.12, hitsEach = 3, hit = hit(0, 0, 0, 48, 50, 0.6, 10, 6) } },
 	},
@@ -3108,23 +3124,30 @@ table.insert(Config.Styles, {
 	},
 	heavy = { id = "ccrH", name = "항룡파천장", pose = "ccr_cannon", dur = 0.55, lunge = 0, proj = { speed = 120, life = 0.6, radius = 6, dmg = 28, posture = 40, stun = 0.6, kb = 36, size = 5, pierce = true }, hits = {}, chargeMult = 2.4 },
 	skills = {
-		E = { id = "ccrE", name = "황룡유회", desc = "금빛 용의 기운이 앞의 적을 모두 꿰뚫고 나아간다", pose = "ccr_coil", dur = 0.6, cd = 7, chi = 20,
-			proj = { speed = 90, life = 0.8, radius = 8, dmg = 38, posture = 50, stun = 0.7, kb = 40, size = 8, pierce = true }, hits = {} },
-		R = { id = "ccrR", name = "비룡천", desc = "용처럼 솟구치며 둘레의 적을 모두 하늘로 올려 친다", pose = "ccr_soar", dur = 0.8, cd = 10, chi = 25, jump = 40,
-			mech = { kind = "launch", delay = 0.15, radius = 14, stun = 1.2, up = 55, hitAt = 0.45, hit = hit(0, 0, 0, 42, 70, 0.8, 10, 20) } },
+		E = { id = "ccrE", name = "황룡유회", desc = "금빛 용 한 마리가 손에서 풀려나 앞으로 30칸을 헤엄쳐 나가며 적을 꿰뚫고, 끝에서 몸을 틀어 같은 길로 되돌아온다", pose = "ccr_coil", dur = 0.8, cd = 7, chi = 20,
+			mech = { kind = "forgeSeq", steps = {
+				{ t = 0.12, shape = "line", at = "self", length = 30, width = 8, vfx = "goldSerpent", hit = hit(0, 0, 0, 22, 30, 0.5, 10) },
+				{ t = 0.5, shape = "line", at = "self", length = 30, width = 8, vfx = "goldSerpentBack", hit = hit(0, 0, 0, 18, 26, 0.5, 24, 6) },
+			} } },
+		R = { id = "ccrR", name = "비룡천", desc = "등에 금빛 용의 날개가 펼쳐지며 솟구쳐 둘레의 적을 모두 하늘로 올려 치고, 날개를 접으며 내려와 한 번 더 내리친다", pose = "ccr_soar", dur = 0.9, cd = 10, chi = 25,
+			mech = { kind = "forgeSeq", steps = {
+				{ t = 0.2, shape = "circle", at = "self", radius = 14, vfx = "dragonWingRise", hit = hit(0, 0, 0, 30, 40, 1.2, 10, 55) },
+				{ t = 0.65, shape = "circle", at = "self", radius = 14, vfx = "dragonWingFall", hit = hit(0, 0, 0, 20, 30, 0.6, 30, -10) },
+			} } },
 		G = { id = "ccrG", name = "천룡파천", desc = "구름을 찢고 하늘보다 큰 천룡 한 마리가 머리를 내민다. 천룡이 앞으로 길게 내리꽂히며 지나는 길을 휩쓸고, 땅에 박힌 자리에서 용의 비늘이 사방으로 터진다", pose = "ccr_nine", dur = 2.0, cd = 30, chi = 100, armor = true,
 			mech = { kind = "forgeSeq", steps = {
 				{ t = 0.2, shape = "circle", at = "self", radius = 1, life = 0.9, vfx = "crSkyTear" },
 				{ t = 1.0, shape = "line", at = "self", length = 40, width = 12, vfx = "crDragonDive", big = true, hit = hit(0, 0, 0, 90, 160, 1.2, 40, 10) },
 				{ t = 1.4, shape = "circle", at = "front", dist = 34, radius = 14, vfx = "crScaleBurst", hit = hit(0, 0, 0, 60, 100, 0.9, 40, 20) },
 			} } },
-		X = { id = "ccrX", name = "천룡멸세", desc = "초 오의. 하늘이 갈라지며 산만 한 황금 천룡이 내려온다. 여덟 번 내리꽂히고 마지막에 앞으로 하늘을 태우는 숨을 뿜는다", pose = "ccr_heaven", dur = 3.4, cd = 50, chi = 140, armor = true,
-			mech = { kind = "avatar", look = "dragon", dur = 4.0, scale = 2.2, strikes = {
-				{ t = 0.9, at = "targets", n = 2, radius = 12, hit = hit(0, 0, 0, 42, 60, 0.8, 20, 30) },
-				{ t = 1.2, at = "targets", n = 2, radius = 12, hit = hit(0, 0, 0, 42, 60, 0.8, 20, 30) },
-				{ t = 1.5, at = "targets", n = 2, radius = 12, hit = hit(0, 0, 0, 42, 60, 0.8, 20, 30) },
-				{ t = 1.8, at = "targets", n = 2, radius = 12, hit = hit(0, 0, 0, 42, 60, 0.8, 20, 30) },
-				{ t = 2.9, at = "front", dist = 20, radius = 26, hit = hit(0, 0, 0, 156, 280, 1.6, 90) },
+		X = { id = "ccrX", name = "용린천개", desc = "초 오의 (그동안 무적). 하늘이 금빛 용의 비늘로 뒤덮여 둘레 30칸에 비늘의 지붕이 선다. 비늘이 칼날처럼 네 번 쏟아져 적 여덟을 베고, 마지막에 지붕 전체가 한 점으로 모여 여의주가 되었다가 터진다", pose = "ccr_heaven", dur = 3.4, cd = 50, chi = 140, armor = true,
+			mech = { kind = "forgeSeq", iframes = true, steps = {
+				{ t = 0.1, shape = "circle", at = "self", radius = 30, life = 3.0, vfx = "scaleDome" },
+				{ t = 0.8, at = "each", n = 8, range = 34, radius = 7, vfx = "scaleRain", hit = hit(0, 0, 0, 42, 50, 0.5, 8, 6) },
+				{ t = 1.3, at = "each", n = 8, range = 34, radius = 7, vfx = "scaleRain", hit = hit(0, 0, 0, 42, 50, 0.5, 8, 6) },
+				{ t = 1.8, at = "each", n = 8, range = 34, radius = 7, vfx = "scaleRain", hit = hit(0, 0, 0, 42, 50, 0.5, 8, 6) },
+				{ t = 2.3, at = "each", n = 8, range = 34, radius = 7, vfx = "scaleRain", hit = hit(0, 0, 0, 42, 50, 0.5, 8, 6) },
+				{ t = 3.0, shape = "circle", at = "self", radius = 30, vfx = "pearlBurst", big = true, hit = hit(0, 0, 0, 156, 240, 1.8, 80, 30) },
 			} } },
 	},
 })

@@ -5803,6 +5803,284 @@ VFX.godMandalaClose = function(d)
 		shake(1.8)
 	end)
 end
+------------------------------------------------------------------------
+-- 3.99.93판 후반 권법 새 기술: 천종신권 G · 명경권 G · 초·천룡파천장 E · R · X
+------------------------------------------------------------------------
+-- 🔔 천종만향: 하늘에서 거대한 금종이 내려와 나를 덮고 열 번 울린다
+local BELL, BELL2 = Color3.fromRGB(255, 205, 90), Color3.fromRGB(255, 245, 205)
+local bellOf: { [any]: { BasePart } } = {}
+VFX.bellDescend = function(d)
+	local r0 = rootOf(d.m)
+	local g = ground(d.at)
+	local c = r0 and V(r0.Position.X, g.Y, r0.Position.Z) or g
+	local life = d.life or 2
+	-- 종: 둥근 머리 · 몸통 · 넓은 입 (기운 재질이라 안이 비쳐 보인다)
+	local parts = {
+		epiece(V(9, 6, 9), CF(c + V(0, 60 + 13, 0)), BELL, 0.45, Enum.PartType.Ball),
+		epiece(V(10, 8, 10), CF(c + V(0, 60 + 8, 0)) * CFrame.Angles(0, 0, math.rad(90)), BELL, 0.5, Enum.PartType.Cylinder),
+		epiece(V(1.2, 14, 14), CF(c + V(0, 60 + 3.6, 0)) * CFrame.Angles(0, 0, math.rad(90)), BELL2, 0.35, Enum.PartType.Cylinder),
+	}
+	parts[2].Size = V(8, 10, 10)
+	for _, p in ipairs(parts) do
+		tween(p, 0.3, { CFrame = p.CFrame - V(0, 60, 0) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+		Debris:AddItem(p, life + 0.5)
+		task.delay(life, function()
+			tween(p, 0.4, { CFrame = p.CFrame + V(0, 40, 0), Transparency = 1 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+		end)
+	end
+	if d.m then
+		bellOf[d.m] = parts
+	end
+	task.delay(0.3, function()
+		flashL(c + V(0, 6, 0), BELL2, 30, 4, 0.3)
+		Fx.ring(c + V(0, 0.4, 0), BELL, 4, 40, 0.5)
+		Fx.debris(c, 10, 18)
+		pcall(Fx.sound, "heavy", 1, 0.5, c)
+		shake(1)
+	end)
+end
+VFX.bellToll = function(d)
+	local g = ground(d.at)
+	local r = d.radius or 24
+	local parts = d.m and bellOf[d.m]
+	-- 종이 살짝 흔들리고, 소리의 물결이 세 겹으로 퍼진다
+	if parts then
+		local sway = (math.random() < 0.5 and -1 or 1) * math.rad(4)
+		for _, p in ipairs(parts) do
+			local base = p.CFrame
+			tween(p, 0.06, { CFrame = base * CFrame.Angles(sway, 0, 0) })
+			task.delay(0.07, function()
+				tween(p, 0.12, { CFrame = base })
+			end)
+		end
+	end
+	for k = 1, 3 do
+		task.delay((k - 1) * 0.05, function()
+			Fx.ring(g + V(0, 1 + k * 1.5, 0), k == 1 and BELL2 or BELL, 1.6, r * (1.2 + k * 0.35), 0.45)
+		end)
+	end
+	pcall(Fx.sound, "ping", 0.5, 0.45, g)
+	if d.big then
+		flashL(g + V(0, 6, 0), BELL2, r * 2.6, 6, 0.4)
+		bloom(1.2, 0.6)
+		Fx.debris(g, 14, 26)
+		shake(1.4)
+		if d.m then
+			bellOf[d.m] = nil
+		end
+	else
+		shake(0.3)
+	end
+end
+-- 🪞 만경회랑: 둘레에 거울 열 장이 솟고 빛이 거울 사이를 꺾여 튄다
+local MIR, MIR2 = Color3.fromRGB(200, 230, 255), Color3.fromRGB(255, 255, 255)
+local mirrorsOf: { [any]: { Vector3 } } = {}
+VFX.mirrorRing = function(d)
+	local r0 = rootOf(d.m)
+	local g = ground(d.at)
+	local c = r0 and V(r0.Position.X, g.Y, r0.Position.Z) or g
+	local life = d.life or 1.4
+	local pts = {}
+	for i = 1, 10 do
+		local a = i / 10 * math.pi * 2
+		local p = c + V(math.cos(a) * 14, 0, math.sin(a) * 14)
+		table.insert(pts, p + V(0, 4, 0))
+		local m = epiece(V(4, 7, 0.3), CFrame.lookAt(p - V(0, 4, 0), c - V(0, 4, 0)), MIR, 0.35)
+		m.Material = Enum.Material.Glass
+		m.Reflectance = 0.6
+		tween(m, 0.25, { CFrame = CFrame.lookAt(p + V(0, 3.5, 0), c + V(0, 3.5, 0)) }, Enum.EasingStyle.Back)
+		Debris:AddItem(m, life + 0.4)
+		task.delay(life, function()
+			fadeOut(m, 0.2)
+		end)
+		local edge = epiece(V(4.2, 0.15, 0.35), CFrame.lookAt(p + V(0, 7, 0), c + V(0, 7, 0)), MIR2, 0.1)
+		Debris:AddItem(edge, life + 0.4)
+		task.delay(life, function()
+			fadeOut(edge, 0.2)
+		end)
+	end
+	if d.m then
+		mirrorsOf[d.m] = pts
+	end
+	pcall(Fx.sound, "shatter", 0.3, 1.6, c)
+end
+VFX.mirrorBounce = function(d)
+	local at = (d.at :: Vector3) + V(0, 2.5, 0)
+	local pts = d.m and mirrorsOf[d.m]
+	if pts then
+		-- 거울 셋을 거쳐 꺾여 들어간다
+		local a = pts[math.random(#pts)]
+		local b = pts[math.random(#pts)]
+		gStroke(a, b, 0.05, 0.35, 0, MIR2, MIR, true, 0.25)
+		task.delay(0.05, function()
+			gStroke(b, at, 0.05, 0.4, 0, MIR2, MIR, true, 0.25)
+		end)
+	end
+	task.delay(0.1, function()
+		gEmit(at, TEX_SPARK, MIR2, MIR, 10, 0.5, 10, 0.3)
+	end)
+end
+VFX.mirrorShards = function(d)
+	local g = ground(d.at)
+	local pts = d.m and mirrorsOf[d.m]
+	if d.m then
+		mirrorsOf[d.m] = nil
+	end
+	for _, p in ipairs(pts or {}) do
+		for _ = 1, 4 do
+			local sh = piece(V(0.8 + math.random(), 1 + math.random(), 0.1), CF(p) * CFrame.Angles(math.random() * 6, math.random() * 6, 0), MIR, 0.2)
+			sh.Material = Enum.Material.Glass
+			sh.Reflectance = 0.6
+			local out = (p - g) * V(1, 0, 1)
+			out = out.Magnitude > 0.1 and out.Unit or V(1, 0, 0)
+			tween(sh, 0.5, { CFrame = sh.CFrame + out * (8 + math.random() * 8) + V(0, math.random() * 4 - 3, 0), Transparency = 1 })
+			Debris:AddItem(sh, 0.55)
+		end
+	end
+	flashL(g + V(0, 4, 0), MIR2, 34, 4, 0.3)
+	Fx.ring(g + V(0, 0.4, 0), MIR, 3, 34, 0.4)
+	pcall(Fx.sound, "shatter", 0.9, 1, g)
+	shake(0.8)
+end
+-- 🐉 초·천룡파천장 ------------------------------------------------------
+local GDR, GDR2 = Color3.fromRGB(255, 205, 70), Color3.fromRGB(255, 250, 220)
+VFX.goldSerpent = function(d)
+	local from = (d.from :: Vector3) + V(0, 2.6, 0)
+	local look = lookOf(d)
+	local len = d.length or 30
+	local right = V(-look.Z, 0, look.X)
+	gSerpent(function(u)
+		return from + look * len * u + right * math.sin(u * math.pi * 3) * 2.5 + V(0, math.sin(u * math.pi * 2) * 1, 0)
+	end, 0.3, 14, 1.4, GDR, GDR2, 0.025)
+	pcall(Fx.sound, "swing", 0.6, 0.8, from)
+end
+VFX.goldSerpentBack = function(d)
+	local from = (d.from :: Vector3) + V(0, 2.6, 0)
+	local look = lookOf(d)
+	local len = d.length or 30
+	local right = V(-look.Z, 0, look.X)
+	-- 끝에서 몸을 틀어 같은 길로 되돌아온다
+	gSerpent(function(u)
+		local k = 1 - u
+		return from + look * len * k - right * math.sin(k * math.pi * 3) * 2.5 + V(0, 1.5, 0)
+	end, 0.3, 14, 1.4, GDR, GDR2, 0.025)
+	task.delay(0.3, function()
+		flashL(from, GDR2, 16, 2, 0.2)
+	end)
+end
+VFX.dragonWingRise = function(d)
+	local r0 = rootOf(d.m)
+	local c = (r0 and r0.Position or (d.at :: Vector3)) + V(0, 3, 0)
+	local look = lookOf(d)
+	local right = V(-look.Z, 0, look.X)
+	-- 등 뒤로 금빛 용 날개 (뼈대 다섯 줄씩)
+	for s = -1, 1, 2 do
+		for i = 1, 5 do
+			local a = math.rad(15 + i * 16)
+			local tip = c - look * 1.5 + right * s * math.cos(a) * 11 + V(0, math.sin(a) * 9, 0)
+			gStroke(c - look, tip, 0.1, 0.5, 0.2, GDR2, GDR, true, 0.5)
+		end
+	end
+	gEmit(c, TEX_SPARK, GDR2, GDR, 24, 0.7, 16, 0.6, 1, V(0, 14, 0))
+	Fx.ring(ground(c) + V(0, 0.4, 0), GDR, 3, (d.radius or 14) * 2.2, 0.4)
+	pcall(Fx.sound, "swing", 0.8, 0.6, c)
+	shake(0.6)
+end
+VFX.dragonWingFall = function(d)
+	local g = ground(d.at)
+	local r = d.radius or 14
+	gSwirl(function()
+		return g + V(0, 3, 0)
+	end, 10, r, 4, 0.3, GDR, GDR2, { width = 0.5, trail = 0.3, converge = true, speed = 3 })
+	flashL(g + V(0, 3, 0), GDR2, r * 2.4, 3, 0.25)
+	Fx.debris(g, 10, 18)
+	shake(0.8)
+end
+-- 용린천개: 하늘이 금빛 비늘로 덮이고, 비늘이 칼날처럼 쏟아진 뒤 여의주로 모여 터진다
+local function scale(at: Vector3, look: Vector3?, k: number?): Part
+	local s = k or 1
+	local p = epiece(V(1.6 * s, 0.25 * s, 2.2 * s), look and CFrame.lookAt(at, at + look) or CF(at), GDR, 0.1)
+	return p
+end
+VFX.scaleDome = function(d)
+	local g = ground(d.at)
+	local r = d.radius or 30
+	local life = d.life or 3
+	if camNear(g, 170) then
+		domainTitle("龍鱗天蓋", "용린천개 · 비늘의 하늘", 2)
+	end
+	-- 비늘 마흔 장이 둘레 하늘에 반구로 걸려 천천히 돈다
+	local list = {}
+	for i = 1, 40 do
+		local a = i * 2.4
+		local h = (i % 5) / 5
+		local p = scale(g, nil, 2.2)
+		Debris:AddItem(p, life + 0.4)
+		table.insert(list, { p = p, a = a, h = h })
+	end
+	local t0 = os.clock()
+	local conn
+	conn = RunService.RenderStepped:Connect(function()
+		local t = os.clock() - t0
+		if t > life then
+			conn:Disconnect()
+			for _, it in ipairs(list) do
+				fadeOut(it.p, 0.2)
+			end
+			return
+		end
+		for _, it in ipairs(list) do
+			local a = it.a + t * 0.4
+			local rr = r * (0.55 + it.h * 0.4)
+			local pos = g + V(math.cos(a) * rr, 18 + (1 - it.h) * 12, math.sin(a) * rr)
+			it.p.CFrame = CFrame.lookAt(pos, g + V(0, 6, 0))
+		end
+	end)
+	flashL(g + V(0, 24, 0), GDR2, 40, 3, 0.4)
+	shake(0.6)
+end
+VFX.scaleRain = function(d)
+	local at = (d.at :: Vector3) + V(0, 2, 0)
+	for k = 1, 3 do
+		local from = at + V((math.random() - 0.5) * 12, 26 + k * 3, (math.random() - 0.5) * 12)
+		task.delay(k * 0.04, function()
+			local p = scale(from, at - from, 1.6)
+			tween(p, 0.14, { CFrame = CFrame.lookAt(at, at + (at - from)) }, Enum.EasingStyle.Linear)
+			gStroke(from, at, 0.14, 0.25, 0, GDR2, GDR, true, 0.25)
+			task.delay(0.14, function()
+				fadeOut(p, 0.15)
+				gEmit(at, TEX_SPARK, GDR2, GDR, 6, 0.4, 8, 0.3)
+			end)
+		end)
+	end
+	shake(0.2)
+end
+VFX.pearlBurst = function(d)
+	local g = ground(d.at)
+	local r = d.radius or 30
+	local c = g + V(0, 12, 0)
+	-- 여의주: 비늘이 모두 모여 이룬 금빛 구슬이 커졌다가 터진다
+	gSwirl(function()
+		return c
+	end, 24, r, 14, 0.35, GDR, GDR2, { width = 0.6, trail = 0.4, converge = true, speed = 3 })
+	local pearl = epiece(V(2, 2, 2), CF(c), GDR2, 0.1, Enum.PartType.Ball)
+	tween(pearl, 0.35, { Size = V(9, 9, 9) })
+	task.delay(0.36, function()
+		fadeOut(pearl, 0.2, V(20, 20, 20))
+		bloom(2, 0.8)
+		flashL(c, GDR2, r * 3, 8, 0.45)
+		Fx.ring(g + V(0, 0.5, 0), GDR, 6, r * 2.4, 0.7)
+		for i = 1, 20 do
+			local a = i / 20 * math.pi * 2
+			local p = scale(c, V(math.cos(a), 0.2, math.sin(a)), 1.8)
+			tween(p, 0.5, { CFrame = p.CFrame + V(math.cos(a), 0.1, math.sin(a)) * r, Transparency = 1 })
+			Debris:AddItem(p, 0.55)
+		end
+		Fx.debris(g, 18, 32)
+		pcall(Fx.sound, "shatter", 1, 0.6, g)
+		shake(2)
+	end)
+end
 -- 맞힐 때: 별가루 / 금모래
 -- 북두개천 (초 칠성보권 X): 북두낙성의 하늘을 더 크고 길게, 둘레에 잔별 고리를 하나 더
 VFX.dipperHeaven = function(d)

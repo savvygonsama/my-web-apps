@@ -5549,4 +5549,11 @@ return {
 	["한결"] = "Han-gyeol",
 	["두 번 깨달은 뒤, 한 번 환생한 몸으로"] = "after two enlightenments and one rebirth,",
 	["두 번 깨달은 뒤,"] = "after two enlightenments,",
+	["하늘에서 거대한 금종이 내려와 나를 덮는다. 종이 열 번 울릴 때마다 둘레 24칸으로 소리의 물결이 퍼져 모두 치고, 마지막 울림은 크게 터진다"] = "A giant golden bell descends from the sky and covers you. Each of its ten tolls sends waves of sound across 24 studs to strike everything, and the last toll bursts big",
+	["둘레에 거울 열 장이 솟아 원을 이룬다. 거울과 거울 사이를 빛이 꺾여 튀며 둘레의 적 열에게 두 번 꽂히고, 마지막에 거울이 모두 깨지며 조각이 사방으로 터진다"] = "Ten mirrors rise in a circle around you. Light bends and bounces between the mirrors to strike ten nearby foes twice, and at last every mirror shatters and the shards burst outward",
+	["금빛 용 한 마리가 손에서 풀려나 앞으로 30칸을 헤엄쳐 나가며 적을 꿰뚫고, 끝에서 몸을 틀어 같은 길로 되돌아온다"] = "A golden dragon is released from your hand, swimming 30 studs ahead to pierce foes, then twists at the end and returns along the same path",
+	["등에 금빛 용의 날개가 펼쳐지며 솟구쳐 둘레의 적을 모두 하늘로 올려 치고, 날개를 접으며 내려와 한 번 더 내리친다"] = "Golden dragon wings spread on your back as you soar, launching every foe around you into the sky, then fold your wings to drop down and strike once more",
+	["용린천개"] = "Canopy of Dragon Scales",
+	["초 오의 (그동안 무적). 하늘이 금빛 용의 비늘로 뒤덮여 둘레 30칸에 비늘의 지붕이 선다. 비늘이 칼날처럼 네 번 쏟아져 적 여덟을 베고, 마지막에 지붕 전체가 한 점으로 모여 여의주가 되었다가 터진다"] = "Supreme ultimate (invincible meanwhile). The sky is covered in golden dragon scales, raising a canopy of scales over 30 studs. The scales rain down like blades four times to cut eight foes, and at last the whole canopy gathers into a single point, becomes a dragon pearl and bursts",
+	["용린천개 · 비늘의 하늘"] = "Canopy of Dragon Scales · a sky of scales",
 }
