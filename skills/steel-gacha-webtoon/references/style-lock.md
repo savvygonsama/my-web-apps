@@ -88,6 +88,8 @@ No text, no labels.
 6. 4장쯤마다 또는 흔들리기 시작하면 LOCK 보드를 다시 첨부한다.
 - Claude는 화마다 프롬프트를 줄 때 **[1] G2 전제사항 메시지 → [2] 장면 프롬프트** 두 덩어리로 준다. [1]을 빼먹지 않는다. 새 캐릭터가 나오면 G2의 R3(키)·R5(엠블럼)에 줄을 더하고 `make_lock_board.py`의 CAST에 넣어 LOCK 보드를 다시 만든다.
 
+- **G2 첫 결과(13화, 2026-12-05)**: 10장 모두 엠블럼(포오·씨알·도금이 육각형·마트)과 키, 머리·몸 비율이 고르게 나왔다. 마트 눈썹 인사(웃으며 감은 눈 + 일자 눈썹)도 한 번에 맞음. 남은 약점은 장면 연출(8컷 코너가 안 보임, 10컷 씨알이 놀람 대신 화난 얼굴) 정도. 주의: Gemini에서 기능 칩이 켜져 있거나 그림을 구글 드라이브에서 첨부하면 "Google Drive 도구를 못 쓴다"며 그리지 않는다 → 칩 해제, 그림은 기기에서 업로드.
+
 ### STYLE LOCK G2 (전제사항, 글자 그대로 붙여 넣기. G1을 대신한다)
 ```
 STYLE LOCK G2 — the drawing rules of my webtoon "스틸가챠s". Read them now and keep them for EVERY image in this chat. Do NOT draw anything for this message. Reply only "G2 OK" and then one short line per character describing its chest emblem, so I can check you understood.
