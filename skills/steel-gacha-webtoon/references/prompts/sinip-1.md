@@ -75,7 +75,7 @@ Bubble from SSIAL (higher, left): "환영 간식 0개! 다 같이 장 보자!"
 Bubble from PO (lower, right): "…눈썹 2밀리 올라갔네."
 
 Scene 6 of 10. SET: SUPERMARKET (C3), at the entrance: a row of carts and wide automatic glass doors behind.
-MART (center) holds the SHOPPING CART (C5) with both arms straight forward, body perfectly upright, a SMALL SMILE like the sheet. DOGEUM (left) leans in a little, smiling warmly at MART. SSIAL and PO are a few steps behind, small in the background.
+MART (center) holds the SHOPPING CART (C5) with both arms straight forward, body perfectly upright, a SMALL SMILE like the sheet. DOGEUM (left) leans in a little, smiling warmly at MART. SSIAL and PO stand a few steps behind in the background (smaller only because of distance, same heights as the LOCK BOARD).
 Bubble from DOGEUM (higher, left): "기분 좋아 보이잖아~?"
 Bubble from MART (lower, right): "넵. 취미가 마트 장보기입니다."
 
@@ -95,7 +95,7 @@ Bubble from PO (higher, right): "…돌 땐 불러."
 Bubble from DOGEUM (lower, left): "같이 돌면 되잖아~"
 
 Scene 10 of 10, the final scene. SET: CHECKOUT (C4). The CART (C5) beside the counter, full of plain unbranded snack packs.
-SSIAL (left) holds up a long white receipt toward the viewer, shocked, eyebrows raised. The receipt shows only one big readable line: "14,700원". DOGEUM and PO (behind the counter area, small) lean in to look at the receipt, DOGEUM delighted, PO deadpan. MART (right) stands perfectly straight with the EYEBROW 2 MM face (B6), quietly proud. No confetti, no sparkles.
+SSIAL (left) holds up a long white receipt toward the viewer, shocked, eyebrows raised. The receipt shows only one big readable line: "14,700원". DOGEUM and PO stand one step behind SSIAL, on the same floor line with their true heights, and lean in to look at the receipt, DOGEUM delighted, PO deadpan. MART (right) stands perfectly straight with the EYEBROW 2 MM face (B6), quietly proud. No confetti, no sparkles.
 Bubble from SSIAL (higher, left): "1만 4700원?!"
 Bubble from MART (lower, right): "넵. 1470 딱 맞췄습니다."
 ```
