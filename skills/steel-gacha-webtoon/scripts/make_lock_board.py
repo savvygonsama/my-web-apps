@@ -97,6 +97,11 @@ y0 = base + 80
 d.text((PAD, y0), "CHEST EMBLEMS (never change the shape, symbol or colors; size = about 1/3 of the chest width)", font=font(26), fill=INK)
 y1 = y0 + 50
 ems = [(n, c) for n, _, c in CAST if c]
+# 같은 캐릭터의 다른 모습(가열 후 알스)도 엠블럼 확대에 넣는다: (표시 이름, 시트 이름, 중심)
+EXTRA = [("ALS hot", "ALS", (995, 262))]
+for label, n, c in EXTRA:
+    sheets[label] = sheets[n]
+    ems.append((label, c))
 ew = 200
 gap = (W - 2 * PAD - ew * (len(ems) + 1)) // len(ems)
 for i, (n, c) in enumerate(ems):
