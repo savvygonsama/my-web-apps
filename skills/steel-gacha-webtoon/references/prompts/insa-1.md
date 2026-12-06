@@ -61,12 +61,12 @@ Bubble from MART (higher, left): "…죄송합니다."
 Bubble from DOGEUM (lower, right): "센 만큼 안 굽잖아~ 내가 대신 숙일게~"
 
 Scene 5 of 12. SET: CUSTOMER DINNER (C3), the customer NOT shown (only the empty chair end and teacup at the right edge).
-ALS (left) sits upright and holds up its OWN small glass of beer (amber with a little white foam) by itself, elegantly, the PRIM face with its chin up (rules C7), about to take one small sip. Nobody else touches ALS's glass. PO (right) sits beside it holding a teacup, deadpan, glancing at ALS.
+ALS (left) sits upright and holds its OWN small glass of beer (amber with a little white foam) a little stiffly in front of it, about to take one small sip. ALS's words are brave but its FACE is NERVOUS (this scene only, instead of PRIM): the two small round dot eyes stare straight down at the glass, the tiny mouth is a small wobbly wavy line, the head is pulled slightly down into its shoulders, as if the one glass feels like a heavy job. Cute and a little scared, never crying, no sweat drops, no tremble lines, no RED face yet. Nobody else touches ALS's glass and nobody pushes it to drink. PO (right) sits beside it holding a teacup, deadpan, glancing at ALS.
 Bubble from ALS (higher, left): "Cheers는 기본이랄까요."
 Bubble from PO (lower, right): "…괜찮겠어?"
 
 Scene 6 of 12. SET: RESTAURANT ENTRANCE (C4), night.
-PO walks out of the restaurant door carrying ALS piggyback on its back, deadpan, calm. ALS rests on PO's back with the RED FACE (see THIS EPISODE ONLY): eyes closed, sleepy, small wavy mouth, both arms loosely around PO's shoulders. Both are the same sizes as on the LOCK BOARD (ALS is taller than PO; ALS's feet hang down at PO's sides). Nobody is hurt.
+PO walks out of the restaurant door toward the right, seen in a 3/4 side view, carrying ALS PIGGYBACK, deadpan, calm. A real piggyback: PO leans its upper body a little forward; ALS's whole body lies on PO's back, slanted, with ALS's chin resting on PO's shoulder right beside PO's crest; ALS's two arms hang loosely down over PO's shoulders in front of PO's chest (this pose only, an exception to ALS's arm rule); ALS's legs are hooked around PO's sides, and PO's two mittens hold ALS's legs at the knees behind its own hips; ALS's lower legs and feet dangle beside PO's hips, both feet clearly OFF the ground. ALS is NOT standing behind PO and is NOT floating; we see ALS's whole body on PO's back, not just a head above PO. ALS has the RED FACE (see THIS EPISODE ONLY): eyes closed, sleepy, small wavy mouth. Both are the same sizes as on the LOCK BOARD (ALS is taller than PO, so ALS's feet hang low, almost to PO's knees). Nobody is hurt.
 Bubble from PO (higher, left): "…한 모금이었는데."
 Bubble from ALS (lower, right, small): "…부장 임기도 한 sip이었달까요…"
 
