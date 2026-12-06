@@ -37,6 +37,10 @@ Same figure, same pose, same base, same colors, same lighting and white backgrou
 Same figure, same pose, same base, same colors, same lighting and white background. Now draw the exact BACK view (turned 180 degrees, orthographic). Seen from behind, the TEAL half is on the viewer's RIGHT and the GREY half on the viewer's LEFT (the mirror of the front view). The binder clip still sits on top of the head.
 ```
 
+## 받은 결과 (2026-12-06, 1차)
+- 다섯 장(정면·3/4·오른쪽 옆 청록·왼쪽 옆 회색·뒤) 받음. 전체 높이 차이 0.3% 안(937~940px), 받침 크기도 같음. 정면 청록 왼쪽·뒤 청록 오른쪽(거울 맞음), 눈 색, 두툼한 집게, 청록 어깨 주유구, 회색 팔 클립보드 모두 맞음 → **3D 변환에 그대로 써도 됨**. 다섯 캐릭터 중 가장 고르게 나옴.
+- 어긋난 점: 든 청록 손이 손바닥을 앞으로 보인 "안 돼요"가 아니라 뺨에 댄 손처럼 나와 거절 느낌이 약함(귀여워서 통과 가능). 배의 사선 줄(시트의 광택선)이 홈으로 파여 나옴 → 출력하면 줄무늬 홈이 생김.
+
 ## 검수 기준
 - 정면에서 청록이 보는 사람 왼쪽, 뒤에서는 오른쪽인지.
 - 청록 쪽 눈은 청록 타원, 회색 쪽 눈은 짙은 회색 타원인지.
