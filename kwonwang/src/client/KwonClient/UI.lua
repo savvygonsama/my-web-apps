@@ -2474,16 +2474,24 @@ function UIB.buildDisciple()
 	local followBtn = button({ Position = UDim2.new(0, 4, 0, 352), Size = UDim2.new(1, -8, 0, 50), Text = "🚶 데리고 다니기 (곁의 적과 함께 싸운다)", TextSize = 17, BackgroundColor3 = Color3.fromRGB(70, 110, 160), Parent = page }, function()
 		Request:FireServer("disciple", "follow")
 	end)
+	-- 3.99.99판 문하생 명부: 다음 제자로 바꿔 든다 (환생 2번 · 5번에 자리가 하나씩 는다)
+	local nextBtn = button({ Position = UDim2.new(0, 4, 0, 410), Size = UDim2.new(1, -8, 0, 44), Text = "▶ 다음 제자로", TextSize = 16, Parent = page }, function()
+		Request:FireServer("disciple", "next")
+	end)
 	refreshers.disciple = function()
 		local s = state or {}
 		local d = s.disciple
+		local count, slots = d and d.count or 0, d and d.slots or 1
+		nextBtn.Visible = d ~= nil and count > 1
 		followBtn.Visible = d ~= nil
 		if d then
 			followBtn.Text = d.follow and "🏠 마당으로 돌려보내기" or "🚶 데리고 다니기 (곁의 적과 함께 싸운다)"
 			followBtn.BackgroundColor3 = d.follow and Color3.fromRGB(120, 90, 60) or Color3.fromRGB(70, 110, 160)
 		end
-		hire.Visible = d == nil
+		hire.Visible = d == nil or count < slots
+		hire.Text = d == nil and "🧑‍🎓 제자 들이기" or string.format("🧑‍🎓 제자 한 명 더 (%d/%d)", count, slots)
 		claim.Visible = d ~= nil
+		-- 가져온 것 받기 · 한 명 더 들이기가 함께 보이면 반씩 (하나만이면 그 자리 그대로)
 		nameBtn.Visible, robeBtn.Visible, styleBtn.Visible = d ~= nil, d ~= nil, d ~= nil
 		for _, b in pairs(jobs) do
 			b.Visible = d ~= nil
@@ -2496,7 +2504,7 @@ function UIB.buildDisciple()
 		end
 		local realm = Config.Realms[math.clamp(d.lv, 1, #Config.Realms)]
 		local st = Config.STYLE_BY_ID[d.style or ""]
-		title.Text = string.format("🧑‍🎓 %s · %s", d.name, realm and realm.name or "")
+		title.Text = string.format("🧑‍🎓 %s · %s  (제자 %d/%d)", d.name, realm and realm.name or "", count, slots)
 		info.Text = string.format("경지 %d/%d · 수련 %d/%d · 익힌 권법 %s", d.lv, D.maxLv, d.xp, d.need, st and (st.icon .. " " .. st.name) or "")
 		for id, b in pairs(jobs) do
 			b.BackgroundColor3 = d.job == id and Color3.fromRGB(200, 140, 50) or C.panel
@@ -3252,7 +3260,7 @@ function UIB.buildTest()
 		{ "🌙 0시", "testTime", 0 }, { "⏩ +3시간", "testTime", "+3" },
 	}, 3)
 	section("💎 상품 (테스트로 켜기)", {
-		{ "💎 두 배 수련", "testPremium", "train2x" }, { "🤖 자동 수련", "testPremium", "autoTrain" }, { "⚙ 고급 자동 수련", "testPremium", "autoTrain2" }, { "💰 은자 두 배", "testPremium", "coin2x" }, { "🎒 가방 확장", "testPremium", "bag" },
+		{ "💎 두 배 수련", "testPremium", "train2x" }, { "🤖 자동 수련", "testPremium", "autoTrain" }, { "⚙ 고급 자동 수련", "testPremium", "autoTrain2" }, { "💰 은자 두 배", "testPremium", "coin2x" },
 		{ "🐉 청룡 탈것", "testPremium", "dragon" }, { "🦊 구미호권", "testPremium", "gumiho" }, { "🗡 흑염마검장", "testPremium", "heukyeom" },
 		{ "📜 심법 넷째 칸", "testPremium", "slot4" },
 	})

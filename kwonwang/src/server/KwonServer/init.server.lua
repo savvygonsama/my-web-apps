@@ -76,6 +76,7 @@ type Profile = {
 	donated: number?, -- 3.99.32판 후원한 로벅스 합
 	pages: { [string]: number }?, -- 3.99.31판 찢어진 비급: 가진 장 (비트)
 	disciple: any?, -- 3.99.30판 문하생 { name, robe, style, lv, xp, job, since }
+	discBench: { any }?, -- 3.99.99판 문하생 명부 (데리고 있지 않은 제자들)
 	geopBest: number?, -- 3.99.43판 천겁의 길 최고 겁
 	nmBest: number?, -- 3.99.29판 악몽의 탑 최고 층
 	nmWeek: number?, -- 악몽의 탑: 이번 주 기록의 주 번호
@@ -304,10 +305,9 @@ local function sanitize(data: any): Profile
 			end
 		end
 	end
-	if type(data.disciple) == "table" then
-		local d = data.disciple
+	local function readDisciple(d: any): any
 		local D = Config.DISCIPLE
-		p.disciple = {
+		return {
 			name = type(d.name) == "string" and table.find(D.names, d.name) and d.name or D.names[1],
 			robe = math.clamp(math.floor(num(d.robe, #D.robes)), 1, #D.robes),
 			style = (type(d.style) == "string" and Config.STYLE_BY_ID[d.style]) and d.style or "samjae",
@@ -318,6 +318,18 @@ local function sanitize(data: any): Profile
 			restUntil = math.floor(num(d.restUntil, 1e11)),
 			frac = num(d.frac, 10),
 		}
+	end
+	if type(data.disciple) == "table" then
+		p.disciple = readDisciple(data.disciple)
+	end
+	-- 3.99.99판 문하생 명부 (지금 데리고 있지 않은 제자들). 자리 수를 넘는 것은 버리지 않고 남겨 둔다
+	p.discBench = {}
+	if type(data.discBench) == "table" then
+		for i, d in ipairs(data.discBench) do
+			if type(d) == "table" and i <= 4 then
+				table.insert(p.discBench, readDisciple(d))
+			end
+		end
 	end
 	p.nmWeek = math.floor(num(data.nmWeek, 1e7))
 	p.nmWeekBest = math.floor(num(data.nmWeekBest, 1e5))
@@ -1325,6 +1337,8 @@ local function pushState(player: Player)
 		donated = p.donated or 0,
 		pages = p.pages or {},
 		disciple = p.disciple and {
+			count = 1 + #(p.discBench or {}),
+			slots = Config.discipleSlots(p.rebirth or 0),
 			name = p.disciple.name,
 			lv = p.disciple.lv,
 			xp = math.floor(p.disciple.xp),
@@ -3633,8 +3647,17 @@ function Actions.disciple(player: Player, what: any, arg: any)
 	end
 	local D = Config.DISCIPLE
 	if what == "hire" then
-		if p.disciple then
-			toast(player, "🧑‍🎓 제자는 한 명만 들일 수 있어요")
+		p.discBench = p.discBench or {}
+		local slots = Config.discipleSlots(p.rebirth or 0)
+		if p.disciple and 1 + #p.discBench >= slots then
+			local nextR = nil
+			for _, r in ipairs(D.slotRebirth) do
+				if (p.rebirth or 0) < r then
+					nextR = r
+					break
+				end
+			end
+			toast(player, nextR and string.format("🧑‍🎓 제자 자리가 꽉 찼어요 (환생 %d번에 한 자리 더)", nextR) or "🧑‍🎓 제자 자리가 꽉 찼어요")
 			return
 		end
 		local cost = D.hireShares * Config.productCoins((Calc.realm(p)))
@@ -3643,6 +3666,14 @@ function Actions.disciple(player: Player, what: any, arg: any)
 			return
 		end
 		p.coins -= cost
+		-- 3.99.99판: 이미 제자가 있으면 지금 제자는 명부로 (데리고 다니던 중이면 마당으로 먼저)
+		if p.disciple then
+			local stc = states[player] :: any
+			if stc and stc.companion then
+				stc.companion = nil
+			end
+			table.insert(p.discBench, p.disciple)
+		end
 		p.disciple = { name = D.names[math.random(#D.names)], robe = math.random(#D.robes), style = D.styles[math.random(#D.styles)], lv = 1, xp = 0, job = "train", since = os.time(), frac = 0 }
 		Npc.spawnDisciple(player, p.disciple)
 		toast(player, string.format("🧑‍🎓 %s을(를) 제자로 들였어요! 문하생 마당에서 일을 맡기세요", p.disciple.name))
@@ -3651,6 +3682,21 @@ function Actions.disciple(player: Player, what: any, arg: any)
 	elseif what == "claim" then
 		Actions.discipleClaim(player)
 		return
+	elseif what == "next" then
+		-- 3.99.99판: 명부의 다음 제자를 데리고 있는다 (맡긴 일 · 쌓인 몫은 제자마다 그대로)
+		p.discBench = p.discBench or {}
+		if #p.discBench == 0 then
+			toast(player, "🧑‍🎓 명부에 다른 제자가 없어요")
+			return
+		end
+		local stc = states[player] :: any
+		if stc and stc.companion then
+			stc.companion = nil
+		end
+		table.insert(p.discBench, p.disciple)
+		p.disciple = table.remove(p.discBench, 1)
+		Npc.spawnDisciple(player, p.disciple)
+		toast(player, string.format("🧑‍🎓 %s을(를) 데리고 있어요 (제자 %d명)", p.disciple.name, 1 + #p.discBench))
 	elseif what == "job" and (arg == "train" or arg == "gather" or arg == "errand" or arg == "hell") then
 		if arg == "hell" then
 			local H = D.hell

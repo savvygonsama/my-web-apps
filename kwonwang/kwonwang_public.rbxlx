@@ -22,7 +22,7 @@
 local Config = {}
 
 Config.GAME_TITLE = "권왕"
-Config.VERSION = "3.99.98" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
+Config.VERSION = "3.99.99" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
 -- 스튜디오와 게임 주인은 테스트 계정 (기록 저장 안 함, 테스트 창).
 -- 공개판(public.project.json)으로 만들면 ReplicatedStorage.KwonBuild가 들어가 테스트가 모두 꺼진다
 local buildMod = script.Parent and script.Parent:FindFirstChild("KwonBuild")
@@ -4870,7 +4870,18 @@ Config.TOWER = {
 
 -- 3.99.30판 문하생: 제자를 한 명 들여 키운다. 맡긴 일은 내가 없을 때도 시간만큼 쌓이고 (열두 시간까지), 문하생 마당에서 받는다
 --   일: 수련 (제자 경지가 빨리 오른다) · 채집 (천상 재료 · 비급 조각) · 심부름 (은자). 제자 경지가 높을수록 가져오는 양이 많다
+-- 3.99.99판 문하생 자리: 처음 한 명, 환생 2번에 둘, 환생 5번에 셋 (명부에 두고 바꿔 든다. 명부의 제자도 맡은 일을 계속한다)
+function Config.discipleSlots(rebirth: number): number
+	local n = 0
+	for _, r in ipairs(Config.DISCIPLE.slotRebirth) do
+		if (rebirth or 0) >= r then
+			n += 1
+		end
+	end
+	return math.max(1, n)
+end
 Config.DISCIPLE = {
+	slotRebirth = { 0, 2, 5 },
 	yard = Vector3.new(-122, 0, 176), -- 문하생 마당 (제작소 옆)
 	hireShares = 5, -- 들일 때 은자 몫
 	capSec = 12 * 3600,
@@ -5309,15 +5320,9 @@ Config.Premium = {
 		lines = { "수련 화면에서 박자마다 '완벽'으로 대신 눌러 준다", "강화 수련에서도 쓸 수 있다", "수련 자리를 떠나면 멈춘다" } },
 	{ id = "coin2x", gamepass = 2088521292, price = 199, icon = "💰", name = "은자 두 배", tag = "영구",
 		lines = { "적·보스·천층탑에서 얻는 은자가 영원히 두 배", "업적·도감 보상처럼 한 번 받는 것은 그대로", "은자가 필요한 곳 (권법·심법·탈것)을 훨씬 빨리 채운다" } },
-	{ id = "bag", gamepass = 0, price = 99, icon = "🎒", name = "가방 확장", tag = "영구",
-		lines = { "금창약을 5개 → 10개까지 들 수 있다", "마을 상점에서 한 번에 채우기가 편해진다", "큰 싸움 (보스·레이드) 에서 버틸 수 있는 횟수가 두 배" } },
 	{ id = "dragon", gamepass = 2058382534, price = 399, icon = "🐉", name = "청룡 탈것", tag = "탈것",
 		lines = { "비늘이 빛나는 청룡을 타고 하늘을 헤엄치듯 달린다", "모든 탈것 중 가장 빠르다 (×3.6)", "금빛 물결 · 몸을 타고 튀는 번개 · 포효하면 하늘에서 벼락" } },
-	-- 3.37판 출시 게임패스 셋 (gamepass 번호는 로블록스 사이트에서 만든 뒤 채운다. 0이면 상점에 '준비 중'으로 뜬다)
-	{ id = "kill2x", gamepass = 0, price = 199, icon = "🗡", name = "두 배 처치", tag = "영구",
-		lines = { "적을 쓰러뜨려 오르는 능력치가 영원히 두 배", "졸병·정예·보스·천층탑 모두", "두 배 수련과 겹친다 (수련은 수련, 처치는 처치)" } },
-	{ id = "luck", gamepass = 0, price = 149, icon = "🍀", name = "행운의 부적", tag = "영구",
-		lines = { "보스의 심법 두루마리 확률 두 배 (15% → 30%)", "천상 재료가 떨어질 확률 두 배 (한 번에 둘까지는 그대로)", "천상계 적의 천정 1.5배" } },
+	-- 3.99.99판: 가방 확장 · 두 배 처치 · 행운의 부적은 팔지 않기로 해 뺐다 (코드는 없는 패스를 '안 가짐' 으로 본다)
 	{ id = "vip", gamepass = 2089583365, price = 249, icon = "👑", name = "VIP", tag = "VIP",
 		lines = { "머리 위 이름 앞에 금빛 👑", "권법 숙련이 두 배로 빨리 오른다", "적·보스의 은자 +25% (은자 두 배와 겹친다)" } },
 	-- 3.38판 게임패스 (블록스피스의 '보관함 +1' 같은 것)
@@ -12128,6 +12133,7 @@ type Profile = {
 	donated: number?, -- 3.99.32판 후원한 로벅스 합
 	pages: { [string]: number }?, -- 3.99.31판 찢어진 비급: 가진 장 (비트)
 	disciple: any?, -- 3.99.30판 문하생 { name, robe, style, lv, xp, job, since }
+	discBench: { any }?, -- 3.99.99판 문하생 명부 (데리고 있지 않은 제자들)
 	geopBest: number?, -- 3.99.43판 천겁의 길 최고 겁
 	nmBest: number?, -- 3.99.29판 악몽의 탑 최고 층
 	nmWeek: number?, -- 악몽의 탑: 이번 주 기록의 주 번호
@@ -12356,10 +12362,9 @@ local function sanitize(data: any): Profile
 			end
 		end
 	end
-	if type(data.disciple) == "table" then
-		local d = data.disciple
+	local function readDisciple(d: any): any
 		local D = Config.DISCIPLE
-		p.disciple = {
+		return {
 			name = type(d.name) == "string" and table.find(D.names, d.name) and d.name or D.names[1],
 			robe = math.clamp(math.floor(num(d.robe, #D.robes)), 1, #D.robes),
 			style = (type(d.style) == "string" and Config.STYLE_BY_ID[d.style]) and d.style or "samjae",
@@ -12370,6 +12375,18 @@ local function sanitize(data: any): Profile
 			restUntil = math.floor(num(d.restUntil, 1e11)),
 			frac = num(d.frac, 10),
 		}
+	end
+	if type(data.disciple) == "table" then
+		p.disciple = readDisciple(data.disciple)
+	end
+	-- 3.99.99판 문하생 명부 (지금 데리고 있지 않은 제자들). 자리 수를 넘는 것은 버리지 않고 남겨 둔다
+	p.discBench = {}
+	if type(data.discBench) == "table" then
+		for i, d in ipairs(data.discBench) do
+			if type(d) == "table" and i <= 4 then
+				table.insert(p.discBench, readDisciple(d))
+			end
+		end
 	end
 	p.nmWeek = math.floor(num(data.nmWeek, 1e7))
 	p.nmWeekBest = math.floor(num(data.nmWeekBest, 1e5))
@@ -13377,6 +13394,8 @@ local function pushState(player: Player)
 		donated = p.donated or 0,
 		pages = p.pages or {},
 		disciple = p.disciple and {
+			count = 1 + #(p.discBench or {}),
+			slots = Config.discipleSlots(p.rebirth or 0),
 			name = p.disciple.name,
 			lv = p.disciple.lv,
 			xp = math.floor(p.disciple.xp),
@@ -15685,8 +15704,17 @@ function Actions.disciple(player: Player, what: any, arg: any)
 	end
 	local D = Config.DISCIPLE
 	if what == "hire" then
-		if p.disciple then
-			toast(player, "🧑‍🎓 제자는 한 명만 들일 수 있어요")
+		p.discBench = p.discBench or {}
+		local slots = Config.discipleSlots(p.rebirth or 0)
+		if p.disciple and 1 + #p.discBench >= slots then
+			local nextR = nil
+			for _, r in ipairs(D.slotRebirth) do
+				if (p.rebirth or 0) < r then
+					nextR = r
+					break
+				end
+			end
+			toast(player, nextR and string.format("🧑‍🎓 제자 자리가 꽉 찼어요 (환생 %d번에 한 자리 더)", nextR) or "🧑‍🎓 제자 자리가 꽉 찼어요")
 			return
 		end
 		local cost = D.hireShares * Config.productCoins((Calc.realm(p)))
@@ -15695,6 +15723,14 @@ function Actions.disciple(player: Player, what: any, arg: any)
 			return
 		end
 		p.coins -= cost
+		-- 3.99.99판: 이미 제자가 있으면 지금 제자는 명부로 (데리고 다니던 중이면 마당으로 먼저)
+		if p.disciple then
+			local stc = states[player] :: any
+			if stc and stc.companion then
+				stc.companion = nil
+			end
+			table.insert(p.discBench, p.disciple)
+		end
 		p.disciple = { name = D.names[math.random(#D.names)], robe = math.random(#D.robes), style = D.styles[math.random(#D.styles)], lv = 1, xp = 0, job = "train", since = os.time(), frac = 0 }
 		Npc.spawnDisciple(player, p.disciple)
 		toast(player, string.format("🧑‍🎓 %s을(를) 제자로 들였어요! 문하생 마당에서 일을 맡기세요", p.disciple.name))
@@ -15703,6 +15739,21 @@ function Actions.disciple(player: Player, what: any, arg: any)
 	elseif what == "claim" then
 		Actions.discipleClaim(player)
 		return
+	elseif what == "next" then
+		-- 3.99.99판: 명부의 다음 제자를 데리고 있는다 (맡긴 일 · 쌓인 몫은 제자마다 그대로)
+		p.discBench = p.discBench or {}
+		if #p.discBench == 0 then
+			toast(player, "🧑‍🎓 명부에 다른 제자가 없어요")
+			return
+		end
+		local stc = states[player] :: any
+		if stc and stc.companion then
+			stc.companion = nil
+		end
+		table.insert(p.discBench, p.disciple)
+		p.disciple = table.remove(p.discBench, 1)
+		Npc.spawnDisciple(player, p.disciple)
+		toast(player, string.format("🧑‍🎓 %s을(를) 데리고 있어요 (제자 %d명)", p.disciple.name, 1 + #p.discBench))
 	elseif what == "job" and (arg == "train" or arg == "gather" or arg == "errand" or arg == "hell") then
 		if arg == "hell" then
 			local H = D.hell
@@ -76633,6 +76684,13 @@ return {
 	["굶주린 혼의 길"] = "The road of hungry souls",
 	["⚔ 싸우는 중에는 만물상을 열 수 없어요"] = "⚔ You can't open the shop during combat",
 	["⚔ 싸움이 시작되어 만물상을 닫았어요"] = "⚔ Combat started, so the shop was closed",
+	["🧑‍🎓 제자 자리가 꽉 찼어요 (환생 %d번에 한 자리 더)"] = "🧑‍🎓 Disciple slots are full (one more at rebirth %d)",
+	["🧑‍🎓 제자 자리가 꽉 찼어요"] = "🧑‍🎓 Disciple slots are full",
+	["🧑‍🎓 명부에 다른 제자가 없어요"] = "🧑‍🎓 No other disciples on the roster",
+	["🧑‍🎓 %s을(를) 데리고 있어요 (제자 %d명)"] = "🧑‍🎓 Now keeping %s (%d disciples)",
+	["▶ 다음 제자로"] = "▶ Next disciple",
+	["🧑‍🎓 제자 한 명 더 (%d/%d)"] = "🧑‍🎓 One more disciple (%d/%d)",
+	["🧑‍🎓 %s · %s  (제자 %d/%d)"] = "🧑‍🎓 %s · %s  (disciples %d/%d)",
 }
 ]]></string>
           </Properties>
@@ -97585,16 +97643,24 @@ function UIB.buildDisciple()
 	local followBtn = button({ Position = UDim2.new(0, 4, 0, 352), Size = UDim2.new(1, -8, 0, 50), Text = "🚶 데리고 다니기 (곁의 적과 함께 싸운다)", TextSize = 17, BackgroundColor3 = Color3.fromRGB(70, 110, 160), Parent = page }, function()
 		Request:FireServer("disciple", "follow")
 	end)
+	-- 3.99.99판 문하생 명부: 다음 제자로 바꿔 든다 (환생 2번 · 5번에 자리가 하나씩 는다)
+	local nextBtn = button({ Position = UDim2.new(0, 4, 0, 410), Size = UDim2.new(1, -8, 0, 44), Text = "▶ 다음 제자로", TextSize = 16, Parent = page }, function()
+		Request:FireServer("disciple", "next")
+	end)
 	refreshers.disciple = function()
 		local s = state or {}
 		local d = s.disciple
+		local count, slots = d and d.count or 0, d and d.slots or 1
+		nextBtn.Visible = d ~= nil and count > 1
 		followBtn.Visible = d ~= nil
 		if d then
 			followBtn.Text = d.follow and "🏠 마당으로 돌려보내기" or "🚶 데리고 다니기 (곁의 적과 함께 싸운다)"
 			followBtn.BackgroundColor3 = d.follow and Color3.fromRGB(120, 90, 60) or Color3.fromRGB(70, 110, 160)
 		end
-		hire.Visible = d == nil
+		hire.Visible = d == nil or count < slots
+		hire.Text = d == nil and "🧑‍🎓 제자 들이기" or string.format("🧑‍🎓 제자 한 명 더 (%d/%d)", count, slots)
 		claim.Visible = d ~= nil
+		-- 가져온 것 받기 · 한 명 더 들이기가 함께 보이면 반씩 (하나만이면 그 자리 그대로)
 		nameBtn.Visible, robeBtn.Visible, styleBtn.Visible = d ~= nil, d ~= nil, d ~= nil
 		for _, b in pairs(jobs) do
 			b.Visible = d ~= nil
@@ -97607,7 +97673,7 @@ function UIB.buildDisciple()
 		end
 		local realm = Config.Realms[math.clamp(d.lv, 1, #Config.Realms)]
 		local st = Config.STYLE_BY_ID[d.style or ""]
-		title.Text = string.format("🧑‍🎓 %s · %s", d.name, realm and realm.name or "")
+		title.Text = string.format("🧑‍🎓 %s · %s  (제자 %d/%d)", d.name, realm and realm.name or "", count, slots)
 		info.Text = string.format("경지 %d/%d · 수련 %d/%d · 익힌 권법 %s", d.lv, D.maxLv, d.xp, d.need, st and (st.icon .. " " .. st.name) or "")
 		for id, b in pairs(jobs) do
 			b.BackgroundColor3 = d.job == id and Color3.fromRGB(200, 140, 50) or C.panel
@@ -98363,7 +98429,7 @@ function UIB.buildTest()
 		{ "🌙 0시", "testTime", 0 }, { "⏩ +3시간", "testTime", "+3" },
 	}, 3)
 	section("💎 상품 (테스트로 켜기)", {
-		{ "💎 두 배 수련", "testPremium", "train2x" }, { "🤖 자동 수련", "testPremium", "autoTrain" }, { "⚙ 고급 자동 수련", "testPremium", "autoTrain2" }, { "💰 은자 두 배", "testPremium", "coin2x" }, { "🎒 가방 확장", "testPremium", "bag" },
+		{ "💎 두 배 수련", "testPremium", "train2x" }, { "🤖 자동 수련", "testPremium", "autoTrain" }, { "⚙ 고급 자동 수련", "testPremium", "autoTrain2" }, { "💰 은자 두 배", "testPremium", "coin2x" },
 		{ "🐉 청룡 탈것", "testPremium", "dragon" }, { "🦊 구미호권", "testPremium", "gumiho" }, { "🗡 흑염마검장", "testPremium", "heukyeom" },
 		{ "📜 심법 넷째 칸", "testPremium", "slot4" },
 	})

@@ -2,7 +2,7 @@
 local Config = {}
 
 Config.GAME_TITLE = "권왕"
-Config.VERSION = "3.99.98" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
+Config.VERSION = "3.99.99" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
 -- 스튜디오와 게임 주인은 테스트 계정 (기록 저장 안 함, 테스트 창).
 -- 공개판(public.project.json)으로 만들면 ReplicatedStorage.KwonBuild가 들어가 테스트가 모두 꺼진다
 local buildMod = script.Parent and script.Parent:FindFirstChild("KwonBuild")
@@ -4850,7 +4850,18 @@ Config.TOWER = {
 
 -- 3.99.30판 문하생: 제자를 한 명 들여 키운다. 맡긴 일은 내가 없을 때도 시간만큼 쌓이고 (열두 시간까지), 문하생 마당에서 받는다
 --   일: 수련 (제자 경지가 빨리 오른다) · 채집 (천상 재료 · 비급 조각) · 심부름 (은자). 제자 경지가 높을수록 가져오는 양이 많다
+-- 3.99.99판 문하생 자리: 처음 한 명, 환생 2번에 둘, 환생 5번에 셋 (명부에 두고 바꿔 든다. 명부의 제자도 맡은 일을 계속한다)
+function Config.discipleSlots(rebirth: number): number
+	local n = 0
+	for _, r in ipairs(Config.DISCIPLE.slotRebirth) do
+		if (rebirth or 0) >= r then
+			n += 1
+		end
+	end
+	return math.max(1, n)
+end
 Config.DISCIPLE = {
+	slotRebirth = { 0, 2, 5 },
 	yard = Vector3.new(-122, 0, 176), -- 문하생 마당 (제작소 옆)
 	hireShares = 5, -- 들일 때 은자 몫
 	capSec = 12 * 3600,
@@ -5289,15 +5300,9 @@ Config.Premium = {
 		lines = { "수련 화면에서 박자마다 '완벽'으로 대신 눌러 준다", "강화 수련에서도 쓸 수 있다", "수련 자리를 떠나면 멈춘다" } },
 	{ id = "coin2x", gamepass = 2088521292, price = 199, icon = "💰", name = "은자 두 배", tag = "영구",
 		lines = { "적·보스·천층탑에서 얻는 은자가 영원히 두 배", "업적·도감 보상처럼 한 번 받는 것은 그대로", "은자가 필요한 곳 (권법·심법·탈것)을 훨씬 빨리 채운다" } },
-	{ id = "bag", gamepass = 0, price = 99, icon = "🎒", name = "가방 확장", tag = "영구",
-		lines = { "금창약을 5개 → 10개까지 들 수 있다", "마을 상점에서 한 번에 채우기가 편해진다", "큰 싸움 (보스·레이드) 에서 버틸 수 있는 횟수가 두 배" } },
 	{ id = "dragon", gamepass = 2058382534, price = 399, icon = "🐉", name = "청룡 탈것", tag = "탈것",
 		lines = { "비늘이 빛나는 청룡을 타고 하늘을 헤엄치듯 달린다", "모든 탈것 중 가장 빠르다 (×3.6)", "금빛 물결 · 몸을 타고 튀는 번개 · 포효하면 하늘에서 벼락" } },
-	-- 3.37판 출시 게임패스 셋 (gamepass 번호는 로블록스 사이트에서 만든 뒤 채운다. 0이면 상점에 '준비 중'으로 뜬다)
-	{ id = "kill2x", gamepass = 0, price = 199, icon = "🗡", name = "두 배 처치", tag = "영구",
-		lines = { "적을 쓰러뜨려 오르는 능력치가 영원히 두 배", "졸병·정예·보스·천층탑 모두", "두 배 수련과 겹친다 (수련은 수련, 처치는 처치)" } },
-	{ id = "luck", gamepass = 0, price = 149, icon = "🍀", name = "행운의 부적", tag = "영구",
-		lines = { "보스의 심법 두루마리 확률 두 배 (15% → 30%)", "천상 재료가 떨어질 확률 두 배 (한 번에 둘까지는 그대로)", "천상계 적의 천정 1.5배" } },
+	-- 3.99.99판: 가방 확장 · 두 배 처치 · 행운의 부적은 팔지 않기로 해 뺐다 (코드는 없는 패스를 '안 가짐' 으로 본다)
 	{ id = "vip", gamepass = 2089583365, price = 249, icon = "👑", name = "VIP", tag = "VIP",
 		lines = { "머리 위 이름 앞에 금빛 👑", "권법 숙련이 두 배로 빨리 오른다", "적·보스의 은자 +25% (은자 두 배와 겹친다)" } },
 	-- 3.38판 게임패스 (블록스피스의 '보관함 +1' 같은 것)
