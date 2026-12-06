@@ -1439,7 +1439,8 @@ function handlers.state(data: any)
 end
 
 -- 3.99.75판 첫 입장 강호 한 바퀴: 카메라가 마을 → 흑호채 → 천상계 → 지옥 → 세상 끝을 날며 한 줄씩 보여 주고, 마을로 돌아와 '권왕' 을 띄운다
-function worldTour()
+function worldTour(kind: string?)
+	-- 3.99.97판: 첫 입장은 지상만 (마을 · 흑호채 · 세상 끝). 천상계 · 지옥은 스포일러라 그곳에 처음 들어갔을 때 따로 (kind = "sky" · "hell")
 	local cam = workspace.CurrentCamera
 	local pg = player:FindFirstChildOfClass("PlayerGui")
 	if not cam or not pg then
@@ -1449,13 +1450,36 @@ function worldTour()
 	local SY = (Config.SKY and Config.SKY.y) or 4000
 	local HY = (Config.HELL and Config.HELL.y) or 8000
 	local E = Config.EGGS and Config.EGGS.edge
-	local shots = {
-		{ from = Vector3.new(120, 160, 260), to = Vector3.new(40, 90, 160), look = Vector3.new(0, 0, 0), title = "청운 마을", sub = "맨손 하나로 시작하는 곳" },
-		{ from = Vector3.new(160, 140, -860), to = Vector3.new(90, 90, -930), look = Vector3.new(0, 10, -1020), title = "흑호채", sub = "첫 번째 두목이 기다린다" },
-		{ from = Vector3.new(420, SY + 260, 420), to = Vector3.new(260, SY + 160, 260), look = Vector3.new(0, SY, 0), title = "천상계", sub = "구름 위에 뜬 섬들" },
-		{ from = Vector3.new(380, HY + 160, 380), to = Vector3.new(220, HY + 110, 160), look = Vector3.new(0, HY, -600), title = "지옥", sub = "아홉 갈래의 땅 밑" },
-		{ from = Vector3.new(260, 200, (E and E.cliff.Z or 4780) - 420), to = Vector3.new(120, 170, (E and E.cliff.Z or 4780) - 260), look = E and E.garden or Vector3.new(0, 128, 5080), title = "세상 끝", sub = "누구도 돌아오지 못한 정원" },
-	}
+	local function shot(at: Vector3, r: number, title: string, subText: string): any
+		return { from = at + Vector3.new(r * 0.9, 150, r * 0.9), to = at + Vector3.new(r * 0.55, 85, r * 0.35), look = at, title = title, sub = subText }
+	end
+	local shots
+	local finale = { "권왕", "맨손 하나로 강호의 정점에" }
+	if kind == "sky" then
+		shots = {
+			shot(Vector3.new(0, SY, 0), 260, "천궁", "하늘의 마을"),
+			shot(Vector3.new(0, SY, 560), 210, "운해 평원", "구름 바다 위의 들판"),
+			shot(Vector3.new(620, SY, -160), 190, "뇌정봉", "벼락이 그치지 않는 봉우리"),
+			shot(Vector3.new(-620, SY, -760), 300, "천공 투기장", "모두가 함께 맞서는 곳"),
+			shot(Vector3.new(-640, SY + 40, 280), 130, "윤회대", "다시 태어나는 제단"),
+		}
+		finale = { "천상계", "구름 위에 뜬 섬들" }
+	elseif kind == "hell" then
+		shots = {
+			shot(Vector3.new(0, HY, 0), 260, "황천 나루", "죽은 자가 건너는 나루"),
+			shot(Vector3.new(0, HY, 520), 210, "삼도천", "세 갈래 물길"),
+			shot(Vector3.new(620, HY, -160), 200, "화탕지옥", "끓는 가마솥의 땅"),
+			shot(Vector3.new(-620, HY, -160), 200, "도산지옥", "칼날이 자라는 산"),
+			shot(Vector3.new(0, HY, -640), 210, "아귀도", "굶주린 혼의 길"),
+		}
+		finale = { "지옥", "아홉 갈래의 땅 밑" }
+	else
+		shots = {
+			{ from = Vector3.new(120, 160, 260), to = Vector3.new(40, 90, 160), look = Vector3.new(0, 0, 0), title = "청운 마을", sub = "맨손 하나로 시작하는 곳" },
+			{ from = Vector3.new(160, 140, -860), to = Vector3.new(90, 90, -930), look = Vector3.new(0, 10, -1020), title = "흑호채", sub = "첫 번째 두목이 기다린다" },
+			{ from = Vector3.new(260, 200, (E and E.cliff.Z or 4780) - 420), to = Vector3.new(120, 170, (E and E.cliff.Z or 4780) - 260), look = E and E.garden or Vector3.new(0, 128, 5080), title = "세상 끝", sub = "누구도 돌아오지 못한 정원" },
+		}
+	end
 	local g = Instance.new("ScreenGui")
 	g.Name = "KwonWorldTour"
 	g.IgnoreGuiInset = true
@@ -1548,7 +1572,7 @@ function worldTour()
 		big.Size = UDim2.fromScale(0.5, 0.16)
 		big.Font = Enum.Font.Antique
 		big.TextScaled = true
-		big.Text = "권왕"
+		big.Text = finale[1]
 		big.TextColor3 = Color3.fromRGB(255, 225, 150)
 		big.TextStrokeTransparency = 0.4
 		big.TextTransparency = 1
@@ -1557,7 +1581,7 @@ function worldTour()
 		bs.Position = UDim2.fromScale(0.5, 0.56)
 		bs.Size = UDim2.fromScale(0.5, 0.05)
 		bs.Font = Enum.Font.GothamMedium
-		bs.Text = "맨손 하나로 강호의 정점에"
+		bs.Text = finale[2]
 		bs.TextColor3 = Color3.fromRGB(240, 230, 210)
 		bs.Parent = g
 		TS:Create(fade, TweenInfo.new(0.5), { BackgroundTransparency = 1 }):Play()
@@ -1576,6 +1600,22 @@ function worldTour()
 	end)
 end
 
+-- 3.99.97판: 지옥에 처음 떨어졌을 때 지옥 한 바퀴 (떨어지는 연출이 끝난 뒤)
+function handlers.tour(data: any)
+	if typeof(data) ~= "table" or (data.kind ~= "hell" and data.kind ~= "sky") then
+		return
+	end
+	task.spawn(function()
+		local t0 = os.clock()
+		while (Cutscene.active or Cutscene.touring) and os.clock() - t0 < 60 do
+			task.wait(0.3)
+		end
+		Cutscene.touring = true
+		pcall(worldTour, data.kind)
+		Cutscene.touring = false
+	end)
+end
+
 -- 중요한 장면: 서버가 고른 컷씬 (처음 한 번만)
 function handlers.cutscene(data: any)
 	local scene = Config.CUTSCENES[data.id]
@@ -1586,12 +1626,12 @@ function handlers.cutscene(data: any)
 		state.seen[data.id] = true
 	end
 	-- 3.99.75판: 처음 들어온 사람에게는 장로의 말 전에 강호를 한 바퀴 날아 보여 준다 (천상 · 지옥 · 세상 끝까지. 화면을 누르면 건너뛴다)
-	if data.id == "intro" then
+	if data.id == "intro" or data.id == "sky_first" then
 		task.spawn(function()
 			Cutscene.touring = true
-			pcall(worldTour)
+			pcall(worldTour, data.id == "sky_first" and "sky" or nil)
 			Cutscene.touring = false
-			Cutscene.play(scene, { m = data.m, at = data.at }, maybeControls)
+			Cutscene.play(scene, { m = data.m, at = data.at }, data.id == "intro" and maybeControls or nil)
 		end)
 		return
 	end

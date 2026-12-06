@@ -7983,6 +7983,12 @@ if W.hell or W.hellGrass then
 								end)
 								if not p.seen.hell_fell then
 									p.seen.hell_fell = true
+									-- 3.99.97판: 처음 떨어졌을 때 바닥에 닿은 뒤 지옥 한 바퀴 (첫 입장 비행에서는 뺐다)
+									task.delay(2.6, function()
+										if player.Parent then
+											Push:FireClient(player, "tour", { kind = "hell" })
+										end
+									end)
 									local est = states[player]
 									if est then
 										est.dirty = true
