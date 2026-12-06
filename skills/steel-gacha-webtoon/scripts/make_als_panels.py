@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """알스 전용 참고 패널 2장과 14화 참고 보드를 만든다.
 
-- assets/kit/ALS_SNOOTY.jpg : 새침 표정 기준(옆눈질 반쯤 감은 눈 + 한쪽 입꼬리, 흥 하고 눈 감기)
+- assets/kit/ALS_SNOOTY.jpg : 새침 표정 기준(PRIM: 보통 점눈으로 옆을 보고 입은 작게 다묾 / HMPH: 편히 눈 감고 고개 듦). 2026-12-06 반눈·한쪽 입꼬리판이 거만해 보여 바꿈
 - assets/kit/ALS_AFTER_FURNACE.jpg : 가열로를 나온 뒤(시트의 AFTER HEATING) 모습
 - assets/kit/REF_BOARD_ALS_MART_SSIAL_DOGEUM_PO.jpg : 위 화풍 기준판 + 시트 격자 + 위 두 패널
 
@@ -44,23 +44,21 @@ def face(bust_box, plate_box, kind, tilt):
     ey = y0 + (y1 - y0) * 0.47
     gap = (x1 - x0) * 0.21
     w = 3.2 * S  # 선 굵기
-    if kind == "snooty":
-        # 반쯤 감은 눈: 위가 평평하게 잘린 검은 반원, 눈동자는 옆(오른쪽)으로 흘김
+    my = ey + (y1 - y0) * 0.27
+    if kind == "prim":
+        # 새침: 보통 크기 점눈이 옆을 봄(반쯤 감지 않음), 작게 다문 입. 거만해 보이는 반눈·한쪽 입꼬리는 쓰지 않는다
+        for sx in (-1, 1):
+            ex = cx + sx * gap + 5 * S
+            r = 6.5 * S
+            d.ellipse([ex - r * 0.8, ey - r, ex + r * 0.8, ey + r], fill=INK)
+        # 입: 작은 'ㅅ'(새침하게 오므린 입)
+        mx = cx + 4 * S
+        d.line([mx - 5 * S, my + 2.5 * S, mx, my - 1.5 * S, mx + 5 * S, my + 2.5 * S], fill=INK, width=int(w), joint="curve")
+    else:  # hmph: 눈을 편안히 감고(아래로 둥근 호) 입을 작게
         for sx in (-1, 1):
             ex = cx + sx * gap
-            r = 7.5 * S
-            d.chord([ex - r + 2 * S, ey - r, ex + r + 2 * S, ey + r], 0, 180, fill=INK)
-            d.line([ex - r - 2 * S, ey, ex + r + 4 * S, ey - 1.5 * S], fill=INK, width=int(w))
-        # 한쪽 입꼬리만 올라간 작은 미소
-        my = ey + (y1 - y0) * 0.27
-        d.line([cx - 9 * S, my + 1 * S, cx + 3 * S, my + 1 * S], fill=INK, width=int(w))
-        d.arc([cx - 4 * S, my - 9 * S, cx + 12 * S, my + 1.5 * S], 20, 100, fill=INK, width=int(w))
-    else:  # hmph: 눈을 감고 고개를 듦
-        for sx in (-1, 1):
-            ex = cx + sx * gap
-            d.line([ex - 8 * S, ey - 1 * S * sx, ex + 8 * S, ey + 1 * S * sx], fill=INK, width=int(w))
-        my = ey + (y1 - y0) * 0.27
-        d.arc([cx - 6 * S, my - 7 * S, cx + 6 * S, my + 1 * S], 20, 160, fill=INK, width=int(w))
+            d.arc([ex - 8 * S, ey - 9 * S, ex + 8 * S, ey + 3 * S], 20, 160, fill=INK, width=int(w))
+        d.line([cx - 5 * S, my + 2.5 * S, cx, my - 1.5 * S, cx + 5 * S, my + 2.5 * S], fill=INK, width=int(w), joint="curve")
     out = big.resize(b.size, Image.LANCZOS)
     return out.rotate(tilt, resample=Image.BICUBIC, fillcolor=BG)
 
@@ -69,14 +67,14 @@ def face(bust_box, plate_box, kind, tilt):
 SIL = ((612, 480, 884, 735), (676, 537, 819, 619))
 BRZ = ((906, 480, 1179, 735), (967, 537, 1110, 619))
 items = [
-    (face(*SIL, "snooty", 7), "SNOOTY (default)"),
-    (face(*SIL, "hmph", 10), "HMPH (chin up)"),
-    (face(*BRZ, "snooty", 7), "SNOOTY, after furnace"),
+    (face(*SIL, "prim", 5), "PRIM (default)"),
+    (face(*SIL, "hmph", 6), "HMPH (cute)"),
+    (face(*BRZ, "prim", 5), "PRIM, after furnace"),
 ]
 s = 1.45
 panel = Image.new("RGB", (1200, 800), BG)
 d = ImageDraw.Draw(panel)
-t = "ALS  -  SNOOTY FACE (its signature)"
+t = "ALS  -  PRIM FACE (cute, never arrogant)"
 d.text(((1200 - d.textlength(t, font=F)) / 2, 26), t, font=F, fill=INK)
 col = 1200 // 3
 for i, (im, lab) in enumerate(items):
@@ -86,9 +84,9 @@ for i, (im, lab) in enumerate(items):
     d.text((i * col + (col - d.textlength(lab, font=F3)) / 2, 100 + im.height + 8), lab, font=F3, fill=INK)
 y = 100 + int(255 * s) + 62
 for k, line in enumerate([
-    "Chin tilted up, head turned a little away, eyes half-lidded glancing sideways,",
-    "one mouth corner up. Light and cool, never angry, never sad. No eyebrows.",
-    "Signature pose: one mitten brushing dust off its own shoulder, other on the hip.",
+    "Head turned a little away, chin slightly up, normal round dot eyes glancing aside,",
+    "a tiny pouty mouth like a small '^'. Cute, a bit aloof. NEVER half-lidded eyes, NEVER a smirk.",
+    "Arms simple like the sheet: relaxed at the sides or one mitten on the hip.",
 ]):
     d.text(((1200 - d.textlength(line, font=F2)) / 2, y + k * 34), line, font=F2, fill=INK)
 panel.save(K / "ALS_SNOOTY.jpg", quality=90)
