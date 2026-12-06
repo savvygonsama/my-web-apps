@@ -22,7 +22,7 @@
 local Config = {}
 
 Config.GAME_TITLE = "권왕"
-Config.VERSION = "3.99.97" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
+Config.VERSION = "3.99.98" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
 -- 스튜디오와 게임 주인은 테스트 계정 (기록 저장 안 함, 테스트 창).
 -- 공개판(public.project.json)으로 만들면 ReplicatedStorage.KwonBuild가 들어가 테스트가 모두 꺼진다
 local buildMod = script.Parent and script.Parent:FindFirstChild("KwonBuild")
@@ -23931,6 +23931,13 @@ end
 function Combat.tick(dt: number)
 	local t = now()
 	for _, f in pairs(Combat.fighters) do
+		-- 3.99.98판: 싸우는 중인지 화면에 알린다 (만물상 창을 싸우는 중에 열지 못하게). 바뀔 때만 쓴다
+		if f.player then
+			local inC = (f.combatUntil or 0) > t
+			if f.model:GetAttribute("InCombat") ~= inC then
+				f.model:SetAttribute("InCombat", inC)
+			end
+		end
 		if not f.dead then
 			local changed = false
 			if f.posture > 0 and t - f.lastHurtAt > Config.POSTURE_REGEN_DELAY and t > f.brokenUntil then
@@ -43921,6 +43928,14 @@ local function watchChar(char: Model)
 	char:GetAttributeChangedSignal("Mount"):Connect(function()
 		Anim.setLoop(char, char:GetAttribute("Mount") and "ride" or nil, 0.8)
 	end)
+	-- 3.99.98판: 내가 싸움에 들어가면 열려 있던 만물상 창을 닫는다
+	if Players:GetPlayerFromCharacter(char) == Players.LocalPlayer then
+		char:GetAttributeChangedSignal("InCombat"):Connect(function()
+			if char:GetAttribute("InCombat") == true then
+				UI.closeShopIfOpen()
+			end
+		end)
+	end
 end
 local function watchPlayer(p: Player)
 	local function add(char: Model)
@@ -76608,6 +76623,8 @@ return {
 	["끓는 가마솥의 땅"] = "Land of boiling cauldrons",
 	["칼날이 자라는 산"] = "A mountain where blades grow",
 	["굶주린 혼의 길"] = "The road of hungry souls",
+	["⚔ 싸우는 중에는 만물상을 열 수 없어요"] = "⚔ You can't open the shop during combat",
+	["⚔ 싸움이 시작되어 만물상을 닫았어요"] = "⚔ Combat started, so the shop was closed",
 }
 ]]></string>
           </Properties>
@@ -95944,6 +95961,14 @@ end
 
 local pageOpt: any = nil
 function UI.openPage(name: string, opt: any?)
+	-- 3.99.98판: 싸우는 중에는 만물상 창을 열지 못한다 (사는 것은 서버가 이미 막는다)
+	if name == "shop" then
+		local ch = Players.LocalPlayer.Character
+		if ch and ch:GetAttribute("InCombat") == true then
+			UI.toast("⚔ 싸우는 중에는 만물상을 열 수 없어요")
+			return
+		end
+	end
 	pageOpt = opt
 	if window.Visible and current == name and not opt then
 		window.Visible = false
@@ -95961,6 +95986,12 @@ function UI.openPage(name: string, opt: any?)
 	end
 end
 
+function UI.closeShopIfOpen()
+	if window.Visible and current == "shop" then
+		window.Visible = false
+		UI.toast("⚔ 싸움이 시작되어 만물상을 닫았어요")
+	end
+end
 function UI.closeWindow()
 	window.Visible = false
 end

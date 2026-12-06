@@ -5578,4 +5578,6 @@ return {
 	["끓는 가마솥의 땅"] = "Land of boiling cauldrons",
 	["칼날이 자라는 산"] = "A mountain where blades grow",
 	["굶주린 혼의 길"] = "The road of hungry souls",
+	["⚔ 싸우는 중에는 만물상을 열 수 없어요"] = "⚔ You can't open the shop during combat",
+	["⚔ 싸움이 시작되어 만물상을 닫았어요"] = "⚔ Combat started, so the shop was closed",
 }

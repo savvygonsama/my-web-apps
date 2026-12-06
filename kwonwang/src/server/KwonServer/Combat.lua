@@ -1241,6 +1241,13 @@ end
 function Combat.tick(dt: number)
 	local t = now()
 	for _, f in pairs(Combat.fighters) do
+		-- 3.99.98판: 싸우는 중인지 화면에 알린다 (만물상 창을 싸우는 중에 열지 못하게). 바뀔 때만 쓴다
+		if f.player then
+			local inC = (f.combatUntil or 0) > t
+			if f.model:GetAttribute("InCombat") ~= inC then
+				f.model:SetAttribute("InCombat", inC)
+			end
+		end
 		if not f.dead then
 			local changed = false
 			if f.posture > 0 and t - f.lastHurtAt > Config.POSTURE_REGEN_DELAY and t > f.brokenUntil then

@@ -858,6 +858,14 @@ end
 
 local pageOpt: any = nil
 function UI.openPage(name: string, opt: any?)
+	-- 3.99.98판: 싸우는 중에는 만물상 창을 열지 못한다 (사는 것은 서버가 이미 막는다)
+	if name == "shop" then
+		local ch = Players.LocalPlayer.Character
+		if ch and ch:GetAttribute("InCombat") == true then
+			UI.toast("⚔ 싸우는 중에는 만물상을 열 수 없어요")
+			return
+		end
+	end
 	pageOpt = opt
 	if window.Visible and current == name and not opt then
 		window.Visible = false
@@ -875,6 +883,12 @@ function UI.openPage(name: string, opt: any?)
 	end
 end
 
+function UI.closeShopIfOpen()
+	if window.Visible and current == "shop" then
+		window.Visible = false
+		UI.toast("⚔ 싸움이 시작되어 만물상을 닫았어요")
+	end
+end
 function UI.closeWindow()
 	window.Visible = false
 end

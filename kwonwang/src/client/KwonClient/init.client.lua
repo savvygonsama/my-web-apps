@@ -186,6 +186,14 @@ local function watchChar(char: Model)
 	char:GetAttributeChangedSignal("Mount"):Connect(function()
 		Anim.setLoop(char, char:GetAttribute("Mount") and "ride" or nil, 0.8)
 	end)
+	-- 3.99.98판: 내가 싸움에 들어가면 열려 있던 만물상 창을 닫는다
+	if Players:GetPlayerFromCharacter(char) == Players.LocalPlayer then
+		char:GetAttributeChangedSignal("InCombat"):Connect(function()
+			if char:GetAttribute("InCombat") == true then
+				UI.closeShopIfOpen()
+			end
+		end)
+	end
 end
 local function watchPlayer(p: Player)
 	local function add(char: Model)
