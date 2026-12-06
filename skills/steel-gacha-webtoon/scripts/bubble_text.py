@@ -52,8 +52,9 @@ def wipe_bubble(im, seed, fill=None):
     M = Image.fromarray(np.where(I, 0, 255).astype('uint8')).copy()
     D.floodfill(M, (0, 0), 50)        # 바깥 + 테두리
     holes = np.asarray(M) == 255      # 안에 갇힌 것 = 글자
-    zone = holes | (dilate(holes, 3) & I)
     if fill is None:
         fill = np.median(a[I], axis=0).astype(int)
+    off = np.abs(a - fill).sum(2) > 6
+    zone = holes | (dilate(holes, 3) & I) | (dilate(holes, 10) & I & off)
     b = a.copy(); b[zone] = fill
     return Image.fromarray(b.astype('uint8'))

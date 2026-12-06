@@ -8,7 +8,8 @@
   - 독자가 곱셈을 따라오게 8컷에 **화이트보드 숫자**(씨알 270 × 40 / 포오 440 × 30 / 마트 1470 × 6)를 넣음(13화 "설명 부족" 교훈). 결과는 9컷 발령표로만 보여 준다.
 - 알스는 이번 화 내내 은색(가열로 장면 없음), 대사 없이 새침 연기(2컷 PRIM, 6컷 HMPH). 이지는 인사 담당이라 클립보드.
 - **2026-12-06 고침(사용자: 알스 표정이 너무 거만, 알스 팔이 이상, 설명이 짧아 무슨 말인지 모름, 도금이 허리 숙이는 장면이 이상)**:
-  - 받은 그림 중 1·3·9·10컷은 그대로, **5·7·8컷은 Claude가 글자만 고침**(5컷 씨알 "센 만큼 안 굽혀지네! / 이번엔 연신율 순!", 7컷 씨알 "나는 270이라 / 범퍼는 무리야!", 8컷 이지 "둘 다 중요하니까 / 곱해 볼게요." + 화이트보드에 계산 결과). 고친 방법은 `scripts/bubble_text.py`(말풍선 안 글자만 지우고 Pretendard ExtraBold로 다시 씀). 화이트보드는 세 줄에 결과까지(씨알 270 × 40 = 10,800 / 포오 440 × 30 = 13,200 / 마트 1470 × 6 = 8,820).
+  - 받은 그림 중 1·3·9·10컷은 그대로, **5·7·8컷은 Claude가 글자만 고침**(5컷 씨알 "센 만큼 안 굽혀지네! / 이번엔 연신율 순!", 7컷 전화 "범퍼 빔은 / 부장님만큼 / 센 걸로요!" + 씨알 "늘어나는 만큼 / 약한데…!", 8컷 이지 "잘 굽고, / 잘 버텨야죠! / 둘을 곱해 볼게요." + 화이트보드에 계산 결과).
+  - 7컷 고침 이유(2026-12-06, 사용자: "연신율만으로는 부장이 안 된다는 게 납득이 안 돼"): 처음 "나는 270이라 범퍼는 무리야!"는 '부장 = 제일 센 소재'라는 연결이 안 보였다. 고객이 "부장님만큼 센 걸로"라고 부장을 제일 센 것으로 여기는 말을 하게 하고, 씨알 대사를 5컷 "센 만큼 안 굽혀지네!"와 짝이 되는 "늘어나는 만큼 약한데…!"로 맞췄다. 8컷 이지는 4컷(굽히기)과 7컷(버티기) 두 실패를 묶어 "잘 굽고, 잘 버텨야죠!". 고친 방법은 `scripts/bubble_text.py`(말풍선 안 글자만 지우고 Pretendard ExtraBold로 다시 씀). 화이트보드는 세 줄에 결과까지(씨알 270 × 40 = 10,800 / 포오 440 × 30 = 13,200 / 마트 1470 × 6 = 8,820).
   - **2·4·6컷은 다시 그림**: 알스 B5a를 PRIM(귀여운 새침)으로, 팔은 단순하게, 도금이 인사는 B8(45도, 몸 모양 유지), 2컷 대사에 숫자("1470 신입 둘이 부장?!" / "…440인 난 대리네."), 6컷 마트 "넵. 저는 6%입니다."
   - 다시 그리기 묶음은 `insa-1-redraw.txt`로 뽑아 준다(아래 PART A~E + 2·4·6컷만).
 - 숫자(대표값 가정): 270 × 40 = 10,800 / 440 × 30 = 13,200 / 1470 × 6 = 8,820 → 포오 1위.
@@ -104,12 +105,12 @@ Bubble from MART (lower, right): "넵. 저는 6%입니다."
 
 Scene 7 of 10. SET: OFFICE (C1), at the "부장" desk by the window.
 SSIAL sits at the bigger desk with the nameplate "부장", holding the desk phone handset to its head, shocked, eyebrows raised. A speech bubble with a JAGGED spiky outline comes out of the phone handset (the customer's voice on the phone; no customer is drawn).
-Bubble from the PHONE (jagged outline, higher, right, tail to the handset): "범퍼 빔은 1470으로 주세요!"
-Bubble from SSIAL (normal oval, lower, left): "나는 270이라 범퍼는 무리야!"
+Bubble from the PHONE (jagged outline, higher, right, tail to the handset): "범퍼 빔은 부장님만큼 센 걸로요!"
+Bubble from SSIAL (normal oval, lower, left): "늘어나는 만큼 약한데…!"
 
 Scene 8 of 10. SET: OFFICE (C1) with the WHITEBOARD (C3) clearly readable.
 EG (left) stands beside the whiteboard, pointing at it with a black marker, bright WORK MODE smile (B4b). SSIAL (right) stares at the whiteboard, eyebrows raised, one mitten on its chin.
-Bubble from EG (higher, left): "둘 다 중요하니까 곱해 볼게요."
+Bubble from EG (higher, left): "잘 굽고, 잘 버텨야죠! 둘을 곱해 볼게요."
 Bubble from SSIAL (lower, right): "강도 곱하기 연신율?!"
 
 Scene 9 of 10. SET: OFFICE (C1), in front of the NOTICE BOARD.
