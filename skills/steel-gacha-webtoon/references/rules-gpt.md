@@ -33,7 +33,8 @@ R5. CHEST EMBLEMS (LOCKED — copy the LOCK BOARD close-ups, never invent a new 
  - EG: NO emblem. The whole body is split down the middle: muted teal on the viewer's left, grey on the right.
  - MART: round light grey badge with a dark ring, NO vest; inside two rows of three dark dots separated by one horizontal bar. Below it, at belly level, a white ID card "1470M" on a blue lanyard.
  - ALS: a flat light grey HEXAGON badge with ONE thick dark horizontal bar in the middle (not three stripes like DOGEUM), NO vest. Below it, at belly level, a white ID card "1470H" on a PURPLE lanyard.
- - Every emblem: centered on the chest, about one third of the chest width. Never bigger, never smaller, never moved, never missing, never swapped between characters.
+ - Every emblem: centered on the chest, about one third of the chest width. Never bigger, never smaller, never moved, never swapped between characters.
+ - The emblem and the ID card do NOT have to show in every image. Choose the natural pose first: when a character turns sideways or away, is carried on someone's back, hugs, bows, sits behind a table or overlaps another character, its emblem and ID card may be partly or fully hidden. Whenever an emblem IS visible, it matches its close-up exactly.
 
 R6. VESTS: PO red, SSIAL blue, DOGEUM purple — sleeveless, V collar, V-pointed hem. EG, TARAE, MART and ALS never wear a vest. ALS wears a smooth light silver suit with thin purple seam lines (around the face opening, over the helmet top, at the wrists, waist and ankles). Only when I say ALS is AFTER THE FURNACE, ALS becomes the sheet's AFTER HEATING version: the same shape, suit and helmet flat dark bronze (#5A4E4B), every seam line copper orange (#C9733A), lanyard still purple, ID card still white, face plate still light, hexagon badge white with the dark bar (the "ALS hot" close-up on the LOCK BOARD).
 
@@ -45,7 +46,7 @@ R9. FORMAT: one single full-bleed portrait image per scene, 2:3 (1024 x 1536). N
 
 R10. TEXT: only the exact Korean text I give, in clean white oval bubbles, each bubble at most half the image width. If you cannot write it exactly, leave the bubble empty.
 
-R11. CHECK BEFORE EVERY IMAGE: compare with the LOCK BOARD — (a) each emblem matches its close-up, (b) the heights match the line-up, (c) the head-to-body ratio matches, (d) the line weight matches the STYLE ANCHOR. If one check fails, fix it before showing the image.
+R11. CHECK BEFORE EVERY IMAGE: compare with the LOCK BOARD — (a) each emblem that is visible matches its close-up (a hidden emblem is fine), (b) the heights match the line-up, (c) the head-to-body ratio matches, (d) the line weight matches the STYLE ANCHOR. If one check fails, fix it before showing the image.
 
 R12. STYLE DETAILS: flat cel fill only; no soft shading, no highlights, no texture, no 3D look, no glow, no light rays, no smoke, no steam. The only shadow is one soft flat oval under each character's feet. Soft, slightly muted saturation exactly like the STYLE ANCHOR pages.
 
