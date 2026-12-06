@@ -86,6 +86,7 @@ No text, no labels.
 4. 장면을 이어 받을 때는 `next` 대신 **`next — G2 check: emblems, heights and head-to-body ratio exactly as the LOCK BOARD.`** 을 보낸다.
 5. 한 장이라도 엠블럼·키·비율이 어긋나면 그 장면만: **`Redraw scene N. G2 broken: <어긋난 것>. Copy the LOCK BOARD exactly.`**
 6. 4장쯤마다 또는 흔들리기 시작하면 LOCK 보드를 다시 첨부한다.
+- 캐릭터 추가 기록: 마트(2026-12-05), 알스(2026-12-05: R3 키는 마트와 같음, R5 육각형 + 굵은 가로 막대 하나, R6 은색 슈트·보라 솔기. 가열로를 나온 뒤에는 시트의 AFTER HEATING 판(짙은 청동색 + 구리색 솔기)으로 그린다는 사용자 결정. LOCK 보드에 'ALS hot' 엠블럼 확대, 참고 보드에 `ALS_AFTER_FURNACE.jpg` 패널. R4에 기본 표정 새침 추가, 참고 보드에 `ALS_SNOOTY.jpg` 패널, 사용자 요청 2026-12-05. 2026-12-06 반눈·한쪽 입꼬리(SNOOTY)가 거만해 보인다고 해서 귀여운 새침 PRIM(점눈 옆보기 + 'ㅅ' 입)으로 바꾸고 팔은 단순하게). 알스 엠블럼 확대는 시트의 가열 후 칸을 잘라 바탕을 은색으로 바꾼 `assets/new-cast/emblem-als.png`.
 - Claude는 화마다 프롬프트를 줄 때 **[1] G2 전제사항 메시지 → [2] 장면 프롬프트** 두 덩어리로 준다. [1]을 빼먹지 않는다. 새 캐릭터가 나오면 G2의 R3(키)·R5(엠블럼)에 줄을 더하고 `make_lock_board.py`의 CAST에 넣어 LOCK 보드를 다시 만든다.
 
 - **G2 첫 결과(13화, 2026-12-05)**: 10장 모두 엠블럼(포오·씨알·도금이 육각형·마트)과 키, 머리·몸 비율이 고르게 나왔다. 마트 눈썹 인사(웃으며 감은 눈 + 일자 눈썹)도 한 번에 맞음. 남은 약점은 장면 연출(8컷 코너가 안 보임, 10컷 씨알이 놀람 대신 화난 얼굴) 정도. 주의: Gemini에서 기능 칩이 켜져 있거나 그림을 구글 드라이브에서 첨부하면 "Google Drive 도구를 못 쓴다"며 그리지 않는다 → 칩 해제, 그림은 기기에서 업로드.
@@ -106,9 +107,9 @@ R2. BODY PROPORTION (LOCKED, every character, every image):
  - Short stubby legs, round mitten hands without fingers, boots exactly as on the sheets.
  - Never stretch a character taller or thinner, never squash it shorter. No long legs, no necks, no adult bodies, no baby bodies.
 
-R3. RELATIVE HEIGHT (copy the LOCK BOARD line-up): PO, SSIAL, DOGEUM and EG are the same height from feet to top of head. The top of TARAE's head ring is level with the tip of PO's crest. MART is the tallest: the top of its helmet is slightly above the tip of PO's crest. When characters stand on the same floor their feet are on one line and these heights stay true in every image. A character further away is smaller only because of distance.
+R3. RELATIVE HEIGHT (copy the LOCK BOARD line-up): PO, SSIAL, DOGEUM and EG are the same height from feet to top of head. The top of TARAE's head ring is level with the tip of PO's crest. MART and ALS are the tallest and exactly the same height as each other: the tops of their helmets are slightly above the tip of PO's crest. When characters stand on the same floor their feet are on one line and these heights stay true in every image. A character further away is smaller only because of distance.
 
-R4. FACES: the face plate keeps the same shape and size on the head as on the sheet (PO, SSIAL, DOGEUM: big rounded face plate; MART: rectangle with cut corners; EG: split face). Eyes are small solid black dots or short lines like the sheets. SSIAL always has two short slanted eyebrows. MART always has two thick STRAIGHT eyebrows. PO, DOGEUM, EG and TARAE have no eyebrows.
+R4. FACES: the face plate keeps the same shape and size on the head as on the sheet (PO, SSIAL, DOGEUM, ALS: big rounded face plate; MART: rectangle with cut corners; EG: split face). Eyes are small solid black dots or short lines like the sheets. SSIAL always has two short slanted eyebrows. MART always has two thick STRAIGHT eyebrows. PO, DOGEUM, EG, TARAE and ALS have no eyebrows. ALS's DEFAULT face is PRIM (copy the panel "ALS - PRIM FACE"): head turned a little away, chin slightly up, normal small round dot eyes glancing aside, a tiny pouty mouth like a small "^". Cute and a bit aloof, NEVER arrogant: never half-lidded eyes, never a smirk. ALS's arms stay simple like the sheet (relaxed at the sides or one mitten on the hip), never a mitten on the chest or shoulder.
 
 R5. CHEST EMBLEMS (LOCKED — copy the LOCK BOARD close-ups, never invent a new symbol):
  - PO: round badge with a white ring on the red vest; inside split vertically, left half dark charcoal with two thin crack lines, right half silver, a white droplet in the center.
@@ -117,9 +118,11 @@ R5. CHEST EMBLEMS (LOCKED — copy the LOCK BOARD close-ups, never invent a new 
  - TARAE: a small round bronze disc with a dark spiral, on the front of its coil body at belly height.
  - EG: NO emblem. The whole body is split down the middle: muted teal on the viewer's left, grey on the right.
  - MART: round light grey badge with a dark ring, NO vest; inside two rows of three dark dots separated by one horizontal bar. Below it, at belly level, a white ID card "1470M" on a blue lanyard.
- - Every emblem: centered on the chest, about one third of the chest width. Never bigger, never smaller, never moved, never missing, never swapped between characters.
+ - ALS: a flat light grey HEXAGON badge with ONE thick dark horizontal bar in the middle (not three stripes like DOGEUM), NO vest. Below it, at belly level, a white ID card "1470H" on a PURPLE lanyard.
+ - Every emblem: centered on the chest, about one third of the chest width. Never bigger, never smaller, never moved, never swapped between characters.
+ - The emblem and the ID card do NOT have to show in every image. Choose the natural pose first: when a character turns sideways or away, is carried on someone's back, hugs, bows, sits behind a table or overlaps another character, its emblem and ID card may be partly or fully hidden. Whenever an emblem IS visible, it matches its close-up exactly.
 
-R6. VESTS: PO red, SSIAL blue, DOGEUM purple — sleeveless, V collar, V-pointed hem. EG, TARAE and MART never wear a vest.
+R6. VESTS: PO red, SSIAL blue, DOGEUM purple — sleeveless, V collar, V-pointed hem. EG, TARAE, MART and ALS never wear a vest. ALS wears a smooth light silver suit with thin purple seam lines (around the face opening, over the helmet top, at the wrists, waist and ankles). Only when I say ALS is AFTER THE FURNACE, ALS becomes the sheet's AFTER HEATING version: the same shape, suit and helmet flat dark bronze (#5A4E4B), every seam line copper orange (#C9733A), lanyard still purple, ID card still white, face plate still light, hexagon badge white with the dark bar (the "ALS hot" close-up on the LOCK BOARD).
 
 R7. CAMERA AND ROOM: medium-wide, knees-up or full body. One head is at most one fifth of the image height. At least 40% of every image is the room with real props. No giant close-up faces unless I ask for one.
 
@@ -129,7 +132,7 @@ R9. FORMAT: one single full-bleed portrait image per scene, 2:3 (1024 x 1536). N
 
 R10. TEXT: only the exact Korean text I give, in clean white oval bubbles, each bubble at most half the image width. If you cannot write it exactly, leave the bubble empty.
 
-R11. CHECK BEFORE EVERY IMAGE: compare with the LOCK BOARD — (a) each emblem matches its close-up, (b) the heights match the line-up, (c) the head-to-body ratio matches, (d) the line weight matches the STYLE ANCHOR. If one check fails, fix it before showing the image.
+R11. CHECK BEFORE EVERY IMAGE: compare with the LOCK BOARD — (a) each emblem that is visible matches its close-up (a hidden emblem is fine), (b) the heights match the line-up, (c) the head-to-body ratio matches, (d) the line weight matches the STYLE ANCHOR. If one check fails, fix it before showing the image.
 ```
 
 ### STYLE LOCK G1 (옛 판. G2로 대신함)
