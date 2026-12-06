@@ -2,7 +2,7 @@
 local Config = {}
 
 Config.GAME_TITLE = "권왕"
-Config.VERSION = "3.99.94" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
+Config.VERSION = "3.99.95" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
 -- 스튜디오와 게임 주인은 테스트 계정 (기록 저장 안 함, 테스트 창).
 -- 공개판(public.project.json)으로 만들면 ReplicatedStorage.KwonBuild가 들어가 테스트가 모두 꺼진다
 local buildMod = script.Parent and script.Parent:FindFirstChild("KwonBuild")
@@ -4986,7 +4986,7 @@ Config.BATTLE = {
 	mapTime = 300, -- 맵 하나에 5분
 	warnAt = 15, -- 바뀌기 전 알림
 	fallY = -70, -- 맵 바닥에서 이만큼 아래로 떨어지면 쓰러진다
-	store = "KwonBattle_v1",
+	store = "KwonBattle_v2", -- 3.99.95판: 모두 처음부터 (예전은 KwonBattle_v1)
 	coinsPerKill = 60, -- 메인 월드로 돌아가면 받는 은자 (경지가 높을수록 더: × (1 + 0.5 × (경지 - 1)))
 	coinsPerWin = 300, -- 한 판 (맵 하나)에서 가장 많이 쓰러뜨린 사람
 	maps = {

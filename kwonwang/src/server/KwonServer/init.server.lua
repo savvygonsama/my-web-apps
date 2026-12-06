@@ -15,7 +15,8 @@ local MiniQuest = require(script:WaitForChild("MiniQuest"))
 -- 3.3판: 배틀그라운드 장소인가 (battleground.project.json으로 만든 파일에만 ReplicatedStorage.KwonBattle이 있다)
 local BATTLE = Config.BATTLE_MODE
 
-local DATASTORE_NAME = "Kwonwang_v1"
+-- 3.99.95판: 모두 처음부터 (새 게임). 예전 기록은 지우지 않고 "Kwonwang_v1" 에 그대로 남는다 (되돌리려면 이 이름을 v1 로)
+local DATASTORE_NAME = "Kwonwang_v2"
 local SAVE_INTERVAL = 90
 
 ------------------------------------------------------------------------
@@ -7079,7 +7080,7 @@ local BOARD_VALUE = {
 function Board.store(key: string): any
 	if boardStores[key] == nil then
 		local ok, ds = pcall(function()
-			return DataStoreService:GetOrderedDataStore("Kwonwang_lb_" .. key)
+			return DataStoreService:GetOrderedDataStore("Kwonwang2_lb_" .. key) -- 3.99.95판: 순위표도 새로 (예전은 Kwonwang_lb_)
 		end)
 		boardStores[key] = ok and ds or false
 	end
