@@ -28,6 +28,11 @@ Same figure, same pose, same base, same colors, same lighting and white backgrou
 Same figure, same pose, same base, same colors, same lighting and white background. Now draw the exact BACK view (turned 180 degrees, orthographic). The back of the vest is plain blue with the V-pointed hem; no badge on the back. The elbows stick out on both sides.
 ```
 
+## 받은 결과 (2026-12-06, 1차)
+- 네 장(정면·3/4·오른쪽 옆·뒤) 받음. 전체 높이 차이 1.6% 안(968~984px), 낮게 옆으로 쓸린 볏·기운 눈썹 둘·엠블럼(원 넷 + 가로 막대) 모두 시트와 같음, 허리 위 팔이 굵고 몸에 붙음 → **3D 변환에 그대로 써도 됨**.
+- 어긋난 점: 입이 "꾹 다문 입" 대신 살짝 웃는 입(자신만만해 보여 통과), 상체 앞기울기 거의 없음, 옆 그림의 조끼 깃이 후드처럼 두툼함(후드 방지 문구 넣기 전 프롬프트). 머리 꼭대기가 그림 위 끝에 거의 닿음(위 여백 12~26px) → 도구가 잘라 먹으면 위아래 여백을 늘려 다시.
+- 옆 그림은 얼굴이 왼쪽을 보는 판 = 캐릭터의 **오른쪽 옆**. 3D 도구에 넣을 때 right로 지정(포오는 left였음).
+
 ## 검수 기준
 - 볏이 낮게 옆으로 쓸린 앞머리 모양인지(포오처럼 높은 물방울이 아님).
 - 눈썹 두 개가 꼭 있고 안쪽이 내려간 기운 눈썹인지.
