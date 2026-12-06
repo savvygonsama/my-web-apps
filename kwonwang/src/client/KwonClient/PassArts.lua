@@ -508,6 +508,10 @@ end
 
 -- 상점 미리보기: 모형 (상점의 ViewportFrame 안) 에 그 권법 · 강화 단계의 꾸밈을 입힌다. 꼬리는 한 장면으로 고정
 function PassArts.preview(model: Model, style: string, lv: number)
+	-- 3.100판: 꼬리 · 불꽃검이 있는 권법만 (극 거신권 등은 맨몸으로 보인다)
+	if style ~= "gumiho" and style ~= "heukyeom" then
+		return
+	end
 	buildParent = model
 	previewMode = true
 	local ok, rig = pcall(style == "gumiho" and buildFox or buildFlame, model, lv)

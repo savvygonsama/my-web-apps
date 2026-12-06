@@ -22,7 +22,7 @@
 local Config = {}
 
 Config.GAME_TITLE = "권왕"
-Config.VERSION = "3.99.99" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
+Config.VERSION = "3.100" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
 -- 스튜디오와 게임 주인은 테스트 계정 (기록 저장 안 함, 테스트 창).
 -- 공개판(public.project.json)으로 만들면 ReplicatedStorage.KwonBuild가 들어가 테스트가 모두 꺼진다
 local buildMod = script.Parent and script.Parent:FindFirstChild("KwonBuild")
@@ -5392,6 +5392,8 @@ function Config.geukForm(style: any): (string, string, string)
 		return "⬜ 격자 전개", "극을 채우면 3D 격자 공간이 펼쳐지고 기술이 모두 바뀐다", "극"
 	elseif style.geukRain then
 		return "🗡 만검귀종", "극을 채우면 25초 동안 머리 위에 검의 고리가 서고 둘레의 적에게 검이 비처럼 내리며 기술이 모두 바뀐다", "극"
+	elseif style.giantForm then
+		return "🗿 거신화", "극을 채우면 20초 동안 산만 한 거신이 되어 받는 피해가 줄고 기술이 모두 바뀐다", "극"
 	elseif style.phoenixForm then
 		return "🐦 불사조 화신", "극을 채우면 25초 동안 등에 검은 불꽃 날개가 돋고 걸음이 빨라지며 지나는 자리를 태우고 기술이 모두 바뀐다", "극"
 	end
@@ -8901,6 +8903,136 @@ do
 				{ t = 1.9, at = "each", n = 8, range = 30, radius = 7, vfx = "godSigilBeam", hit = hit(0, 0, 0, 200, 180, 0.8, 20, 10) },
 				{ t = 2.6, shape = "circle", at = "self", radius = 30, vfx = "godMandalaClose", big = true, hit = hit(0, 0, 0, 640, 600, 1.8, 50, 24) },
 			} } }
+	end
+end
+
+------------------------------------------------------------------------
+-- 3.100판 🗿 극 거신권: 싸울수록 몸이 커지고, 극을 채우면 산만 한 거신이 된다 (거신화).
+--   얻는 법: 세 번 환생한 몸으로 세상 남서쪽 끝 거신의 유적에서 잠든 거신을 깨워 쓰러뜨린다 · 또는 상점 게임패스 (R$ 2599)
+------------------------------------------------------------------------
+do
+	local function seq(steps: { any }, iframes: boolean?): any
+		return { kind = "forgeSeq", iframes = iframes, steps = steps }
+	end
+	Config.TITAN = {
+		at = Vector3.new(-3600, 0, 3000), -- 거신의 유적 (지도에 나오지 않는다)
+		rebirth = 3, -- 깨울 수 있는 환생 수
+		cd = 600, -- 한 사람이 다시 깨우기까지 (초)
+		life = 360, -- 이 안에 못 꺾으면 다시 잠든다
+		gems = 600, shards = 8, mats = 4, scrolls = 3, -- 꺾을 때마다
+	}
+	local GT: any = {
+		id = "geukgiant", name = "극 거신권", hanja = "極巨神拳", icon = "🗿", grade = "극", geuk = true, fx = "gold",
+		color = Color3.fromRGB(196, 160, 120), color2 = Color3.fromRGB(255, 160, 60),
+		palette = { Color3.fromRGB(196, 160, 120), Color3.fromRGB(255, 160, 60), Color3.fromRGB(170, 205, 255) },
+		hidden = true,
+		unlockHint = "세 번 환생한 몸으로, 세상 남서쪽 끝 거신의 유적에서 잠든 거신을 깨워 쓰러뜨린다 (또는 상점 게임패스)",
+		desc = "산을 짊어지고 잠든 거신의 주먹. 싸울수록 몸이 조금씩 커지고, 한 걸음마다 땅이 울린다. 극에 이르면 산만 한 거신이 되어 땅을 들어 올려 뒤집는다.",
+		gimmick = "자라기: 맞힐 때마다 몸이 조금씩 커진다 (최대 1.4배, 싸움을 멈추면 돌아온다). 네 번 맞힐 때마다 발밑이 울린다. 극 패시브 · 거신화: 극 (100) 을 채우면 20초 동안 산만 한 거신이 된다 (몸 2.2배 · 받는 피해 ×0.75 · 걸음 조금 느림 · 기술이 모두 바뀐다)",
+		deflect = 0.2, postureMult = 1.6, speed = 0.95, stance = "stance_base",
+		pulse = { every = 4, kind = "titanQuake", radius = 10, delay = 0.15, name = "거신의 발", dmg = 60, posture = 60, stun = 0.5, kb = 14, up = 6 },
+		geukGauge = { max = 100, hit = 2, skillHit = 1, hurt = 4, cut = 1.0, dur = 20 },
+		giantForm = { scale = 2.2, def = 0.75, walk = 0.9 },
+		combo = {
+			{ id = "tg1", name = "돌주먹", pose = "punch_r_heavy", dur = 0.38, lunge = 3, hits = { hit(0.16, 8, 6, 34, 30, 0.4, 14) } },
+			{ id = "tg2", name = "바위 내려치기", pose = "hammer_down", dur = 0.4, lunge = 3, hits = { hit(0.18, 8, 6, 36, 32, 0.45, 16) } },
+			{ id = "tg3", name = "땅울림 발", pose = "grav_stomp", dur = 0.5, lunge = 2, hits = { hit(0.26, 0, 10, 50, 50, 0.5, 18, 8, true) } },
+			{ id = "tg4", name = "거암권", pose = "king_uppercut", dur = 0.6, lunge = 5, hits = { hit(0.28, 10, 8, 70, 80, 0.8, 40, 10) } },
+		},
+		heavy = { id = "tgH", name = "산사태", pose = "grav_meteor", dur = 0.75, lunge = 6, hits = { hit(0.4, 12, 10, 110, 140, 1.1, 60, 12, true) } },
+		finisher = { id = "tgF", name = "거신승천", pose = "ch_lift", dur = 0.62, lunge = 4, launcher = true, hits = { hit(0.26, 6, 5, 11, 24, 0.7, 6, 62) } },
+		skills = {
+			E = { id = "tgE", name = "거암투", desc = "땅을 움켜쥐어 집채만 한 바위를 뜯어내 앞으로 32칸 던진다. 바위는 지나는 적을 치고 끝에서 터져 파편이 쏟아진다", pose = "ch_throw", dur = 0.8, cd = 7, chi = 20,
+				mech = seq({
+					{ t = 0.35, shape = "line", at = "self", length = 32, width = 8, vfx = "tgBoulder", hit = hit(0, 0, 0, 60, 70, 0.6, 20) },
+					{ t = 0.65, shape = "circle", at = "front", dist = 32, radius = 10, vfx = "tgBoulderBurst", hit = hit(0, 0, 0, 50, 60, 0.6, 24, 8) },
+				}) },
+			R = { id = "tgR", name = "지각 융기", desc = "땅을 짓밟으면 발밑에서 바위 가시가 고리처럼 세 겹 솟아 바깥으로 번진다 (둘레 20칸)", pose = "grav_stomp", dur = 0.9, cd = 9, chi = 24,
+				mech = seq({
+					{ t = 0.25, shape = "ring", at = "self", inner = 0, radius = 8, vfx = "tgSpikes", hit = hit(0, 0, 0, 40, 40, 0.5, 6, 14) },
+					{ t = 0.45, shape = "ring", at = "self", inner = 6, radius = 14, vfx = "tgSpikes", hit = hit(0, 0, 0, 40, 40, 0.5, 6, 14) },
+					{ t = 0.65, shape = "ring", at = "self", inner = 12, radius = 20, vfx = "tgSpikes", hit = hit(0, 0, 0, 50, 50, 0.6, 10, 16) },
+				}) },
+			G = { id = "tgG", name = "산 내리찍기", desc = "땅에서 산 한 덩이를 뽑아 머리 위로 들어 올렸다가 앞으로 내리찍는다. 땅이 울리며 둘레 26칸에 충격이 번진다", pose = "sa_boulder", dur = 1.9, cd = 28, chi = 100, armor = true,
+				mech = seq({
+					{ t = 0.3, shape = "circle", at = "self", radius = 1, life = 0.9, vfx = "tgLiftMountain" },
+					{ t = 1.2, shape = "circle", at = "front", dist = 14, radius = 18, vfx = "tgMountainSlam", big = true, hit = hit(0, 0, 0, 250, 300, 1.6, 60, 14) },
+					{ t = 1.5, shape = "ring", at = "self", inner = 12, radius = 26, vfx = "tgShockRing", hit = hit(0, 0, 0, 75, 80, 0.8, 40, 10) },
+				}) },
+			X = { id = "tgX", name = "천붕지열", desc = "초 오의 (그동안 무적). 하늘이 무너지며 집채만 한 바위가 비처럼 세 번 쏟아져 적 여덟을 짓누르고, 마지막에 땅을 내리쳐 둘레 40칸의 땅이 갈라지며 솟구친다", pose = "sa_collapse", dur = 3.4, cd = 50, chi = 150, armor = true,
+				mech = seq({
+					{ t = 0.1, shape = "circle", at = "self", radius = 40, life = 3.0, vfx = "tgSkyRocks" },
+					{ t = 0.9, at = "each", n = 8, range = 40, radius = 8, vfx = "tgRockFall", hit = hit(0, 0, 0, 60, 70, 0.6, 10, 8) },
+					{ t = 1.5, at = "each", n = 8, range = 40, radius = 8, vfx = "tgRockFall", hit = hit(0, 0, 0, 60, 70, 0.6, 10, 8) },
+					{ t = 2.1, at = "each", n = 8, range = 40, radius = 8, vfx = "tgRockFall", hit = hit(0, 0, 0, 60, 70, 0.6, 10, 8) },
+					{ t = 2.8, shape = "circle", at = "self", radius = 40, vfx = "tgEarthSplit", big = true, hit = hit(0, 0, 0, 300, 380, 1.8, 70, 26) },
+				}, true) },
+		},
+	}
+	GT.twilight = { name = "거신화", color = Color3.fromRGB(120, 100, 84), color2 = Color3.fromRGB(255, 140, 50), dmg = 1.3,
+		pulse = { every = 2, kind = "titanQuake", radius = 14, delay = 0.12, name = "거신의 발 · 거신화", dmg = 72, posture = 70, stun = 0.5, kb = 16, up = 8 },
+		skills = {
+			E = { id = "tgTE", name = "거신의 손", desc = "거신화의 기술. 바위 손이 가장 가까운 적 셋을 움켜쥐어 들어 올렸다가 땅에 짓이긴다", pose = "ch_lift", dur = 0.9, cd = 6, chi = 20,
+				mech = seq({
+					{ t = 0.2, at = "each", n = 3, range = 30, radius = 7, vfx = "tgHandGrab", hit = hit(0, 0, 0, 140, 120, 0.8, 0, 30) },
+					{ t = 0.6, at = "each", n = 3, range = 30, radius = 8, vfx = "tgHandCrush", hit = hit(0, 0, 0, 140, 140, 1.0, 30, -20) },
+				}) },
+			R = { id = "tgTR", name = "거신 진각", desc = "거신화의 기술 (그동안 무적). 거신의 발로 땅을 두 번 짓밟는다. 둘레 22칸의 땅이 내려앉으며 적이 튀어 오른다", pose = "grav_stomp", dur = 1.0, cd = 8, chi = 22,
+				mech = seq({
+					{ t = 0.3, shape = "circle", at = "self", radius = 22, vfx = "tgTitanStomp", hit = hit(0, 0, 0, 110, 120, 0.9, 30, 16) },
+					{ t = 0.75, shape = "circle", at = "self", radius = 22, vfx = "tgTitanStomp", big = true, hit = hit(0, 0, 0, 110, 120, 0.9, 40, 20) },
+				}, true) },
+			G = { id = "tgTG", name = "대지 뒤집기", desc = "거신화의 기술. 둘레 28칸의 땅을 통째로 들어 올려 적을 가운데로 쏟아 모은 뒤, 땅을 뒤집어 내리친다", pose = "sa_boulder", dur = 2.2, cd = 22, chi = 100, armor = true,
+				mech = seq({
+					{ t = 0.3, shape = "circle", at = "self", radius = 28, pull = 34, life = 1.0, vfx = "tgGroundLift", hit = hit(0, 0, 0, 80, 80, 0.6, 0, 20) },
+					{ t = 1.4, shape = "circle", at = "self", radius = 28, vfx = "tgGroundFlip", big = true, hit = hit(0, 0, 0, 370, 380, 1.6, 60, -10) },
+				}) },
+			X = { id = "tgTX", name = "거신강림", desc = "거신화의 초 오의 (그동안 무적). 등 뒤에 하늘에 닿는 거신의 그림자가 일어선다. 거신이 주먹을 세 번 내리꽂아 적 넷씩을 짓누르고, 마지막에 두 손으로 땅을 내리쳐 둘레 50칸이 무너진다", pose = "sa_collapse", dur = 3.6, cd = 45, chi = 150, armor = true,
+				mech = seq({
+					{ t = 0.1, shape = "circle", at = "self", radius = 50, life = 3.0, vfx = "tgColossus" },
+					{ t = 0.9, at = "each", n = 4, range = 45, radius = 10, vfx = "tgColossusFist", hit = hit(0, 0, 0, 120, 120, 0.9, 20, 10) },
+					{ t = 1.6, at = "each", n = 4, range = 45, radius = 10, vfx = "tgColossusFist", hit = hit(0, 0, 0, 120, 120, 0.9, 20, 10) },
+					{ t = 2.3, at = "each", n = 4, range = 45, radius = 10, vfx = "tgColossusFist", hit = hit(0, 0, 0, 120, 120, 0.9, 20, 10) },
+					{ t = 3.0, shape = "circle", at = "self", radius = 50, vfx = "tgColossusSlam", big = true, hit = hit(0, 0, 0, 540, 520, 1.8, 80, 30) },
+				}, true) },
+		} }
+	GT.rank = OLD_RANK[GT.grade] or 1
+	GT.keepGrade = true
+	table.insert(Config.Styles, GT)
+	GT.index = #Config.Styles
+	Config.STYLE_BY_ID[GT.id] = GT
+	-- 게임패스 (상점 · 권법): 번호는 로블록스 사이트에서 만든 뒤 넣는다 (0이면 '준비 중')
+	local pass = { id = "geukgiant", gamepass = 0, price = 2599, icon = "🗿", name = "극 거신권", tag = "권법", style = "geukgiant",
+		lines = { "극 권법 · 싸울수록 커지고, 극을 채우면 산만 한 거신이 된다", "바위를 던지고 땅을 뒤집고 산을 내리찍는다", "게임 안에서도 얻을 수 있다 (세 번 환생 · 거신의 유적)" } }
+	table.insert(Config.Premium, pass)
+	Config.PREMIUM_BY_ID[pass.id] = pass
+	-- 거신의 유적 보스: 염라대왕의 세기를 바탕으로 (지상이라 지옥 배율을 직접 곱한다)
+	local Y = Config.Bosses.yeomra
+	if Y then
+		local T = deepCopy(Y)
+		local A = Config.AREA.hell
+		T.name = "잠든 거신 · 산을 짊어진 자"
+		T.shirt, T.pants = Color3.fromRGB(150, 130, 110), Color3.fromRGB(80, 70, 62)
+		T.scale = 6
+		T.speed = 14
+		T.hp = math.floor(Y.hp * 1.1 * A.hp * (A.bossHp or 1))
+		T.dmgScale = (Y.dmgScale or 1) * A.dmg * (A.bossDmg or 1)
+		T.respawn = 99999
+		T.late = true
+		local NAMES = { rain = "낙석", donut = "땅울림 고리", charge = "거신 돌진", quake = "천붕", leap = "거신 낙하" }
+		local pats = {}
+		for _, pt in ipairs(T.patterns or {}) do
+			if pt.kind ~= "summon" then
+				pt.name = NAMES[pt.kind] or pt.name
+				if pt.kind == "rain" then
+					pt.fx = "star"
+					pt.color = Color3.fromRGB(170, 140, 110)
+				end
+				table.insert(pats, pt)
+			end
+		end
+		T.patterns = pats
+		Config.Bosses.titan = T
 	end
 end
 
@@ -14769,6 +14901,13 @@ Combat.init(PushNear, {
 				elseif f.typeId then
 					Story.event(killer, "kill", f.typeId)
 				end
+				-- 3.100판 거신의 유적
+				if f.titanOwner == killer then
+					local TK = (_G :: any).KwonTitan
+					if TK then
+						TK.killed(killer, f)
+					end
+				end
 				-- 3.99.56판 업경의 업
 				if f.karmaOwner == killer then
 					local KK = (_G :: any).KwonKarma
@@ -16390,6 +16529,60 @@ task.spawn(function()
 		end
 	end
 end)
+-- 3.100판 극 거신권 · 자라기: 맞힐 때마다 몸이 조금씩 커진다 (n 단계 × 4%, 최대 10단계 = 1.4배). 4초 안 맞히면 두 단계씩 줄어든다.
+--   거신화 동안은 거신화 크기 (2.2배). 크기는 몸 (Model:ScaleTo) 으로 바꾸고, 두 단계마다만 고친다 (자주 바꾸면 관절이 흔들린다)
+local Giant = {}
+function Giant.size(f: any): number
+	if (f.giantFormUntil or 0) > os.clock() then
+		local st = Combat.styleOf(f)
+		return (st and st.giantForm and st.giantForm.scale) or 2.2
+	end
+	return 1 + 0.04 * (f.giantN or 0)
+end
+function Giant.apply(f: any)
+	local want = Giant.size(f)
+	if math.abs((f.giantCur or 1) - want) < 0.01 or not f.model.Parent or f.dead then
+		return
+	end
+	f.giantCur = want
+	pcall(function()
+		f.model:ScaleTo(want)
+	end)
+end
+function Giant.hit(att: any)
+	local st = Combat.styleOf(att)
+	if not st or not st.giantForm or not att.player then
+		return
+	end
+	att.giantLast = os.clock()
+	local n = math.min(10, (att.giantN or 0) + 1)
+	att.giantN = n
+	if n % 2 == 0 then
+		Giant.apply(att)
+	end
+end
+task.spawn(function()
+	while true do
+		task.wait(1)
+		local now = os.clock()
+		for _, f in pairs(Combat.fighters) do
+			local fa = f :: any
+			if fa.player and ((fa.giantN or 0) > 0 or (fa.giantCur and fa.giantCur ~= 1)) then
+				local st = Combat.styleOf(f)
+				if not st or not st.giantForm then
+					fa.giantN = 0
+					fa.giantFormUntil = 0
+					Giant.apply(fa)
+				elseif (fa.giantFormUntil or 0) <= now and now - (fa.giantLast or 0) > 4 and (fa.giantN or 0) > 0 then
+					fa.giantN = math.max(0, fa.giantN - 2)
+					Giant.apply(fa)
+				elseif (fa.giantFormUntil or 0) <= now then
+					Giant.apply(fa)
+				end
+			end
+		end
+	end
+end)
 function Geuk.trigger(f: any, st: any)
 	local G = st.geukGauge
 	local now = os.clock()
@@ -16464,6 +16657,25 @@ function Geuk.trigger(f: any, st: any)
 		return
 	end
 	-- 3.99.68판 극 불사조권 · 불사조 화신: 걸음이 빨라지고 지나는 자리에 검은 불길이 남아 둘레를 태운다 (몸의 날개는 화면이 Twilight 표시를 보고 그린다)
+	-- 3.100판 극 거신권 · 거신화: 몸이 산만 해진다 (받는 피해 ×0.75 · 걸음 조금 느림), 발밑이 울리며 둘레를 친다
+	local GFm = st.giantForm
+	if GFm then
+		Push:FireAllClients("geukCustom", { m = f.model, name = name, style = st.id })
+		Push:FireAllClients("skillfx", { kind = "forgeStep", vfx = "tgRise", m = f.model, at = f.root.Position, radius = 20, style = st.id })
+		f.giantFormUntil = token
+		f.hasteMul = GFm.walk
+		Giant.apply(f)
+		task.delay(G.cut + G.dur + 0.05, function()
+			if f.giantFormUntil == token then
+				f.giantFormUntil = 0
+				if f.hasteMul == GFm.walk then
+					f.hasteMul = nil
+				end
+				Giant.apply(f)
+			end
+		end)
+		return
+	end
 	local PF = st.phoenixForm
 	if PF then
 		Push:FireAllClients("geukCustom", { m = f.model, name = name, style = st.id })
@@ -16669,6 +16881,9 @@ function Geuk.add(f: any, amount: number)
 	end
 end
 function Geuk.onHit(att: any, tgt: any, opt: any)
+	if not (opt and opt.echo) then
+		Giant.hit(att)
+	end
 	do
 		local hs = Combat.styleOf(att)
 		if hs and hs.haste then
@@ -18228,6 +18443,12 @@ local function testAction(player: Player, p: Profile, action: string, arg: any)
 			end
 			Push:FireClient(player, "learned", { style = sd.id, hidden = sd.hidden == true })
 		end
+	elseif action == "testTitanTp" then
+		-- 3.100판: 거신의 유적으로 (발 쪽 계단 앞)
+		if f and Config.TITAN then
+			f.root.CFrame = CFrame.new(Config.TITAN.at + Vector3.new(0, 5, 100))
+			toast(player, "🗿 거신의 유적")
+		end
 	elseif action == "testShowStyle" then
 		-- 3.99.94판 기술 전시관: 권법을 조용히 바꿔 든다 (배우는 연출 없이). 내공 무한 · 쿨 없음도 켠다
 		local sd = type(arg) == "string" and Config.STYLE_BY_ID[arg]
@@ -19721,7 +19942,7 @@ do
 							local ef = e.f
 							-- 혼자 넘어야 하는 싸움 (시험 · 업경 · 탑 · 관문 · 심마 · 미궁) 의 적은 치지 않는다
 							local efa = ef :: any
-							if ef and not ef.dead and ef.root.Parent and Combat.hostile(f, ef) and not efa.trialOwner and not efa.karmaOwner and not efa.towerOwner and not efa.gateOwner and not efa.simmaOwner and not efa.mazeOwner then
+							if ef and not ef.dead and ef.root.Parent and Combat.hostile(f, ef) and not efa.trialOwner and not efa.karmaOwner and not efa.titanOwner and not efa.towerOwner and not efa.gateOwner and not efa.simmaOwner and not efa.mazeOwner then
 								local ep = ef.root.Position
 								if (ep - me).Magnitude <= CP.fight then
 									local dd = (ep - rp).Magnitude
@@ -19782,6 +20003,99 @@ do
 	end)
 end
 (_G :: any).KwonKarma = Karma
+-- 3.100판 거신의 유적: 세 번 환생한 사람이 깨우면 잠든 거신이 일어난다. 꺾으면 극 거신권 (처음 한 번) 과 보상
+local Titan = {}
+local titanActive: { [Player]: any } = {}
+function Titan.wake(player: Player)
+	local TT = Config.TITAN
+	local p, st = profiles[player], states[player]
+	local f = Combat.fighterOfPlayer(player)
+	if not TT or not p or not st or not f or f.dead or not Config.Bosses.titan then
+		return
+	end
+	if (p.rebirth or 0) < TT.rebirth then
+		toast(player, string.format("🗿 거신은 미동도 없다. 환생을 %d번 한 몸이어야 깨울 수 있다 (지금 %d번)", TT.rebirth, p.rebirth or 0))
+		return
+	end
+	if titanActive[player] then
+		toast(player, "🗿 깨어난 거신이 아직 너를 노리고 있다")
+		return
+	end
+	local t = os.clock()
+	if t - ((st :: any).titanAt or -9999) < TT.cd then
+		toast(player, string.format("🗿 거신이 다시 깊이 잠들었다 (%d초 뒤에 깨울 수 있다)", math.ceil(TT.cd - (t - (st :: any).titanAt))))
+		return
+	end
+	local at = TT.at + Vector3.new(0, 4, -64) -- 누운 거신의 머리 앞 빈 땅
+	local ok, e = pcall(Npc.spawn, "titan", true, at, "summon")
+	if not ok or not e then
+		warn("[권왕] 거신 보스 오류:", e)
+		return
+	end
+	;(st :: any).titanAt = t
+	local ef = e.f :: any
+	ef.titanOwner = player
+	ef.model:SetAttribute("Label", "🗿 " .. ef.name)
+	e.target = f
+	titanActive[player] = ef
+	Push:FireClient(player, "dialog", { who = "🗿 거신의 유적", title = "잠든 거신", text = "누워 있던 돌산이 움직인다. 천 년 동안 산을 짊어지고 잠들어 있던 거신이 눈을 뜬다. 그 주먹을 꺾는 자만이 거신의 힘을 잇는다." })
+	Push:FireAllClients("skillfx", { kind = "forgeStep", vfx = "tgRise", m = ef.model, at = at, radius = 40, style = "geukgiant" })
+	task.delay(TT.life, function()
+		if titanActive[player] == ef then
+			titanActive[player] = nil
+			if not ef.dead then
+				Npc.despawn(ef)
+				if player.Parent then
+					toast(player, "🗿 거신이 다시 잠들었다")
+				end
+			end
+		end
+	end)
+end
+function Titan.killed(player: Player, f: any)
+	local TT = Config.TITAN
+	local p, st = profiles[player], states[player]
+	if titanActive[player] == f then
+		titanActive[player] = nil
+	end
+	if not p or not st then
+		return
+	end
+	local got = {}
+	local gems = TT.gems * (Premium.owns(player, "gems2x") and 2 or 1)
+	p.skyGems += gems
+	table.insert(got, "💠 " .. gems)
+	p.shards = (p.shards or 0) + TT.shards
+	table.insert(got, "🧩 " .. TT.shards)
+	p.scrolls += TT.scrolls
+	table.insert(got, "📜 " .. TT.scrolls)
+	for _ = 1, TT.mats do
+		local M = Config.SKY_MATS[math.random(#Config.SKY_MATS)]
+		p.mats[M.id] = (p.mats[M.id] or 0) + 1
+		table.insert(got, M.icon)
+	end
+	st.dirty = true
+	if not p.styles.geukgiant then
+		grantStyle(player, "geukgiant", true)
+		toast(player, string.format("🗿 거신의 힘을 이었다! 극 거신권을 익혔다 · %s", table.concat(got, " · ")))
+	else
+		toast(player, string.format("🗿 거신을 꺾었다! %s", table.concat(got, " · ")))
+	end
+	pushState(player)
+end
+(_G :: any).KwonTitan = Titan
+if W.titanAltar then
+	W.titanAltar.Triggered:Connect(function(player: Player)
+		Titan.wake(player)
+	end)
+end
+Players.PlayerRemoving:Connect(function(player: Player)
+	local ef = titanActive[player]
+	titanActive[player] = nil
+	if ef and not ef.dead then
+		pcall(Npc.despawn, ef)
+	end
+end)
 if W.karmaMirror then
 	W.karmaMirror.Triggered:Connect(function(player: Player)
 		Karma.reflect(player)
@@ -20329,7 +20643,8 @@ function Premium.grant(player: Player, id: string)
 		grantStyle(player, pdef.style, not had)
 		if (states[player] :: any).premiumLoaded and not had then
 			p.style = pdef.style
-			toast(player, string.format("%s %s을(를) 익혔어요! 권법 창에서 강화할 수 있어요", Config.STYLE_BY_ID[pdef.style].icon, Config.STYLE_BY_ID[pdef.style].name))
+			local psd = Config.STYLE_BY_ID[pdef.style]
+			toast(player, string.format(psd.enh and "%s %s을(를) 익혔어요! 권법 창에서 강화할 수 있어요" or "%s %s을(를) 익혔어요!", psd.icon, psd.name))
 			refreshFighter(player)
 			updateTag(player)
 		end
@@ -23010,6 +23325,11 @@ local function defense(f: Fighter): number
 	end
 	if (f.buffs.giant or 0) > t then
 		m *= 0.5
+	end
+	-- 3.100판 극 거신권 · 거신화: 받는 피해 ×0.75
+	if ((f :: any).giantFormUntil or 0) > os.clock() then
+		local gs = Combat.styleOf(f)
+		m *= (gs and gs.giantForm and gs.giantForm.def) or 0.75
 	end
 	-- 3.84판 만물상 철갑환
 	if ((f :: any).shopDefUntil or 0) > os.clock() then
@@ -43349,6 +43669,67 @@ local function masterHomes()
 	end
 end
 
+-- 3.100판 거신의 유적 (세상 남서쪽 끝, 지도에 나오지 않는다): 무너진 돌기둥 원, 누워 잠든 거신의 돌 몸, 가슴의 빛나는 비석에서 깨운다
+local function titanRuins(out: any)
+	local TT = Config.TITAN
+	if not TT then
+		return
+	end
+	local f = Instance.new("Folder")
+	f.Name = "TitanRuins"
+	f.Parent = folder
+	local g = TT.at
+	local STONE, DARK, MOSS = Color3.fromRGB(150, 138, 124), Color3.fromRGB(96, 88, 80), Color3.fromRGB(86, 112, 70)
+	disc("RuinsGround", g + Vector3.new(0, 0.1, 0), 80, 0.2, Color3.fromRGB(120, 112, 98), Enum.Material.Slate, f, true)
+	-- 돌기둥 원: 열여섯 개 (셋 중 하나는 무너져 누워 있다)
+	for i = 1, 16 do
+		local a = i / 16 * math.pi * 2
+		local at = g + Vector3.new(math.cos(a) * 70, 0, math.sin(a) * 70)
+		local h = rng:NextNumber(18, 34)
+		if i % 3 == 0 then
+			local dir = Vector3.new(-math.sin(a), 0, math.cos(a))
+			part({ Name = "FallenPillar", Size = Vector3.new(6, h, 6), CFrame = CFrame.lookAt(at + Vector3.new(0, 3, 0) + dir * h * 0.4, at + Vector3.new(0, 3, 0) + dir * h) * CFrame.Angles(math.rad(90), 0, 0), Color = DARK, Material = Enum.Material.Slate, Parent = f })
+			part({ Name = "PillarStump", Size = Vector3.new(6.5, 5, 6.5), CFrame = CFrame.new(at + Vector3.new(0, 2.5, 0)), Color = STONE, Material = Enum.Material.Slate, Parent = f })
+		else
+			part({ Name = "RuinPillar", Size = Vector3.new(6, h, 6), CFrame = CFrame.new(at + Vector3.new(0, h / 2, 0)) * CFrame.Angles(0, rng:NextNumber(0, 1), rng:NextNumber(-0.05, 0.05)), Color = STONE, Material = Enum.Material.Slate, Parent = f })
+			part({ Name = "PillarMoss", Size = Vector3.new(6.4, 1.4, 6.4), CFrame = CFrame.new(at + Vector3.new(0, h - 0.5, 0)), Color = MOSS, Material = Enum.Material.Grass, CanCollide = false, Parent = f })
+		end
+	end
+	-- 누워 잠든 거신: 머리 · 가슴 · 배 · 두 팔 · 두 다리 (등을 땅에 대고 하늘을 본다)
+	local body = g + Vector3.new(0, 0, 10)
+	local function stone(name: string, size: Vector3, cf: CFrame, col: Color3?)
+		part({ Name = name, Size = size, CFrame = cf, Color = col or STONE, Material = Enum.Material.Slate, Parent = f })
+	end
+	stone("TitanHead", Vector3.new(22, 18, 22), CFrame.new(body + Vector3.new(0, 7, -46)))
+	stone("TitanChest", Vector3.new(40, 16, 34), CFrame.new(body + Vector3.new(0, 7, -18)))
+	stone("TitanBelly", Vector3.new(32, 13, 26), CFrame.new(body + Vector3.new(0, 6, 10)))
+	for sx = -1, 1, 2 do
+		stone("TitanArm", Vector3.new(11, 10, 40), CFrame.new(body + Vector3.new(sx * 28, 5, -12)) * CFrame.Angles(0, sx * 0.12, 0))
+		stone("TitanHand", Vector3.new(15, 8, 14), CFrame.new(body + Vector3.new(sx * 31, 4, 12)), DARK)
+		stone("TitanLeg", Vector3.new(13, 11, 46), CFrame.new(body + Vector3.new(sx * 10, 5, 44)) * CFrame.Angles(0, sx * 0.06, 0))
+		stone("TitanFoot", Vector3.new(14, 14, 9), CFrame.new(body + Vector3.new(sx * 11, 7, 70)), DARK)
+	end
+	-- 이끼 · 금 · 덩굴
+	for _ = 1, 26 do
+		local at = body + Vector3.new(rng:NextNumber(-20, 20), 15.2, rng:NextNumber(-34, 20))
+		part({ Name = "TitanMoss", Size = Vector3.new(rng:NextNumber(3, 8), 0.6, rng:NextNumber(3, 8)), CFrame = CFrame.new(at) * CFrame.Angles(0, rng:NextNumber(0, 6), 0), Color = MOSS, Material = Enum.Material.Grass, CanCollide = false, Parent = f })
+	end
+	for _ = 1, 10 do
+		local at = body + Vector3.new(rng:NextNumber(-16, 16), 15.3, rng:NextNumber(-30, 16))
+		part({ Name = "TitanCrack", Size = Vector3.new(0.6, 0.3, rng:NextNumber(5, 12)), CFrame = CFrame.new(at) * CFrame.Angles(0, rng:NextNumber(0, 6), 0), Color = Color3.fromRGB(255, 150, 60), Material = Enum.Material.Neon, CanCollide = false, Parent = f })
+	end
+	-- 가슴의 비석: 깨우는 곳 (안에서 주황빛이 숨 쉬듯)
+	local stele = part({ Name = "TitanHeart", Size = Vector3.new(5, 7, 2), CFrame = CFrame.new(body + Vector3.new(0, 18.5, -18)), Color = Color3.fromRGB(255, 160, 70), Material = Enum.Material.Neon, Transparency = 0.15, CanCollide = false, Parent = f })
+	light(stele, Color3.fromRGB(255, 150, 60), 40, 2)
+	local pp = prompt(stele, "깨운다", "🗿 잠든 거신", "TitanAltar")
+	pp.MaxActivationDistance = 26
+	pp.HoldDuration = 1.5
+	out.titanAltar = pp
+	-- 거신의 가슴으로 오르는 돌계단 (발 쪽에서)
+	for k = 0, 7 do
+		part({ Name = "TitanStair", Size = Vector3.new(10, 2, 5), CFrame = CFrame.new(body + Vector3.new(0, 1 + k * 1.9, 30 - k * 5)), Color = DARK, Material = Enum.Material.Slate, Parent = f })
+	end
+end
 local function artSites()
 	for id, build in pairs(ART_SITES) do
 		local m = Config.MASTERS[id]
@@ -43592,6 +43973,9 @@ function World.build(): any
 			awakenAltar(out)
 		end },
 		{ "새 사부의 자리", artSites },
+		{ "거신의 유적", function()
+			titanRuins(out)
+		end },
 		{ "먹물 굴", function()
 			inkShrine(out)
 		end },
@@ -60433,7 +60817,7 @@ function ForgeFx.sashin(data: any): boolean
 	return true
 end
 -- 연출을 이 모듈이 그리는 패시브 (pulse fx 이름)
-local OWN_PULSE = { inkKnot = true, venomCloud = true, swordQi = true, blackFlame = true, starFall = true, timeEcho = true }
+local OWN_PULSE = { inkKnot = true, venomCloud = true, swordQi = true, blackFlame = true, starFall = true, timeEcho = true, titanQuake = true }
 
 -- 3.99.38판 손맛: 혼돈개천권은 맞힐 때마다 먹이 튄다 (강타 · 기술은 크게)
 function ForgeFx.hit(styleId: string, pos: Vector3, heavy: boolean, skill: boolean)
@@ -64453,6 +64837,383 @@ VFX.pearlBurst = function(d)
 		pcall(Fx.sound, "shatter", 1, 0.6, g)
 		shake(2)
 	end)
+end
+------------------------------------------------------------------------
+-- 3.100판 🗿 극 거신권 연출: 바위 · 용암의 금 · 흙먼지. 거신화는 하늘에 닿는 거신의 그림자
+------------------------------------------------------------------------
+local TG_ROCK, TG_DARK, TG_LAVA, TG_DUST = Color3.fromRGB(150, 132, 112), Color3.fromRGB(90, 78, 68), Color3.fromRGB(255, 150, 50), Color3.fromRGB(170, 150, 125)
+local function rock(size: number, cf: CFrame): Part
+	local p = piece(V(size, size * 0.8, size * 0.9), cf * CFrame.Angles(math.random() * 6, math.random() * 6, 0), TG_ROCK:Lerp(TG_DARK, math.random() * 0.6), 0)
+	p.Material = Enum.Material.Slate
+	return p
+end
+local function dust(at: Vector3, n: number, size: number, life: number)
+	gEmit(at, TEX_SMOKE, TG_DUST, TG_DARK, n, size, size * 3, life, 0, V(0, 2, 0))
+end
+local function lavaCracks(g: Vector3, r: number, n: number, life: number)
+	for i = 1, n do
+		local a = i / n * math.pi * 2 + math.random() * 0.4
+		local prev = g
+		for k = 1, 4 do
+			local p = ground(g + V(math.cos(a), 0, math.sin(a)) * (r * k / 4) + V((math.random() - 0.5) * 2, 0, (math.random() - 0.5) * 2))
+			local seg = piece(V(0.7, 0.3, (p - prev).Magnitude + 0.4), CF((prev + p) / 2 + V(0, 0.2, 0), p + V(0, 0.2, 0)), TG_LAVA, 0)
+			fadeOut(seg, life)
+			prev = p
+		end
+	end
+end
+-- 거신의 발 (패시브): 발밑이 울린다
+VFX.titanQuake = function(d)
+	local g = ground(d.at)
+	task.delay(d.delay or 0.15, function()
+		Fx.ring(g + V(0, 0.4, 0), TG_DUST, 3, (d.radius or 10) * 2.2, 0.4)
+		dust(g + V(0, 1, 0), 10, 2.2, 0.8)
+		Fx.debris(g, 6, 12)
+		shake(0.3)
+	end)
+end
+VFX.tgBoulder = function(d)
+	local from = (d.from :: Vector3) + V(0, 4, 0)
+	local look = lookOf(d)
+	local len = d.length or 32
+	local b = rock(6, CF(from))
+	local t0 = os.clock()
+	local conn
+	conn = RunService.RenderStepped:Connect(function()
+		local k = math.min(1, (os.clock() - t0) / 0.3)
+		b.CFrame = CF(from + look * len * k + V(0, math.sin(k * math.pi) * 6, 0)) * CFrame.Angles(k * 8, k * 3, 0)
+		if k >= 1 then
+			conn:Disconnect()
+			b:Destroy()
+		end
+	end)
+	dust(from, 8, 2, 0.6)
+end
+VFX.tgBoulderBurst = function(d)
+	local g = ground(d.at)
+	for _ = 1, 10 do
+		local r = rock(1 + math.random() * 1.6, CF(g + V(0, 3, 0)))
+		local out = V(math.random() - 0.5, 0, math.random() - 0.5)
+		out = out.Magnitude > 0.01 and out.Unit or V(1, 0, 0)
+		tween(r, 0.6, { CFrame = r.CFrame + out * (8 + math.random() * 8) + V(0, -2, 0), Transparency = 1 })
+		Debris:AddItem(r, 0.65)
+	end
+	dust(g + V(0, 2, 0), 18, 3, 1)
+	flashL(g + V(0, 3, 0), TG_LAVA, 20, 2, 0.2)
+	shake(0.6)
+end
+VFX.tgSpikes = function(d)
+	local g = ground(d.at)
+	local r = d.radius or 10
+	local inner = d.inner or 0
+	local n = math.max(8, math.floor(r * 1.2))
+	for i = 1, n do
+		local a = i / n * math.pi * 2
+		local rr = (inner + r) / 2
+		local p = g + V(math.cos(a) * rr, 0, math.sin(a) * rr)
+		local h = 4 + math.random() * 4
+		local sp = piece(V(2, h, 2), CF(p - V(0, h / 2, 0)) * CFrame.Angles((math.random() - 0.5) * 0.5, 0, (math.random() - 0.5) * 0.5), TG_ROCK:Lerp(TG_DARK, math.random() * 0.5), 0)
+		sp.Material = Enum.Material.Slate
+		tween(sp, 0.12, { CFrame = sp.CFrame + V(0, h, 0) }, Enum.EasingStyle.Back)
+		task.delay(0.7, function()
+			tween(sp, 0.3, { CFrame = sp.CFrame - V(0, h, 0), Transparency = 1 })
+			Debris:AddItem(sp, 0.35)
+		end)
+	end
+	dust(g + V(0, 1, 0), 12, 2.4, 0.8)
+	shake(0.4)
+end
+local liftOf: { [any]: Part } = {}
+VFX.tgLiftMountain = function(d)
+	local r0 = rootOf(d.m)
+	if not r0 then
+		return
+	end
+	local g = ground(r0.Position)
+	-- 땅에서 산 한 덩이가 뽑혀 머리 위로 오른다
+	local m = piece(V(16, 12, 14), CF(g - V(0, 6, 0)), TG_ROCK, 0, Enum.PartType.Ball)
+	m.Material = Enum.Material.Slate
+	local cap = piece(V(10, 4, 9), CF(g - V(0, 1, 0)), Color3.fromRGB(90, 120, 70), 0, Enum.PartType.Ball)
+	cap.Material = Enum.Material.Grass
+	tween(m, 0.6, { CFrame = CF(r0.Position + V(0, 14, 0)) }, Enum.EasingStyle.Quad)
+	tween(cap, 0.6, { CFrame = CF(r0.Position + V(0, 20, 0)) }, Enum.EasingStyle.Quad)
+	Debris:AddItem(m, 2)
+	Debris:AddItem(cap, 2)
+	if d.m then
+		liftOf[d.m] = m
+		task.delay(0.95, function()
+			fadeOut(cap, 0.2)
+		end)
+	end
+	lavaCracks(g, 8, 6, 1.2)
+	dust(g + V(0, 1, 0), 20, 3, 1)
+	shake(0.6)
+end
+VFX.tgMountainSlam = function(d)
+	local g = ground(d.at)
+	local r = d.radius or 18
+	local m = d.m and liftOf[d.m]
+	if m then
+		liftOf[d.m] = nil
+		tween(m, 0.15, { CFrame = CF(g + V(0, 4, 0)) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+		task.delay(0.15, function()
+			fadeOut(m, 0.4, V(24, 4, 20))
+		end)
+	end
+	task.delay(0.15, function()
+		bloom(1, 0.5)
+		flashL(g + V(0, 4, 0), TG_LAVA, r * 2.6, 5, 0.35)
+		lavaCracks(g, r * 1.2, 9, 1.6)
+		Fx.ring(g + V(0, 0.4, 0), TG_DUST, 5, r * 2.4, 0.6)
+		dust(g + V(0, 2, 0), 40, 4, 1.4)
+		Fx.debris(g, 18, 32)
+		pcall(Fx.sound, "heavy", 1, 0.45, g)
+		shake(1.6)
+	end)
+end
+VFX.tgShockRing = function(d)
+	local g = ground(d.at)
+	Fx.ring(g + V(0, 0.5, 0), TG_DUST, 4, (d.radius or 26) * 2.2, 0.5)
+	dust(g + V(0, 1, 0), 16, 3, 1)
+end
+VFX.tgSkyRocks = function(d)
+	local g = ground(d.at)
+	if camNear(g, 170) then
+		domainTitle("天崩地裂", "천붕지열 · 하늘이 무너진다", 2)
+	end
+	-- 하늘에 금이 가고 바위 그림자가 떠오른다
+	for _ = 1, 10 do
+		local at = g + V((math.random() - 0.5) * 70, 50 + math.random() * 20, (math.random() - 0.5) * 70)
+		local r = rock(4 + math.random() * 4, CF(at))
+		tween(r, d.life or 3, { CFrame = r.CFrame * CFrame.Angles(1, 1, 0) - V(0, 6, 0) })
+		Debris:AddItem(r, (d.life or 3) + 0.1)
+		task.delay(d.life or 3, function()
+			fadeOut(r, 0.1)
+		end)
+	end
+	gEmit(g + V(0, 50, 0), TEX_SMOKE, TG_DUST, TG_DARK, 30, 10, 6, d.life or 3, 0, V(0, -1, 0))
+	shake(0.6)
+end
+VFX.tgRockFall = function(d)
+	local at = d.at :: Vector3
+	local g = ground(at)
+	local from = at + V((math.random() - 0.5) * 16, 46, (math.random() - 0.5) * 16)
+	local r = rock(5 + math.random() * 2, CF(from))
+	tween(r, 0.25, { CFrame = CF(g + V(0, 2, 0)) * CFrame.Angles(2, 1, 0) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+	task.delay(0.25, function()
+		fadeOut(r, 0.4, V(9, 3, 9))
+		lavaCracks(g, 6, 5, 0.9)
+		dust(g + V(0, 2, 0), 14, 3, 0.9)
+		Fx.debris(g, 8, 16)
+		pcall(Fx.sound, "heavy", 0.6, 0.6, g)
+		shake(0.5)
+	end)
+end
+VFX.tgEarthSplit = function(d)
+	local g = ground(d.at)
+	local r = d.radius or 40
+	bloom(1.8, 0.8)
+	flashL(g + V(0, 6, 0), TG_LAVA, r * 3, 8, 0.45)
+	lavaCracks(g, r, 14, 2.2)
+	for i = 1, 12 do
+		local a = i / 12 * math.pi * 2
+		local p = g + V(math.cos(a) * r * 0.6, 0, math.sin(a) * r * 0.6)
+		local h = 10 + math.random() * 8
+		local slab = piece(V(6, h, 8), CF(p - V(0, h / 2, 0)) * CFrame.Angles(0, a, (math.random() - 0.5) * 0.6), TG_ROCK, 0)
+		slab.Material = Enum.Material.Slate
+		tween(slab, 0.15, { CFrame = slab.CFrame + V(0, h * 0.9, 0) }, Enum.EasingStyle.Back)
+		task.delay(1.0, function()
+			tween(slab, 0.4, { CFrame = slab.CFrame - V(0, h, 0), Transparency = 1 })
+			Debris:AddItem(slab, 0.45)
+		end)
+	end
+	Fx.ring(g + V(0, 0.5, 0), TG_DUST, 6, r * 2.4, 0.7)
+	dust(g + V(0, 2, 0), 60, 5, 1.6)
+	Fx.debris(g, 20, 36)
+	pcall(Fx.sound, "heavy", 1, 0.35, g)
+	shake(2)
+end
+-- 거신화: 몸이 커지는 순간 (돌가루가 휘감기고 땅이 갈라진다)
+VFX.tgRise = function(d)
+	local g = ground(d.at)
+	gSwirl(function()
+		return g + V(0, 6, 0)
+	end, 18, d.radius or 20, 12, 1.0, TG_DUST, TG_LAVA, { width = 0.8, trail = 0.5, speed = 2, rise = 14 })
+	lavaCracks(g, (d.radius or 20) * 0.8, 10, 1.6)
+	dust(g + V(0, 2, 0), 40, 5, 1.4)
+	flashL(g + V(0, 6, 0), TG_LAVA, 50, 5, 0.4)
+	pcall(Fx.sound, "heavy", 1, 0.3, g)
+	shake(1.4)
+end
+local function handAt(at: Vector3, size: number, life: number): { BasePart }
+	local parts = {}
+	local palm = piece(V(size, size * 0.4, size * 1.1), CF(at), TG_ROCK, 0)
+	palm.Material = Enum.Material.Slate
+	table.insert(parts, palm)
+	for i = -2, 1 do
+		local fg = piece(V(size * 0.22, size * 0.22, size * 0.7), CF(at + V(i * size * 0.24 + size * 0.12, size * 0.3, -size * 0.7)), TG_DARK, 0)
+		fg.Material = Enum.Material.Slate
+		table.insert(parts, fg)
+	end
+	for _, p in ipairs(parts) do
+		Debris:AddItem(p, life + 0.3)
+	end
+	return parts
+end
+VFX.tgHandGrab = function(d)
+	local at = d.at :: Vector3
+	local g = ground(at)
+	-- 땅에서 바위 손이 솟아 움켜쥔다
+	local parts = handAt(g - V(0, 4, 0), 7, 0.9)
+	for _, p in ipairs(parts) do
+		tween(p, 0.2, { CFrame = p.CFrame + V(0, 9, 0) }, Enum.EasingStyle.Back)
+	end
+	task.delay(0.7, function()
+		for _, p in ipairs(parts) do
+			fadeOut(p, 0.2)
+		end
+	end)
+	dust(g + V(0, 1, 0), 10, 2.4, 0.7)
+	shake(0.4)
+end
+VFX.tgHandCrush = function(d)
+	local g = ground(d.at)
+	lavaCracks(g, 8, 6, 1)
+	Fx.ring(g + V(0, 0.4, 0), TG_DUST, 3, 22, 0.4)
+	dust(g + V(0, 2, 0), 18, 3, 1)
+	Fx.debris(g, 10, 18)
+	shake(0.7)
+end
+VFX.tgTitanStomp = function(d)
+	local g = ground(d.at)
+	local r = d.radius or 22
+	flashL(g + V(0, 3, 0), TG_LAVA, r * 2, 3, 0.3)
+	lavaCracks(g, r, 10, 1.2)
+	Fx.ring(g + V(0, 0.4, 0), TG_DUST, 5, r * 2.3, 0.5)
+	dust(g + V(0, 1, 0), 30, 4, 1.2)
+	Fx.debris(g, 14, 26)
+	pcall(Fx.sound, "heavy", 1, 0.4, g)
+	shake(d.big and 1.6 or 1.1)
+end
+local groundOf: { [any]: Part } = {}
+VFX.tgGroundLift = function(d)
+	local g = ground(d.at)
+	local r = d.radius or 28
+	-- 땅 한 덩이가 통째로 들린다 (위에 흙 · 풀)
+	local slab = piece(V(3, r * 1.6, r * 1.6), CF(g - V(0, 1.5, 0)) * CFrame.Angles(0, 0, math.rad(90)), TG_DARK, 0, Enum.PartType.Cylinder)
+	slab.Material = Enum.Material.Slate
+	local top = piece(V(0.6, r * 1.62, r * 1.62), CF(g) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(96, 120, 70), 0, Enum.PartType.Cylinder)
+	top.Material = Enum.Material.Grass
+	tween(slab, 0.5, { CFrame = CF(g + V(0, 10, 0)) * CFrame.Angles(0.15, 0, math.rad(90)) }, Enum.EasingStyle.Quad)
+	tween(top, 0.5, { CFrame = CF(g + V(0, 11.8, 0)) * CFrame.Angles(0.15, 0, math.rad(90)) }, Enum.EasingStyle.Quad)
+	Debris:AddItem(slab, 2.4)
+	Debris:AddItem(top, 2.4)
+	if d.m then
+		groundOf[d.m] = slab
+		task.delay(1.0, function()
+			fadeOut(top, 0.2)
+		end)
+	end
+	lavaCracks(g, r, 12, 1.4)
+	dust(g + V(0, 2, 0), 40, 5, 1.2)
+	shake(1)
+end
+VFX.tgGroundFlip = function(d)
+	local g = ground(d.at)
+	local r = d.radius or 28
+	local slab = d.m and groundOf[d.m]
+	if slab then
+		groundOf[d.m] = nil
+		tween(slab, 0.2, { CFrame = CF(g + V(0, 1, 0)) * CFrame.Angles(math.pi, 0, math.rad(90)) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+		task.delay(0.2, function()
+			fadeOut(slab, 0.4)
+		end)
+	end
+	task.delay(0.2, function()
+		bloom(1.4, 0.6)
+		flashL(g + V(0, 4, 0), TG_LAVA, r * 3, 6, 0.4)
+		Fx.ring(g + V(0, 0.5, 0), TG_DUST, 6, r * 2.5, 0.6)
+		dust(g + V(0, 2, 0), 50, 5, 1.4)
+		Fx.debris(g, 20, 34)
+		pcall(Fx.sound, "heavy", 1, 0.35, g)
+		shake(1.8)
+	end)
+end
+-- 거신강림: 등 뒤에 하늘에 닿는 거신의 그림자 (바위 몸 · 용암의 금 · 빛나는 눈)
+local colossusOf: { [any]: { BasePart } } = {}
+VFX.tgColossus = function(d)
+	local r0 = rootOf(d.m)
+	local g = ground(d.at)
+	local life = d.life or 3
+	if camNear(g, 180) then
+		domainTitle("巨神降臨", "거신강림", 2)
+	end
+	local look = lookOf(d)
+	local base = (r0 and ground(r0.Position) or g) - look * 26
+	local cf = CFrame.lookAt(base, base + look)
+	local parts = {}
+	local function add(size: Vector3, off: CFrame, col: Color3, shape: Enum.PartType?)
+		local p = piece(size, cf * off - V(0, 60, 0), col, 0.25, shape)
+		p.Material = Enum.Material.ForceField
+		tween(p, 0.6, { CFrame = cf * off }, Enum.EasingStyle.Quad)
+		Debris:AddItem(p, life + 0.5)
+		table.insert(parts, p)
+		return p
+	end
+	add(V(22, 30, 14), CF(0, 34, 0), TG_ROCK)
+	add(V(14, 14, 14), CF(0, 56, 0), TG_ROCK, Enum.PartType.Ball)
+	for s = -1, 1, 2 do
+		add(V(8, 26, 8), CF(s * 16, 34, -2) * CFrame.Angles(0, 0, s * 0.25), TG_DARK)
+		add(V(9, 22, 9), CF(s * 7, 10, 0), TG_DARK)
+		add(V(2, 2, 2), CF(s * 2.6, 57, -6.6), TG_LAVA, Enum.PartType.Ball)
+	end
+	if d.m then
+		colossusOf[d.m] = parts
+	end
+	task.delay(life, function()
+		for _, p in ipairs(parts) do
+			fadeOut(p, 0.4)
+		end
+	end)
+	dust(base + V(0, 2, 0), 50, 6, 1.6)
+	bloom(0.8, 0.6)
+	shake(1)
+end
+VFX.tgColossusFist = function(d)
+	local at = d.at :: Vector3
+	local g = ground(at)
+	local from = at + V(0, 70, 0)
+	local fist = piece(V(10, 10, 12), CF(from), TG_ROCK, 0.1)
+	fist.Material = Enum.Material.Slate
+	tween(fist, 0.22, { CFrame = CF(g + V(0, 4, 0)) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+	task.delay(0.22, function()
+		fadeOut(fist, 0.4, V(14, 4, 16))
+		lavaCracks(g, 10, 7, 1)
+		Fx.ring(g + V(0, 0.4, 0), TG_DUST, 4, 26, 0.45)
+		dust(g + V(0, 2, 0), 20, 4, 1)
+		Fx.debris(g, 12, 22)
+		pcall(Fx.sound, "heavy", 0.8, 0.5, g)
+		shake(0.9)
+	end)
+end
+VFX.tgColossusSlam = function(d)
+	local g = ground(d.at)
+	local r = d.radius or 50
+	if d.m then
+		colossusOf[d.m] = nil
+	end
+	bloom(2.2, 0.9)
+	flashL(g + V(0, 6, 0), TG_LAVA, r * 3, 10, 0.5)
+	lavaCracks(g, r, 18, 2.4)
+	for k = 1, 3 do
+		task.delay(k * 0.08, function()
+			Fx.ring(g + V(0, 0.5 + k, 0), k == 2 and TG_LAVA or TG_DUST, 6, r * (1.4 + k * 0.4), 0.7)
+		end)
+	end
+	dust(g + V(0, 2, 0), 70, 6, 1.8)
+	Fx.debris(g, 24, 40)
+	pcall(Fx.sound, "heavy", 1, 0.3, g)
+	shake(2.2)
 end
 -- 맞힐 때: 별가루 / 금모래
 -- 북두개천 (초 칠성보권 X): 북두낙성의 하늘을 더 크고 길게, 둘레에 잔별 고리를 하나 더
@@ -72133,7 +72894,7 @@ return {
 	["발을 굴러 앞으로 땅을 가른다. 갈라진 금을 따라 바위가 차례로 솟는다"] = "Stamp to split the ground ahead. Rocks rise one after another along the crack",
 	["낙석추"] = "Falling Rock Hammer",
 	["가장 가까운 적 머리 위에 집채만 한 바위를 떨어뜨린다"] = "Drop a house-sized boulder on the nearest enemy's head",
-	["천붕지열"] = "Heaven Falls, Earth Splits",
+	["천붕지열"] = "Sky Falls, Earth Splits",
 	["1초 동안 힘을 모아 땅을 내리친다. 둘레의 땅이 산처럼 솟았다 무너지며 모두 띄우고 떨어질 때 한 번 더 친다"] = "Gather strength for 1s and strike the ground. The ground around you rises like a mountain and collapses, launching everyone and hitting again as they fall",
 	["빙혼신장"] = "Ice Soul Palm",
 	["사경의 경지에 오른 자만이, 북방 설산 얼음 벼랑 아래 얼어붙은 폭포 앞의 빙혼노니를 만난다"] = "Only those at Brink meet the Ice Soul Nun before the frozen waterfall under the ice cliffs of the northern snow mountains",
@@ -72806,7 +73567,7 @@ return {
 	["사왕의 무덤"] = "Snake King's Grave",
 	["천년 종루"] = "Thousand-Year Bell Tower",
 	["거울 호수"] = "Mirror Lake",
-	["거신의 손"] = "Colossus's Hand",
+	["거신의 손"] = "Titan's Hand",
 	["별똥 분화구"] = "Meteor Crater",
 	["만목원"] = "Myriad Tree Grove",
 	["잠든 석장"] = "Sleeping Stone Staff",
@@ -76691,6 +77452,58 @@ return {
 	["▶ 다음 제자로"] = "▶ Next disciple",
 	["🧑‍🎓 제자 한 명 더 (%d/%d)"] = "🧑‍🎓 One more disciple (%d/%d)",
 	["🧑‍🎓 %s · %s  (제자 %d/%d)"] = "🧑‍🎓 %s · %s  (disciples %d/%d)",
+	["극 거신권"] = "Geuk Titan Fist",
+	["낙석"] = "Rockfall",
+	["땅울림 고리"] = "Quake Ring",
+	["거신 돌진"] = "Titan Charge",
+	["거신 낙하"] = "Titan Drop",
+	["거신 진각"] = "Titan Stomp",
+	["거신강림"] = "Titan Descent",
+	["거신승천"] = "Titan Ascension",
+	["거신의 발 · 거신화"] = "Titan's Step · Titan Form",
+	["거신의 발"] = "Titan's Step",
+	["거신화"] = "Titan Form",
+	["🗿 거신화"] = "🗿 Titan Form",
+	["거암권"] = "Boulder Fist",
+	["거암투"] = "Boulder Throw",
+	["돌주먹"] = "Stone Fist",
+	["바위 내려치기"] = "Rock Smash",
+	["땅울림 발"] = "Quake Kick",
+	["산사태"] = "Landslide",
+	["지각 융기"] = "Crust Upheaval",
+	["산 내리찍기"] = "Mountain Slam",
+	["대지 뒤집기"] = "Earth Flip",
+	["천붕지열 · 하늘이 무너진다"] = "Sky Falls, Earth Splits · the heavens collapse",
+	["잠든 거신 · 산을 짊어진 자"] = "Sleeping Titan · Bearer of the Mountain",
+	["잠든 거신"] = "Sleeping Titan",
+	["🗿 잠든 거신"] = "🗿 Sleeping Titan",
+	["거신의 유적"] = "Titan Ruins",
+	["🗿 거신의 유적"] = "🗿 Titan Ruins",
+	["🗿 거신의 유적으로"] = "🗿 To the Titan Ruins",
+	["🗿 극 거신권"] = "🗿 Geuk Titan Fist",
+	["깨운다"] = "Awaken",
+	["극 권법 · 싸울수록 커지고, 극을 채우면 산만 한 거신이 된다"] = "Geuk style · grow as you fight, and become a mountain-sized titan at full Geuk",
+	["바위를 던지고 땅을 뒤집고 산을 내리찍는다"] = "Hurl boulders, flip the earth, slam down mountains",
+	["게임 안에서도 얻을 수 있다 (세 번 환생 · 거신의 유적)"] = "Also obtainable in-game (three rebirths · Titan Ruins)",
+	["극을 채우면 20초 동안 산만 한 거신이 되어 받는 피해가 줄고 기술이 모두 바뀐다"] = "Fill Geuk to become a mountain-sized titan for 20s: less damage taken and all skills change",
+	["산을 짊어지고 잠든 거신의 주먹. 싸울수록 몸이 조금씩 커지고, 한 걸음마다 땅이 울린다. 극에 이르면 산만 한 거신이 되어 땅을 들어 올려 뒤집는다."] = "The fist of a titan who slept bearing a mountain. Your body grows as you fight and the ground shakes with every step. At Geuk you become a mountain-sized titan that lifts and flips the earth.",
+	["세 번 환생한 몸으로, 세상 남서쪽 끝 거신의 유적에서 잠든 거신을 깨워 쓰러뜨린다 (또는 상점 게임패스)"] = "After three rebirths, wake and defeat the Sleeping Titan at the Titan Ruins in the far southwest (or the shop game pass)",
+	["자라기: 맞힐 때마다 몸이 조금씩 커진다 (최대 1.4배, 싸움을 멈추면 돌아온다). 네 번 맞힐 때마다 발밑이 울린다. 극 패시브 · 거신화: 극 (100) 을 채우면 20초 동안 산만 한 거신이 된다 (몸 2.2배 · 받는 피해 ×0.75 · 걸음 조금 느림 · 기술이 모두 바뀐다)"] = "Growth: each hit makes you a little bigger (up to 1.4x, resets when you stop fighting). Every four hits the ground shakes beneath you. Geuk passive · Titan Form: fill Geuk (100) to become a mountain-sized titan for 20s (body 2.2x · damage taken x0.75 · slightly slower · all skills change)",
+	["땅을 움켜쥐어 집채만 한 바위를 뜯어내 앞으로 32칸 던진다. 바위는 지나는 적을 치고 끝에서 터져 파편이 쏟아진다"] = "Tear a house-sized boulder from the ground and hurl it 32 studs ahead. It hits enemies along the way and bursts into shards at the end",
+	["땅을 짓밟으면 발밑에서 바위 가시가 고리처럼 세 겹 솟아 바깥으로 번진다 (둘레 20칸)"] = "Stomp the ground and three rings of rock spikes burst outward from beneath you (radius 20)",
+	["땅에서 산 한 덩이를 뽑아 머리 위로 들어 올렸다가 앞으로 내리찍는다. 땅이 울리며 둘레 26칸에 충격이 번진다"] = "Rip a chunk of mountain from the ground, lift it overhead and slam it forward. The ground quakes and a shockwave spreads 26 studs",
+	["초 오의 (그동안 무적). 하늘이 무너지며 집채만 한 바위가 비처럼 세 번 쏟아져 적 여덟을 짓누르고, 마지막에 땅을 내리쳐 둘레 40칸의 땅이 갈라지며 솟구친다"] = "Supreme ultimate (invincible meanwhile). The sky collapses and house-sized boulders rain down three times, crushing eight enemies, then you strike the ground and the earth splits and erupts in a 40-stud radius",
+	["거신화의 기술. 바위 손이 가장 가까운 적 셋을 움켜쥐어 들어 올렸다가 땅에 짓이긴다"] = "Titan Form skill. Rock hands seize the three nearest enemies, lift them and grind them into the ground",
+	["거신화의 기술 (그동안 무적). 거신의 발로 땅을 두 번 짓밟는다. 둘레 22칸의 땅이 내려앉으며 적이 튀어 오른다"] = "Titan Form skill (invincible meanwhile). Stomp the ground twice with titan feet. The ground sinks in a 22-stud radius and enemies are launched",
+	["거신화의 기술. 둘레 28칸의 땅을 통째로 들어 올려 적을 가운데로 쏟아 모은 뒤, 땅을 뒤집어 내리친다"] = "Titan Form skill. Lift the whole ground in a 28-stud radius, tumbling enemies to the center, then flip it and slam it down",
+	["거신화의 초 오의 (그동안 무적). 등 뒤에 하늘에 닿는 거신의 그림자가 일어선다. 거신이 주먹을 세 번 내리꽂아 적 넷씩을 짓누르고, 마지막에 두 손으로 땅을 내리쳐 둘레 50칸이 무너진다"] = "Titan Form supreme ultimate (invincible meanwhile). A sky-high titan shadow rises behind you. It drives its fist down three times, crushing four enemies each, then slams the ground with both hands and a 50-stud radius collapses",
+	["누워 있던 돌산이 움직인다. 천 년 동안 산을 짊어지고 잠들어 있던 거신이 눈을 뜬다. 그 주먹을 꺾는 자만이 거신의 힘을 잇는다."] = "The reclining stone mountain stirs. The titan who slept a thousand years bearing a mountain opens its eyes. Only one who breaks its fist inherits the titan's power.",
+	["🗿 거신은 미동도 없다. 환생을 %d번 한 몸이어야 깨울 수 있다 (지금 %d번)"] = "🗿 The titan doesn't stir. You need %d rebirths to wake it (now %d)",
+	["🗿 거신을 꺾었다! %s"] = "🗿 Titan defeated! %s",
+	["🗿 거신의 힘을 이었다! 극 거신권을 익혔다 · %s"] = "🗿 You inherited the titan's power! Learned Geuk Titan Fist · %s",
+	["🗿 거신이 다시 깊이 잠들었다 (%d초 뒤에 깨울 수 있다)"] = "🗿 The titan has fallen back into deep sleep (can wake in %ds)",
+	["🗿 거신이 다시 잠들었다"] = "🗿 The titan fell back asleep",
+	["🗿 깨어난 거신이 아직 너를 노리고 있다"] = "🗿 The awakened titan is still hunting you",
 }
 ]]></string>
           </Properties>
@@ -82028,6 +82841,10 @@ end
 
 -- 상점 미리보기: 모형 (상점의 ViewportFrame 안) 에 그 권법 · 강화 단계의 꾸밈을 입힌다. 꼬리는 한 장면으로 고정
 function PassArts.preview(model: Model, style: string, lv: number)
+	-- 3.100판: 꼬리 · 불꽃검이 있는 권법만 (극 거신권 등은 맨몸으로 보인다)
+	if style ~= "gumiho" and style ~= "heukyeom" then
+		return
+	end
 	buildParent = model
 	previewMode = true
 	local ok, rig = pcall(style == "gumiho" and buildFox or buildFlame, model, lv)
@@ -95258,7 +96075,8 @@ function UIB.styleShowcase(card: Frame, sdef: any, left: number)
 	note.Parent = vp
 	local sc: any = { vp = vp, note = note, sdef = sdef, btns = {}, lv = 15 }
 	local w = math.floor((left - 28 - 12) / 4)
-	for k, lv in ipairs({ 0, 5, 10, 15 }) do
+	-- 3.100판: 강화가 없는 권법 (극 거신권) 은 강화 단추를 두지 않는다
+	for k, lv in ipairs(sdef.enh and { 0, 5, 10, 15 } or {}) do
 		local b = Instance.new("TextButton")
 		b.Position = UDim2.new(0, 14 + (k - 1) * (w + 4), 0, 290)
 		b.Size = UDim2.new(0, w, 0, 38)
@@ -95296,7 +96114,11 @@ function UIB.styleShowcase(card: Frame, sdef: any, left: number)
 	info.Font = Enum.Font.Gotham
 	info.TextSize = 13
 	info.TextColor3 = Color3.fromRGB(230, 220, 205)
-	info.Text = string.format('<font color="#FFD25A"><b>🔺 강화 +0 ×%.2f → +%d ×%.2f</b></font>  %s\n', Config.enhMult(sdef, 0), Config.ENH.max, Config.enhMult(sdef, Config.ENH.max), sdef.gimmick or "") .. table.concat(sk, "\n")
+	if sdef.enh then
+		info.Text = string.format('<font color="#FFD25A"><b>🔺 강화 +0 ×%.2f → +%d ×%.2f</b></font>  %s\n', Config.enhMult(sdef, 0), Config.ENH.max, Config.enhMult(sdef, Config.ENH.max), sdef.gimmick or "") .. table.concat(sk, "\n")
+	else
+		info.Text = string.format('<font color="#FFD25A"><b>%s 등급</b></font>  %s\n', sdef.grade or "", sdef.gimmick or "") .. table.concat(sk, "\n")
+	end
 	info.Parent = card
 	table.insert(UIB.showcases, sc)
 	-- 천천히 돈다 (상점이 보일 때만)
@@ -98416,7 +99238,7 @@ function UIB.buildTest()
 	})
 	section("♻ 환생·극", {
 		{ "♻ 환생 조건 채우기", "testRebirthReady" }, { "☸ 바로 환생 (의식)", "testRebirthRite" }, { "♻ 공덕 모두 채우기", "testPerkPoints" },
-		{ "☯ 윤회의 시련 준비", "testSamsaraReady" }, { "☯ 윤회의 시련 도전", "samsara" }, { "🌇 극 가득 채우기", "testGeuk" }, { "🌠 극 광속권 바로 익히기", "testStyle", "geukspeed" }, { "🔥 지옥 황천 나루로", "testHellWorld", close = true }, { "🌅 신 삼재권 얻는 컷씬", "testSinRite", close = true }, { "🌑 신의 동굴로", "testSinCave", close = true },
+		{ "☯ 윤회의 시련 준비", "testSamsaraReady" }, { "☯ 윤회의 시련 도전", "samsara" }, { "🌇 극 가득 채우기", "testGeuk" }, { "🌠 극 광속권 바로 익히기", "testStyle", "geukspeed" }, { "🔥 지옥 황천 나루로", "testHellWorld", close = true }, { "🌅 신 삼재권 얻는 컷씬", "testSinRite", close = true }, { "🌑 신의 동굴로", "testSinCave", close = true }, { "🗿 거신의 유적으로", "testTitanTp", close = true },
 		{ "♻ 환생 +1", "testRebirthPlus" }, { "♻ 환생 8번으로", "testRebirthMax" },
 		{ "♻ 환생 기록 지우기", "testRebirthReset", color = C.red },
 	})
@@ -98430,7 +99252,7 @@ function UIB.buildTest()
 	}, 3)
 	section("💎 상품 (테스트로 켜기)", {
 		{ "💎 두 배 수련", "testPremium", "train2x" }, { "🤖 자동 수련", "testPremium", "autoTrain" }, { "⚙ 고급 자동 수련", "testPremium", "autoTrain2" }, { "💰 은자 두 배", "testPremium", "coin2x" },
-		{ "🐉 청룡 탈것", "testPremium", "dragon" }, { "🦊 구미호권", "testPremium", "gumiho" }, { "🗡 흑염마검장", "testPremium", "heukyeom" },
+		{ "🐉 청룡 탈것", "testPremium", "dragon" }, { "🦊 구미호권", "testPremium", "gumiho" }, { "🗡 흑염마검장", "testPremium", "heukyeom" }, { "🗿 극 거신권", "testPremium", "geukgiant" },
 		{ "📜 심법 넷째 칸", "testPremium", "slot4" },
 	})
 	-- 3.41판 게임패스 권법 강화 (지금 든 권법)

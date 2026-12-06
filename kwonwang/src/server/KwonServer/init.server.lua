@@ -2712,6 +2712,13 @@ Combat.init(PushNear, {
 				elseif f.typeId then
 					Story.event(killer, "kill", f.typeId)
 				end
+				-- 3.100판 거신의 유적
+				if f.titanOwner == killer then
+					local TK = (_G :: any).KwonTitan
+					if TK then
+						TK.killed(killer, f)
+					end
+				end
 				-- 3.99.56판 업경의 업
 				if f.karmaOwner == killer then
 					local KK = (_G :: any).KwonKarma
@@ -4333,6 +4340,60 @@ task.spawn(function()
 		end
 	end
 end)
+-- 3.100판 극 거신권 · 자라기: 맞힐 때마다 몸이 조금씩 커진다 (n 단계 × 4%, 최대 10단계 = 1.4배). 4초 안 맞히면 두 단계씩 줄어든다.
+--   거신화 동안은 거신화 크기 (2.2배). 크기는 몸 (Model:ScaleTo) 으로 바꾸고, 두 단계마다만 고친다 (자주 바꾸면 관절이 흔들린다)
+local Giant = {}
+function Giant.size(f: any): number
+	if (f.giantFormUntil or 0) > os.clock() then
+		local st = Combat.styleOf(f)
+		return (st and st.giantForm and st.giantForm.scale) or 2.2
+	end
+	return 1 + 0.04 * (f.giantN or 0)
+end
+function Giant.apply(f: any)
+	local want = Giant.size(f)
+	if math.abs((f.giantCur or 1) - want) < 0.01 or not f.model.Parent or f.dead then
+		return
+	end
+	f.giantCur = want
+	pcall(function()
+		f.model:ScaleTo(want)
+	end)
+end
+function Giant.hit(att: any)
+	local st = Combat.styleOf(att)
+	if not st or not st.giantForm or not att.player then
+		return
+	end
+	att.giantLast = os.clock()
+	local n = math.min(10, (att.giantN or 0) + 1)
+	att.giantN = n
+	if n % 2 == 0 then
+		Giant.apply(att)
+	end
+end
+task.spawn(function()
+	while true do
+		task.wait(1)
+		local now = os.clock()
+		for _, f in pairs(Combat.fighters) do
+			local fa = f :: any
+			if fa.player and ((fa.giantN or 0) > 0 or (fa.giantCur and fa.giantCur ~= 1)) then
+				local st = Combat.styleOf(f)
+				if not st or not st.giantForm then
+					fa.giantN = 0
+					fa.giantFormUntil = 0
+					Giant.apply(fa)
+				elseif (fa.giantFormUntil or 0) <= now and now - (fa.giantLast or 0) > 4 and (fa.giantN or 0) > 0 then
+					fa.giantN = math.max(0, fa.giantN - 2)
+					Giant.apply(fa)
+				elseif (fa.giantFormUntil or 0) <= now then
+					Giant.apply(fa)
+				end
+			end
+		end
+	end
+end)
 function Geuk.trigger(f: any, st: any)
 	local G = st.geukGauge
 	local now = os.clock()
@@ -4407,6 +4468,25 @@ function Geuk.trigger(f: any, st: any)
 		return
 	end
 	-- 3.99.68판 극 불사조권 · 불사조 화신: 걸음이 빨라지고 지나는 자리에 검은 불길이 남아 둘레를 태운다 (몸의 날개는 화면이 Twilight 표시를 보고 그린다)
+	-- 3.100판 극 거신권 · 거신화: 몸이 산만 해진다 (받는 피해 ×0.75 · 걸음 조금 느림), 발밑이 울리며 둘레를 친다
+	local GFm = st.giantForm
+	if GFm then
+		Push:FireAllClients("geukCustom", { m = f.model, name = name, style = st.id })
+		Push:FireAllClients("skillfx", { kind = "forgeStep", vfx = "tgRise", m = f.model, at = f.root.Position, radius = 20, style = st.id })
+		f.giantFormUntil = token
+		f.hasteMul = GFm.walk
+		Giant.apply(f)
+		task.delay(G.cut + G.dur + 0.05, function()
+			if f.giantFormUntil == token then
+				f.giantFormUntil = 0
+				if f.hasteMul == GFm.walk then
+					f.hasteMul = nil
+				end
+				Giant.apply(f)
+			end
+		end)
+		return
+	end
 	local PF = st.phoenixForm
 	if PF then
 		Push:FireAllClients("geukCustom", { m = f.model, name = name, style = st.id })
@@ -4612,6 +4692,9 @@ function Geuk.add(f: any, amount: number)
 	end
 end
 function Geuk.onHit(att: any, tgt: any, opt: any)
+	if not (opt and opt.echo) then
+		Giant.hit(att)
+	end
 	do
 		local hs = Combat.styleOf(att)
 		if hs and hs.haste then
@@ -6171,6 +6254,12 @@ local function testAction(player: Player, p: Profile, action: string, arg: any)
 			end
 			Push:FireClient(player, "learned", { style = sd.id, hidden = sd.hidden == true })
 		end
+	elseif action == "testTitanTp" then
+		-- 3.100판: 거신의 유적으로 (발 쪽 계단 앞)
+		if f and Config.TITAN then
+			f.root.CFrame = CFrame.new(Config.TITAN.at + Vector3.new(0, 5, 100))
+			toast(player, "🗿 거신의 유적")
+		end
 	elseif action == "testShowStyle" then
 		-- 3.99.94판 기술 전시관: 권법을 조용히 바꿔 든다 (배우는 연출 없이). 내공 무한 · 쿨 없음도 켠다
 		local sd = type(arg) == "string" and Config.STYLE_BY_ID[arg]
@@ -7664,7 +7753,7 @@ do
 							local ef = e.f
 							-- 혼자 넘어야 하는 싸움 (시험 · 업경 · 탑 · 관문 · 심마 · 미궁) 의 적은 치지 않는다
 							local efa = ef :: any
-							if ef and not ef.dead and ef.root.Parent and Combat.hostile(f, ef) and not efa.trialOwner and not efa.karmaOwner and not efa.towerOwner and not efa.gateOwner and not efa.simmaOwner and not efa.mazeOwner then
+							if ef and not ef.dead and ef.root.Parent and Combat.hostile(f, ef) and not efa.trialOwner and not efa.karmaOwner and not efa.titanOwner and not efa.towerOwner and not efa.gateOwner and not efa.simmaOwner and not efa.mazeOwner then
 								local ep = ef.root.Position
 								if (ep - me).Magnitude <= CP.fight then
 									local dd = (ep - rp).Magnitude
@@ -7725,6 +7814,99 @@ do
 	end)
 end
 (_G :: any).KwonKarma = Karma
+-- 3.100판 거신의 유적: 세 번 환생한 사람이 깨우면 잠든 거신이 일어난다. 꺾으면 극 거신권 (처음 한 번) 과 보상
+local Titan = {}
+local titanActive: { [Player]: any } = {}
+function Titan.wake(player: Player)
+	local TT = Config.TITAN
+	local p, st = profiles[player], states[player]
+	local f = Combat.fighterOfPlayer(player)
+	if not TT or not p or not st or not f or f.dead or not Config.Bosses.titan then
+		return
+	end
+	if (p.rebirth or 0) < TT.rebirth then
+		toast(player, string.format("🗿 거신은 미동도 없다. 환생을 %d번 한 몸이어야 깨울 수 있다 (지금 %d번)", TT.rebirth, p.rebirth or 0))
+		return
+	end
+	if titanActive[player] then
+		toast(player, "🗿 깨어난 거신이 아직 너를 노리고 있다")
+		return
+	end
+	local t = os.clock()
+	if t - ((st :: any).titanAt or -9999) < TT.cd then
+		toast(player, string.format("🗿 거신이 다시 깊이 잠들었다 (%d초 뒤에 깨울 수 있다)", math.ceil(TT.cd - (t - (st :: any).titanAt))))
+		return
+	end
+	local at = TT.at + Vector3.new(0, 4, -64) -- 누운 거신의 머리 앞 빈 땅
+	local ok, e = pcall(Npc.spawn, "titan", true, at, "summon")
+	if not ok or not e then
+		warn("[권왕] 거신 보스 오류:", e)
+		return
+	end
+	;(st :: any).titanAt = t
+	local ef = e.f :: any
+	ef.titanOwner = player
+	ef.model:SetAttribute("Label", "🗿 " .. ef.name)
+	e.target = f
+	titanActive[player] = ef
+	Push:FireClient(player, "dialog", { who = "🗿 거신의 유적", title = "잠든 거신", text = "누워 있던 돌산이 움직인다. 천 년 동안 산을 짊어지고 잠들어 있던 거신이 눈을 뜬다. 그 주먹을 꺾는 자만이 거신의 힘을 잇는다." })
+	Push:FireAllClients("skillfx", { kind = "forgeStep", vfx = "tgRise", m = ef.model, at = at, radius = 40, style = "geukgiant" })
+	task.delay(TT.life, function()
+		if titanActive[player] == ef then
+			titanActive[player] = nil
+			if not ef.dead then
+				Npc.despawn(ef)
+				if player.Parent then
+					toast(player, "🗿 거신이 다시 잠들었다")
+				end
+			end
+		end
+	end)
+end
+function Titan.killed(player: Player, f: any)
+	local TT = Config.TITAN
+	local p, st = profiles[player], states[player]
+	if titanActive[player] == f then
+		titanActive[player] = nil
+	end
+	if not p or not st then
+		return
+	end
+	local got = {}
+	local gems = TT.gems * (Premium.owns(player, "gems2x") and 2 or 1)
+	p.skyGems += gems
+	table.insert(got, "💠 " .. gems)
+	p.shards = (p.shards or 0) + TT.shards
+	table.insert(got, "🧩 " .. TT.shards)
+	p.scrolls += TT.scrolls
+	table.insert(got, "📜 " .. TT.scrolls)
+	for _ = 1, TT.mats do
+		local M = Config.SKY_MATS[math.random(#Config.SKY_MATS)]
+		p.mats[M.id] = (p.mats[M.id] or 0) + 1
+		table.insert(got, M.icon)
+	end
+	st.dirty = true
+	if not p.styles.geukgiant then
+		grantStyle(player, "geukgiant", true)
+		toast(player, string.format("🗿 거신의 힘을 이었다! 극 거신권을 익혔다 · %s", table.concat(got, " · ")))
+	else
+		toast(player, string.format("🗿 거신을 꺾었다! %s", table.concat(got, " · ")))
+	end
+	pushState(player)
+end
+(_G :: any).KwonTitan = Titan
+if W.titanAltar then
+	W.titanAltar.Triggered:Connect(function(player: Player)
+		Titan.wake(player)
+	end)
+end
+Players.PlayerRemoving:Connect(function(player: Player)
+	local ef = titanActive[player]
+	titanActive[player] = nil
+	if ef and not ef.dead then
+		pcall(Npc.despawn, ef)
+	end
+end)
 if W.karmaMirror then
 	W.karmaMirror.Triggered:Connect(function(player: Player)
 		Karma.reflect(player)
@@ -8272,7 +8454,8 @@ function Premium.grant(player: Player, id: string)
 		grantStyle(player, pdef.style, not had)
 		if (states[player] :: any).premiumLoaded and not had then
 			p.style = pdef.style
-			toast(player, string.format("%s %s을(를) 익혔어요! 권법 창에서 강화할 수 있어요", Config.STYLE_BY_ID[pdef.style].icon, Config.STYLE_BY_ID[pdef.style].name))
+			local psd = Config.STYLE_BY_ID[pdef.style]
+			toast(player, string.format(psd.enh and "%s %s을(를) 익혔어요! 권법 창에서 강화할 수 있어요" or "%s %s을(를) 익혔어요!", psd.icon, psd.name))
 			refreshFighter(player)
 			updateTag(player)
 		end

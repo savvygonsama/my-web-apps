@@ -2,7 +2,7 @@
 local Config = {}
 
 Config.GAME_TITLE = "권왕"
-Config.VERSION = "3.99.99" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
+Config.VERSION = "3.100" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
 -- 스튜디오와 게임 주인은 테스트 계정 (기록 저장 안 함, 테스트 창).
 -- 공개판(public.project.json)으로 만들면 ReplicatedStorage.KwonBuild가 들어가 테스트가 모두 꺼진다
 local buildMod = script.Parent and script.Parent:FindFirstChild("KwonBuild")
@@ -5372,6 +5372,8 @@ function Config.geukForm(style: any): (string, string, string)
 		return "⬜ 격자 전개", "극을 채우면 3D 격자 공간이 펼쳐지고 기술이 모두 바뀐다", "극"
 	elseif style.geukRain then
 		return "🗡 만검귀종", "극을 채우면 25초 동안 머리 위에 검의 고리가 서고 둘레의 적에게 검이 비처럼 내리며 기술이 모두 바뀐다", "극"
+	elseif style.giantForm then
+		return "🗿 거신화", "극을 채우면 20초 동안 산만 한 거신이 되어 받는 피해가 줄고 기술이 모두 바뀐다", "극"
 	elseif style.phoenixForm then
 		return "🐦 불사조 화신", "극을 채우면 25초 동안 등에 검은 불꽃 날개가 돋고 걸음이 빨라지며 지나는 자리를 태우고 기술이 모두 바뀐다", "극"
 	end
@@ -8881,6 +8883,136 @@ do
 				{ t = 1.9, at = "each", n = 8, range = 30, radius = 7, vfx = "godSigilBeam", hit = hit(0, 0, 0, 200, 180, 0.8, 20, 10) },
 				{ t = 2.6, shape = "circle", at = "self", radius = 30, vfx = "godMandalaClose", big = true, hit = hit(0, 0, 0, 640, 600, 1.8, 50, 24) },
 			} } }
+	end
+end
+
+------------------------------------------------------------------------
+-- 3.100판 🗿 극 거신권: 싸울수록 몸이 커지고, 극을 채우면 산만 한 거신이 된다 (거신화).
+--   얻는 법: 세 번 환생한 몸으로 세상 남서쪽 끝 거신의 유적에서 잠든 거신을 깨워 쓰러뜨린다 · 또는 상점 게임패스 (R$ 2599)
+------------------------------------------------------------------------
+do
+	local function seq(steps: { any }, iframes: boolean?): any
+		return { kind = "forgeSeq", iframes = iframes, steps = steps }
+	end
+	Config.TITAN = {
+		at = Vector3.new(-3600, 0, 3000), -- 거신의 유적 (지도에 나오지 않는다)
+		rebirth = 3, -- 깨울 수 있는 환생 수
+		cd = 600, -- 한 사람이 다시 깨우기까지 (초)
+		life = 360, -- 이 안에 못 꺾으면 다시 잠든다
+		gems = 600, shards = 8, mats = 4, scrolls = 3, -- 꺾을 때마다
+	}
+	local GT: any = {
+		id = "geukgiant", name = "극 거신권", hanja = "極巨神拳", icon = "🗿", grade = "극", geuk = true, fx = "gold",
+		color = Color3.fromRGB(196, 160, 120), color2 = Color3.fromRGB(255, 160, 60),
+		palette = { Color3.fromRGB(196, 160, 120), Color3.fromRGB(255, 160, 60), Color3.fromRGB(170, 205, 255) },
+		hidden = true,
+		unlockHint = "세 번 환생한 몸으로, 세상 남서쪽 끝 거신의 유적에서 잠든 거신을 깨워 쓰러뜨린다 (또는 상점 게임패스)",
+		desc = "산을 짊어지고 잠든 거신의 주먹. 싸울수록 몸이 조금씩 커지고, 한 걸음마다 땅이 울린다. 극에 이르면 산만 한 거신이 되어 땅을 들어 올려 뒤집는다.",
+		gimmick = "자라기: 맞힐 때마다 몸이 조금씩 커진다 (최대 1.4배, 싸움을 멈추면 돌아온다). 네 번 맞힐 때마다 발밑이 울린다. 극 패시브 · 거신화: 극 (100) 을 채우면 20초 동안 산만 한 거신이 된다 (몸 2.2배 · 받는 피해 ×0.75 · 걸음 조금 느림 · 기술이 모두 바뀐다)",
+		deflect = 0.2, postureMult = 1.6, speed = 0.95, stance = "stance_base",
+		pulse = { every = 4, kind = "titanQuake", radius = 10, delay = 0.15, name = "거신의 발", dmg = 60, posture = 60, stun = 0.5, kb = 14, up = 6 },
+		geukGauge = { max = 100, hit = 2, skillHit = 1, hurt = 4, cut = 1.0, dur = 20 },
+		giantForm = { scale = 2.2, def = 0.75, walk = 0.9 },
+		combo = {
+			{ id = "tg1", name = "돌주먹", pose = "punch_r_heavy", dur = 0.38, lunge = 3, hits = { hit(0.16, 8, 6, 34, 30, 0.4, 14) } },
+			{ id = "tg2", name = "바위 내려치기", pose = "hammer_down", dur = 0.4, lunge = 3, hits = { hit(0.18, 8, 6, 36, 32, 0.45, 16) } },
+			{ id = "tg3", name = "땅울림 발", pose = "grav_stomp", dur = 0.5, lunge = 2, hits = { hit(0.26, 0, 10, 50, 50, 0.5, 18, 8, true) } },
+			{ id = "tg4", name = "거암권", pose = "king_uppercut", dur = 0.6, lunge = 5, hits = { hit(0.28, 10, 8, 70, 80, 0.8, 40, 10) } },
+		},
+		heavy = { id = "tgH", name = "산사태", pose = "grav_meteor", dur = 0.75, lunge = 6, hits = { hit(0.4, 12, 10, 110, 140, 1.1, 60, 12, true) } },
+		finisher = { id = "tgF", name = "거신승천", pose = "ch_lift", dur = 0.62, lunge = 4, launcher = true, hits = { hit(0.26, 6, 5, 11, 24, 0.7, 6, 62) } },
+		skills = {
+			E = { id = "tgE", name = "거암투", desc = "땅을 움켜쥐어 집채만 한 바위를 뜯어내 앞으로 32칸 던진다. 바위는 지나는 적을 치고 끝에서 터져 파편이 쏟아진다", pose = "ch_throw", dur = 0.8, cd = 7, chi = 20,
+				mech = seq({
+					{ t = 0.35, shape = "line", at = "self", length = 32, width = 8, vfx = "tgBoulder", hit = hit(0, 0, 0, 60, 70, 0.6, 20) },
+					{ t = 0.65, shape = "circle", at = "front", dist = 32, radius = 10, vfx = "tgBoulderBurst", hit = hit(0, 0, 0, 50, 60, 0.6, 24, 8) },
+				}) },
+			R = { id = "tgR", name = "지각 융기", desc = "땅을 짓밟으면 발밑에서 바위 가시가 고리처럼 세 겹 솟아 바깥으로 번진다 (둘레 20칸)", pose = "grav_stomp", dur = 0.9, cd = 9, chi = 24,
+				mech = seq({
+					{ t = 0.25, shape = "ring", at = "self", inner = 0, radius = 8, vfx = "tgSpikes", hit = hit(0, 0, 0, 40, 40, 0.5, 6, 14) },
+					{ t = 0.45, shape = "ring", at = "self", inner = 6, radius = 14, vfx = "tgSpikes", hit = hit(0, 0, 0, 40, 40, 0.5, 6, 14) },
+					{ t = 0.65, shape = "ring", at = "self", inner = 12, radius = 20, vfx = "tgSpikes", hit = hit(0, 0, 0, 50, 50, 0.6, 10, 16) },
+				}) },
+			G = { id = "tgG", name = "산 내리찍기", desc = "땅에서 산 한 덩이를 뽑아 머리 위로 들어 올렸다가 앞으로 내리찍는다. 땅이 울리며 둘레 26칸에 충격이 번진다", pose = "sa_boulder", dur = 1.9, cd = 28, chi = 100, armor = true,
+				mech = seq({
+					{ t = 0.3, shape = "circle", at = "self", radius = 1, life = 0.9, vfx = "tgLiftMountain" },
+					{ t = 1.2, shape = "circle", at = "front", dist = 14, radius = 18, vfx = "tgMountainSlam", big = true, hit = hit(0, 0, 0, 250, 300, 1.6, 60, 14) },
+					{ t = 1.5, shape = "ring", at = "self", inner = 12, radius = 26, vfx = "tgShockRing", hit = hit(0, 0, 0, 75, 80, 0.8, 40, 10) },
+				}) },
+			X = { id = "tgX", name = "천붕지열", desc = "초 오의 (그동안 무적). 하늘이 무너지며 집채만 한 바위가 비처럼 세 번 쏟아져 적 여덟을 짓누르고, 마지막에 땅을 내리쳐 둘레 40칸의 땅이 갈라지며 솟구친다", pose = "sa_collapse", dur = 3.4, cd = 50, chi = 150, armor = true,
+				mech = seq({
+					{ t = 0.1, shape = "circle", at = "self", radius = 40, life = 3.0, vfx = "tgSkyRocks" },
+					{ t = 0.9, at = "each", n = 8, range = 40, radius = 8, vfx = "tgRockFall", hit = hit(0, 0, 0, 60, 70, 0.6, 10, 8) },
+					{ t = 1.5, at = "each", n = 8, range = 40, radius = 8, vfx = "tgRockFall", hit = hit(0, 0, 0, 60, 70, 0.6, 10, 8) },
+					{ t = 2.1, at = "each", n = 8, range = 40, radius = 8, vfx = "tgRockFall", hit = hit(0, 0, 0, 60, 70, 0.6, 10, 8) },
+					{ t = 2.8, shape = "circle", at = "self", radius = 40, vfx = "tgEarthSplit", big = true, hit = hit(0, 0, 0, 300, 380, 1.8, 70, 26) },
+				}, true) },
+		},
+	}
+	GT.twilight = { name = "거신화", color = Color3.fromRGB(120, 100, 84), color2 = Color3.fromRGB(255, 140, 50), dmg = 1.3,
+		pulse = { every = 2, kind = "titanQuake", radius = 14, delay = 0.12, name = "거신의 발 · 거신화", dmg = 72, posture = 70, stun = 0.5, kb = 16, up = 8 },
+		skills = {
+			E = { id = "tgTE", name = "거신의 손", desc = "거신화의 기술. 바위 손이 가장 가까운 적 셋을 움켜쥐어 들어 올렸다가 땅에 짓이긴다", pose = "ch_lift", dur = 0.9, cd = 6, chi = 20,
+				mech = seq({
+					{ t = 0.2, at = "each", n = 3, range = 30, radius = 7, vfx = "tgHandGrab", hit = hit(0, 0, 0, 140, 120, 0.8, 0, 30) },
+					{ t = 0.6, at = "each", n = 3, range = 30, radius = 8, vfx = "tgHandCrush", hit = hit(0, 0, 0, 140, 140, 1.0, 30, -20) },
+				}) },
+			R = { id = "tgTR", name = "거신 진각", desc = "거신화의 기술 (그동안 무적). 거신의 발로 땅을 두 번 짓밟는다. 둘레 22칸의 땅이 내려앉으며 적이 튀어 오른다", pose = "grav_stomp", dur = 1.0, cd = 8, chi = 22,
+				mech = seq({
+					{ t = 0.3, shape = "circle", at = "self", radius = 22, vfx = "tgTitanStomp", hit = hit(0, 0, 0, 110, 120, 0.9, 30, 16) },
+					{ t = 0.75, shape = "circle", at = "self", radius = 22, vfx = "tgTitanStomp", big = true, hit = hit(0, 0, 0, 110, 120, 0.9, 40, 20) },
+				}, true) },
+			G = { id = "tgTG", name = "대지 뒤집기", desc = "거신화의 기술. 둘레 28칸의 땅을 통째로 들어 올려 적을 가운데로 쏟아 모은 뒤, 땅을 뒤집어 내리친다", pose = "sa_boulder", dur = 2.2, cd = 22, chi = 100, armor = true,
+				mech = seq({
+					{ t = 0.3, shape = "circle", at = "self", radius = 28, pull = 34, life = 1.0, vfx = "tgGroundLift", hit = hit(0, 0, 0, 80, 80, 0.6, 0, 20) },
+					{ t = 1.4, shape = "circle", at = "self", radius = 28, vfx = "tgGroundFlip", big = true, hit = hit(0, 0, 0, 370, 380, 1.6, 60, -10) },
+				}) },
+			X = { id = "tgTX", name = "거신강림", desc = "거신화의 초 오의 (그동안 무적). 등 뒤에 하늘에 닿는 거신의 그림자가 일어선다. 거신이 주먹을 세 번 내리꽂아 적 넷씩을 짓누르고, 마지막에 두 손으로 땅을 내리쳐 둘레 50칸이 무너진다", pose = "sa_collapse", dur = 3.6, cd = 45, chi = 150, armor = true,
+				mech = seq({
+					{ t = 0.1, shape = "circle", at = "self", radius = 50, life = 3.0, vfx = "tgColossus" },
+					{ t = 0.9, at = "each", n = 4, range = 45, radius = 10, vfx = "tgColossusFist", hit = hit(0, 0, 0, 120, 120, 0.9, 20, 10) },
+					{ t = 1.6, at = "each", n = 4, range = 45, radius = 10, vfx = "tgColossusFist", hit = hit(0, 0, 0, 120, 120, 0.9, 20, 10) },
+					{ t = 2.3, at = "each", n = 4, range = 45, radius = 10, vfx = "tgColossusFist", hit = hit(0, 0, 0, 120, 120, 0.9, 20, 10) },
+					{ t = 3.0, shape = "circle", at = "self", radius = 50, vfx = "tgColossusSlam", big = true, hit = hit(0, 0, 0, 540, 520, 1.8, 80, 30) },
+				}, true) },
+		} }
+	GT.rank = OLD_RANK[GT.grade] or 1
+	GT.keepGrade = true
+	table.insert(Config.Styles, GT)
+	GT.index = #Config.Styles
+	Config.STYLE_BY_ID[GT.id] = GT
+	-- 게임패스 (상점 · 권법): 번호는 로블록스 사이트에서 만든 뒤 넣는다 (0이면 '준비 중')
+	local pass = { id = "geukgiant", gamepass = 0, price = 2599, icon = "🗿", name = "극 거신권", tag = "권법", style = "geukgiant",
+		lines = { "극 권법 · 싸울수록 커지고, 극을 채우면 산만 한 거신이 된다", "바위를 던지고 땅을 뒤집고 산을 내리찍는다", "게임 안에서도 얻을 수 있다 (세 번 환생 · 거신의 유적)" } }
+	table.insert(Config.Premium, pass)
+	Config.PREMIUM_BY_ID[pass.id] = pass
+	-- 거신의 유적 보스: 염라대왕의 세기를 바탕으로 (지상이라 지옥 배율을 직접 곱한다)
+	local Y = Config.Bosses.yeomra
+	if Y then
+		local T = deepCopy(Y)
+		local A = Config.AREA.hell
+		T.name = "잠든 거신 · 산을 짊어진 자"
+		T.shirt, T.pants = Color3.fromRGB(150, 130, 110), Color3.fromRGB(80, 70, 62)
+		T.scale = 6
+		T.speed = 14
+		T.hp = math.floor(Y.hp * 1.1 * A.hp * (A.bossHp or 1))
+		T.dmgScale = (Y.dmgScale or 1) * A.dmg * (A.bossDmg or 1)
+		T.respawn = 99999
+		T.late = true
+		local NAMES = { rain = "낙석", donut = "땅울림 고리", charge = "거신 돌진", quake = "천붕", leap = "거신 낙하" }
+		local pats = {}
+		for _, pt in ipairs(T.patterns or {}) do
+			if pt.kind ~= "summon" then
+				pt.name = NAMES[pt.kind] or pt.name
+				if pt.kind == "rain" then
+					pt.fx = "star"
+					pt.color = Color3.fromRGB(170, 140, 110)
+				end
+				table.insert(pats, pt)
+			end
+		end
+		T.patterns = pats
+		Config.Bosses.titan = T
 	end
 end
 

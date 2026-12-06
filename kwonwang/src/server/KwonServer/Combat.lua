@@ -262,6 +262,11 @@ local function defense(f: Fighter): number
 	if (f.buffs.giant or 0) > t then
 		m *= 0.5
 	end
+	-- 3.100판 극 거신권 · 거신화: 받는 피해 ×0.75
+	if ((f :: any).giantFormUntil or 0) > os.clock() then
+		local gs = Combat.styleOf(f)
+		m *= (gs and gs.giantForm and gs.giantForm.def) or 0.75
+	end
 	-- 3.84판 만물상 철갑환
 	if ((f :: any).shopDefUntil or 0) > os.clock() then
 		m *= Config.SHOP_BUFF.def

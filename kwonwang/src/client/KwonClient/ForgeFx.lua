@@ -2041,7 +2041,7 @@ function ForgeFx.sashin(data: any): boolean
 	return true
 end
 -- 연출을 이 모듈이 그리는 패시브 (pulse fx 이름)
-local OWN_PULSE = { inkKnot = true, venomCloud = true, swordQi = true, blackFlame = true, starFall = true, timeEcho = true }
+local OWN_PULSE = { inkKnot = true, venomCloud = true, swordQi = true, blackFlame = true, starFall = true, timeEcho = true, titanQuake = true }
 
 -- 3.99.38판 손맛: 혼돈개천권은 맞힐 때마다 먹이 튄다 (강타 · 기술은 크게)
 function ForgeFx.hit(styleId: string, pos: Vector3, heavy: boolean, skill: boolean)
@@ -6061,6 +6061,383 @@ VFX.pearlBurst = function(d)
 		pcall(Fx.sound, "shatter", 1, 0.6, g)
 		shake(2)
 	end)
+end
+------------------------------------------------------------------------
+-- 3.100판 🗿 극 거신권 연출: 바위 · 용암의 금 · 흙먼지. 거신화는 하늘에 닿는 거신의 그림자
+------------------------------------------------------------------------
+local TG_ROCK, TG_DARK, TG_LAVA, TG_DUST = Color3.fromRGB(150, 132, 112), Color3.fromRGB(90, 78, 68), Color3.fromRGB(255, 150, 50), Color3.fromRGB(170, 150, 125)
+local function rock(size: number, cf: CFrame): Part
+	local p = piece(V(size, size * 0.8, size * 0.9), cf * CFrame.Angles(math.random() * 6, math.random() * 6, 0), TG_ROCK:Lerp(TG_DARK, math.random() * 0.6), 0)
+	p.Material = Enum.Material.Slate
+	return p
+end
+local function dust(at: Vector3, n: number, size: number, life: number)
+	gEmit(at, TEX_SMOKE, TG_DUST, TG_DARK, n, size, size * 3, life, 0, V(0, 2, 0))
+end
+local function lavaCracks(g: Vector3, r: number, n: number, life: number)
+	for i = 1, n do
+		local a = i / n * math.pi * 2 + math.random() * 0.4
+		local prev = g
+		for k = 1, 4 do
+			local p = ground(g + V(math.cos(a), 0, math.sin(a)) * (r * k / 4) + V((math.random() - 0.5) * 2, 0, (math.random() - 0.5) * 2))
+			local seg = piece(V(0.7, 0.3, (p - prev).Magnitude + 0.4), CF((prev + p) / 2 + V(0, 0.2, 0), p + V(0, 0.2, 0)), TG_LAVA, 0)
+			fadeOut(seg, life)
+			prev = p
+		end
+	end
+end
+-- 거신의 발 (패시브): 발밑이 울린다
+VFX.titanQuake = function(d)
+	local g = ground(d.at)
+	task.delay(d.delay or 0.15, function()
+		Fx.ring(g + V(0, 0.4, 0), TG_DUST, 3, (d.radius or 10) * 2.2, 0.4)
+		dust(g + V(0, 1, 0), 10, 2.2, 0.8)
+		Fx.debris(g, 6, 12)
+		shake(0.3)
+	end)
+end
+VFX.tgBoulder = function(d)
+	local from = (d.from :: Vector3) + V(0, 4, 0)
+	local look = lookOf(d)
+	local len = d.length or 32
+	local b = rock(6, CF(from))
+	local t0 = os.clock()
+	local conn
+	conn = RunService.RenderStepped:Connect(function()
+		local k = math.min(1, (os.clock() - t0) / 0.3)
+		b.CFrame = CF(from + look * len * k + V(0, math.sin(k * math.pi) * 6, 0)) * CFrame.Angles(k * 8, k * 3, 0)
+		if k >= 1 then
+			conn:Disconnect()
+			b:Destroy()
+		end
+	end)
+	dust(from, 8, 2, 0.6)
+end
+VFX.tgBoulderBurst = function(d)
+	local g = ground(d.at)
+	for _ = 1, 10 do
+		local r = rock(1 + math.random() * 1.6, CF(g + V(0, 3, 0)))
+		local out = V(math.random() - 0.5, 0, math.random() - 0.5)
+		out = out.Magnitude > 0.01 and out.Unit or V(1, 0, 0)
+		tween(r, 0.6, { CFrame = r.CFrame + out * (8 + math.random() * 8) + V(0, -2, 0), Transparency = 1 })
+		Debris:AddItem(r, 0.65)
+	end
+	dust(g + V(0, 2, 0), 18, 3, 1)
+	flashL(g + V(0, 3, 0), TG_LAVA, 20, 2, 0.2)
+	shake(0.6)
+end
+VFX.tgSpikes = function(d)
+	local g = ground(d.at)
+	local r = d.radius or 10
+	local inner = d.inner or 0
+	local n = math.max(8, math.floor(r * 1.2))
+	for i = 1, n do
+		local a = i / n * math.pi * 2
+		local rr = (inner + r) / 2
+		local p = g + V(math.cos(a) * rr, 0, math.sin(a) * rr)
+		local h = 4 + math.random() * 4
+		local sp = piece(V(2, h, 2), CF(p - V(0, h / 2, 0)) * CFrame.Angles((math.random() - 0.5) * 0.5, 0, (math.random() - 0.5) * 0.5), TG_ROCK:Lerp(TG_DARK, math.random() * 0.5), 0)
+		sp.Material = Enum.Material.Slate
+		tween(sp, 0.12, { CFrame = sp.CFrame + V(0, h, 0) }, Enum.EasingStyle.Back)
+		task.delay(0.7, function()
+			tween(sp, 0.3, { CFrame = sp.CFrame - V(0, h, 0), Transparency = 1 })
+			Debris:AddItem(sp, 0.35)
+		end)
+	end
+	dust(g + V(0, 1, 0), 12, 2.4, 0.8)
+	shake(0.4)
+end
+local liftOf: { [any]: Part } = {}
+VFX.tgLiftMountain = function(d)
+	local r0 = rootOf(d.m)
+	if not r0 then
+		return
+	end
+	local g = ground(r0.Position)
+	-- 땅에서 산 한 덩이가 뽑혀 머리 위로 오른다
+	local m = piece(V(16, 12, 14), CF(g - V(0, 6, 0)), TG_ROCK, 0, Enum.PartType.Ball)
+	m.Material = Enum.Material.Slate
+	local cap = piece(V(10, 4, 9), CF(g - V(0, 1, 0)), Color3.fromRGB(90, 120, 70), 0, Enum.PartType.Ball)
+	cap.Material = Enum.Material.Grass
+	tween(m, 0.6, { CFrame = CF(r0.Position + V(0, 14, 0)) }, Enum.EasingStyle.Quad)
+	tween(cap, 0.6, { CFrame = CF(r0.Position + V(0, 20, 0)) }, Enum.EasingStyle.Quad)
+	Debris:AddItem(m, 2)
+	Debris:AddItem(cap, 2)
+	if d.m then
+		liftOf[d.m] = m
+		task.delay(0.95, function()
+			fadeOut(cap, 0.2)
+		end)
+	end
+	lavaCracks(g, 8, 6, 1.2)
+	dust(g + V(0, 1, 0), 20, 3, 1)
+	shake(0.6)
+end
+VFX.tgMountainSlam = function(d)
+	local g = ground(d.at)
+	local r = d.radius or 18
+	local m = d.m and liftOf[d.m]
+	if m then
+		liftOf[d.m] = nil
+		tween(m, 0.15, { CFrame = CF(g + V(0, 4, 0)) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+		task.delay(0.15, function()
+			fadeOut(m, 0.4, V(24, 4, 20))
+		end)
+	end
+	task.delay(0.15, function()
+		bloom(1, 0.5)
+		flashL(g + V(0, 4, 0), TG_LAVA, r * 2.6, 5, 0.35)
+		lavaCracks(g, r * 1.2, 9, 1.6)
+		Fx.ring(g + V(0, 0.4, 0), TG_DUST, 5, r * 2.4, 0.6)
+		dust(g + V(0, 2, 0), 40, 4, 1.4)
+		Fx.debris(g, 18, 32)
+		pcall(Fx.sound, "heavy", 1, 0.45, g)
+		shake(1.6)
+	end)
+end
+VFX.tgShockRing = function(d)
+	local g = ground(d.at)
+	Fx.ring(g + V(0, 0.5, 0), TG_DUST, 4, (d.radius or 26) * 2.2, 0.5)
+	dust(g + V(0, 1, 0), 16, 3, 1)
+end
+VFX.tgSkyRocks = function(d)
+	local g = ground(d.at)
+	if camNear(g, 170) then
+		domainTitle("天崩地裂", "천붕지열 · 하늘이 무너진다", 2)
+	end
+	-- 하늘에 금이 가고 바위 그림자가 떠오른다
+	for _ = 1, 10 do
+		local at = g + V((math.random() - 0.5) * 70, 50 + math.random() * 20, (math.random() - 0.5) * 70)
+		local r = rock(4 + math.random() * 4, CF(at))
+		tween(r, d.life or 3, { CFrame = r.CFrame * CFrame.Angles(1, 1, 0) - V(0, 6, 0) })
+		Debris:AddItem(r, (d.life or 3) + 0.1)
+		task.delay(d.life or 3, function()
+			fadeOut(r, 0.1)
+		end)
+	end
+	gEmit(g + V(0, 50, 0), TEX_SMOKE, TG_DUST, TG_DARK, 30, 10, 6, d.life or 3, 0, V(0, -1, 0))
+	shake(0.6)
+end
+VFX.tgRockFall = function(d)
+	local at = d.at :: Vector3
+	local g = ground(at)
+	local from = at + V((math.random() - 0.5) * 16, 46, (math.random() - 0.5) * 16)
+	local r = rock(5 + math.random() * 2, CF(from))
+	tween(r, 0.25, { CFrame = CF(g + V(0, 2, 0)) * CFrame.Angles(2, 1, 0) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+	task.delay(0.25, function()
+		fadeOut(r, 0.4, V(9, 3, 9))
+		lavaCracks(g, 6, 5, 0.9)
+		dust(g + V(0, 2, 0), 14, 3, 0.9)
+		Fx.debris(g, 8, 16)
+		pcall(Fx.sound, "heavy", 0.6, 0.6, g)
+		shake(0.5)
+	end)
+end
+VFX.tgEarthSplit = function(d)
+	local g = ground(d.at)
+	local r = d.radius or 40
+	bloom(1.8, 0.8)
+	flashL(g + V(0, 6, 0), TG_LAVA, r * 3, 8, 0.45)
+	lavaCracks(g, r, 14, 2.2)
+	for i = 1, 12 do
+		local a = i / 12 * math.pi * 2
+		local p = g + V(math.cos(a) * r * 0.6, 0, math.sin(a) * r * 0.6)
+		local h = 10 + math.random() * 8
+		local slab = piece(V(6, h, 8), CF(p - V(0, h / 2, 0)) * CFrame.Angles(0, a, (math.random() - 0.5) * 0.6), TG_ROCK, 0)
+		slab.Material = Enum.Material.Slate
+		tween(slab, 0.15, { CFrame = slab.CFrame + V(0, h * 0.9, 0) }, Enum.EasingStyle.Back)
+		task.delay(1.0, function()
+			tween(slab, 0.4, { CFrame = slab.CFrame - V(0, h, 0), Transparency = 1 })
+			Debris:AddItem(slab, 0.45)
+		end)
+	end
+	Fx.ring(g + V(0, 0.5, 0), TG_DUST, 6, r * 2.4, 0.7)
+	dust(g + V(0, 2, 0), 60, 5, 1.6)
+	Fx.debris(g, 20, 36)
+	pcall(Fx.sound, "heavy", 1, 0.35, g)
+	shake(2)
+end
+-- 거신화: 몸이 커지는 순간 (돌가루가 휘감기고 땅이 갈라진다)
+VFX.tgRise = function(d)
+	local g = ground(d.at)
+	gSwirl(function()
+		return g + V(0, 6, 0)
+	end, 18, d.radius or 20, 12, 1.0, TG_DUST, TG_LAVA, { width = 0.8, trail = 0.5, speed = 2, rise = 14 })
+	lavaCracks(g, (d.radius or 20) * 0.8, 10, 1.6)
+	dust(g + V(0, 2, 0), 40, 5, 1.4)
+	flashL(g + V(0, 6, 0), TG_LAVA, 50, 5, 0.4)
+	pcall(Fx.sound, "heavy", 1, 0.3, g)
+	shake(1.4)
+end
+local function handAt(at: Vector3, size: number, life: number): { BasePart }
+	local parts = {}
+	local palm = piece(V(size, size * 0.4, size * 1.1), CF(at), TG_ROCK, 0)
+	palm.Material = Enum.Material.Slate
+	table.insert(parts, palm)
+	for i = -2, 1 do
+		local fg = piece(V(size * 0.22, size * 0.22, size * 0.7), CF(at + V(i * size * 0.24 + size * 0.12, size * 0.3, -size * 0.7)), TG_DARK, 0)
+		fg.Material = Enum.Material.Slate
+		table.insert(parts, fg)
+	end
+	for _, p in ipairs(parts) do
+		Debris:AddItem(p, life + 0.3)
+	end
+	return parts
+end
+VFX.tgHandGrab = function(d)
+	local at = d.at :: Vector3
+	local g = ground(at)
+	-- 땅에서 바위 손이 솟아 움켜쥔다
+	local parts = handAt(g - V(0, 4, 0), 7, 0.9)
+	for _, p in ipairs(parts) do
+		tween(p, 0.2, { CFrame = p.CFrame + V(0, 9, 0) }, Enum.EasingStyle.Back)
+	end
+	task.delay(0.7, function()
+		for _, p in ipairs(parts) do
+			fadeOut(p, 0.2)
+		end
+	end)
+	dust(g + V(0, 1, 0), 10, 2.4, 0.7)
+	shake(0.4)
+end
+VFX.tgHandCrush = function(d)
+	local g = ground(d.at)
+	lavaCracks(g, 8, 6, 1)
+	Fx.ring(g + V(0, 0.4, 0), TG_DUST, 3, 22, 0.4)
+	dust(g + V(0, 2, 0), 18, 3, 1)
+	Fx.debris(g, 10, 18)
+	shake(0.7)
+end
+VFX.tgTitanStomp = function(d)
+	local g = ground(d.at)
+	local r = d.radius or 22
+	flashL(g + V(0, 3, 0), TG_LAVA, r * 2, 3, 0.3)
+	lavaCracks(g, r, 10, 1.2)
+	Fx.ring(g + V(0, 0.4, 0), TG_DUST, 5, r * 2.3, 0.5)
+	dust(g + V(0, 1, 0), 30, 4, 1.2)
+	Fx.debris(g, 14, 26)
+	pcall(Fx.sound, "heavy", 1, 0.4, g)
+	shake(d.big and 1.6 or 1.1)
+end
+local groundOf: { [any]: Part } = {}
+VFX.tgGroundLift = function(d)
+	local g = ground(d.at)
+	local r = d.radius or 28
+	-- 땅 한 덩이가 통째로 들린다 (위에 흙 · 풀)
+	local slab = piece(V(3, r * 1.6, r * 1.6), CF(g - V(0, 1.5, 0)) * CFrame.Angles(0, 0, math.rad(90)), TG_DARK, 0, Enum.PartType.Cylinder)
+	slab.Material = Enum.Material.Slate
+	local top = piece(V(0.6, r * 1.62, r * 1.62), CF(g) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(96, 120, 70), 0, Enum.PartType.Cylinder)
+	top.Material = Enum.Material.Grass
+	tween(slab, 0.5, { CFrame = CF(g + V(0, 10, 0)) * CFrame.Angles(0.15, 0, math.rad(90)) }, Enum.EasingStyle.Quad)
+	tween(top, 0.5, { CFrame = CF(g + V(0, 11.8, 0)) * CFrame.Angles(0.15, 0, math.rad(90)) }, Enum.EasingStyle.Quad)
+	Debris:AddItem(slab, 2.4)
+	Debris:AddItem(top, 2.4)
+	if d.m then
+		groundOf[d.m] = slab
+		task.delay(1.0, function()
+			fadeOut(top, 0.2)
+		end)
+	end
+	lavaCracks(g, r, 12, 1.4)
+	dust(g + V(0, 2, 0), 40, 5, 1.2)
+	shake(1)
+end
+VFX.tgGroundFlip = function(d)
+	local g = ground(d.at)
+	local r = d.radius or 28
+	local slab = d.m and groundOf[d.m]
+	if slab then
+		groundOf[d.m] = nil
+		tween(slab, 0.2, { CFrame = CF(g + V(0, 1, 0)) * CFrame.Angles(math.pi, 0, math.rad(90)) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+		task.delay(0.2, function()
+			fadeOut(slab, 0.4)
+		end)
+	end
+	task.delay(0.2, function()
+		bloom(1.4, 0.6)
+		flashL(g + V(0, 4, 0), TG_LAVA, r * 3, 6, 0.4)
+		Fx.ring(g + V(0, 0.5, 0), TG_DUST, 6, r * 2.5, 0.6)
+		dust(g + V(0, 2, 0), 50, 5, 1.4)
+		Fx.debris(g, 20, 34)
+		pcall(Fx.sound, "heavy", 1, 0.35, g)
+		shake(1.8)
+	end)
+end
+-- 거신강림: 등 뒤에 하늘에 닿는 거신의 그림자 (바위 몸 · 용암의 금 · 빛나는 눈)
+local colossusOf: { [any]: { BasePart } } = {}
+VFX.tgColossus = function(d)
+	local r0 = rootOf(d.m)
+	local g = ground(d.at)
+	local life = d.life or 3
+	if camNear(g, 180) then
+		domainTitle("巨神降臨", "거신강림", 2)
+	end
+	local look = lookOf(d)
+	local base = (r0 and ground(r0.Position) or g) - look * 26
+	local cf = CFrame.lookAt(base, base + look)
+	local parts = {}
+	local function add(size: Vector3, off: CFrame, col: Color3, shape: Enum.PartType?)
+		local p = piece(size, cf * off - V(0, 60, 0), col, 0.25, shape)
+		p.Material = Enum.Material.ForceField
+		tween(p, 0.6, { CFrame = cf * off }, Enum.EasingStyle.Quad)
+		Debris:AddItem(p, life + 0.5)
+		table.insert(parts, p)
+		return p
+	end
+	add(V(22, 30, 14), CF(0, 34, 0), TG_ROCK)
+	add(V(14, 14, 14), CF(0, 56, 0), TG_ROCK, Enum.PartType.Ball)
+	for s = -1, 1, 2 do
+		add(V(8, 26, 8), CF(s * 16, 34, -2) * CFrame.Angles(0, 0, s * 0.25), TG_DARK)
+		add(V(9, 22, 9), CF(s * 7, 10, 0), TG_DARK)
+		add(V(2, 2, 2), CF(s * 2.6, 57, -6.6), TG_LAVA, Enum.PartType.Ball)
+	end
+	if d.m then
+		colossusOf[d.m] = parts
+	end
+	task.delay(life, function()
+		for _, p in ipairs(parts) do
+			fadeOut(p, 0.4)
+		end
+	end)
+	dust(base + V(0, 2, 0), 50, 6, 1.6)
+	bloom(0.8, 0.6)
+	shake(1)
+end
+VFX.tgColossusFist = function(d)
+	local at = d.at :: Vector3
+	local g = ground(at)
+	local from = at + V(0, 70, 0)
+	local fist = piece(V(10, 10, 12), CF(from), TG_ROCK, 0.1)
+	fist.Material = Enum.Material.Slate
+	tween(fist, 0.22, { CFrame = CF(g + V(0, 4, 0)) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+	task.delay(0.22, function()
+		fadeOut(fist, 0.4, V(14, 4, 16))
+		lavaCracks(g, 10, 7, 1)
+		Fx.ring(g + V(0, 0.4, 0), TG_DUST, 4, 26, 0.45)
+		dust(g + V(0, 2, 0), 20, 4, 1)
+		Fx.debris(g, 12, 22)
+		pcall(Fx.sound, "heavy", 0.8, 0.5, g)
+		shake(0.9)
+	end)
+end
+VFX.tgColossusSlam = function(d)
+	local g = ground(d.at)
+	local r = d.radius or 50
+	if d.m then
+		colossusOf[d.m] = nil
+	end
+	bloom(2.2, 0.9)
+	flashL(g + V(0, 6, 0), TG_LAVA, r * 3, 10, 0.5)
+	lavaCracks(g, r, 18, 2.4)
+	for k = 1, 3 do
+		task.delay(k * 0.08, function()
+			Fx.ring(g + V(0, 0.5 + k, 0), k == 2 and TG_LAVA or TG_DUST, 6, r * (1.4 + k * 0.4), 0.7)
+		end)
+	end
+	dust(g + V(0, 2, 0), 70, 6, 1.8)
+	Fx.debris(g, 24, 40)
+	pcall(Fx.sound, "heavy", 1, 0.3, g)
+	shake(2.2)
 end
 -- 맞힐 때: 별가루 / 금모래
 -- 북두개천 (초 칠성보권 X): 북두낙성의 하늘을 더 크고 길게, 둘레에 잔별 고리를 하나 더

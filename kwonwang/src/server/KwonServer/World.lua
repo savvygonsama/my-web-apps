@@ -8549,6 +8549,67 @@ local function masterHomes()
 	end
 end
 
+-- 3.100판 거신의 유적 (세상 남서쪽 끝, 지도에 나오지 않는다): 무너진 돌기둥 원, 누워 잠든 거신의 돌 몸, 가슴의 빛나는 비석에서 깨운다
+local function titanRuins(out: any)
+	local TT = Config.TITAN
+	if not TT then
+		return
+	end
+	local f = Instance.new("Folder")
+	f.Name = "TitanRuins"
+	f.Parent = folder
+	local g = TT.at
+	local STONE, DARK, MOSS = Color3.fromRGB(150, 138, 124), Color3.fromRGB(96, 88, 80), Color3.fromRGB(86, 112, 70)
+	disc("RuinsGround", g + Vector3.new(0, 0.1, 0), 80, 0.2, Color3.fromRGB(120, 112, 98), Enum.Material.Slate, f, true)
+	-- 돌기둥 원: 열여섯 개 (셋 중 하나는 무너져 누워 있다)
+	for i = 1, 16 do
+		local a = i / 16 * math.pi * 2
+		local at = g + Vector3.new(math.cos(a) * 70, 0, math.sin(a) * 70)
+		local h = rng:NextNumber(18, 34)
+		if i % 3 == 0 then
+			local dir = Vector3.new(-math.sin(a), 0, math.cos(a))
+			part({ Name = "FallenPillar", Size = Vector3.new(6, h, 6), CFrame = CFrame.lookAt(at + Vector3.new(0, 3, 0) + dir * h * 0.4, at + Vector3.new(0, 3, 0) + dir * h) * CFrame.Angles(math.rad(90), 0, 0), Color = DARK, Material = Enum.Material.Slate, Parent = f })
+			part({ Name = "PillarStump", Size = Vector3.new(6.5, 5, 6.5), CFrame = CFrame.new(at + Vector3.new(0, 2.5, 0)), Color = STONE, Material = Enum.Material.Slate, Parent = f })
+		else
+			part({ Name = "RuinPillar", Size = Vector3.new(6, h, 6), CFrame = CFrame.new(at + Vector3.new(0, h / 2, 0)) * CFrame.Angles(0, rng:NextNumber(0, 1), rng:NextNumber(-0.05, 0.05)), Color = STONE, Material = Enum.Material.Slate, Parent = f })
+			part({ Name = "PillarMoss", Size = Vector3.new(6.4, 1.4, 6.4), CFrame = CFrame.new(at + Vector3.new(0, h - 0.5, 0)), Color = MOSS, Material = Enum.Material.Grass, CanCollide = false, Parent = f })
+		end
+	end
+	-- 누워 잠든 거신: 머리 · 가슴 · 배 · 두 팔 · 두 다리 (등을 땅에 대고 하늘을 본다)
+	local body = g + Vector3.new(0, 0, 10)
+	local function stone(name: string, size: Vector3, cf: CFrame, col: Color3?)
+		part({ Name = name, Size = size, CFrame = cf, Color = col or STONE, Material = Enum.Material.Slate, Parent = f })
+	end
+	stone("TitanHead", Vector3.new(22, 18, 22), CFrame.new(body + Vector3.new(0, 7, -46)))
+	stone("TitanChest", Vector3.new(40, 16, 34), CFrame.new(body + Vector3.new(0, 7, -18)))
+	stone("TitanBelly", Vector3.new(32, 13, 26), CFrame.new(body + Vector3.new(0, 6, 10)))
+	for sx = -1, 1, 2 do
+		stone("TitanArm", Vector3.new(11, 10, 40), CFrame.new(body + Vector3.new(sx * 28, 5, -12)) * CFrame.Angles(0, sx * 0.12, 0))
+		stone("TitanHand", Vector3.new(15, 8, 14), CFrame.new(body + Vector3.new(sx * 31, 4, 12)), DARK)
+		stone("TitanLeg", Vector3.new(13, 11, 46), CFrame.new(body + Vector3.new(sx * 10, 5, 44)) * CFrame.Angles(0, sx * 0.06, 0))
+		stone("TitanFoot", Vector3.new(14, 14, 9), CFrame.new(body + Vector3.new(sx * 11, 7, 70)), DARK)
+	end
+	-- 이끼 · 금 · 덩굴
+	for _ = 1, 26 do
+		local at = body + Vector3.new(rng:NextNumber(-20, 20), 15.2, rng:NextNumber(-34, 20))
+		part({ Name = "TitanMoss", Size = Vector3.new(rng:NextNumber(3, 8), 0.6, rng:NextNumber(3, 8)), CFrame = CFrame.new(at) * CFrame.Angles(0, rng:NextNumber(0, 6), 0), Color = MOSS, Material = Enum.Material.Grass, CanCollide = false, Parent = f })
+	end
+	for _ = 1, 10 do
+		local at = body + Vector3.new(rng:NextNumber(-16, 16), 15.3, rng:NextNumber(-30, 16))
+		part({ Name = "TitanCrack", Size = Vector3.new(0.6, 0.3, rng:NextNumber(5, 12)), CFrame = CFrame.new(at) * CFrame.Angles(0, rng:NextNumber(0, 6), 0), Color = Color3.fromRGB(255, 150, 60), Material = Enum.Material.Neon, CanCollide = false, Parent = f })
+	end
+	-- 가슴의 비석: 깨우는 곳 (안에서 주황빛이 숨 쉬듯)
+	local stele = part({ Name = "TitanHeart", Size = Vector3.new(5, 7, 2), CFrame = CFrame.new(body + Vector3.new(0, 18.5, -18)), Color = Color3.fromRGB(255, 160, 70), Material = Enum.Material.Neon, Transparency = 0.15, CanCollide = false, Parent = f })
+	light(stele, Color3.fromRGB(255, 150, 60), 40, 2)
+	local pp = prompt(stele, "깨운다", "🗿 잠든 거신", "TitanAltar")
+	pp.MaxActivationDistance = 26
+	pp.HoldDuration = 1.5
+	out.titanAltar = pp
+	-- 거신의 가슴으로 오르는 돌계단 (발 쪽에서)
+	for k = 0, 7 do
+		part({ Name = "TitanStair", Size = Vector3.new(10, 2, 5), CFrame = CFrame.new(body + Vector3.new(0, 1 + k * 1.9, 30 - k * 5)), Color = DARK, Material = Enum.Material.Slate, Parent = f })
+	end
+end
 local function artSites()
 	for id, build in pairs(ART_SITES) do
 		local m = Config.MASTERS[id]
@@ -8792,6 +8853,9 @@ function World.build(): any
 			awakenAltar(out)
 		end },
 		{ "새 사부의 자리", artSites },
+		{ "거신의 유적", function()
+			titanRuins(out)
+		end },
 		{ "먹물 굴", function()
 			inkShrine(out)
 		end },

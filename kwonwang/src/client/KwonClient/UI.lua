@@ -89,7 +89,8 @@ function UIB.styleShowcase(card: Frame, sdef: any, left: number)
 	note.Parent = vp
 	local sc: any = { vp = vp, note = note, sdef = sdef, btns = {}, lv = 15 }
 	local w = math.floor((left - 28 - 12) / 4)
-	for k, lv in ipairs({ 0, 5, 10, 15 }) do
+	-- 3.100판: 강화가 없는 권법 (극 거신권) 은 강화 단추를 두지 않는다
+	for k, lv in ipairs(sdef.enh and { 0, 5, 10, 15 } or {}) do
 		local b = Instance.new("TextButton")
 		b.Position = UDim2.new(0, 14 + (k - 1) * (w + 4), 0, 290)
 		b.Size = UDim2.new(0, w, 0, 38)
@@ -127,7 +128,11 @@ function UIB.styleShowcase(card: Frame, sdef: any, left: number)
 	info.Font = Enum.Font.Gotham
 	info.TextSize = 13
 	info.TextColor3 = Color3.fromRGB(230, 220, 205)
-	info.Text = string.format('<font color="#FFD25A"><b>🔺 강화 +0 ×%.2f → +%d ×%.2f</b></font>  %s\n', Config.enhMult(sdef, 0), Config.ENH.max, Config.enhMult(sdef, Config.ENH.max), sdef.gimmick or "") .. table.concat(sk, "\n")
+	if sdef.enh then
+		info.Text = string.format('<font color="#FFD25A"><b>🔺 강화 +0 ×%.2f → +%d ×%.2f</b></font>  %s\n', Config.enhMult(sdef, 0), Config.ENH.max, Config.enhMult(sdef, Config.ENH.max), sdef.gimmick or "") .. table.concat(sk, "\n")
+	else
+		info.Text = string.format('<font color="#FFD25A"><b>%s 등급</b></font>  %s\n', sdef.grade or "", sdef.gimmick or "") .. table.concat(sk, "\n")
+	end
 	info.Parent = card
 	table.insert(UIB.showcases, sc)
 	-- 천천히 돈다 (상점이 보일 때만)
@@ -3247,7 +3252,7 @@ function UIB.buildTest()
 	})
 	section("♻ 환생·극", {
 		{ "♻ 환생 조건 채우기", "testRebirthReady" }, { "☸ 바로 환생 (의식)", "testRebirthRite" }, { "♻ 공덕 모두 채우기", "testPerkPoints" },
-		{ "☯ 윤회의 시련 준비", "testSamsaraReady" }, { "☯ 윤회의 시련 도전", "samsara" }, { "🌇 극 가득 채우기", "testGeuk" }, { "🌠 극 광속권 바로 익히기", "testStyle", "geukspeed" }, { "🔥 지옥 황천 나루로", "testHellWorld", close = true }, { "🌅 신 삼재권 얻는 컷씬", "testSinRite", close = true }, { "🌑 신의 동굴로", "testSinCave", close = true },
+		{ "☯ 윤회의 시련 준비", "testSamsaraReady" }, { "☯ 윤회의 시련 도전", "samsara" }, { "🌇 극 가득 채우기", "testGeuk" }, { "🌠 극 광속권 바로 익히기", "testStyle", "geukspeed" }, { "🔥 지옥 황천 나루로", "testHellWorld", close = true }, { "🌅 신 삼재권 얻는 컷씬", "testSinRite", close = true }, { "🌑 신의 동굴로", "testSinCave", close = true }, { "🗿 거신의 유적으로", "testTitanTp", close = true },
 		{ "♻ 환생 +1", "testRebirthPlus" }, { "♻ 환생 8번으로", "testRebirthMax" },
 		{ "♻ 환생 기록 지우기", "testRebirthReset", color = C.red },
 	})
@@ -3261,7 +3266,7 @@ function UIB.buildTest()
 	}, 3)
 	section("💎 상품 (테스트로 켜기)", {
 		{ "💎 두 배 수련", "testPremium", "train2x" }, { "🤖 자동 수련", "testPremium", "autoTrain" }, { "⚙ 고급 자동 수련", "testPremium", "autoTrain2" }, { "💰 은자 두 배", "testPremium", "coin2x" },
-		{ "🐉 청룡 탈것", "testPremium", "dragon" }, { "🦊 구미호권", "testPremium", "gumiho" }, { "🗡 흑염마검장", "testPremium", "heukyeom" },
+		{ "🐉 청룡 탈것", "testPremium", "dragon" }, { "🦊 구미호권", "testPremium", "gumiho" }, { "🗡 흑염마검장", "testPremium", "heukyeom" }, { "🗿 극 거신권", "testPremium", "geukgiant" },
 		{ "📜 심법 넷째 칸", "testPremium", "slot4" },
 	})
 	-- 3.41판 게임패스 권법 강화 (지금 든 권법)
