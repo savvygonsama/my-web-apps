@@ -22,7 +22,7 @@ PRINTABLE: no thin parts, no floating parts, no hair-thin lines; every part is t
 Same figure, same pose, same base, same colors, same lighting and white background. Now draw the 3/4 FRONT-LEFT view (turned 45 degrees). Keep the exact same body shape and proportions as the front view.
 ```
 ```
-Same figure, same pose, same base, same colors, same lighting and white background. Now draw the exact LEFT SIDE view (turned 90 degrees, orthographic). Show the dome helmet with its headband rim in profile, the legs stretched forward and the mitten on the base behind the hip.
+Same figure, same pose, same base, same colors, same lighting and white background. Now draw the exact LEFT SIDE view (turned 90 degrees, orthographic): the figure faces the viewer's LEFT. Show the dome helmet with its headband rim in profile, the legs stretched forward and the mitten on the base behind the hip.
 ```
 ```
 Same figure, same pose, same base, same colors, same lighting and white background. Now draw the exact BACK view (turned 180 degrees, orthographic). The back of the vest is plain purple with the V-pointed hem; no badge on the back. The headband rim goes all the way around the helmet.

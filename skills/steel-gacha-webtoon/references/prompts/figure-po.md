@@ -25,7 +25,7 @@ PRINTABLE: no thin parts, no floating parts, no steam, no hair-thin lines; every
 Same figure, same pose, same base, same colors, same lighting and white background. Now draw the 3/4 FRONT-LEFT view (turned 45 degrees). Keep the exact same body shape and proportions as the front view.
 ```
 ```
-Same figure, same pose, same base, same colors, same lighting and white background. Now draw the exact LEFT SIDE view (turned 90 degrees, orthographic). Show the crest's backward curl clearly in profile and the teacup held against the chest.
+Same figure, same pose, same base, same colors, same lighting and white background. Now draw the exact LEFT SIDE view (turned 90 degrees, orthographic): the figure faces the viewer's LEFT. Show the crest's backward curl clearly in profile and the teacup held against the chest.
 ```
 ```
 Same figure, same pose, same base, same colors, same lighting and white background. Now draw the exact BACK view (turned 180 degrees, orthographic). The back of the vest is plain red with the V-pointed hem; no badge on the back.
@@ -34,7 +34,7 @@ Same figure, same pose, same base, same colors, same lighting and white backgrou
 ## 받은 결과 (2026-12-06, 1차)
 - 네 장(정면·3/4·왼쪽 옆·뒤) 받음. 전체 높이 차이 1% 안(1124~1132px), 볏 하나·뒤로 말림·두툼, 엠블럼 시트와 같음, 찻잔이 가슴에 붙고 팔 틈 없음 → **3D 변환에 그대로 써도 됨**.
 - 어긋난 점: 조끼 깃이 두툼한 후드/말린 깃처럼 나옴(시트는 납작한 V 깃). 그래서 세 캐릭터 프롬프트에 "no hood, no thick rolled collar"를 넣음. 고개 기울임·한쪽 다리 무게는 거의 안 들어갔지만 곧게 선 자세도 무심해 보여 통과.
-- 옆 그림은 얼굴이 오른쪽을 보는 판 = 캐릭터의 **왼쪽 옆**. 3D 도구에 넣을 때 left로 지정.
+- 옆 그림은 얼굴이 보는 사람 오른쪽을 보는 판 = 캐릭터의 **오른쪽 옆**(right). 처음에 left라고 잘못 안내했다가 정정(2026-12-06). 시트의 SIDE (RIGHT)도 얼굴이 오른쪽을 본다. 규칙: **보는 사람 오른쪽을 보면 오른쪽 옆, 왼쪽을 보면 왼쪽 옆**. 이후 프롬프트에는 "faces the viewer's LEFT/RIGHT"를 같이 적는다.
 
 ## 검수 기준
 - 볏이 하나이고 끝이 뒤로 말렸는지, 얇지 않은지.
