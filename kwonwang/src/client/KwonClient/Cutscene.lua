@@ -6,6 +6,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local Cutscene = {}
 Cutscene.active = false
+Cutscene.touring = false -- 3.99.96판: 첫 입장 강호 한 바퀴 비행 중 (출석판이 그 뒤로 미뤄진다)
 
 local player = Players.LocalPlayer
 local queue: { any } = {}

@@ -22,7 +22,7 @@
 local Config = {}
 
 Config.GAME_TITLE = "권왕"
-Config.VERSION = "3.99.95" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
+Config.VERSION = "3.99.96" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
 -- 스튜디오와 게임 주인은 테스트 계정 (기록 저장 안 함, 테스트 창).
 -- 공개판(public.project.json)으로 만들면 ReplicatedStorage.KwonBuild가 들어가 테스트가 모두 꺼진다
 local buildMod = script.Parent and script.Parent:FindFirstChild("KwonBuild")
@@ -20637,7 +20637,8 @@ local function onPlayerAdded(player: Player)
 		end)
 	end
 	-- 3.99.27판 출석: 하루에 한 번 (한국 시각 자정에 바뀐다). 이어서 들어올수록 크고 일곱째 날이 가장 크다. 하루라도 빠지면 첫날부터
-	if not BATTLE and ok then
+	-- 3.99.96판: 테스트 계정 (Studio) 에도 돈다 (저장하지 않는 임시 기록이라 들어올 때마다 1일째). 예전엔 저장이 될 때만 돌아 Studio 에서 한 번도 안 떴다
+	if not BATTLE and (ok or st.tester) then
 		local A = Config.ATTEND
 		local today = math.floor((os.time() + A.tz) / 86400)
 		local lastDay = profile.attDay or 0
@@ -45324,7 +45325,9 @@ function handlers.cutscene(data: any)
 	-- 3.99.75판: 처음 들어온 사람에게는 장로의 말 전에 강호를 한 바퀴 날아 보여 준다 (천상 · 지옥 · 세상 끝까지. 화면을 누르면 건너뛴다)
 	if data.id == "intro" then
 		task.spawn(function()
+			Cutscene.touring = true
 			pcall(worldTour)
+			Cutscene.touring = false
 			Cutscene.play(scene, { m = data.m, at = data.at }, maybeControls)
 		end)
 		return
@@ -46290,6 +46293,21 @@ function handlers.attend(data: any)
 	if typeof(data) ~= "table" then
 		return
 	end
+	-- 3.99.96판: 첫 입장 비행 · 컷씬이 도는 동안은 기다렸다가 끝나면 띄운다 (예전엔 컷씬 밑에 가려 저절로 닫혔다)
+	task.spawn(function()
+		task.wait(1.5)
+		local t0 = os.clock()
+		while (Cutscene.active or Cutscene.touring) and os.clock() - t0 < 150 do
+			task.wait(0.5)
+		end
+		if Cutscene.active or Cutscene.touring then
+			return
+		end
+		task.wait(0.6)
+		handlers.attendShow(data)
+	end)
+end
+function handlers.attendShow(data: any)
 	local pg = Players.LocalPlayer:FindFirstChildOfClass("PlayerGui")
 	if pg then
 		pcall(AttendUI.show, pg, data, UI.device())
@@ -55404,6 +55422,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local Cutscene = {}
 Cutscene.active = false
+Cutscene.touring = false -- 3.99.96판: 첫 입장 강호 한 바퀴 비행 중 (출석판이 그 뒤로 미뤄진다)
 
 local player = Players.LocalPlayer
 local queue: { any } = {}

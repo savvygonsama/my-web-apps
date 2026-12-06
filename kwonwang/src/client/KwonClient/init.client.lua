@@ -1588,7 +1588,9 @@ function handlers.cutscene(data: any)
 	-- 3.99.75판: 처음 들어온 사람에게는 장로의 말 전에 강호를 한 바퀴 날아 보여 준다 (천상 · 지옥 · 세상 끝까지. 화면을 누르면 건너뛴다)
 	if data.id == "intro" then
 		task.spawn(function()
+			Cutscene.touring = true
 			pcall(worldTour)
+			Cutscene.touring = false
 			Cutscene.play(scene, { m = data.m, at = data.at }, maybeControls)
 		end)
 		return
@@ -2554,6 +2556,21 @@ function handlers.attend(data: any)
 	if typeof(data) ~= "table" then
 		return
 	end
+	-- 3.99.96판: 첫 입장 비행 · 컷씬이 도는 동안은 기다렸다가 끝나면 띄운다 (예전엔 컷씬 밑에 가려 저절로 닫혔다)
+	task.spawn(function()
+		task.wait(1.5)
+		local t0 = os.clock()
+		while (Cutscene.active or Cutscene.touring) and os.clock() - t0 < 150 do
+			task.wait(0.5)
+		end
+		if Cutscene.active or Cutscene.touring then
+			return
+		end
+		task.wait(0.6)
+		handlers.attendShow(data)
+	end)
+end
+function handlers.attendShow(data: any)
 	local pg = Players.LocalPlayer:FindFirstChildOfClass("PlayerGui")
 	if pg then
 		pcall(AttendUI.show, pg, data, UI.device())

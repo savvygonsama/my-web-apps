@@ -8585,7 +8585,8 @@ local function onPlayerAdded(player: Player)
 		end)
 	end
 	-- 3.99.27판 출석: 하루에 한 번 (한국 시각 자정에 바뀐다). 이어서 들어올수록 크고 일곱째 날이 가장 크다. 하루라도 빠지면 첫날부터
-	if not BATTLE and ok then
+	-- 3.99.96판: 테스트 계정 (Studio) 에도 돈다 (저장하지 않는 임시 기록이라 들어올 때마다 1일째). 예전엔 저장이 될 때만 돌아 Studio 에서 한 번도 안 떴다
+	if not BATTLE and (ok or st.tester) then
 		local A = Config.ATTEND
 		local today = math.floor((os.time() + A.tz) / 86400)
 		local lastDay = profile.attDay or 0
