@@ -36,7 +36,7 @@ No other writing on it.
 SCENES
 
 Scene 1 of 12. SET: OFFICE (C1).
-EG (left) pins one white paper onto the NOTICE BOARD with one mitten, holding its clipboard in the other, bright WORK MODE smile (B4b). The paper reads exactly, big: "직급은 강도 순!". SSIAL (right) has just walked in and stops, eyebrows raised, curious.
+EG (left) pins one white paper onto the NOTICE BOARD with one mitten, holding its clipboard in the other, bright WORK MODE smile (rules C4). The paper reads exactly, big: "직급은 강도 순!". SSIAL (right) has just walked in and stops, eyebrows raised, curious.
 Bubble from EG (higher, left): "올해부터 직급은 강도 순이에요!"
 Bubble from SSIAL (lower, right): "인장강도 높은 순?!"
 
@@ -46,32 +46,32 @@ On the board one big white paper, clearly readable, exactly four lines:
 "부장  마트 · 알스"
 "대리  포오"
 "사원  씨알 · 도금이"
-SSIAL (left) points at the paper, shocked, eyebrows raised high. MART stands perfectly upright and symmetrical, calm. ALS stands a little turned with the PRIM face, both arms relaxed at its sides (B5a), no bubble. PO (right) stands deadpan, glancing at the paper. Left to right: SSIAL, MART, ALS, PO.
+SSIAL (left) points at the paper, shocked, eyebrows raised high. MART stands perfectly upright and symmetrical, calm. ALS stands a little turned with the PRIM face, both arms relaxed at its sides (rules C7), no bubble. PO (right) stands deadpan, glancing at the paper. Left to right: SSIAL, MART, ALS, PO.
 Bubble from SSIAL (higher, left): "1470 신입 둘이 부장?!"
 Bubble from PO (lower, right): "…440인 난 대리네."
 
 Scene 3 of 12. SET: OFFICE (C1), at the "부장" desk.
-MART and ALS stand side by side in front of the bigger desk with the nameplate "부장". SSIAL (left), standing, holds out two plain folders, one to each of them, eyebrows up, a little mischievous smile. MART takes its folder perfectly upright. ALS (right) takes its folder with the PRIM face, chin up (B5a).
+MART and ALS stand side by side in front of the bigger desk with the nameplate "부장". SSIAL (left), standing, holds out two plain folders, one to each of them, eyebrows up, a little mischievous smile. MART takes its folder perfectly upright. ALS (right) takes its folder with the PRIM face, chin up (rules C7).
 Bubble from SSIAL (higher, left): "마트 부장님은 사과 방문! 알스 부장님은 접대 회식!"
 Bubble from ALS (lower, right): "회식? Easy랄까요."
 
 Scene 4 of 12. SET: CUSTOMER MEETING ROOM (C2), the door sign "고객사 회의실" visible.
-MART (left) and DOGEUM (right of MART) stand side by side on the near side of the table, both facing right toward the unseen customer, in a 3/4 side view. MART does the EYEBROW BOW (B7): body perfectly straight, only the face bows. DOGEUM does the polite 45-degree bow (B8). The customer is NOT shown (C2), only the empty chair end and the teacup at the right edge.
+MART (left) and DOGEUM (right of MART) stand side by side on the near side of the table, both facing right toward the unseen customer, in a 3/4 side view. MART does the EYEBROW BOW (rules C6): body perfectly straight, only the face bows. DOGEUM does the polite 45-degree bow (rules C3). The customer is NOT shown (C2), only the empty chair end and the teacup at the right edge.
 Bubble from MART (higher, left): "…죄송합니다."
 Bubble from DOGEUM (lower, right): "센 만큼 안 굽잖아~ 내가 대신 숙일게~"
 
 Scene 5 of 12. SET: CUSTOMER DINNER (C3), the customer NOT shown (only the empty chair end and teacup at the right edge).
-ALS (left) sits upright and holds up its OWN small glass of beer (amber with a little white foam) by itself, elegantly, the PRIM face with its chin up (B5a), about to take one small sip. Nobody else touches ALS's glass. PO (right) sits beside it holding a teacup, deadpan, glancing at ALS.
+ALS (left) sits upright and holds up its OWN small glass of beer (amber with a little white foam) by itself, elegantly, the PRIM face with its chin up (rules C7), about to take one small sip. Nobody else touches ALS's glass. PO (right) sits beside it holding a teacup, deadpan, glancing at ALS.
 Bubble from ALS (higher, left): "Cheers는 기본이랄까요."
 Bubble from PO (lower, right): "…괜찮겠어?"
 
 Scene 6 of 12. SET: RESTAURANT ENTRANCE (C4), night.
-PO walks out of the restaurant door carrying ALS piggyback on its back, deadpan, calm. ALS rests on PO's back with the RED FACE (B6a): eyes closed, sleepy, small wavy mouth, both arms loosely around PO's shoulders. Both are the same sizes as on the LOCK BOARD (ALS is taller than PO; ALS's feet hang down at PO's sides). Nobody is hurt.
+PO walks out of the restaurant door carrying ALS piggyback on its back, deadpan, calm. ALS rests on PO's back with the RED FACE (see THIS EPISODE ONLY): eyes closed, sleepy, small wavy mouth, both arms loosely around PO's shoulders. Both are the same sizes as on the LOCK BOARD (ALS is taller than PO; ALS's feet hang down at PO's sides). Nobody is hurt.
 Bubble from PO (higher, left): "…한 모금이었는데."
 Bubble from ALS (lower, right, small): "…Cheers랄까요…"
 
 Scene 7 of 12. SET: OFFICE (C1), next morning.
-SSIAL (left) raises one mitten like making a proposal, eyebrows slanted with determination. EG (right) holds its clipboard to its chest, bright WORK MODE smile (B4b), nodding.
+SSIAL (left) raises one mitten like making a proposal, eyebrows slanted with determination. EG (right) holds its clipboard to its chest, bright WORK MODE smile (rules C4), nodding.
 Bubble from SSIAL (higher, left): "센 것만 보면 안 되겠어! 이번엔 연신율 순!"
 Bubble from EG (lower, right): "잘 늘어나는 순이요? 좋아요!"
 
@@ -81,7 +81,7 @@ On the board a NEW big white paper, clearly readable, exactly four lines:
 "부장  씨알 · 도금이"
 "대리  포오"
 "사원  마트 · 알스"
-SSIAL (left) stands proud with one mitten raised in a fist, eyebrows up, big confident smile. ALS (middle, behind) turns its head away with the HMPH face, chin up, both arms relaxed at its sides (B5a), no bubble. MART (right) stands perfectly upright and calm, straight eyebrows.
+SSIAL (left) stands proud with one mitten raised in a fist, eyebrows up, big confident smile. ALS (middle, behind) turns its head away with the HMPH face, chin up, both arms relaxed at its sides (rules C7), no bubble. MART (right) stands perfectly upright and calm, straight eyebrows.
 Bubble from SSIAL (higher, left): "연신율 40%! 내가 부장!"
 Bubble from MART (lower, right): "넵. 저는 6%입니다."
 
@@ -91,7 +91,7 @@ Bubble from the PHONE (jagged outline, higher, right, tail to the handset): "범
 Bubble from SSIAL (normal oval, lower, left): "늘어나는 만큼 약한데…!"
 
 Scene 10 of 12. SET: OFFICE (C1) with the WHITEBOARD (C5) clearly readable.
-EG (left) stands beside the whiteboard, pointing at it with a black marker, bright WORK MODE smile (B4b). SSIAL (right) stares at the whiteboard, eyebrows raised, one mitten on its chin.
+EG (left) stands beside the whiteboard, pointing at it with a black marker, bright WORK MODE smile (rules C4). SSIAL (right) stares at the whiteboard, eyebrows raised, one mitten on its chin.
 Bubble from EG (higher, left): "잘 굽고, 잘 버텨야죠! 둘을 곱해 볼게요."
 Bubble from SSIAL (lower, right): "강도 곱하기 연신율?!"
 
