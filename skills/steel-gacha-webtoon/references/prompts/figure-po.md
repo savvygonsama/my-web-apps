@@ -14,7 +14,7 @@ This is NOT a webtoon panel. Do not use my STEEL GACHA webtoon rules in this cha
 Draw ONE image: PO as a small matte vinyl toy figure, soft clay-like 3D render, standing on a plain round base about 1 cm thick.
 VIEW: straight FRONT view, orthographic, camera at chest height, the whole figure and base centered with empty margin all around. Pure white background, soft even studio light, only a faint shadow under the base. No text, no logo, no other objects.
 SHAPE (copy the sheet exactly): chunky round body, short thick arms and legs, round mitten hands, big rounded head. ONE tall teardrop-shaped crest on top whose tip curls backward; make the crest thick and solid, the curled tip rounded, never thin or sharp. Same head-to-body ratio as the sheet.
-COLORS (flat matte, no texture): body light silver-grey #C5CBD2; face plate off-white; eyes and mouth black. Red sleeveless vest #BE473D with a V collar and a V-pointed hem. On the vest chest, a round badge as a slightly raised flat disc: white ring; inside split vertically, left half dark charcoal with two thin crack lines, right half silver; a white droplet in the center.
+COLORS (flat matte, no texture): body light silver-grey #C5CBD2; face plate off-white; eyes and mouth black. Red sleeveless vest #BE473D with a simple flat V collar (no hood, no thick rolled collar) and a V-pointed hem. On the vest chest, a round badge as a slightly raised flat disc: white ring; inside split vertically, left half dark charcoal with two thin crack lines, right half silver; a white droplet in the center.
 FACE: sleepy half-closed eyes looking STRAIGHT ahead, a short flat line mouth, completely deadpan, no eyebrows.
 POSE (indifferent and calm): PO stands still with its weight slightly on one leg and its head tilted just a little to one side. Both mittens hold a small plain round teacup (no handle) in front of its chest; the cup touches the vest and both arms stay pressed against the body, so there are no thin gaps. Both feet stand flat on the base.
 PRINTABLE: no thin parts, no floating parts, no steam, no hair-thin lines; every part is thick, rounded and joined to the body.
@@ -30,6 +30,11 @@ Same figure, same pose, same base, same colors, same lighting and white backgrou
 ```
 Same figure, same pose, same base, same colors, same lighting and white background. Now draw the exact BACK view (turned 180 degrees, orthographic). The back of the vest is plain red with the V-pointed hem; no badge on the back.
 ```
+
+## 받은 결과 (2026-12-06, 1차)
+- 네 장(정면·3/4·왼쪽 옆·뒤) 받음. 전체 높이 차이 1% 안(1124~1132px), 볏 하나·뒤로 말림·두툼, 엠블럼 시트와 같음, 찻잔이 가슴에 붙고 팔 틈 없음 → **3D 변환에 그대로 써도 됨**.
+- 어긋난 점: 조끼 깃이 두툼한 후드/말린 깃처럼 나옴(시트는 납작한 V 깃). 그래서 세 캐릭터 프롬프트에 "no hood, no thick rolled collar"를 넣음. 고개 기울임·한쪽 다리 무게는 거의 안 들어갔지만 곧게 선 자세도 무심해 보여 통과.
+- 옆 그림은 얼굴이 오른쪽을 보는 판 = 캐릭터의 **왼쪽 옆**. 3D 도구에 넣을 때 left로 지정.
 
 ## 검수 기준
 - 볏이 하나이고 끝이 뒤로 말렸는지, 얇지 않은지.
