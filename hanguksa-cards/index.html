@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>한국사 연표 카드</title>
-<meta name="claude:search" content="한국 현대사 연표를 외우는 플래시카드. 해방~정부 수립, 이승만 정부, 박정희 정부, 전두환 정부 네 묶음으로 나뉘어 있고, 카드를 뒤집어 사건의 연도나 그해의 사건을 확인한 뒤 알았어·몰랐어로 표시하고, 랜덤 4지선다 객관식 문제도 풀 수 있다. 지하철 노선도처럼 이어진 네 정거장에서 묶음을 고르고, 연표 표로 한눈에 복습할 수도 있다.">
+<meta name="claude:search" content="한국 현대사 연표를 외우는 플래시카드. 해방~정부 수립, 이승만 정부, 박정희 정부, 전두환 정부 네 묶음으로 나뉘어 있고, 카드를 뒤집어 사건의 연도나 그해의 사건을 확인한 뒤 알았어·몰랐어로 표시하고, 랜덤 4지선다 객관식 문제를 풀고, 시기별 흐름 설명도 읽을 수 있다. 지하철 노선도처럼 이어진 네 정거장에서 묶음을 고르고, 연표 표로 한눈에 복습할 수도 있다.">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#10223a,#e9eef6);--mute:light-dark(#5b6b80,#98a6b8);--line:light-dark(#dfe5ee,#2a3646);--soft:light-dark(#f3f6fa,#18202b);--c:#e6261f;--ct:light-dark(#c81e18,#ff7b74);--on:#fff}
@@ -27,7 +27,7 @@ h1{font-size:clamp(28px,6vw,40px);line-height:1.05;font-weight:900;margin:6px 0 
 .st b{display:block;font-size:14px;line-height:1.25}
 .st small{display:block;color:var(--mute);font-size:13px}
 .st:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:10px}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:10px}
 .tabs button{padding:9px 4px!important;font-size:14px;line-height:1.2;word-break:keep-all}
 .tabs button,.btn{appearance:none;font:inherit;font-weight:700;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:9px 16px;min-height:44px;cursor:pointer}
 .tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -81,6 +81,16 @@ td span.u::before{content:"● ";color:#e6261f;font-size:10px;vertical-align:2px
 .opt button.x{border-color:#e6261f;background:light-dark(#fde8e7,#3a1513)}
 .opt button:disabled{cursor:default;opacity:1}
 .exp{margin-top:10px;font-size:15px;color:var(--mute)}
+.flow{list-style:none;margin:8px 0 0;padding:0}
+.flow li{position:relative;padding:0 0 22px 30px}
+.flow li::before{content:"";position:absolute;left:8px;top:6px;bottom:-6px;width:6px;background:var(--c);border-radius:3px}
+.flow li:last-child::before{bottom:auto;height:16px}
+.flow li::after{content:"";position:absolute;left:2px;top:2px;width:18px;height:18px;border-radius:50%;background:var(--bg);border:4px solid var(--c)}
+.flow small{color:var(--ct);font-weight:700;font-size:14px}
+.flow h3{margin:2px 0 6px;font-size:20px;line-height:1.3;font-weight:900}
+.flow p{margin:0 0 10px;word-break:keep-all}
+.chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px}
+.chain{font-weight:700}.chain i{font-style:normal;color:var(--mute)}
 .note{color:var(--mute);font-size:13px;margin-top:22px;border-top:1px solid var(--line);padding-top:12px}
 footer{color:var(--mute);font-size:13px;text-align:center;margin-top:16px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mute);font-size:12px;font-weight:400}.stack td:empty{display:none}.stack td:first-child{padding-inline-start:0}.stack td:first-child::before{display:none}.st b{font-size:13px}}
@@ -92,10 +102,11 @@ footer{color:var(--mute);font-size:13px;text-align:center;margin-top:16px}
 <p class="sub">연표 MASTER 사진 4장을 4묶음으로. 카드를 눌러 뒤집고, 알았는지 표시하세요.</p>
 <nav class="metro" id="metro" aria-label="묶음 고르기"></nav>
 <div class="tabs" id="tabs">
-<button id="m-e" data-m="e">사건 → 언제?</button>
-<button id="m-y" data-m="y">연도 → 무슨 일?</button>
+<button id="m-e" data-m="e">사건 카드</button>
+<button id="m-y" data-m="y">연도 카드</button>
 <button id="m-q" data-m="q">객관식</button>
-<button id="m-t" data-m="t">연표 보기</button>
+<button id="m-f" data-m="f">흐름</button>
+<button id="m-t" data-m="t">연표</button>
 </div>
 <div class="opts" id="opts">
 <label class="fc"><input type="checkbox" id="o-sh"> 섞기</label>
@@ -256,6 +267,40 @@ const K=load('hkc:known',{});
 const S=Object.assign({deck:'d1',mode:'e',sh:true,only:false,hid:true,all:false},load('hkc:set',{}));
 let Q=[],pos=0,flip=false,tally=[],armed=false,QZ=null;
 const deck=()=>DECKS.find(d=>d.id===S.deck);
+const FLOW={
+d1:[
+['1945.8~9','광복과 분할 점령','일본이 항복하기 직전 소련이 참전하자, 미·소는 일본군 무장 해제를 명분으로 38도선을 경계로 남북을 나눠 점령했다. 여운형은 조선 건국 준비 위원회를 만들어 치안을 맡고 조선 인민 공화국을 선포했지만, 남쪽에 들어온 미군정은 이를 인정하지 않고 직접 통치했다.',['소련 참전','38도선 분할','건준 → 조선 인민 공화국','미군정이 불인정']],
+['1945.12~1946.6','신탁 통치 논쟁과 좌우 대립','모스크바 3상 회의는 임시 정부 수립, 미·소 공동 위원회 설치, 최대 5년 신탁 통치를 정했다. 우익은 반탁, 좌익은 회의 결정 지지로 갈라져 대립이 격해졌다. 제1차 미·소 공위가 협의 대상 단체 문제로 결렬되자 이승만은 정읍 발언으로 남한 단독 정부를 주장했다.',['모스크바 3상 회의','찬탁·반탁 대립','1차 미·소 공위 결렬','정읍 발언']],
+['1946.7~1947.7','좌우 합작 운동','분단을 막으려고 여운형·김규식이 좌우 합작 위원회를 만들고 미군정이 이를 지원했다. 좌우 합작 7원칙을 내놓았지만 이승만·김구와 좌익 모두 호응하지 않았고, 냉전이 굳어지며 미국도 지원을 거두었다. 여운형이 암살되면서 운동은 사실상 끝났다.',['좌우 합작 위원회','7원칙','냉전 심화','여운형 암살']],
+['1947.5~1948.2','한국 문제, 유엔으로','제2차 미·소 공위도 결렬되자 미국은 한국 문제를 유엔에 넘겼다. 유엔 총회는 인구 비례 남북 총선거를 결의하고 임시 위원단을 보냈지만 소련과 북한이 입북을 거부했다. 결국 유엔 소총회는 선거가 가능한 지역(남한)만의 총선거를 결정했다.',['2차 미·소 공위 결렬','유엔 총회: 남북 총선거','소련 입북 거부','소총회: 남한만 선거']],
+['1948.4','단독 정부 반대','남한만의 선거에 반대해 김구·김규식은 평양에서 남북 협상을 벌였지만 성과가 없었다. 제주에서는 단독 선거 반대 무장 봉기(4·3 사건)가 일어나 진압 과정에서 많은 민간인이 희생되었다.',['남북 협상','제주 4·3 사건']],
+['1948.5~9','두 개의 정부','5·10 총선거(김구·김규식 불참)로 제헌 국회가 구성되어 헌법을 만들고, 8월 15일 대한민국 정부가 수립되었다. 북한은 그보다 앞서 단계를 밟아 왔다. 평남 건준 → 북조선 임시 인민 위원회 → 북조선 인민 위원회 → 임시 헌법 초안을 거쳐 최고 인민 회의 선거 뒤 9월 9일 정권을 세웠다.',['5·10 총선거','제헌 헌법','대한민국 정부 수립','북한 정권 수립']]],
+d2:[
+['1948~1951','친일 청산의 좌절','제헌 국회는 반민법을 만들고 반민 특위를 꾸렸다. 그러나 반공을 앞세운 이승만 정부는 특위 활동을 비판했고, 경찰이 특위를 습격했으며, 결국 반민법은 폐지되었다.',['반민법','반민 특위','대통령 담화·특위 습격','반민법 폐지']],
+['1948','반공 체제','여수·순천 10·19 사건을 계기로 국가 보안법이 만들어졌다. 이후 이 법은 정부에 반대하는 세력을 누르는 데 쓰였다.',['여수·순천 사건','국가 보안법']],
+['1948~1950','농지 개혁','농지 개혁법으로 지주의 땅을 유상으로 사들여 농민에게 유상으로 나눠 주었다(3정보 상한). 많은 농민이 자기 땅을 가진 자작농이 되었다.',['농지 개혁법','유상 매수·유상 분배','자작농 증가']],
+['1950~1953','6·25 전쟁','애치슨 선언으로 한국이 미국 방위선에서 빠진 뒤 북한이 남침했다. 낙동강까지 밀렸다가 인천 상륙 작전으로 서울을 되찾고 압록강까지 갔으나, 중국군 참전으로 1·4 후퇴를 겪었다. 전선이 굳은 채 정전 협정이 맺어졌고, 이어 한·미 상호 방위 조약이 체결되었다.',['애치슨 선언','남침','인천 상륙','중국군 참전','1·4 후퇴','정전 협정','한·미 방위 조약']],
+['1950~1959','장기 집권을 위한 개헌','2대 총선에서 반대파가 늘자 국회 간선으로는 재선이 어려워졌다. 그래서 발췌 개헌으로 직선제를, 사사오입 개헌으로 초대 대통령 중임 제한 철폐를 밀어붙였다. 3대 대선에서 조봉암이 선전하자 진보당 사건으로 그를 처형했고, 국가 보안법도 고쳐 언론을 옥죄었다.',['발췌 개헌','사사오입 개헌','3대 대선','진보당 사건','조봉암 사형']],
+['1960','4·19 혁명','3·15 부정 선거에 맞서 대구 2·28 운동, 마산 의거가 일어났다. 김주열의 시신이 발견되며 시위가 전국으로 번져 4·19 혁명이 되었고, 교수단 시국 선언 뒤 이승만이 하야했다. 허정 과도 정부가 내각 책임제 개헌을 하고 장면 내각이 들어섰다.',['3·15 부정 선거','마산 의거','김주열','4·19','이승만 하야','허정 과도 정부','장면 내각']]],
+d3:[
+['1961~1963','5·16과 군정','박정희 등 군인들이 5·16 군사 정변으로 장면 내각을 무너뜨렸다. 군정을 거쳐 대통령 직선제로 헌법을 바꾸고 1963년 대통령에 당선되었다.',['5·16 군사 정변','군정','박정희 당선']],
+['1962~1966','경제 개발 자금 마련','경제 개발 자금이 필요했던 정부는 김종필·오히라 회담으로 한·일 국교 정상화를 서둘렀다. 굴욕 외교라는 6·3 시위를 누르고 한·일 협정을 맺었다. 베트남 파병의 대가로 브라운 각서를 받아 미국의 경제·군사 지원도 얻었다.',['김종필·오히라 회담','6·3 시위','한·일 협정','베트남 파병','브라운 각서']],
+['1967~1971','3선 개헌','재선 뒤 1·21 사태 등 안보 위기를 내세워 3선 개헌을 강행했고, 1971년 김대중을 누르고 3선에 성공했다.',['박정희 재선','북한 특수 부대 습격','3선 개헌','3선 당선']],
+['1972~1979','유신 체제','닉슨 독트린으로 냉전이 누그러지자 7·4 남북 공동 성명을 냈지만, 곧 10월 유신으로 대통령을 통일 주체 국민 회의에서 뽑게 하고 긴급 조치권을 쥐었다. 반대는 긴급 조치와 2차 인혁당 사건으로 누르고, 재야는 3·1 민주 구국 선언으로 맞섰다.',['닉슨 독트린','7·4 공동 성명','10월 유신','긴급 조치','3·1 민주 구국 선언']],
+['1962~1979','수출 주도 성장','1·2차 계획은 경공업 수출, 3·4차 계획은 중화학 공업에 힘을 실었다. 경부 고속 도로와 포항 제철소가 그 기반이었고, 수출은 1억 달러(1964)에서 100억 달러(1977)까지 늘었다. 1차 석유 파동은 중동 건설 붐으로 넘겼지만, 2차 석유 파동과 중화학 과잉 투자는 경제를 흔들었다.',['경공업 수출','중화학 공업','포항 제철소','수출 100억 달러','석유 파동']],
+['1970~1979','성장의 그늘과 유신의 끝','전태일 분신은 노동 운동의 출발점이 되었고, 와우 아파트 붕괴와 광주 대단지 사건은 급한 도시화의 그늘을 보여 주었다. 1978년 총선에서 야당이 득표율로 앞서고, YH 무역 사건과 김영삼 제명, 부·마 민주 항쟁이 이어지는 가운데 10·26 사태로 유신 체제가 무너졌다.',['전태일 분신','총선 야당 승리','YH 무역 사건','부·마 항쟁','10·26 사태']]],
+d4:[
+['1979.12~1980.5','신군부의 등장','10·26 뒤 전두환 등 신군부가 12·12 군사 반란으로 군을 장악했다. 민주화를 바라는 서울의 봄이 이어졌지만, 신군부는 계엄을 넓히고 광주의 5·18 민주화 운동을 무력으로 진압했다.',['12·12 군사 반란','서울의 봄','5·18 민주화 운동']],
+['1980~1981','간선으로 집권','전두환은 통일 주체 국민 회의에서 대통령이 되었고, 7년 단임·선거인단 간선제로 헌법을 바꾼 뒤 1981년 다시 대통령에 뽑혔다.',['전두환 당선','7년 단임 개헌','전두환 재선']],
+['1980~1983','강압과 유화','언론을 누르면서도 컬러 TV 방송, 프로 야구, 교복 자율화처럼 국민의 불만을 달래는 정책을 함께 폈다.',['컬러 TV','프로 야구','교복 자율화']],
+['1982~1986','커지는 민주화 요구','부산 미국 문화원 방화 사건은 5·18 진압에 대한 미국 책임을 물었다. 1985년 총선에서 신한민주당이 돌풍을 일으키며 직선제 개헌 요구가 거세졌다.',['부산 미 문화원 방화','신한민주당 총선 승리','직선제 개헌 요구']],
+['1987','6월 민주 항쟁','박종철 고문치사 사건에 이어 4·13 호헌 조치로 직선제를 거부하자 분노가 커졌다. 사제단이 사건 은폐를 폭로하고 이한열이 최루탄에 쓰러지자, 6·10 국민 대회를 시작으로 전국적인 항쟁이 벌어졌다. 결국 6·29 민주화 선언이 나오고 대통령 5년 단임 직선제 개헌안이 통과되었다.',['박종철 고문치사','4·13 호헌 조치','사제단 폭로','이한열 피격','6·10 국민 대회','6·29 선언','5년 단임 직선제']]]
+};
+function renderFlow(v){
+ const d=deck();
+ v.innerHTML=`<p class="q">책 연표를 이어 주는 흐름 설명이에요. 책에 없는 설명도 섞여 있어요.</p><ol class="flow">${FLOW[d.id].map(([p,t,x,c])=>`<li><small>${esc(p)}</small><h3>${esc(t)}</h3><p>${esc(x)}</p><div class="chain">${c.map(esc).join('<i>→</i>')}</div></li>`).join('')}</ol>`;
+}
+
 const gy=y=>y;
 const tx=t=>!S.hid?t:t.replace(/\s?\(~?\d{1,2}(월|\.\d{1,2})\)/g,'');
 const years=d=>[...new Set(d.items.map(i=>gy(i.y)))];
@@ -332,9 +377,11 @@ function render(){
  document.querySelectorAll('.fc').forEach(l=>l.style.display=S.mode==='e'||S.mode==='y'?'':'none');
  document.querySelector('.qz').style.display=S.mode==='q'?'':'none';
  document.querySelector('.hm').style.display=S.mode==='t'?'none':'';
+ $('#opts').style.display=S.mode==='f'?'none':'';
  save('hkc:set',S);
  const v=$('#view'),d=deck();
  if(S.mode==='q'){renderQuiz(v);return}
+ if(S.mode==='f'){renderFlow(v);return}
  if(S.mode==='t'){
   v.innerHTML=`<div class="scroll"><table class="stack"><thead><tr><th>연도</th>${d.cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${years(d).map(y=>`<tr><td>${fy(y)}</td>${d.cols.map(c=>`<td>${at(d,y).filter(i=>i.c===c).map(i=>`<span class="${K[i.k]===1?'k':K[i.k]===0?'u':''}">${esc(i.t)}</span>`).join('')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   return;
