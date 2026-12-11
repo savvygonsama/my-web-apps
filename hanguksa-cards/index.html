@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>한국사 연표 카드</title>
-<meta name="claude:search" content="한국 현대사 연표를 외우는 플래시카드. 해방~정부 수립, 이승만 정부, 박정희 정부, 전두환 정부 네 묶음으로 나뉘어 있고, 카드를 뒤집어 사건의 연도나 그해의 사건을 확인한 뒤 알았어·몰랐어로 표시하고, 랜덤 4지선다 객관식 문제를 풀고, 시기별 흐름 설명도 읽을 수 있다. 지하철 노선도처럼 이어진 네 정거장에서 묶음을 고르고, 연표 표로 한눈에 복습할 수도 있다.">
+<meta name="claude:search" content="한국 현대사 연표를 외우는 플래시카드. 해방~정부 수립, 이승만 정부, 박정희 정부, 전두환 정부 네 묶음으로 나뉘어 있고, 카드를 뒤집어 사건의 연도나 그해의 사건을 확인한 뒤 알았어·몰랐어로 표시하고, 랜덤 4지선다 객관식 문제와 순서 배열·사이 시기 같은 심화 문제를 풀고, 시기별 흐름 설명도 읽을 수 있다. 지하철 노선도처럼 이어진 네 정거장에서 묶음을 고르고, 연표 표로 한눈에 복습할 수도 있다.">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#10223a,#e9eef6);--mute:light-dark(#5b6b80,#98a6b8);--line:light-dark(#dfe5ee,#2a3646);--soft:light-dark(#f3f6fa,#18202b);--c:#e6261f;--ct:light-dark(#c81e18,#ff7b74);--on:#fff}
@@ -91,6 +91,9 @@ td span.u::before{content:"● ";color:#e6261f;font-size:10px;vertical-align:2px
 .flow p{margin:0 0 10px;word-break:keep-all}
 .chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px}
 .chain{font-weight:700}.chain i{font-style:normal;color:var(--mute)}
+.ls{list-style:none;margin:12px 0 4px;padding:0;display:grid;gap:8px}
+.ls li{display:flex;gap:10px;font-size:18px;font-weight:700;line-height:1.35;word-break:keep-all}
+.ls b{color:var(--ct);flex:none}
 .note{color:var(--mute);font-size:13px;margin-top:22px;border-top:1px solid var(--line);padding-top:12px}
 footer{color:var(--mute);font-size:13px;text-align:center;margin-top:16px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mute);font-size:12px;font-weight:400}.stack td:empty{display:none}.stack td:first-child{padding-inline-start:0}.stack td:first-child::before{display:none}.st b{font-size:13px}}
@@ -111,6 +114,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;margin-top:16px}
 <div class="opts" id="opts">
 <label class="fc"><input type="checkbox" id="o-sh"> 섞기</label>
 <label class="fc"><input type="checkbox" id="o-only"> 모르는 것만</label>
+<label class="qz"><input type="checkbox" id="o-deep"> 심화 문제</label>
 <label class="qz"><input type="checkbox" id="o-all"> 4묶음 전체에서</label>
 <label class="hm"><input type="checkbox" id="o-mon"> 문제에서 월 숨기기</label>
 <button class="reset" id="o-reset">이 묶음 기록 지우기</button>
@@ -264,7 +268,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const load=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch(e){return f}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const K=load('hkc:known',{});
-const S=Object.assign({deck:'d1',mode:'e',sh:true,only:false,hid:true,all:false},load('hkc:set',{}));
+const S=Object.assign({deck:'d1',mode:'e',sh:true,only:false,hid:true,all:false,deep:false},load('hkc:set',{}));
 let Q=[],pos=0,flip=false,tally=[],armed=false,QZ=null;
 const deck=()=>DECKS.find(d=>d.id===S.deck);
 const FLOW={
@@ -331,6 +335,7 @@ function makeQuiz(){
  const ys=[...new Set(pool.map(i=>gy(i.y)))];
  const qs=[];
  for(let n=0;n<10;n++){
+  if(S.deep){const dq=deepQ(pool);if(dq){qs.push(dq);continue}}
   const t=Math.floor(Math.random()*3);let q;
   if(t===0){
    const it=pick(pool),a=gy(it.y);
@@ -352,6 +357,38 @@ function makeQuiz(){
  }
  QZ={qs,i:0,p:null,sc:0};
 }
+const Yr=i=>+i.y.split('.')[0],Mo=i=>+(i.y.split('.')[1]||0);
+const bf=(a,b)=>Yr(a)!==Yr(b)?Yr(a)<Yr(b):(Mo(a)&&Mo(b)?Mo(a)<Mo(b):false);
+const LB=['(가)','(나)','(다)','(라)'];
+function three(list,not){const r=[];for(const o of list){if(r.length===3)break;if(!not.some(x=>x.t===o.t)&&!r.some(x=>x.t===o.t))r.push(o)}return r}
+function deepQ(pool){
+ for(let n=0;n<100;n++){
+  const t=Math.floor(Math.random()*4);
+  if(t===0){
+   const a=pick(pool),b=pick(pool);if(!bf(a,b))continue;
+   const mid=pool.filter(c=>bf(a,c)&&bf(c,b));if(!mid.length)continue;
+   const c=pick(mid),ds=three(mix(pool.filter(x=>bf(x,a)||bf(b,x))),[c]);if(ds.length<3)continue;
+   return {tag:'(가)와 (나) 사이에 있었던 일은?',list:[a.t,b.t],lab:['(가)','(나)'],opts:mix([c,...ds]).map(i=>({l:i.t,ev:1,s:fyl(i.y),ok:i===c})),k:[c.k],exp:`${a.t}(${fyl(a.y)}) → ${c.t}(${fyl(c.y)}) → ${b.t}(${fyl(b.y)})`};
+  }
+  if(t===1){
+   const ch=[];for(const i of mix(pool)){if(ch.every(c=>bf(c,i)||bf(i,c)))ch.push(i);if(ch.length===4)break}
+   if(ch.length<4)continue;
+   const so=[...ch].sort((a,b)=>bf(a,b)?-1:1),pm=p=>p.map(i=>LB[ch.indexOf(i)]).join(' - '),right=pm(so),set=new Set([right]);
+   for(let g=0;g<60&&set.size<4;g++)set.add(pm(mix(ch)));
+   return {tag:'일어난 순서대로 바르게 나열한 것은?',list:ch.map(i=>i.t),lab:LB,opts:mix([...set]).map(x=>({l:x,ok:x===right})),k:ch.map(i=>i.k),exp:'순서: '+so.map(i=>`${i.t}(${fyl(i.y)})`).join(' → ')};
+  }
+  if(t===2){
+   const hs=pool.filter(i=>i.h&&i.h.length>6);if(!hs.length)continue;
+   const it=pick(hs),ds=three(mix(pool),[it]);
+   return {tag:'이 설명에 해당하는 것은?',big:it.h,sm:1,opts:mix([it,...ds]).map(i=>({l:i.t,ev:1,s:fyl(i.y),ok:i===it})),k:[it.k],exp:`${it.t}(${fyl(it.y)}) — ${it.h}`};
+  }
+  const d=S.all?pick(DECKS):deck(),ys=d.items.map(Yr),lo=Math.min(...ys),hi=Math.max(...ys);
+  const out=DECKS.flatMap(x=>x.items).filter(i=>Yr(i)<lo||Yr(i)>hi);if(!out.length)continue;
+  const w=pick(out),ds=three(mix(d.items),[w]);
+  return {tag:`${d.name} 시기(${lo}~${hi})의 일이 아닌 것은?`,opts:mix([w,...ds]).map(i=>({l:i.t,ev:1,s:fyl(i.y),ok:i===w})),k:[w.k],exp:`${w.t}은(는) ${fyl(w.y)}의 일이에요.`};
+ }
+ return null;
+}
 function renderQuiz(v){
  const z=QZ,tot=z.qs.length;
  const bar=`<div class="prog"><span>${Math.min(z.i+1,tot)} / ${tot}</span><span class="t"><i style="width:${z.i/tot*100}%"></i></span><span>정답 ${z.sc}</span></div>`;
@@ -360,7 +397,7 @@ function renderQuiz(v){
   return;
  }
  const q=z.qs[z.i],a=z.p!==null;
- v.innerHTML=bar+`<div class="card qq"><span class="chip">${esc(q.tag)}${q.c?' · '+esc(q.c):''}</span>${q.big?`<div class="mid"><div class="big">${esc(q.bev&&!a?tx(q.big):q.big)}</div></div>`:''}</div>
+ v.innerHTML=bar+`<div class="card qq"><span class="chip">${esc(q.tag)}${q.c?' · '+esc(q.c):''}</span>${q.list?`<ol class="ls">${q.list.map((t,n)=>`<li><b>${q.lab[n]}</b><span>${esc(a?t:tx(t))}</span></li>`).join('')}</ol>`:''}${q.big?`<div class="mid"><div class="big"${q.sm?' style="font-size:21px"':''}>${esc(q.bev&&!a?tx(q.big):q.big)}</div></div>`:''}</div>
  <div class="opt">${q.opts.map((o,n)=>`<button id="q-${n}" data-o="${n}" ${a?'disabled':''} class="${a&&o.ok?'r':a&&n===z.p?'x':''}"><span>${esc(o.ev&&!a?tx(o.l):o.l)}</span>${a&&o.s?`<small>${esc(o.s)}</small>`:''}</button>`).join('')}</div>
  ${a?`<p class="exp">${q.opts[z.p].ok?'정답!':'오답.'} ${esc(q.exp)}</p><div class="act"><button class="btn ok one" id="q-next">다음 문제</button></div>`:''}`;
 }
@@ -375,7 +412,7 @@ function render(){
  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));
  $('#o-sh').checked=S.sh;$('#o-only').checked=S.only;$('#o-mon').checked=S.hid;$('#o-all').checked=S.all;
  document.querySelectorAll('.fc').forEach(l=>l.style.display=S.mode==='e'||S.mode==='y'?'':'none');
- document.querySelector('.qz').style.display=S.mode==='q'?'':'none';
+ document.querySelectorAll('.qz').forEach(l=>l.style.display=S.mode==='q'?'':'none');$('#o-deep').checked=S.deep;
  document.querySelector('.hm').style.display=S.mode==='t'?'none':'';
  $('#opts').style.display=S.mode==='f'?'none':'';
  save('hkc:set',S);
@@ -441,6 +478,7 @@ document.addEventListener('click',e=>{
 $('#o-sh').addEventListener('change',e=>{S.sh=e.target.checked;build()});
 $('#o-only').addEventListener('change',e=>{S.only=e.target.checked;build()});
 $('#o-all').addEventListener('change',e=>{S.all=e.target.checked;build()});
+$('#o-deep').addEventListener('change',e=>{S.deep=e.target.checked;build()});
 $('#o-mon').addEventListener('change',e=>{S.hid=e.target.checked;render()});
 document.addEventListener('keydown',e=>{
  if(S.mode==='q'){if(QZ&&QZ.p===null&&/^[1-4]$/.test(e.key))answer(+e.key-1);else if(QZ&&QZ.p!==null&&e.key==='Enter'&&!e.target.matches('button')){QZ.i++;QZ.p=null;render()}return}
