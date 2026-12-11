@@ -15,6 +15,7 @@ description: 스틸 그레이드 가챠(철강 강종 캐릭터 도감 뽑기 �
 | `references/style-lock.md` | **화풍이 화마다 바뀌는 문제의 원인과 고정 방법**, 화풍 기준판(스타일 앵커) 만들기 |
 | `references/prompt-template.md` | ChatGPT용 시작 메시지 [0]·장면 프롬프트 틀·다시 그리기 문장 (매 화 이걸로 쓴다) |
 | `references/app-publish.md` | 받은 그림을 앱에 올리는 절차와 `scripts/add_episode.py` 사용법 (확인 스크립트 `scripts/epview.js`·`epstrip.js`) |
+| `references/series-jari.md` | 시리즈 「내 자리」: 캐릭터별 대표 부품 소개 회차안(씨알 외판·도금이 플로어·포오 섀시·피날레 「한 대」), 앱 USE·PARTS 근거 |
 | `references/episodes.md` | 연재 기록(제목·컷 수·펀치), 안 쓴 후보, **사용자 피드백 기록** |
 | `references/characters.md` | 캐릭터 바이블: 개그 역할, 말투, 그림 키, 조연 규칙 |
 | `references/steel-facts.md` | 철강·앱 사실 함정과 정정 목록 |
