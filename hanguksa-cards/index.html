@@ -106,6 +106,16 @@ td span.u::before{content:"● ";color:#e6261f;font-size:10px;vertical-align:2px
 .pl em{display:block;font-style:normal;font-size:13px;color:var(--mute)}
 .go{flex:none;appearance:none;font:inherit;font-size:13px;font-weight:700;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 10px;min-height:36px;cursor:pointer}
 .gd .reset{background:none;border:0;color:var(--mute);text-decoration:underline;font:inherit;font-size:14px;cursor:pointer;min-height:40px;padding:0;margin-top:6px}
+.gf{display:grid;gap:12px;background:var(--soft);border-radius:16px;padding:14px;margin:10px 0 4px}
+.fl{display:grid;gap:4px;font-size:14px;font-weight:700;color:var(--mute)}
+.gf input[type=date],.gf select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;min-height:44px}
+.ps{display:flex;flex-wrap:wrap;gap:6px}
+.gf fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 14px}
+.gf legend{font-size:14px;font-weight:700;color:var(--mute);padding:0;margin-bottom:2px}
+.gf fieldset label{display:flex;align-items:center;gap:6px;min-height:40px;cursor:pointer}
+.gf fieldset input{width:18px;height:18px;accent-color:var(--c)}
+.sum{margin:14px 0 0;font-size:15px}
+.gd h3 small{font-weight:500;color:var(--mute);font-size:14px}
 .tips{margin:8px 0 0;padding-left:22px;display:grid;gap:10px}
 .tips b{display:block;font-size:17px}
 .tips span{word-break:keep-all}
@@ -317,26 +327,6 @@ d4:[
 ['1982~1986','커지는 민주화 요구','부산 미국 문화원 방화 사건은 5·18 진압에 대한 미국 책임을 물었다. 1985년 총선에서 신한민주당이 돌풍을 일으키며 직선제 개헌 요구가 거세졌다.',['부산 미 문화원 방화','신한민주당 총선 승리','직선제 개헌 요구']],
 ['1987','6월 민주 항쟁','박종철 고문치사 사건에 이어 4·13 호헌 조치로 직선제를 거부하자 분노가 커졌다. 사제단이 사건 은폐를 폭로하고 이한열이 최루탄에 쓰러지자, 6·10 국민 대회를 시작으로 전국적인 항쟁이 벌어졌다. 결국 6·29 민주화 선언이 나오고 대통령 5년 단임 직선제 개헌안이 통과되었다.',['박종철 고문치사','4·13 호헌 조치','사제단 폭로','이한열 피격','6·10 국민 대회','6·29 선언','5년 단임 직선제']]]
 };
-const PLAN=[
-['시험 이틀 전 (D-2) · 전체 흐름 잡기',[
-['f','40분','네 묶음 흐름을 한 번씩 읽기','「흐름」 탭, 위 노선에서 묶음을 바꿔 가며'],
-['e','30분','이승만 묶음 카드 → 몰랐던 것만 다시','「사건 카드」'],
-['e','30분','박정희 묶음 카드 → 몰랐던 것만 다시',''],
-['e','20분','전두환 묶음 카드 → 몰랐던 것만 다시',''],
-['e','40분','해방 묶음 카드 → 몰랐던 것만 다시','월까지 있어서 제일 어려워요'],
-['q','20분','묶음별 객관식 한 판씩','「객관식」'],
-['f','자기 전','흐름 하나만 다시 훑기','']]],
-['시험 하루 전 (D-1) · 틀린 것 잡기',[
-['q','20분','객관식 「4묶음 전체에서」 한 판','아침에'],
-['e','60분','묶음마다 「모르는 것만」 켜고 카드 돌리기',''],
-['q','40분','「심화 문제」 + 「4묶음 전체에서」 세 판',''],
-['e','30분','「문제에서 월 숨기기」 켜고 해방 묶음 다시',''],
-['t','30분','「연표」에서 ● 표시(모르는 것)만 훑기',''],
-['','밤','12시 전에 자기','자는 동안 외운 게 정리돼요']]],
-['시험 당일 아침 · 15분',[
-['t','10분','「연표」에서 ● 표시만 훑기',''],
-['g','5분','아래 비기 다섯 개 다시 보기','']]]
-];
 const TIPS=[
 ['간직간직통선직','대통령 뽑는 방식: 국회 간선(제헌) → 직선(발췌 개헌) → 국회 간선(장면 내각) → 직선(박정희) → 통일 주체 국민 회의(유신) → 선거인단 간선(전두환) → 직선(6월 항쟁 뒤)'],
 ['발사 삼유 칠오','이 연표의 개헌 순서: 발췌(1952) → 사사오입(1954) → 3선(1969) → 유신(1972) → 7년 단임(1980) → 5년 단임 직선(1987)'],
@@ -354,14 +344,81 @@ const START=[
 const EXAM=['정확한 연도가 기억 안 나면 누가 대통령이었는지부터 떠올리면 보기가 반으로 줄어요.','순서 문제는 기준 사건(4·19, 5·16, 유신, 10·26, 6월 항쟁)을 먼저 찾고 앞뒤로 나눠요.','목표는 자주 나오는 것만 확실히, 나머지는 대통령 시기만 알기.'];
 const PD=load('hkc:plan',{});
 const TABN={e:'사건 카드',y:'연도 카드',q:'객관식',f:'흐름',t:'연표',g:'가이드'};
+const DN={d1:'해방',d2:'이승만',d3:'박정희',d4:'전두환'};
+const ORD=['d2','d3','d4','d1'];
+const WD='일월화수목금토';
+const day0=()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate())};
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const addD=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const G=Object.assign({date:ymd(addD(day0(),2)),min:180,lv:'new',weak:[]},load('hkc:guide',{}));
+const unk=id=>DECKS.find(d=>d.id===id).items.filter(i=>K[i.k]!==1).length;
+function dayPlan(N){
+ const days=[],weak=id=>G.weak.includes(id),wk=ORD.filter(weak),rest=ORD.filter(x=>!weak(x));
+ const review=(first,alt)=>{const t=[];
+  if(first)t.push(['f',1,'네 묶음 흐름 훑기','「흐름」 탭에서 묶음을 바꿔 가며']);
+  t.push(['q',1.5,'객관식 「4묶음 전체에서」 한 판','']);
+  [...wk,...rest.sort((a,b)=>unk(b)-unk(a))].slice(0,wk.length>2?wk.length:2).forEach(id=>t.push(['e',2,`${DN[id]} 묶음 「모르는 것만」 카드`,`지금 ${unk(id)}장${weak(id)?' · 약한 묶음':''}`,id]));
+  t.push(['q',2,'「심화 문제」 켜고 객관식 두 판','']);
+  if(alt)t.push(['e',1,'「문제에서 월 숨기기」 켜고 해방 묶음','월 단위 순서 다지기','d1']);else t.push(['y',1,'연도 카드로 한 묶음 정리','']);
+  return t};
+ const last=()=>[['q',1,'아침: 객관식 「4묶음 전체에서」 한 판',''],['e',3,'묶음마다 「모르는 것만」 켜고 카드',wk.length?`${wk.map(x=>DN[x]).join('·')} 먼저`:''],['q',2,'「심화 문제」 + 「4묶음 전체에서」 세 판',''],['e',1.5,'「문제에서 월 숨기기」 켜고 해방 묶음','','d1'],['t',1.5,'「연표」에서 ● 표시만 훑기',''],['',0,'12시 전에 자기','자는 동안 외운 게 정리돼요']];
+ const exam=[['t',0,'「연표」에서 ● 표시만 훑기 (10분)',''],['g',0,'암기 비기 다시 보기 (5분)','']];
+ if(N<=0)return [exam];
+ if(N===1){
+  days.push(G.lv==='new'?[['f',2,'네 묶음 흐름 읽기',''],['e',4,'네 묶음 사건 카드 한 바퀴씩','이승만 → 박정희 → 전두환 → 해방 순서'],['q',2,'객관식 「4묶음 전체에서」 두 판',''],['t',1,'「연표」에서 ● 표시만 훑기',''],['',0,'12시 전에 자기','']]:last());
+  days.push(exam);return days;
+ }
+ const pre=N-1;let d=0;
+ if(G.lv==='new'){
+  const L=Math.min(4,pre),per=Math.ceil(4/L),seq=[...ORD];let prev=[];
+  for(let i=0;i<L;i++){const ds=seq.splice(0,per);if(!ds.length)break;const t=[];
+   if(prev.length)t.push(['q',1.5,`어제 본 ${prev.map(x=>DN[x]).join('·')} 묶음 객관식 한 판씩`,'']);
+   ds.forEach(id=>{t.push(['f',1,`${DN[id]} 흐름 읽기`,'',id]);t.push(['e',3,`${DN[id]} 묶음 사건 카드 → 몰랐던 것만 다시`,weak(id)?'약한 묶음: 한 바퀴 더':(id==='d1'?'월까지 있어서 제일 어려워요':''),id])});
+   t.push(['f',.5,'자기 전 오늘 본 흐름 다시 훑기','']);days.push(t);prev=ds;d++}
+ }
+ while(d<pre){days.push(review(G.lv!=='new'&&d===0,d%2===1));d++}
+ days.push(last());days.push(exam);
+ return days;
+}
+function planHTML(){
+ const ex=G.date.split('-').map(Number),E=new Date(ex[0],ex[1]-1,ex[2]),T=day0();
+ let N=Math.round((E-T)/864e5);
+ if(!G.date||isNaN(N))return '<p class="q">시험 날짜를 골라 주세요.</p>';
+ if(N<0)return '<p class="q">시험 날짜가 지났어요. 다음 시험 날짜를 골라 주세요.</p>';
+ N=Math.min(N,60);
+ const sig=[G.date,G.min,G.lv,G.weak.join('')].join('_'),P=dayPlan(N);
+ const off=P.length-1-N;
+ return `<p class="sum">시험까지 <b>${N===0?'오늘':N+'일'}</b> · 하루 ${G.min}분 · ${G.lv==='new'?'처음 외움':'한 번 봄'}${G.weak.length?' · 약한 묶음 '+G.weak.map(x=>DN[x]).join('·'):''}</p>`+P.map((t,i)=>{
+  const dd=addD(T,i-off),k=N-(i-off),W=t.reduce((a,x)=>a+x[1],0);
+  const head=k===0?'시험 날 아침 · 15분':`D-${k}${i-off===0?' (오늘)':''}`;
+  return `<h3>${head} <small>${dd.getMonth()+1}월 ${dd.getDate()}일 ${WD[dd.getDay()]}</small></h3><ul class="pl">${t.map(([m,w,x,n,gd],b)=>{const id=`c_${sig}_${i}_${b}`,mm=w&&k?Math.max(5,Math.round(G.min*w/W/5)*5)+'분':(m===''?'밤':'');return `<li><label for="${id}"><input type="checkbox" id="${id}" data-p="${id}" ${PD[id]?'checked':''}><span>${mm?`<small>${mm}</small> `:''}${esc(x)}${n?`<em>${esc(n)}</em>`:''}</span></label>${m?`<button class="go" data-m="${m}"${gd?` data-gd="${gd}"`:''}>${gd?DN[gd]+' ':''}${TABN[m]}${m==='g'?'':' 열기'}</button>`:''}</li>`}).join('')}</ul>`}).join('');
+}
+
 function renderGuide(v){
- v.innerHTML=`<section class="gd"><h2>시험 이틀 계획</h2><p class="q">끝낸 일은 체크해 두세요. 이 휴대폰에 저장돼요.</p>${PLAN.map(([h,st],a)=>`<h3>${esc(h)}</h3><ul class="pl">${st.map(([m,tm,t,n],b)=>{const id=`p${a}-${b}`;return `<li><label for="${id}"><input type="checkbox" id="${id}" data-p="${id}" ${PD[id]?'checked':''}><span><small>${esc(tm)}</small> ${esc(t)}${n?`<em>${esc(n)}</em>`:''}</span></label>${m&&m!=='g'?`<button class="go" data-m="${m}">${TABN[m]} 열기</button>`:''}</li>`}).join('')}</ul>`).join('')}
+ const mins=[30,60,90,120,180,240,300,360];
+ v.innerHTML=`<section class="gd"><h2>나만의 공부 계획</h2><p class="q">상황을 고르면 날마다 할 일을 짜 드려요. 끝낸 일은 체크하면 이 휴대폰에 저장돼요.</p>
+ <div class="gf">
+ <label class="fl" for="g-date">시험 날짜<input type="date" id="g-date" value="${esc(G.date)}"></label>
+ <div class="ps">${[[1,'내일'],[2,'이틀 뒤'],[7,'일주일 뒤'],[30,'한 달 뒤']].map(([n,l])=>`<button class="go" data-gp="${n}">${l}</button>`).join('')}</div>
+ <label class="fl" for="g-min">하루 공부 시간<select id="g-min">${mins.map(m=>`<option value="${m}" ${m===G.min?'selected':''}>${m<60?m+'분':(m/60)+'시간'}</option>`).join('')}</select></label>
+ <fieldset><legend>지금 상태</legend><label><input type="radio" name="g-lv" id="g-lv-new" value="new" ${G.lv==='new'?'checked':''}> 처음 외워요</label><label><input type="radio" name="g-lv" id="g-lv-some" value="some" ${G.lv!=='new'?'checked':''}> 한 번은 봤어요</label></fieldset>
+ <fieldset><legend>약한 묶음 (있으면)</legend>${ORD.map(id=>`<label><input type="checkbox" id="g-w-${id}" data-gw="${id}" ${G.weak.includes(id)?'checked':''}> ${DN[id]}</label>`).join('')}</fieldset>
+ </div>
+ <div id="plan">${planHTML()}</div>
  <button class="reset" id="plan-reset">체크 모두 지우기</button>
  <h2>암기 비기</h2><p class="q">책에 없는 정리예요. 시험 직전에 훑어보기 좋아요.</p><ol class="tips">${TIPS.map(([a,b])=>`<li><b>${esc(a)}</b><span>${esc(b)}</span></li>`).join('')}</ol>
  <h2>처음 외울 때</h2><ol class="tips">${START.map(([a,b])=>`<li><b>${esc(a)}</b><span>${esc(b)}</span></li>`).join('')}</ol>
  <h2>시험장에서</h2><ul class="ex">${EXAM.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section>`;
 }
-document.addEventListener('change',e=>{const id=e.target.dataset&&e.target.dataset.p;if(!id)return;if(e.target.checked)PD[id]=1;else delete PD[id];save('hkc:plan',PD)});
+const gUpd=()=>{save('hkc:guide',G);const p=$('#plan');if(p)p.innerHTML=planHTML()};
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.dataset&&t.dataset.p){if(t.checked)PD[t.dataset.p]=1;else delete PD[t.dataset.p];save('hkc:plan',PD);return}
+ if(t.id==='g-date'){G.date=t.value;gUpd()}
+ else if(t.id==='g-min'){G.min=+t.value;gUpd()}
+ else if(t.name==='g-lv'){G.lv=t.value;gUpd()}
+ else if(t.dataset&&t.dataset.gw){const id=t.dataset.gw;G.weak=t.checked?[...new Set([...G.weak,id])]:G.weak.filter(x=>x!==id);gUpd()}
+});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-gp]');if(!b)return;G.date=ymd(addD(day0(),+b.dataset.gp));const i=$('#g-date');if(i)i.value=G.date;gUpd()});
 function renderFlow(v){
  const d=deck();
  v.innerHTML=`<p class="q">책 연표를 이어 주는 흐름 설명이에요. 책에 없는 설명도 섞여 있어요.</p><ol class="flow">${FLOW[d.id].map(([p,t,x,c])=>`<li><small>${esc(p)}</small><h3>${esc(t)}</h3><p>${esc(x)}</p><div class="chain">${c.map(esc).join('<i>→</i>')}</div></li>`).join('')}</ol>`;
@@ -521,7 +578,7 @@ function mark(ok){
 document.addEventListener('click',e=>{
  const b=e.target.closest('button,#card');if(!b)return;
  if(b.classList.contains('st')){S.deck=b.dataset.d;build();return}
- if(b.dataset.m){S.mode=b.dataset.m;build();return}
+ if(b.dataset.m){if(b.dataset.gd)S.deck=b.dataset.gd;S.mode=b.dataset.m;build();scrollTo(0,0);return}
  if(b.dataset.o){answer(+b.dataset.o);return}
  switch(b.id){
   case'card':case'fl':turn();break;
