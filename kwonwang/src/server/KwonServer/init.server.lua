@@ -2712,6 +2712,13 @@ Combat.init(PushNear, {
 				elseif f.typeId then
 					Story.event(killer, "kill", f.typeId)
 				end
+				-- 3.101판 낙신대
+				if f.slayerOwner == killer then
+					local SK = (_G :: any).KwonSlayer
+					if SK then
+						SK.killed(killer, f)
+					end
+				end
 				-- 3.100판 거신의 유적
 				if f.titanOwner == killer then
 					local TK = (_G :: any).KwonTitan
@@ -4487,6 +4494,23 @@ function Geuk.trigger(f: any, st: any)
 		end)
 		return
 	end
+	-- 3.101판 극 멸신권 · 멸신화: 검은 그림자가 된다 (모든 공격을 막을 수 없다 · 보스 피해 더 · 걸음 조금 빠름)
+	local SFm = st.slayForm
+	if SFm then
+		Push:FireAllClients("geukCustom", { m = f.model, name = name, style = st.id })
+		Push:FireAllClients("skillfx", { kind = "forgeStep", vfx = "slayRise", m = f.model, at = f.root.Position, radius = 20, life = G.cut + G.dur, style = st.id })
+		f.slayFormUntil = token
+		f.hasteMul = SFm.walk
+		task.delay(G.cut + G.dur + 0.05, function()
+			if f.slayFormUntil == token then
+				f.slayFormUntil = 0
+				if f.hasteMul == SFm.walk then
+					f.hasteMul = nil
+				end
+			end
+		end)
+		return
+	end
 	local PF = st.phoenixForm
 	if PF then
 		Push:FireAllClients("geukCustom", { m = f.model, name = name, style = st.id })
@@ -6254,6 +6278,11 @@ local function testAction(player: Player, p: Profile, action: string, arg: any)
 			end
 			Push:FireClient(player, "learned", { style = sd.id, hidden = sd.hidden == true })
 		end
+	elseif action == "testSlayerTp" then
+		-- 3.101판: 낙신대로 (단 앞)
+		if f and Config.SLAYER then
+			f.root.CFrame = CFrame.new(Config.SLAYER.at + Vector3.new(0, 5, 90))
+		end
 	elseif action == "testTitanTp" then
 		-- 3.100판: 거신의 유적으로 (발 쪽 계단 앞)
 		if f and Config.TITAN then
@@ -7753,7 +7782,7 @@ do
 							local ef = e.f
 							-- 혼자 넘어야 하는 싸움 (시험 · 업경 · 탑 · 관문 · 심마 · 미궁) 의 적은 치지 않는다
 							local efa = ef :: any
-							if ef and not ef.dead and ef.root.Parent and Combat.hostile(f, ef) and not efa.trialOwner and not efa.karmaOwner and not efa.titanOwner and not efa.towerOwner and not efa.gateOwner and not efa.simmaOwner and not efa.mazeOwner then
+							if ef and not ef.dead and ef.root.Parent and Combat.hostile(f, ef) and not efa.trialOwner and not efa.karmaOwner and not efa.titanOwner and not efa.slayerOwner and not efa.towerOwner and not efa.gateOwner and not efa.simmaOwner and not efa.mazeOwner then
 								local ep = ef.root.Position
 								if (ep - me).Magnitude <= CP.fight then
 									local dd = (ep - rp).Magnitude
@@ -7903,6 +7932,99 @@ end
 Players.PlayerRemoving:Connect(function(player: Player)
 	local ef = titanActive[player]
 	titanActive[player] = nil
+	if ef and not ef.dead then
+		pcall(Npc.despawn, ef)
+	end
+end)
+-- 3.101판 낙신대: 다섯 번 환생한 사람이 깨우면 떨어진 신이 일어난다. 꺾으면 극 멸신권 (처음 한 번) 과 보상
+local Slayer = {}
+local slayerActive: { [Player]: any } = {}
+function Slayer.wake(player: Player)
+	local SC = Config.SLAYER
+	local p, st = profiles[player], states[player]
+	local f = Combat.fighterOfPlayer(player)
+	if not SC or not p or not st or not f or f.dead or not Config.Bosses.fallengod then
+		return
+	end
+	if (p.rebirth or 0) < SC.rebirth then
+		toast(player, string.format("🌘 떨어진 신은 눈을 뜨지 않는다. 환생을 %d번 한 몸이어야 깨울 수 있다 (지금 %d번)", SC.rebirth, p.rebirth or 0))
+		return
+	end
+	if slayerActive[player] then
+		toast(player, "🌘 깨어난 신이 아직 너를 내려다보고 있다")
+		return
+	end
+	local t = os.clock()
+	if t - ((st :: any).slayerAt or -9999) < SC.cd then
+		toast(player, string.format("🌘 신이 다시 잠들었다 (%d초 뒤에 깨울 수 있다)", math.ceil(SC.cd - (t - (st :: any).slayerAt))))
+		return
+	end
+	local at = SC.at + Vector3.new(0, 4, -30)
+	local ok, e = pcall(Npc.spawn, "fallengod", true, at, "summon")
+	if not ok or not e then
+		warn("[권왕] 떨어진 신 보스 오류:", e)
+		return
+	end
+	;(st :: any).slayerAt = t
+	local ef = e.f :: any
+	ef.slayerOwner = player
+	ef.model:SetAttribute("Label", "🌘 " .. ef.name)
+	e.target = f
+	slayerActive[player] = ef
+	Push:FireClient(player, "dialog", { who = "🌘 낙신대", title = "떨어진 신", text = "금 간 후광 아래 무릎 꿇고 있던 것이 고개를 든다. 하늘에서 쫓겨나 이름마저 잃은 신. 그 빛을 끊어 내는 자만이 신을 죽이는 주먹을 얻는다." })
+	Push:FireAllClients("skillfx", { kind = "forgeStep", vfx = "slayRise", m = ef.model, at = at, radius = 30, life = 2, style = "geukslayer" })
+	task.delay(SC.life, function()
+		if slayerActive[player] == ef then
+			slayerActive[player] = nil
+			if not ef.dead then
+				Npc.despawn(ef)
+				if player.Parent then
+					toast(player, "🌘 떨어진 신이 다시 무릎을 꿇었다")
+				end
+			end
+		end
+	end)
+end
+function Slayer.killed(player: Player, f: any)
+	local SC = Config.SLAYER
+	local p, st = profiles[player], states[player]
+	if slayerActive[player] == f then
+		slayerActive[player] = nil
+	end
+	if not p or not st then
+		return
+	end
+	local got = {}
+	local gems = SC.gems * (Premium.owns(player, "gems2x") and 2 or 1)
+	p.skyGems += gems
+	table.insert(got, "💠 " .. gems)
+	p.shards = (p.shards or 0) + SC.shards
+	table.insert(got, "🧩 " .. SC.shards)
+	p.scrolls += SC.scrolls
+	table.insert(got, "📜 " .. SC.scrolls)
+	for _ = 1, SC.mats do
+		local M = Config.SKY_MATS[math.random(#Config.SKY_MATS)]
+		p.mats[M.id] = (p.mats[M.id] or 0) + 1
+		table.insert(got, M.icon)
+	end
+	st.dirty = true
+	if not p.styles.geukslayer then
+		grantStyle(player, "geukslayer", true)
+		toast(player, string.format("🌘 신을 끊었다! 극 멸신권을 익혔다 · %s", table.concat(got, " · ")))
+	else
+		toast(player, string.format("🌘 떨어진 신을 꺾었다! %s", table.concat(got, " · ")))
+	end
+	pushState(player)
+end
+(_G :: any).KwonSlayer = Slayer
+if W.slayerAltar then
+	W.slayerAltar.Triggered:Connect(function(player: Player)
+		Slayer.wake(player)
+	end)
+end
+Players.PlayerRemoving:Connect(function(player: Player)
+	local ef = slayerActive[player]
+	slayerActive[player] = nil
 	if ef and not ef.dead then
 		pcall(Npc.despawn, ef)
 	end

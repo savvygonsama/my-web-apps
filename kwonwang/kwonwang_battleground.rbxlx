@@ -22,7 +22,7 @@
 local Config = {}
 
 Config.GAME_TITLE = "권왕"
-Config.VERSION = "3.100" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
+Config.VERSION = "3.101" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
 -- 스튜디오와 게임 주인은 테스트 계정 (기록 저장 안 함, 테스트 창).
 -- 공개판(public.project.json)으로 만들면 ReplicatedStorage.KwonBuild가 들어가 테스트가 모두 꺼진다
 local buildMod = script.Parent and script.Parent:FindFirstChild("KwonBuild")
@@ -9036,6 +9036,132 @@ do
 	end
 end
 
+------------------------------------------------------------------------
+-- 3.101판 🌘 극 멸신권: 신을 끊는 주먹. 보스에게 더 아프고, 다섯 번 맞힐 때마다 상대 위로 흰 금이 그어져 끊긴다.
+--   극을 채우면 멸신화 (20초): 몸이 검은 그림자가 되고, 모든 공격을 막을 수 없게 되며 기술이 모두 바뀐다.
+--   얻는 법: 다섯 번 환생한 몸으로 세상 북동쪽 끝 낙신대에서 떨어진 신을 깨워 쓰러뜨린다
+------------------------------------------------------------------------
+do
+	local function seq(steps: { any }, iframes: boolean?): any
+		return { kind = "forgeSeq", iframes = iframes, steps = steps }
+	end
+	Config.SLAYER = {
+		at = Vector3.new(2600, 0, 4300), -- 낙신대 (지도에 나오지 않는다)
+		rebirth = 5,
+		cd = 600,
+		life = 360,
+		gems = 900, shards = 12, mats = 6, scrolls = 4,
+	}
+	local SL: any = {
+		id = "geukslayer", name = "극 멸신권", hanja = "滅神拳", icon = "🌘", grade = "극", geuk = true, fx = "ink",
+		color = Color3.fromRGB(236, 232, 224), color2 = Color3.fromRGB(200, 34, 44),
+		palette = { Color3.fromRGB(236, 232, 224), Color3.fromRGB(200, 34, 44), Color3.fromRGB(24, 22, 26) },
+		hidden = true,
+		unlockHint = "다섯 번 환생한 몸으로, 세상 북동쪽 끝 낙신대에서 떨어진 신을 깨워 쓰러뜨린다",
+		desc = "하늘에서 떨어진 신을 끊어 낸 주먹. 빛을 베어 지우고, 신이라 불리는 것일수록 더 깊이 끊는다. 극에 이르면 검은 그림자가 되어 무엇으로도 막을 수 없는 주먹을 휘두른다.",
+		gimmick = "신살: 보스에게 주는 피해 +20%. 다섯 번 맞힐 때마다 상대 위로 흰 금이 그어져 끊긴다 (단신). 극 패시브 · 멸신화: 극 (100) 을 채우면 20초 동안 검은 그림자가 된다 (모든 공격을 막을 수 없다 · 보스 피해 +40% · 기술이 모두 바뀐다)",
+		deflect = 0.25, postureMult = 1.4, speed = 1.05, stance = "stance_base",
+		slayer = { boss = 1.2, formBoss = 1.4 },
+		pulse = { every = 5, kind = "slayCut", radius = 8, delay = 0.12, name = "단신", dmg = 70, posture = 60, stun = 0.5, kb = 6, up = 4 },
+		geukGauge = { max = 100, hit = 2, skillHit = 1, hurt = 4, cut = 1.0, dur = 20 },
+		slayForm = { walk = 1.12 },
+		combo = {
+			{ id = "sl1", name = "단권", pose = "punch_r_heavy", dur = 0.34, lunge = 3, hits = { hit(0.14, 8, 6, 32, 26, 0.35, 12) } },
+			{ id = "sl2", name = "멸장", pose = "push_palm", dur = 0.36, lunge = 3, hits = { hit(0.16, 8, 6, 34, 28, 0.4, 14) } },
+			{ id = "sl3", name = "역천각", pose = "axe_kick", dur = 0.46, lunge = 3, hits = { hit(0.24, 9, 7, 48, 44, 0.5, 16, 6) } },
+			{ id = "sl4", name = "신단권", pose = "one_punch", dur = 0.56, lunge = 6, hits = { hit(0.26, 11, 7, 68, 76, 0.8, 42, 8) } },
+		},
+		heavy = { id = "slH", name = "추신", pose = "meteor_drop", dur = 0.72, lunge = 6, hits = { hit(0.38, 12, 10, 108, 130, 1.0, 50, 10, true) } },
+		finisher = { id = "slF", name = "역천", pose = "uppercut", dur = 0.6, lunge = 4, launcher = true, hits = { hit(0.24, 6, 5, 11, 24, 0.7, 6, 62) } },
+		skills = {
+			E = { id = "slE", name = "단신참", desc = "주먹을 그어 앞으로 30칸 흰 금을 낸다. 금은 지나는 적을 베고, 잠시 뒤 닫히며 한 번 더 끊는다", pose = "ult_sever", dur = 0.8, cd = 7, chi = 20,
+				mech = seq({
+					{ t = 0.25, shape = "line", at = "self", length = 30, width = 7, vfx = "slaySeam", hit = hit(0, 0, 0, 60, 60, 0.5, 8) },
+					{ t = 0.65, shape = "line", at = "self", length = 30, width = 7, vfx = "slaySeamClose", hit = hit(0, 0, 0, 50, 60, 0.6, 4, 6) },
+				}) },
+			R = { id = "slR", name = "멸광보", desc = "빛을 지우며 앞으로 20칸 꿰뚫고 지나간다 (그동안 무적). 지나간 자리의 적이 늦게 끊기고, 멈춘 자리에서 둘레가 지워진다", pose = "dash_strike", dur = 0.8, cd = 9, chi = 24,
+				mech = seq({
+					{ t = 0.1, shape = "line", at = "self", length = 20, width = 7, dash = 20, vfx = "slayDash", hit = hit(0, 0, 0, 40, 40, 0.4, 4) },
+					{ t = 0.4, shape = "line", at = "front", length = 20, width = 7, dist = -20, vfx = "slayLate", hit = hit(0, 0, 0, 40, 40, 0.4, 6, 6) },
+					{ t = 0.55, shape = "circle", at = "self", radius = 12, vfx = "slayErase", hit = hit(0, 0, 0, 50, 50, 0.6, 18, 8) },
+				}, true) },
+			G = { id = "slG", name = "낙신", desc = "가장 가까운 적을 하늘로 차올려 따라 올라간 뒤, 땅으로 내리꽂는다. 떨어진 자리에서 둘레 24칸이 무너진다", pose = "heaven_split", dur = 1.8, cd = 28, chi = 100, armor = true,
+				mech = seq({
+					{ t = 0.25, at = "target", range = 26, radius = 7, vfx = "slayLift", hit = hit(0, 0, 0, 60, 60, 1.2, 0, 60) },
+					{ t = 1.1, at = "target", range = 40, radius = 16, vfx = "slayDrop", big = true, hit = hit(0, 0, 0, 190, 240, 1.6, 30, -40) },
+					{ t = 1.3, shape = "ring", at = "self", inner = 8, radius = 24, vfx = "slayShock", hit = hit(0, 0, 0, 75, 80, 0.8, 36, 8) },
+				}) },
+			X = { id = "slX", name = "멸신", desc = "초 오의 (그동안 무적). 하늘에 신의 고리가 떠오르면 뛰어올라 꿰뚫는다. 부서진 고리의 조각이 세 번 쏟아져 적 여덟을 베고, 마지막에 둘레 40칸의 빛이 모두 지워진다", pose = "point_sky", dur = 3.4, cd = 50, chi = 150, armor = true,
+				mech = seq({
+					{ t = 0.1, shape = "circle", at = "self", radius = 40, life = 3.0, vfx = "slayHalo" },
+					{ t = 0.9, at = "each", n = 8, range = 40, radius = 7, vfx = "slayShard", hit = hit(0, 0, 0, 60, 70, 0.6, 6, 6) },
+					{ t = 1.5, at = "each", n = 8, range = 40, radius = 7, vfx = "slayShard", hit = hit(0, 0, 0, 60, 70, 0.6, 6, 6) },
+					{ t = 2.1, at = "each", n = 8, range = 40, radius = 7, vfx = "slayShard", hit = hit(0, 0, 0, 60, 70, 0.6, 6, 6) },
+					{ t = 2.8, shape = "circle", at = "self", radius = 40, vfx = "slayVoid", big = true, hit = hit(0, 0, 0, 300, 380, 1.8, 50, 20) },
+				}, true) },
+		},
+	}
+	SL.twilight = { name = "멸신화", color = Color3.fromRGB(24, 22, 26), color2 = Color3.fromRGB(236, 232, 224), dmg = 1.3,
+		pulse = { every = 3, kind = "slayCut", radius = 10, delay = 0.1, name = "단신 · 멸신화", dmg = 80, posture = 70, stun = 0.5, kb = 8, up = 6 },
+		skills = {
+			E = { id = "slTE", name = "무신", desc = "멸신화의 기술. 가장 가까운 적 셋에게 흰 표식을 새기고, 잠시 뒤 표식째로 지운다", pose = "ghost_flash", dur = 0.9, cd = 6, chi = 20,
+				mech = seq({
+					{ t = 0.15, at = "each", n = 3, range = 32, radius = 6, vfx = "slayMark", hit = hit(0, 0, 0, 100, 100, 0.6, 0, 6) },
+					{ t = 0.6, at = "each", n = 3, range = 34, radius = 8, vfx = "slayMarkBurst", hit = hit(0, 0, 0, 180, 160, 1.0, 20, 10) },
+				}) },
+			R = { id = "slTR", name = "신단일섬", desc = "멸신화의 기술 (그동안 무적). 앞으로 24칸을 두 번 오가며 벤다. 지나간 자리에 흰 금이 남는다", pose = "lightning_dash", dur = 1.0, cd = 8, chi = 22,
+				mech = seq({
+					{ t = 0.1, shape = "line", at = "self", length = 24, width = 8, dash = 24, vfx = "slayFlash", hit = hit(0, 0, 0, 110, 110, 0.8, 6) },
+					{ t = 0.55, shape = "line", at = "self", length = 24, width = 8, dash = -24, vfx = "slayFlash", big = true, hit = hit(0, 0, 0, 110, 120, 0.9, 10, 8) },
+				}, true) },
+			G = { id = "slTG", name = "천개 가르기", desc = "멸신화의 기술. 하늘부터 땅까지 세로로 갈라 앞쪽 40칸의 적을 금 안으로 빨아들인 뒤, 금을 닫아 짓누른다", pose = "heaven_split", dur = 2.0, cd = 22, chi = 100, armor = true,
+				mech = seq({
+					{ t = 0.3, shape = "line", at = "self", length = 40, width = 14, pull = 30, life = 1.0, vfx = "slaySkySplit", hit = hit(0, 0, 0, 80, 80, 0.6, 0, 10) },
+					{ t = 1.3, shape = "line", at = "self", length = 40, width = 14, vfx = "slaySkyClose", big = true, hit = hit(0, 0, 0, 370, 380, 1.6, 40, 10) },
+				}) },
+			X = { id = "slTX", name = "신살", desc = "멸신화의 초 오의 (그동안 무적). 세상의 빛이 꺼지고 흰 금만 남는다. 금이 세 번 그어져 적 넷씩을 끊고, 마지막에 둘레 50칸이 한꺼번에 갈라진다", pose = "ult_sever", dur = 3.6, cd = 45, chi = 150, armor = true,
+				mech = seq({
+					{ t = 0.1, shape = "circle", at = "self", radius = 50, life = 3.0, vfx = "slayDark" },
+					{ t = 0.9, at = "each", n = 4, range = 45, radius = 8, vfx = "slayCutOne", hit = hit(0, 0, 0, 120, 120, 0.9, 10, 8) },
+					{ t = 1.6, at = "each", n = 4, range = 45, radius = 8, vfx = "slayCutOne", hit = hit(0, 0, 0, 120, 120, 0.9, 10, 8) },
+					{ t = 2.3, at = "each", n = 4, range = 45, radius = 8, vfx = "slayCutOne", hit = hit(0, 0, 0, 120, 120, 0.9, 10, 8) },
+					{ t = 3.0, shape = "circle", at = "self", radius = 50, vfx = "slayEnd", big = true, hit = hit(0, 0, 0, 540, 520, 1.8, 60, 24) },
+				}, true) },
+		} }
+	SL.rank = OLD_RANK[SL.grade] or 1
+	SL.keepGrade = true
+	table.insert(Config.Styles, SL)
+	SL.index = #Config.Styles
+	Config.STYLE_BY_ID[SL.id] = SL
+	-- 낙신대 보스: 거신보다 한 단계 위 (염라대왕 × 지옥 배율 × 1.4)
+	local Y = Config.Bosses.yeomra
+	if Y then
+		local T = deepCopy(Y)
+		local A = Config.AREA.hell
+		T.name = "떨어진 신 · 이름을 잃은 자"
+		T.shirt, T.pants = Color3.fromRGB(232, 226, 214), Color3.fromRGB(40, 36, 40)
+		T.scale = 3.4
+		T.speed = 22
+		T.hp = math.floor(Y.hp * 1.4 * A.hp * (A.bossHp or 1))
+		T.dmgScale = (Y.dmgScale or 1) * 1.15 * A.dmg * (A.bossDmg or 1)
+		T.respawn = 99999
+		T.late = true
+		local NAMES = { rain = "빛의 비", donut = "후광", charge = "신의 걸음", quake = "천벌", leap = "강림" }
+		local pats = {}
+		for _, pt in ipairs(T.patterns or {}) do
+			if pt.kind ~= "summon" then
+				pt.name = NAMES[pt.kind] or pt.name
+				if pt.kind == "rain" then
+					pt.color = Color3.fromRGB(255, 244, 210)
+				end
+				table.insert(pats, pt)
+			end
+		end
+		T.patterns = pats
+		Config.Bosses.fallengod = T
+	end
+end
+
 return Config
 ]]></string>
       </Properties>
@@ -14909,6 +15035,13 @@ Combat.init(PushNear, {
 				elseif f.typeId then
 					Story.event(killer, "kill", f.typeId)
 				end
+				-- 3.101판 낙신대
+				if f.slayerOwner == killer then
+					local SK = (_G :: any).KwonSlayer
+					if SK then
+						SK.killed(killer, f)
+					end
+				end
 				-- 3.100판 거신의 유적
 				if f.titanOwner == killer then
 					local TK = (_G :: any).KwonTitan
@@ -16684,6 +16817,23 @@ function Geuk.trigger(f: any, st: any)
 		end)
 		return
 	end
+	-- 3.101판 극 멸신권 · 멸신화: 검은 그림자가 된다 (모든 공격을 막을 수 없다 · 보스 피해 더 · 걸음 조금 빠름)
+	local SFm = st.slayForm
+	if SFm then
+		Push:FireAllClients("geukCustom", { m = f.model, name = name, style = st.id })
+		Push:FireAllClients("skillfx", { kind = "forgeStep", vfx = "slayRise", m = f.model, at = f.root.Position, radius = 20, life = G.cut + G.dur, style = st.id })
+		f.slayFormUntil = token
+		f.hasteMul = SFm.walk
+		task.delay(G.cut + G.dur + 0.05, function()
+			if f.slayFormUntil == token then
+				f.slayFormUntil = 0
+				if f.hasteMul == SFm.walk then
+					f.hasteMul = nil
+				end
+			end
+		end)
+		return
+	end
 	local PF = st.phoenixForm
 	if PF then
 		Push:FireAllClients("geukCustom", { m = f.model, name = name, style = st.id })
@@ -18451,6 +18601,11 @@ local function testAction(player: Player, p: Profile, action: string, arg: any)
 			end
 			Push:FireClient(player, "learned", { style = sd.id, hidden = sd.hidden == true })
 		end
+	elseif action == "testSlayerTp" then
+		-- 3.101판: 낙신대로 (단 앞)
+		if f and Config.SLAYER then
+			f.root.CFrame = CFrame.new(Config.SLAYER.at + Vector3.new(0, 5, 90))
+		end
 	elseif action == "testTitanTp" then
 		-- 3.100판: 거신의 유적으로 (발 쪽 계단 앞)
 		if f and Config.TITAN then
@@ -19950,7 +20105,7 @@ do
 							local ef = e.f
 							-- 혼자 넘어야 하는 싸움 (시험 · 업경 · 탑 · 관문 · 심마 · 미궁) 의 적은 치지 않는다
 							local efa = ef :: any
-							if ef and not ef.dead and ef.root.Parent and Combat.hostile(f, ef) and not efa.trialOwner and not efa.karmaOwner and not efa.titanOwner and not efa.towerOwner and not efa.gateOwner and not efa.simmaOwner and not efa.mazeOwner then
+							if ef and not ef.dead and ef.root.Parent and Combat.hostile(f, ef) and not efa.trialOwner and not efa.karmaOwner and not efa.titanOwner and not efa.slayerOwner and not efa.towerOwner and not efa.gateOwner and not efa.simmaOwner and not efa.mazeOwner then
 								local ep = ef.root.Position
 								if (ep - me).Magnitude <= CP.fight then
 									local dd = (ep - rp).Magnitude
@@ -20100,6 +20255,99 @@ end
 Players.PlayerRemoving:Connect(function(player: Player)
 	local ef = titanActive[player]
 	titanActive[player] = nil
+	if ef and not ef.dead then
+		pcall(Npc.despawn, ef)
+	end
+end)
+-- 3.101판 낙신대: 다섯 번 환생한 사람이 깨우면 떨어진 신이 일어난다. 꺾으면 극 멸신권 (처음 한 번) 과 보상
+local Slayer = {}
+local slayerActive: { [Player]: any } = {}
+function Slayer.wake(player: Player)
+	local SC = Config.SLAYER
+	local p, st = profiles[player], states[player]
+	local f = Combat.fighterOfPlayer(player)
+	if not SC or not p or not st or not f or f.dead or not Config.Bosses.fallengod then
+		return
+	end
+	if (p.rebirth or 0) < SC.rebirth then
+		toast(player, string.format("🌘 떨어진 신은 눈을 뜨지 않는다. 환생을 %d번 한 몸이어야 깨울 수 있다 (지금 %d번)", SC.rebirth, p.rebirth or 0))
+		return
+	end
+	if slayerActive[player] then
+		toast(player, "🌘 깨어난 신이 아직 너를 내려다보고 있다")
+		return
+	end
+	local t = os.clock()
+	if t - ((st :: any).slayerAt or -9999) < SC.cd then
+		toast(player, string.format("🌘 신이 다시 잠들었다 (%d초 뒤에 깨울 수 있다)", math.ceil(SC.cd - (t - (st :: any).slayerAt))))
+		return
+	end
+	local at = SC.at + Vector3.new(0, 4, -30)
+	local ok, e = pcall(Npc.spawn, "fallengod", true, at, "summon")
+	if not ok or not e then
+		warn("[권왕] 떨어진 신 보스 오류:", e)
+		return
+	end
+	;(st :: any).slayerAt = t
+	local ef = e.f :: any
+	ef.slayerOwner = player
+	ef.model:SetAttribute("Label", "🌘 " .. ef.name)
+	e.target = f
+	slayerActive[player] = ef
+	Push:FireClient(player, "dialog", { who = "🌘 낙신대", title = "떨어진 신", text = "금 간 후광 아래 무릎 꿇고 있던 것이 고개를 든다. 하늘에서 쫓겨나 이름마저 잃은 신. 그 빛을 끊어 내는 자만이 신을 죽이는 주먹을 얻는다." })
+	Push:FireAllClients("skillfx", { kind = "forgeStep", vfx = "slayRise", m = ef.model, at = at, radius = 30, life = 2, style = "geukslayer" })
+	task.delay(SC.life, function()
+		if slayerActive[player] == ef then
+			slayerActive[player] = nil
+			if not ef.dead then
+				Npc.despawn(ef)
+				if player.Parent then
+					toast(player, "🌘 떨어진 신이 다시 무릎을 꿇었다")
+				end
+			end
+		end
+	end)
+end
+function Slayer.killed(player: Player, f: any)
+	local SC = Config.SLAYER
+	local p, st = profiles[player], states[player]
+	if slayerActive[player] == f then
+		slayerActive[player] = nil
+	end
+	if not p or not st then
+		return
+	end
+	local got = {}
+	local gems = SC.gems * (Premium.owns(player, "gems2x") and 2 or 1)
+	p.skyGems += gems
+	table.insert(got, "💠 " .. gems)
+	p.shards = (p.shards or 0) + SC.shards
+	table.insert(got, "🧩 " .. SC.shards)
+	p.scrolls += SC.scrolls
+	table.insert(got, "📜 " .. SC.scrolls)
+	for _ = 1, SC.mats do
+		local M = Config.SKY_MATS[math.random(#Config.SKY_MATS)]
+		p.mats[M.id] = (p.mats[M.id] or 0) + 1
+		table.insert(got, M.icon)
+	end
+	st.dirty = true
+	if not p.styles.geukslayer then
+		grantStyle(player, "geukslayer", true)
+		toast(player, string.format("🌘 신을 끊었다! 극 멸신권을 익혔다 · %s", table.concat(got, " · ")))
+	else
+		toast(player, string.format("🌘 떨어진 신을 꺾었다! %s", table.concat(got, " · ")))
+	end
+	pushState(player)
+end
+(_G :: any).KwonSlayer = Slayer
+if W.slayerAltar then
+	W.slayerAltar.Triggered:Connect(function(player: Player)
+		Slayer.wake(player)
+	end)
+end
+Players.PlayerRemoving:Connect(function(player: Player)
+	local ef = slayerActive[player]
+	slayerActive[player] = nil
 	if ef and not ef.dead then
 		pcall(Npc.despawn, ef)
 	end
@@ -23625,6 +23873,11 @@ function Combat.applyHit(att: Fighter, tgt: Fighter, hit: any, opt: any): string
 	if not Combat.hostile(att, tgt) then
 		return "miss"
 	end
+	-- 3.101판 극 멸신권 · 멸신화: 모든 공격을 막을 수 없다
+	if ((att :: any).slayFormUntil or 0) > os.clock() and not (opt or {}).unblockable then
+		opt = table.clone(opt or {})
+		opt.unblockable = true
+	end
 	local t = now()
 	if t < tgt.iframeUntil then
 		-- 見切り: 맞기 직전에 대시로 피했다 → 상대가 잠깐 굳고 곧바로 클릭하면 반격
@@ -23870,6 +24123,11 @@ function Combat.applyHit(att: Fighter, tgt: Fighter, hit: any, opt: any): string
 
 	-- 맞았다
 	local d = damageOf(att, hit, move, opt.isSkill, opt.act) * defense(tgt) * gapMul
+	-- 3.101판 극 멸신권 · 신살: 보스에게 더 아프다 (멸신화 동안 더)
+	local slSt = Combat.styleOf(att)
+	if slSt and slSt.slayer and tgt.model:GetAttribute("Boss") == true then
+		d *= (((att :: any).slayFormUntil or 0) > os.clock()) and slSt.slayer.formBoss or slSt.slayer.boss
+	end
 	local crit = false
 	local aStyle = Combat.styleOf(att)
 	if aStyle and aStyle.backstab and facing < -0.3 then
@@ -43738,6 +43996,63 @@ local function titanRuins(out: any)
 		part({ Name = "TitanStair", Size = Vector3.new(10, 2, 5), CFrame = CFrame.new(body + Vector3.new(0, 1 + k * 1.9, 30 - k * 5)), Color = DARK, Material = Enum.Material.Slate, Parent = f })
 	end
 end
+-- 3.101판 낙신대: 하늘에서 떨어진 신이 무릎 꿇은 자리. 흰 돌 단 · 반쯤 묻힌 부서진 후광 · 가운데로 모이는 붉은 금
+local function fallenGodDais(out: any)
+	local SC = Config.SLAYER
+	if not SC then
+		return
+	end
+	local f = Instance.new("Folder")
+	f.Name = "FallenGodDais"
+	f.Parent = folder
+	local g = SC.at
+	local MARBLE, ASH, SEAM = Color3.fromRGB(226, 220, 208), Color3.fromRGB(70, 66, 70), Color3.fromRGB(200, 34, 44)
+	-- 떨어질 때 패인 자리 (잿빛) 와 그 가운데 흰 단
+	disc("FallCrater", g + Vector3.new(0, 0.05, 0), 90, 0.2, Color3.fromRGB(88, 84, 86), Enum.Material.Basalt, f, true)
+	disc("GodDais", g + Vector3.new(0, 0.6, 0), 46, 1.2, MARBLE, Enum.Material.Marble, f, true)
+	disc("GodDaisTop", g + Vector3.new(0, 1.3, 0), 30, 0.4, Color3.fromRGB(240, 236, 228), Enum.Material.Marble, f, true)
+	-- 붉은 금: 가장자리에서 가운데로 모인다
+	for i = 1, 9 do
+		local a = i / 9 * math.pi * 2 + rng:NextNumber(-0.15, 0.15)
+		local prev = g + Vector3.new(math.cos(a) * 44, 1.55, math.sin(a) * 44)
+		for k = 1, 4 do
+			local r = 44 * (1 - k / 4) + 2
+			local nx = g + Vector3.new(math.cos(a + rng:NextNumber(-0.12, 0.12)) * r, 1.55, math.sin(a + rng:NextNumber(-0.12, 0.12)) * r)
+			part({ Name = "GodSeam", Size = Vector3.new(0.5, 0.2, (nx - prev).Magnitude + 0.3), CFrame = CFrame.lookAt((prev + nx) / 2, nx), Color = SEAM, Material = Enum.Material.Neon, CanCollide = false, Parent = f })
+			prev = nx
+		end
+	end
+	-- 부서진 후광: 단 뒤에 반쯤 땅에 묻혀 기울어 서 있다 (조각 몇은 빠져 바닥에 흩어졌다)
+	local hc = g + Vector3.new(0, 4, 40)
+	local R = 34
+	for i = 1, 28 do
+		local a = i / 28 * math.pi * 2
+		local local_ = Vector3.new(math.cos(a) * R, math.sin(a) * R, 0)
+		if local_.Y > -10 then
+			if i % 7 == 3 then
+				part({ Name = "HaloShard", Size = Vector3.new(7, 3, 3), CFrame = CFrame.new(hc + Vector3.new(rng:NextNumber(-30, 30), -2.2, rng:NextNumber(-30, -6))) * CFrame.Angles(rng:NextNumber(-0.4, 0.4), rng:NextNumber(0, 6), rng:NextNumber(-0.3, 0.3)), Color = MARBLE, Material = Enum.Material.Marble, Parent = f })
+			else
+				local cf = CFrame.new(hc) * CFrame.Angles(math.rad(-14), 0, math.rad(6)) * CFrame.new(local_) * CFrame.Angles(0, 0, a + math.pi / 2)
+				part({ Name = "Halo", Size = Vector3.new(8, 3, 3), CFrame = cf, Color = MARBLE, Material = Enum.Material.Marble, Parent = f })
+			end
+		end
+	end
+	-- 둘레의 꺾인 흰 기둥 여덟
+	for i = 1, 8 do
+		local a = i / 8 * math.pi * 2 + 0.2
+		local at = g + Vector3.new(math.cos(a) * 62, 0, math.sin(a) * 62)
+		local h = rng:NextNumber(8, 22)
+		part({ Name = "GodPillar", Size = Vector3.new(5, h, 5), CFrame = CFrame.new(at + Vector3.new(0, h / 2, 0)) * CFrame.Angles(rng:NextNumber(-0.08, 0.08), rng:NextNumber(0, 1), rng:NextNumber(-0.08, 0.08)), Color = i % 2 == 0 and MARBLE or ASH, Material = Enum.Material.Marble, Parent = f })
+	end
+	-- 가운데: 금 간 흰 비석 (깨우는 곳)
+	local stele = part({ Name = "GodStele", Size = Vector3.new(4, 9, 1.4), CFrame = CFrame.new(g + Vector3.new(0, 6, 0)) * CFrame.Angles(0, 0, math.rad(4)), Color = Color3.fromRGB(245, 242, 236), Material = Enum.Material.Marble, Parent = f })
+	part({ Name = "GodSteleSeam", Size = Vector3.new(0.3, 8.6, 1.5), CFrame = stele.CFrame * CFrame.Angles(0, 0, math.rad(-9)), Color = SEAM, Material = Enum.Material.Neon, CanCollide = false, Parent = f })
+	light(stele, Color3.fromRGB(255, 120, 120), 30, 1.4)
+	local pp = prompt(stele, "깨운다", "🌘 떨어진 신", "SlayerAltar")
+	pp.MaxActivationDistance = 22
+	pp.HoldDuration = 1.5
+	out.slayerAltar = pp
+end
 local function artSites()
 	for id, build in pairs(ART_SITES) do
 		local m = Config.MASTERS[id]
@@ -43983,6 +44298,9 @@ function World.build(): any
 		{ "새 사부의 자리", artSites },
 		{ "거신의 유적", function()
 			titanRuins(out)
+		end },
+		{ "낙신대", function()
+			fallenGodDais(out)
 		end },
 		{ "먹물 굴", function()
 			inkShrine(out)
@@ -60825,7 +61143,7 @@ function ForgeFx.sashin(data: any): boolean
 	return true
 end
 -- 연출을 이 모듈이 그리는 패시브 (pulse fx 이름)
-local OWN_PULSE = { inkKnot = true, venomCloud = true, swordQi = true, blackFlame = true, starFall = true, timeEcho = true, titanQuake = true }
+local OWN_PULSE = { inkKnot = true, venomCloud = true, swordQi = true, blackFlame = true, starFall = true, timeEcho = true, titanQuake = true, slayCut = true }
 
 -- 3.99.38판 손맛: 혼돈개천권은 맞힐 때마다 먹이 튄다 (강타 · 기술은 크게)
 function ForgeFx.hit(styleId: string, pos: Vector3, heavy: boolean, skill: boolean)
@@ -65219,6 +65537,369 @@ VFX.tgColossusSlam = function(d)
 		end)
 	end
 	dust(g + V(0, 2, 0), 70, 6, 1.8)
+	Fx.debris(g, 24, 40)
+	pcall(Fx.sound, "heavy", 1, 0.3, g)
+	shake(2.2)
+end
+------------------------------------------------------------------------
+-- 3.101판 🌘 극 멸신권 연출: 흰 금 (빛을 벤 자리) · 그 속의 가는 붉은 선 · 검은 지움. 화려한 색은 쓰지 않는다
+------------------------------------------------------------------------
+local SL_W, SL_R, SL_K = Color3.fromRGB(246, 242, 234), Color3.fromRGB(200, 34, 44), Color3.fromRGB(18, 16, 20)
+-- 흰 금 한 줄: 넓게 번쩍였다가 가늘어지며 사라진다. 가운데에 붉은 실선이 조금 더 남는다
+local function seam(a: Vector3, b: Vector3, w: number, life: number?)
+	local L = (b - a).Magnitude
+	if L < 0.2 then
+		return
+	end
+	local lf = life or 0.35
+	local cf = CFrame.lookAt((a + b) / 2, b)
+	local core = piece(V(w, 0.25, L), cf, SL_W, 0)
+	local red = piece(V(0.12, 0.3, L * 0.96), cf, SL_R, 0)
+	tween(core, lf, { Size = V(0.04, 0.04, L * 1.04), Transparency = 1 }, Enum.EasingStyle.Quint)
+	tween(red, lf * 1.6, { Size = V(0.02, 0.02, L), Transparency = 1 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+	Debris:AddItem(core, lf + 0.05)
+	Debris:AddItem(red, lf * 1.6 + 0.05)
+end
+-- 검은 지움: 한 점에서 검은 구가 부풀었다가 안으로 꺼진다
+local function erase(at: Vector3, r: number, life: number)
+	local b = piece(V(1, 1, 1), CF(at), SL_K, 0.1, Enum.PartType.Ball)
+	b.Material = Enum.Material.SmoothPlastic
+	tween(b, life * 0.4, { Size = V(r, r, r) }, Enum.EasingStyle.Quint)
+	task.delay(life * 0.4, function()
+		tween(b, life * 0.6, { Size = V(0.2, 0.2, 0.2), Transparency = 1 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+	end)
+	Debris:AddItem(b, life + 0.05)
+	local ring = piece(V(0.3, r * 1.2, r * 1.2), CF(at) * CFrame.Angles(0, 0, math.rad(90)), SL_W, 0.2, Enum.PartType.Cylinder)
+	tween(ring, life * 0.5, { Size = V(0.05, r * 2.4, r * 2.4), Transparency = 1 })
+	Debris:AddItem(ring, life * 0.5 + 0.05)
+end
+local function ash(at: Vector3, n: number, size: number, life: number)
+	gEmit(at, TEX_SPARK, SL_W, SL_R, n, size, 6, life, 0, V(0, 2, 0))
+end
+-- 단신 (패시브): 상대 위로 세로 흰 금이 그어진다
+VFX.slayCut = function(d)
+	local at = d.at :: Vector3
+	task.delay(d.delay or 0.1, function()
+		local tilt = (math.random() - 0.5) * 0.8
+		local off = V(math.cos(tilt), 0, math.sin(tilt)) * 0
+		seam(at + V(0, 9, 0) + off, at - V(0, 2, 0), 1.4, 0.3)
+		ash(at + V(0, 2, 0), 8, 0.4, 0.4)
+		pcall(Fx.sound, "slash", 0.7, 0.7, at)
+		shake(0.25)
+	end)
+end
+VFX.slaySeam = function(d)
+	local from = (d.from :: Vector3) + V(0, 2.4, 0)
+	local dir = lookOf(d)
+	local len = d.length or 30
+	seam(from + dir * 2, from + dir * len, 3, 0.6)
+	for i = 1, 8 do
+		ash(from + dir * (len * i / 8), 2, 0.35, 0.4)
+	end
+	pcall(Fx.sound, "slash", 0.9, 0.9, from)
+end
+VFX.slaySeamClose = function(d)
+	local from = (d.from :: Vector3) + V(0, 2.4, 0)
+	local dir = lookOf(d)
+	local len = d.length or 30
+	-- 벌어졌던 금이 양쪽에서 닫힌다
+	local right = V(-dir.Z, 0, dir.X)
+	for s = -1, 1, 2 do
+		local a, b = from + dir * 2 + right * s * 3, from + dir * len + right * s * 3
+		local p = piece(V(0.6, 3, (b - a).Magnitude), CFrame.lookAt((a + b) / 2, b), SL_K, 0.2)
+		p.Material = Enum.Material.SmoothPlastic
+		tween(p, 0.12, { CFrame = CFrame.lookAt((a + b) / 2 - right * s * 3, b - right * s * 3) }, Enum.EasingStyle.Quint, Enum.EasingDirection.In)
+		task.delay(0.12, function()
+			fadeOut(p, 0.2)
+		end)
+	end
+	task.delay(0.12, function()
+		seam(from + dir * 2, from + dir * len, 1.6, 0.3)
+		shake(0.4)
+	end)
+end
+VFX.slayDash = function(d)
+	local from = (d.from :: Vector3) + V(0, 2.4, 0)
+	local dir = lookOf(d)
+	afterimage(d.m, nil, 0.4, SL_K)
+	seam(from - dir * 20, from, 1.2, 0.25)
+	pcall(Fx.sound, "slash", 0.8, 1.2, from)
+end
+VFX.slayLate = function(d)
+	local at = (d.at :: Vector3) + V(0, 2.4, 0)
+	local dir = lookOf(d)
+	seam(at, at + dir * (d.length or 20), 2.4, 0.45)
+	ash(at + dir * 10, 10, 0.4, 0.5)
+end
+VFX.slayErase = function(d)
+	local g = ground(d.at)
+	erase(g + V(0, 3, 0), (d.radius or 12) * 1.2, 0.6)
+	Fx.ring(g + V(0, 0.4, 0), SL_W, 2, (d.radius or 12) * 2.2, 0.35)
+	shake(0.5)
+end
+local liftedBy: { [any]: Vector3 } = {}
+VFX.slayLift = function(d)
+	local g = ground(d.at)
+	-- 차올린 자리에서 흰 금이 하늘로 솟는다
+	seam(g, g + V(0, 40, 0), 2, 0.5)
+	ash(g + V(0, 2, 0), 12, 0.4, 0.6)
+	if d.m then
+		liftedBy[d.m] = g
+	end
+	afterimage(d.m, nil, 0.5, SL_K)
+	shake(0.4)
+end
+VFX.slayDrop = function(d)
+	local g = ground(d.at)
+	local r = d.radius or 16
+	if d.m then
+		liftedBy[d.m] = nil
+	end
+	-- 위에서 내리꽂힌다: 세로 금 → 검은 지움 → 흰 고리
+	seam(g + V(0, 50, 0), g, 3, 0.35)
+	task.delay(0.08, function()
+		bloom(1, 0.45)
+		erase(g + V(0, 2, 0), r * 1.4, 0.7)
+		flashL(g + V(0, 3, 0), SL_W, r * 2.4, 4, 0.3)
+		Fx.ring(g + V(0, 0.4, 0), SL_W, 4, r * 2.6, 0.5)
+		Fx.debris(g, 14, 26)
+		pcall(Fx.sound, "heavy", 1, 0.5, g)
+		shake(1.4)
+	end)
+end
+VFX.slayShock = function(d)
+	local g = ground(d.at)
+	Fx.ring(g + V(0, 0.5, 0), SL_R, 2, (d.radius or 24) * 2.2, 0.45)
+end
+-- 멸신: 하늘에 신의 고리가 떠오르고, 꿰뚫리면 부서져 조각이 쏟아진다
+local haloOf: { [any]: { BasePart } } = {}
+VFX.slayHalo = function(d)
+	local g = ground(d.at)
+	local life = d.life or 3
+	if camNear(g, 170) then
+		domainTitle("滅神", "멸신 · 신을 끊는다", 2)
+	end
+	local c = g + V(0, 46, 0)
+	local parts = {}
+	for i = 1, 24 do
+		local a = i / 24 * math.pi * 2
+		local p = piece(V(7, 1.6, 2.4), CF(c + V(math.cos(a) * 26, 0, math.sin(a) * 26)) * CFrame.Angles(0, -a + math.pi / 2, 0), Color3.fromRGB(255, 240, 200), 1)
+		tween(p, 0.6, { Transparency = 0.1 })
+		Debris:AddItem(p, life + 0.6)
+		table.insert(parts, p)
+	end
+	if d.m then
+		haloOf[d.m] = parts
+	end
+	-- 뛰어올라 꿰뚫는다 (가운데로 흰 금이 솟는다)
+	task.delay(0.6, function()
+		seam(g + V(0, 2, 0), c + V(0, 4, 0), 2.6, 0.5)
+		afterimage(d.m, nil, 0.5, SL_K)
+		for _, p in ipairs(parts) do
+			local out = (p.Position - c)
+			out = out.Magnitude > 0.1 and out.Unit or V(1, 0, 0)
+			p.Color = SL_W
+			tween(p, life - 0.6, { CFrame = p.CFrame + out * 8 - V(0, 30, 0), Transparency = 1 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+		end
+		bloom(0.8, 0.4)
+		pcall(Fx.sound, "slash", 1, 0.6, c)
+		shake(0.8)
+	end)
+end
+VFX.slayShard = function(d)
+	local at = d.at :: Vector3
+	local g = ground(at)
+	local from = at + V((math.random() - 0.5) * 12, 44, (math.random() - 0.5) * 12)
+	local sh = piece(V(1.2, 1.2, 8), CFrame.lookAt(from, g), SL_W, 0)
+	tween(sh, 0.2, { CFrame = CFrame.lookAt(g + (from - g).Unit * 3, g) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+	task.delay(0.2, function()
+		fadeOut(sh, 0.3)
+		seam(g + V(-3, 0.4, -3), g + V(3, 0.4, 3), 1.2, 0.3)
+		seam(g + V(3, 0.4, -3), g + V(-3, 0.4, 3), 1.2, 0.3)
+		ash(g + V(0, 1, 0), 8, 0.4, 0.5)
+		shake(0.35)
+	end)
+end
+VFX.slayVoid = function(d)
+	local g = ground(d.at)
+	local r = d.radius or 40
+	if d.m then
+		haloOf[d.m] = nil
+	end
+	bloom(1.6, 0.8)
+	erase(g + V(0, 4, 0), r * 1.1, 1.0)
+	for i = 1, 10 do
+		local a = i / 10 * math.pi * 2 + math.random() * 0.3
+		local dir = V(math.cos(a), 0, math.sin(a))
+		task.delay(i * 0.02, function()
+			seam(g + V(0, 0.5, 0), g + dir * r + V(0, 0.5, 0), 1.6, 0.6)
+		end)
+	end
+	Fx.ring(g + V(0, 0.5, 0), SL_W, 5, r * 2.4, 0.7)
+	Fx.debris(g, 18, 34)
+	pcall(Fx.sound, "heavy", 1, 0.35, g)
+	shake(2)
+end
+-- 멸신화: 몸이 검은 그림자가 된다 (흰 윤곽). 내 화면만 세상의 색이 빠진다
+VFX.slayRise = function(d)
+	local g = ground(d.at)
+	local life = d.life or 20
+	local m = d.m
+	if typeof(m) == "Instance" and m:IsA("Model") then
+		local h = Instance.new("Highlight")
+		h.Name = "SlayForm"
+		h.FillColor = SL_K
+		h.OutlineColor = SL_W
+		h.FillTransparency = 1
+		h.OutlineTransparency = 1
+		h.DepthMode = Enum.HighlightDepthMode.Occluded
+		h.Parent = m
+		tween(h, 0.5, { FillTransparency = 0.12, OutlineTransparency = 0 })
+		task.delay(math.max(0.5, life - 0.6), function()
+			if h.Parent then
+				tween(h, 0.5, { FillTransparency = 1, OutlineTransparency = 1 })
+				Debris:AddItem(h, 0.55)
+			end
+		end)
+		local me = Players.LocalPlayer
+		if me and me.Character == m and life > 5 then
+			local cc = Instance.new("ColorCorrectionEffect")
+			cc.Name = "KwonSlayForm"
+			cc.Parent = Lighting
+			tween(cc, 0.6, { Saturation = -0.85, Contrast = 0.12 })
+			task.delay(life - 0.6, function()
+				tween(cc, 0.6, { Saturation = 0, Contrast = 0 })
+				Debris:AddItem(cc, 0.65)
+			end)
+		end
+	end
+	seam(g + V(0, 0.5, 0), g + V(0, 60, 0), 3, 0.7)
+	erase(g + V(0, 3, 0), (d.radius or 20), 0.8)
+	ash(g + V(0, 2, 0), 24, 0.5, 1)
+	bloom(1, 0.5)
+	pcall(Fx.sound, "heavy", 0.8, 0.4, g)
+	shake(1.2)
+end
+VFX.slayMark = function(d)
+	local at = d.at :: Vector3
+	-- 상대 가슴께에 흰 십자 표식이 새겨진다
+	local c = at + V(0, 2, 0)
+	local cam = workspace.CurrentCamera
+	local right = cam and cam.CFrame.RightVector or V(1, 0, 0)
+	seam(c - right * 2.5 + V(0, 2.5, 0), c + right * 2.5 - V(0, 2.5, 0), 0.8, 0.5)
+	seam(c + right * 2.5 + V(0, 2.5, 0), c - right * 2.5 - V(0, 2.5, 0), 0.8, 0.5)
+	afterimage(d.m, nil, 0.3, SL_K)
+end
+VFX.slayMarkBurst = function(d)
+	local at = (d.at :: Vector3) + V(0, 2, 0)
+	erase(at, (d.radius or 8) * 1.3, 0.5)
+	seam(at + V(0, 8, 0), at - V(0, 4, 0), 1.8, 0.3)
+	ash(at, 10, 0.4, 0.5)
+	pcall(Fx.sound, "slash", 0.8, 0.8, at)
+	shake(0.5)
+end
+VFX.slayFlash = function(d)
+	local from = (d.from :: Vector3) + V(0, 2.4, 0)
+	local dir = lookOf(d)
+	afterimage(d.m, nil, 0.35, SL_K)
+	seam(from, from + dir * (d.length or 24), d.big and 3 or 2, 0.5)
+	pcall(Fx.sound, "slash", 1, 1.1, from)
+	shake(d.big and 0.6 or 0.35)
+end
+VFX.slaySkySplit = function(d)
+	local from = d.from :: Vector3
+	local dir = lookOf(d)
+	local len = d.length or 40
+	-- 앞쪽 하늘부터 땅까지 세로로 갈라진 벽: 안은 검고 가장자리는 희다
+	local mid = ground(from + dir * (len / 2))
+	local h = 70
+	local cf = CFrame.lookAt(mid + V(0, h / 2, 0), mid + V(0, h / 2, 0) + dir)
+	local voidP = piece(V(0.2, h, len), cf, SL_K, 0)
+	voidP.Material = Enum.Material.SmoothPlastic
+	local e1 = piece(V(0.4, h, len), cf, SL_W, 0)
+	tween(voidP, 0.25, { Size = V(6, h, len) }, Enum.EasingStyle.Quint)
+	tween(e1, 0.25, { Size = V(7, h, len), Transparency = 0.6 }, Enum.EasingStyle.Quint)
+	Debris:AddItem(voidP, 1.4)
+	Debris:AddItem(e1, 1.4)
+	task.delay(d.life or 1, function()
+		tween(voidP, 0.12, { Size = V(0.05, h, len) }, Enum.EasingStyle.Quint, Enum.EasingDirection.In)
+		fadeOut(e1, 0.15)
+		task.delay(0.12, function()
+			fadeOut(voidP, 0.1)
+		end)
+	end)
+	bloom(0.8, 0.5)
+	pcall(Fx.sound, "slash", 1, 0.5, mid)
+	shake(0.8)
+end
+VFX.slaySkyClose = function(d)
+	local from = d.from :: Vector3
+	local dir = lookOf(d)
+	local len = d.length or 40
+	local mid = ground(from + dir * (len / 2))
+	seam(mid + V(0, 70, 0) + dir * 0, mid, 3, 0.4)
+	seam(from + dir * 2 + V(0, 0.5, 0), from + dir * len + V(0, 0.5, 0), 3, 0.6)
+	erase(mid + V(0, 3, 0), 24, 0.7)
+	Fx.ring(mid + V(0, 0.5, 0), SL_W, 4, 50, 0.5)
+	Fx.debris(mid, 16, 30)
+	pcall(Fx.sound, "heavy", 1, 0.4, mid)
+	shake(1.6)
+end
+-- 신살: 둘레의 빛이 꺼지고 (검은 돔) 흰 금만 남는다
+local darkOf: { [any]: BasePart } = {}
+VFX.slayDark = function(d)
+	local g = ground(d.at)
+	local r = d.radius or 50
+	local life = d.life or 3
+	if camNear(g, 180) then
+		domainTitle("神殺", "신살", 2)
+	end
+	local dome = piece(V(1, 1, 1), CF(g), SL_K, 1, Enum.PartType.Ball)
+	dome.Material = Enum.Material.SmoothPlastic
+	tween(dome, 0.5, { Size = V(r * 2, r * 1.2, r * 2), Transparency = 0.25 }, Enum.EasingStyle.Quint)
+	Debris:AddItem(dome, life + 0.6)
+	if d.m then
+		darkOf[d.m] = dome
+	end
+	task.delay(life, function()
+		fadeOut(dome, 0.4)
+	end)
+	bloom(0.6, 0.5)
+	shake(0.8)
+end
+VFX.slayCutOne = function(d)
+	local at = (d.at :: Vector3) + V(0, 2, 0)
+	local a = math.random() * math.pi
+	local dir = V(math.cos(a), (math.random() - 0.5) * 1.2, math.sin(a))
+	dir = dir.Unit
+	seam(at - dir * 14, at + dir * 14, 2, 0.5)
+	ash(at, 8, 0.4, 0.5)
+	pcall(Fx.sound, "slash", 0.9, 0.9, at)
+	shake(0.5)
+end
+VFX.slayEnd = function(d)
+	local g = ground(d.at)
+	local r = d.radius or 50
+	local dome = d.m and darkOf[d.m]
+	if d.m then
+		darkOf[d.m] = nil
+	end
+	if dome then
+		-- 검은 돔이 흰 금을 따라 한꺼번에 갈라진다
+		tween(dome, 0.15, { Transparency = 1 })
+	end
+	bloom(2.2, 0.9)
+	flashL(g + V(0, 6, 0), SL_W, r * 3, 10, 0.5)
+	for i = 1, 14 do
+		local a = i / 14 * math.pi * 2
+		local dir = V(math.cos(a), 0, math.sin(a))
+		seam(g + V(0, 0.5, 0), g + dir * r + V(0, math.random() * 20, 0), 2.4, 0.8)
+	end
+	for k = 1, 3 do
+		task.delay(k * 0.08, function()
+			Fx.ring(g + V(0, 0.5 + k, 0), k == 2 and SL_R or SL_W, 5, r * (1.4 + k * 0.4), 0.7)
+		end)
+	end
 	Fx.debris(g, 24, 40)
 	pcall(Fx.sound, "heavy", 1, 0.3, g)
 	shake(2.2)
@@ -73252,7 +73933,7 @@ return {
 	["모래 회오리"] = "Sand Whirlwind",
 	["무덤의 망령들"] = "Tomb Wraiths",
 	["왕의 낙하"] = "King's Fall",
-	["천벌"] = "Heavenly Punishment",
+	["천벌"] = "Divine Wrath",
 	["하늘 문 내려닫기"] = "Sky Gate Slam",
 	["천문 고리"] = "Heaven Gate Ring",
 	["천병들아!"] = "Heavenly Soldiers, to me!",
@@ -75962,6 +76643,55 @@ return {
 	["  (흐트러짐)"] = "   (faltered)",
 	["[권왕] 몸동작 관절 %d / 11개 연결"] = "[Fist King] Animation joints %d / 11 connected",
 	["⚠ 몸동작 관절을 %d개만 찾았어요. 동작이 제대로 안 보일 수 있어요"] = "⚠ Only %d animation joints found. Animations may not display correctly",
+	["극 멸신권"] = "Geuk Godslayer Fist",
+	["🌘 극 멸신권 바로 익히기"] = "🌘 Learn Geuk Godslayer Fist now",
+	["🌘 낙신대로"] = "🌘 To the Fallen God's Dais",
+	["낙신대"] = "Fallen God's Dais",
+	["🌘 낙신대"] = "🌘 Fallen God's Dais",
+	["떨어진 신"] = "Fallen God",
+	["🌘 떨어진 신"] = "🌘 Fallen God",
+	["떨어진 신 · 이름을 잃은 자"] = "Fallen God · The Nameless",
+	["깨운다"] = "Awaken",
+	["빛의 비"] = "Rain of Light",
+	["후광"] = "Halo",
+	["신의 걸음"] = "God's Stride",
+	["강림"] = "Descent",
+	["단권"] = "Severing Fist",
+	["멸장"] = "Erasing Palm",
+	["역천각"] = "Heaven-Defying Kick",
+	["신단권"] = "God-Severing Fist",
+	["추신"] = "Fell the God",
+	["역천"] = "Defy Heaven",
+	["단신"] = "God Sever",
+	["단신 · 멸신화"] = "God Sever · Godslayer Form",
+	["단신참"] = "God-Severing Slash",
+	["멸광보"] = "Light-Erasing Step",
+	["낙신"] = "Fallen God Drop",
+	["멸신"] = "Godslayer",
+	["멸신 · 신을 끊는다"] = "Godslayer · sever the god",
+	["멸신화"] = "Godslayer Form",
+	["무신"] = "Godless",
+	["신단일섬"] = "God-Severing Flash",
+	["천개 가르기"] = "Splitting the Sky",
+	["신살"] = "Godkill",
+	["하늘에서 떨어진 신을 끊어 낸 주먹. 빛을 베어 지우고, 신이라 불리는 것일수록 더 깊이 끊는다. 극에 이르면 검은 그림자가 되어 무엇으로도 막을 수 없는 주먹을 휘두른다."] = "The fist that severed a god fallen from the sky. It cuts light away, and the more godlike the foe, the deeper it cuts. At Geuk you become a black shadow whose fists nothing can block.",
+	["다섯 번 환생한 몸으로, 세상 북동쪽 끝 낙신대에서 떨어진 신을 깨워 쓰러뜨린다"] = "After five rebirths, wake and defeat the Fallen God at the Fallen God's Dais in the far northeast",
+	["신살: 보스에게 주는 피해 +20%. 다섯 번 맞힐 때마다 상대 위로 흰 금이 그어져 끊긴다 (단신). 극 패시브 · 멸신화: 극 (100) 을 채우면 20초 동안 검은 그림자가 된다 (모든 공격을 막을 수 없다 · 보스 피해 +40% · 기술이 모두 바뀐다)"] = "Godkill: +20% damage to bosses. Every five hits a white seam is drawn above the target and cuts it (God Sever). Geuk passive · Godslayer Form: fill Geuk (100) to become a black shadow for 20s (none of your attacks can be blocked · +40% boss damage · all skills change)",
+	["주먹을 그어 앞으로 30칸 흰 금을 낸다. 금은 지나는 적을 베고, 잠시 뒤 닫히며 한 번 더 끊는다"] = "Draw your fist through the air to open a white seam 30 studs ahead. It cuts enemies in its path, then snaps shut and cuts once more",
+	["빛을 지우며 앞으로 20칸 꿰뚫고 지나간다 (그동안 무적). 지나간 자리의 적이 늦게 끊기고, 멈춘 자리에서 둘레가 지워진다"] = "Erase the light and pierce 20 studs forward (invincible meanwhile). Enemies along the path are cut a beat later, and the area where you stop is erased",
+	["가장 가까운 적을 하늘로 차올려 따라 올라간 뒤, 땅으로 내리꽂는다. 떨어진 자리에서 둘레 24칸이 무너진다"] = "Kick the nearest enemy into the sky, follow them up and drive them into the ground. The ground caves in 24 studs around the impact",
+	["초 오의 (그동안 무적). 하늘에 신의 고리가 떠오르면 뛰어올라 꿰뚫는다. 부서진 고리의 조각이 세 번 쏟아져 적 여덟을 베고, 마지막에 둘레 40칸의 빛이 모두 지워진다"] = "Supreme ultimate (invincible meanwhile). A god's halo rises in the sky and you leap through it. Its shards rain down three times, cutting eight enemies, and finally all light within 40 studs is erased",
+	["멸신화의 기술. 가장 가까운 적 셋에게 흰 표식을 새기고, 잠시 뒤 표식째로 지운다"] = "Godslayer Form skill. Carve white marks on the three nearest enemies, then erase them mark and all",
+	["멸신화의 기술 (그동안 무적). 앞으로 24칸을 두 번 오가며 벤다. 지나간 자리에 흰 금이 남는다"] = "Godslayer Form skill (invincible meanwhile). Dash 24 studs forward and back, cutting both ways. White seams remain where you passed",
+	["멸신화의 기술. 하늘부터 땅까지 세로로 갈라 앞쪽 40칸의 적을 금 안으로 빨아들인 뒤, 금을 닫아 짓누른다"] = "Godslayer Form skill. Split the world from sky to ground, drawing enemies within 40 studs ahead into the seam, then close it to crush them",
+	["멸신화의 초 오의 (그동안 무적). 세상의 빛이 꺼지고 흰 금만 남는다. 금이 세 번 그어져 적 넷씩을 끊고, 마지막에 둘레 50칸이 한꺼번에 갈라진다"] = "Godslayer Form supreme ultimate (invincible meanwhile). The world's light goes out and only white seams remain. Seams are drawn three times, cutting four enemies each, and finally everything within 50 studs splits at once",
+	["금 간 후광 아래 무릎 꿇고 있던 것이 고개를 든다. 하늘에서 쫓겨나 이름마저 잃은 신. 그 빛을 끊어 내는 자만이 신을 죽이는 주먹을 얻는다."] = "The figure kneeling beneath the cracked halo raises its head. A god cast out of the sky, stripped even of its name. Only one who severs its light gains the fist that kills gods.",
+	["🌘 떨어진 신은 눈을 뜨지 않는다. 환생을 %d번 한 몸이어야 깨울 수 있다 (지금 %d번)"] = "🌘 The Fallen God does not open its eyes. You need %d rebirths to wake it (now %d)",
+	["🌘 깨어난 신이 아직 너를 내려다보고 있다"] = "🌘 The awakened god is still looking down on you",
+	["🌘 신이 다시 잠들었다 (%d초 뒤에 깨울 수 있다)"] = "🌘 The god has fallen asleep again (can wake in %ds)",
+	["🌘 떨어진 신이 다시 무릎을 꿇었다"] = "🌘 The Fallen God knelt once more",
+	["🌘 신을 끊었다! 극 멸신권을 익혔다 · %s"] = "🌘 You severed a god! Learned Geuk Godslayer Fist · %s",
+	["🌘 떨어진 신을 꺾었다! %s"] = "🌘 Fallen God defeated! %s",
 	["여우구슬"] = "Fox Beads",
 	["푸른 여우구슬 둘을 던진다. 구슬은 불씨를 꼬리처럼 끌며 엇갈리는 활을 그려 날아가 지나는 적을 태우고 앞에서 만나 여우불 꽃으로 터진다"] = "Throw two blue fox beads. Trailing embers like tails, they fly in crossing arcs burning enemies they pass, then meet ahead and burst into a foxfire bloom",
 	["호혼도약"] = "Fox Spirit Leap",
@@ -77489,7 +78219,6 @@ return {
 	["🗿 거신의 유적"] = "🗿 Titan Ruins",
 	["🗿 거신의 유적으로"] = "🗿 To the Titan Ruins",
 	["🗿 극 거신권"] = "🗿 Geuk Titan Fist",
-	["깨운다"] = "Awaken",
 	["극 권법 · 싸울수록 커지고, 극을 채우면 산만 한 거신이 된다"] = "Geuk style · grow as you fight, and become a mountain-sized titan at full Geuk",
 	["바위를 던지고 땅을 뒤집고 산을 내리찍는다"] = "Hurl boulders, flip the earth, slam down mountains",
 	["게임 안에서도 얻을 수 있다 (세 번 환생 · 거신의 유적)"] = "Also obtainable in-game (three rebirths · Titan Ruins)",
@@ -99246,7 +99975,7 @@ function UIB.buildTest()
 	})
 	section("♻ 환생·극", {
 		{ "♻ 환생 조건 채우기", "testRebirthReady" }, { "☸ 바로 환생 (의식)", "testRebirthRite" }, { "♻ 공덕 모두 채우기", "testPerkPoints" },
-		{ "☯ 윤회의 시련 준비", "testSamsaraReady" }, { "☯ 윤회의 시련 도전", "samsara" }, { "🌇 극 가득 채우기", "testGeuk" }, { "🌠 극 광속권 바로 익히기", "testStyle", "geukspeed" }, { "🔥 지옥 황천 나루로", "testHellWorld", close = true }, { "🌅 신 삼재권 얻는 컷씬", "testSinRite", close = true }, { "🌑 신의 동굴로", "testSinCave", close = true }, { "🗿 거신의 유적으로", "testTitanTp", close = true },
+		{ "☯ 윤회의 시련 준비", "testSamsaraReady" }, { "☯ 윤회의 시련 도전", "samsara" }, { "🌇 극 가득 채우기", "testGeuk" }, { "🌠 극 광속권 바로 익히기", "testStyle", "geukspeed" }, { "🔥 지옥 황천 나루로", "testHellWorld", close = true }, { "🌅 신 삼재권 얻는 컷씬", "testSinRite", close = true }, { "🌑 신의 동굴로", "testSinCave", close = true }, { "🗿 거신의 유적으로", "testTitanTp", close = true }, { "🌘 낙신대로", "testSlayerTp", close = true }, { "🌘 극 멸신권 바로 익히기", "testStyle", "geukslayer" },
 		{ "♻ 환생 +1", "testRebirthPlus" }, { "♻ 환생 8번으로", "testRebirthMax" },
 		{ "♻ 환생 기록 지우기", "testRebirthReset", color = C.red },
 	})

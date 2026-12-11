@@ -553,6 +553,11 @@ function Combat.applyHit(att: Fighter, tgt: Fighter, hit: any, opt: any): string
 	if not Combat.hostile(att, tgt) then
 		return "miss"
 	end
+	-- 3.101판 극 멸신권 · 멸신화: 모든 공격을 막을 수 없다
+	if ((att :: any).slayFormUntil or 0) > os.clock() and not (opt or {}).unblockable then
+		opt = table.clone(opt or {})
+		opt.unblockable = true
+	end
 	local t = now()
 	if t < tgt.iframeUntil then
 		-- 見切り: 맞기 직전에 대시로 피했다 → 상대가 잠깐 굳고 곧바로 클릭하면 반격
@@ -798,6 +803,11 @@ function Combat.applyHit(att: Fighter, tgt: Fighter, hit: any, opt: any): string
 
 	-- 맞았다
 	local d = damageOf(att, hit, move, opt.isSkill, opt.act) * defense(tgt) * gapMul
+	-- 3.101판 극 멸신권 · 신살: 보스에게 더 아프다 (멸신화 동안 더)
+	local slSt = Combat.styleOf(att)
+	if slSt and slSt.slayer and tgt.model:GetAttribute("Boss") == true then
+		d *= (((att :: any).slayFormUntil or 0) > os.clock()) and slSt.slayer.formBoss or slSt.slayer.boss
+	end
 	local crit = false
 	local aStyle = Combat.styleOf(att)
 	if aStyle and aStyle.backstab and facing < -0.3 then

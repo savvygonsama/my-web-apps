@@ -8610,6 +8610,63 @@ local function titanRuins(out: any)
 		part({ Name = "TitanStair", Size = Vector3.new(10, 2, 5), CFrame = CFrame.new(body + Vector3.new(0, 1 + k * 1.9, 30 - k * 5)), Color = DARK, Material = Enum.Material.Slate, Parent = f })
 	end
 end
+-- 3.101판 낙신대: 하늘에서 떨어진 신이 무릎 꿇은 자리. 흰 돌 단 · 반쯤 묻힌 부서진 후광 · 가운데로 모이는 붉은 금
+local function fallenGodDais(out: any)
+	local SC = Config.SLAYER
+	if not SC then
+		return
+	end
+	local f = Instance.new("Folder")
+	f.Name = "FallenGodDais"
+	f.Parent = folder
+	local g = SC.at
+	local MARBLE, ASH, SEAM = Color3.fromRGB(226, 220, 208), Color3.fromRGB(70, 66, 70), Color3.fromRGB(200, 34, 44)
+	-- 떨어질 때 패인 자리 (잿빛) 와 그 가운데 흰 단
+	disc("FallCrater", g + Vector3.new(0, 0.05, 0), 90, 0.2, Color3.fromRGB(88, 84, 86), Enum.Material.Basalt, f, true)
+	disc("GodDais", g + Vector3.new(0, 0.6, 0), 46, 1.2, MARBLE, Enum.Material.Marble, f, true)
+	disc("GodDaisTop", g + Vector3.new(0, 1.3, 0), 30, 0.4, Color3.fromRGB(240, 236, 228), Enum.Material.Marble, f, true)
+	-- 붉은 금: 가장자리에서 가운데로 모인다
+	for i = 1, 9 do
+		local a = i / 9 * math.pi * 2 + rng:NextNumber(-0.15, 0.15)
+		local prev = g + Vector3.new(math.cos(a) * 44, 1.55, math.sin(a) * 44)
+		for k = 1, 4 do
+			local r = 44 * (1 - k / 4) + 2
+			local nx = g + Vector3.new(math.cos(a + rng:NextNumber(-0.12, 0.12)) * r, 1.55, math.sin(a + rng:NextNumber(-0.12, 0.12)) * r)
+			part({ Name = "GodSeam", Size = Vector3.new(0.5, 0.2, (nx - prev).Magnitude + 0.3), CFrame = CFrame.lookAt((prev + nx) / 2, nx), Color = SEAM, Material = Enum.Material.Neon, CanCollide = false, Parent = f })
+			prev = nx
+		end
+	end
+	-- 부서진 후광: 단 뒤에 반쯤 땅에 묻혀 기울어 서 있다 (조각 몇은 빠져 바닥에 흩어졌다)
+	local hc = g + Vector3.new(0, 4, 40)
+	local R = 34
+	for i = 1, 28 do
+		local a = i / 28 * math.pi * 2
+		local local_ = Vector3.new(math.cos(a) * R, math.sin(a) * R, 0)
+		if local_.Y > -10 then
+			if i % 7 == 3 then
+				part({ Name = "HaloShard", Size = Vector3.new(7, 3, 3), CFrame = CFrame.new(hc + Vector3.new(rng:NextNumber(-30, 30), -2.2, rng:NextNumber(-30, -6))) * CFrame.Angles(rng:NextNumber(-0.4, 0.4), rng:NextNumber(0, 6), rng:NextNumber(-0.3, 0.3)), Color = MARBLE, Material = Enum.Material.Marble, Parent = f })
+			else
+				local cf = CFrame.new(hc) * CFrame.Angles(math.rad(-14), 0, math.rad(6)) * CFrame.new(local_) * CFrame.Angles(0, 0, a + math.pi / 2)
+				part({ Name = "Halo", Size = Vector3.new(8, 3, 3), CFrame = cf, Color = MARBLE, Material = Enum.Material.Marble, Parent = f })
+			end
+		end
+	end
+	-- 둘레의 꺾인 흰 기둥 여덟
+	for i = 1, 8 do
+		local a = i / 8 * math.pi * 2 + 0.2
+		local at = g + Vector3.new(math.cos(a) * 62, 0, math.sin(a) * 62)
+		local h = rng:NextNumber(8, 22)
+		part({ Name = "GodPillar", Size = Vector3.new(5, h, 5), CFrame = CFrame.new(at + Vector3.new(0, h / 2, 0)) * CFrame.Angles(rng:NextNumber(-0.08, 0.08), rng:NextNumber(0, 1), rng:NextNumber(-0.08, 0.08)), Color = i % 2 == 0 and MARBLE or ASH, Material = Enum.Material.Marble, Parent = f })
+	end
+	-- 가운데: 금 간 흰 비석 (깨우는 곳)
+	local stele = part({ Name = "GodStele", Size = Vector3.new(4, 9, 1.4), CFrame = CFrame.new(g + Vector3.new(0, 6, 0)) * CFrame.Angles(0, 0, math.rad(4)), Color = Color3.fromRGB(245, 242, 236), Material = Enum.Material.Marble, Parent = f })
+	part({ Name = "GodSteleSeam", Size = Vector3.new(0.3, 8.6, 1.5), CFrame = stele.CFrame * CFrame.Angles(0, 0, math.rad(-9)), Color = SEAM, Material = Enum.Material.Neon, CanCollide = false, Parent = f })
+	light(stele, Color3.fromRGB(255, 120, 120), 30, 1.4)
+	local pp = prompt(stele, "깨운다", "🌘 떨어진 신", "SlayerAltar")
+	pp.MaxActivationDistance = 22
+	pp.HoldDuration = 1.5
+	out.slayerAltar = pp
+end
 local function artSites()
 	for id, build in pairs(ART_SITES) do
 		local m = Config.MASTERS[id]
@@ -8855,6 +8912,9 @@ function World.build(): any
 		{ "새 사부의 자리", artSites },
 		{ "거신의 유적", function()
 			titanRuins(out)
+		end },
+		{ "낙신대", function()
+			fallenGodDais(out)
 		end },
 		{ "먹물 굴", function()
 			inkShrine(out)

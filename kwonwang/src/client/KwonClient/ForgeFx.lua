@@ -2041,7 +2041,7 @@ function ForgeFx.sashin(data: any): boolean
 	return true
 end
 -- 연출을 이 모듈이 그리는 패시브 (pulse fx 이름)
-local OWN_PULSE = { inkKnot = true, venomCloud = true, swordQi = true, blackFlame = true, starFall = true, timeEcho = true, titanQuake = true }
+local OWN_PULSE = { inkKnot = true, venomCloud = true, swordQi = true, blackFlame = true, starFall = true, timeEcho = true, titanQuake = true, slayCut = true }
 
 -- 3.99.38판 손맛: 혼돈개천권은 맞힐 때마다 먹이 튄다 (강타 · 기술은 크게)
 function ForgeFx.hit(styleId: string, pos: Vector3, heavy: boolean, skill: boolean)
@@ -6435,6 +6435,369 @@ VFX.tgColossusSlam = function(d)
 		end)
 	end
 	dust(g + V(0, 2, 0), 70, 6, 1.8)
+	Fx.debris(g, 24, 40)
+	pcall(Fx.sound, "heavy", 1, 0.3, g)
+	shake(2.2)
+end
+------------------------------------------------------------------------
+-- 3.101판 🌘 극 멸신권 연출: 흰 금 (빛을 벤 자리) · 그 속의 가는 붉은 선 · 검은 지움. 화려한 색은 쓰지 않는다
+------------------------------------------------------------------------
+local SL_W, SL_R, SL_K = Color3.fromRGB(246, 242, 234), Color3.fromRGB(200, 34, 44), Color3.fromRGB(18, 16, 20)
+-- 흰 금 한 줄: 넓게 번쩍였다가 가늘어지며 사라진다. 가운데에 붉은 실선이 조금 더 남는다
+local function seam(a: Vector3, b: Vector3, w: number, life: number?)
+	local L = (b - a).Magnitude
+	if L < 0.2 then
+		return
+	end
+	local lf = life or 0.35
+	local cf = CFrame.lookAt((a + b) / 2, b)
+	local core = piece(V(w, 0.25, L), cf, SL_W, 0)
+	local red = piece(V(0.12, 0.3, L * 0.96), cf, SL_R, 0)
+	tween(core, lf, { Size = V(0.04, 0.04, L * 1.04), Transparency = 1 }, Enum.EasingStyle.Quint)
+	tween(red, lf * 1.6, { Size = V(0.02, 0.02, L), Transparency = 1 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+	Debris:AddItem(core, lf + 0.05)
+	Debris:AddItem(red, lf * 1.6 + 0.05)
+end
+-- 검은 지움: 한 점에서 검은 구가 부풀었다가 안으로 꺼진다
+local function erase(at: Vector3, r: number, life: number)
+	local b = piece(V(1, 1, 1), CF(at), SL_K, 0.1, Enum.PartType.Ball)
+	b.Material = Enum.Material.SmoothPlastic
+	tween(b, life * 0.4, { Size = V(r, r, r) }, Enum.EasingStyle.Quint)
+	task.delay(life * 0.4, function()
+		tween(b, life * 0.6, { Size = V(0.2, 0.2, 0.2), Transparency = 1 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+	end)
+	Debris:AddItem(b, life + 0.05)
+	local ring = piece(V(0.3, r * 1.2, r * 1.2), CF(at) * CFrame.Angles(0, 0, math.rad(90)), SL_W, 0.2, Enum.PartType.Cylinder)
+	tween(ring, life * 0.5, { Size = V(0.05, r * 2.4, r * 2.4), Transparency = 1 })
+	Debris:AddItem(ring, life * 0.5 + 0.05)
+end
+local function ash(at: Vector3, n: number, size: number, life: number)
+	gEmit(at, TEX_SPARK, SL_W, SL_R, n, size, 6, life, 0, V(0, 2, 0))
+end
+-- 단신 (패시브): 상대 위로 세로 흰 금이 그어진다
+VFX.slayCut = function(d)
+	local at = d.at :: Vector3
+	task.delay(d.delay or 0.1, function()
+		local tilt = (math.random() - 0.5) * 0.8
+		local off = V(math.cos(tilt), 0, math.sin(tilt)) * 0
+		seam(at + V(0, 9, 0) + off, at - V(0, 2, 0), 1.4, 0.3)
+		ash(at + V(0, 2, 0), 8, 0.4, 0.4)
+		pcall(Fx.sound, "slash", 0.7, 0.7, at)
+		shake(0.25)
+	end)
+end
+VFX.slaySeam = function(d)
+	local from = (d.from :: Vector3) + V(0, 2.4, 0)
+	local dir = lookOf(d)
+	local len = d.length or 30
+	seam(from + dir * 2, from + dir * len, 3, 0.6)
+	for i = 1, 8 do
+		ash(from + dir * (len * i / 8), 2, 0.35, 0.4)
+	end
+	pcall(Fx.sound, "slash", 0.9, 0.9, from)
+end
+VFX.slaySeamClose = function(d)
+	local from = (d.from :: Vector3) + V(0, 2.4, 0)
+	local dir = lookOf(d)
+	local len = d.length or 30
+	-- 벌어졌던 금이 양쪽에서 닫힌다
+	local right = V(-dir.Z, 0, dir.X)
+	for s = -1, 1, 2 do
+		local a, b = from + dir * 2 + right * s * 3, from + dir * len + right * s * 3
+		local p = piece(V(0.6, 3, (b - a).Magnitude), CFrame.lookAt((a + b) / 2, b), SL_K, 0.2)
+		p.Material = Enum.Material.SmoothPlastic
+		tween(p, 0.12, { CFrame = CFrame.lookAt((a + b) / 2 - right * s * 3, b - right * s * 3) }, Enum.EasingStyle.Quint, Enum.EasingDirection.In)
+		task.delay(0.12, function()
+			fadeOut(p, 0.2)
+		end)
+	end
+	task.delay(0.12, function()
+		seam(from + dir * 2, from + dir * len, 1.6, 0.3)
+		shake(0.4)
+	end)
+end
+VFX.slayDash = function(d)
+	local from = (d.from :: Vector3) + V(0, 2.4, 0)
+	local dir = lookOf(d)
+	afterimage(d.m, nil, 0.4, SL_K)
+	seam(from - dir * 20, from, 1.2, 0.25)
+	pcall(Fx.sound, "slash", 0.8, 1.2, from)
+end
+VFX.slayLate = function(d)
+	local at = (d.at :: Vector3) + V(0, 2.4, 0)
+	local dir = lookOf(d)
+	seam(at, at + dir * (d.length or 20), 2.4, 0.45)
+	ash(at + dir * 10, 10, 0.4, 0.5)
+end
+VFX.slayErase = function(d)
+	local g = ground(d.at)
+	erase(g + V(0, 3, 0), (d.radius or 12) * 1.2, 0.6)
+	Fx.ring(g + V(0, 0.4, 0), SL_W, 2, (d.radius or 12) * 2.2, 0.35)
+	shake(0.5)
+end
+local liftedBy: { [any]: Vector3 } = {}
+VFX.slayLift = function(d)
+	local g = ground(d.at)
+	-- 차올린 자리에서 흰 금이 하늘로 솟는다
+	seam(g, g + V(0, 40, 0), 2, 0.5)
+	ash(g + V(0, 2, 0), 12, 0.4, 0.6)
+	if d.m then
+		liftedBy[d.m] = g
+	end
+	afterimage(d.m, nil, 0.5, SL_K)
+	shake(0.4)
+end
+VFX.slayDrop = function(d)
+	local g = ground(d.at)
+	local r = d.radius or 16
+	if d.m then
+		liftedBy[d.m] = nil
+	end
+	-- 위에서 내리꽂힌다: 세로 금 → 검은 지움 → 흰 고리
+	seam(g + V(0, 50, 0), g, 3, 0.35)
+	task.delay(0.08, function()
+		bloom(1, 0.45)
+		erase(g + V(0, 2, 0), r * 1.4, 0.7)
+		flashL(g + V(0, 3, 0), SL_W, r * 2.4, 4, 0.3)
+		Fx.ring(g + V(0, 0.4, 0), SL_W, 4, r * 2.6, 0.5)
+		Fx.debris(g, 14, 26)
+		pcall(Fx.sound, "heavy", 1, 0.5, g)
+		shake(1.4)
+	end)
+end
+VFX.slayShock = function(d)
+	local g = ground(d.at)
+	Fx.ring(g + V(0, 0.5, 0), SL_R, 2, (d.radius or 24) * 2.2, 0.45)
+end
+-- 멸신: 하늘에 신의 고리가 떠오르고, 꿰뚫리면 부서져 조각이 쏟아진다
+local haloOf: { [any]: { BasePart } } = {}
+VFX.slayHalo = function(d)
+	local g = ground(d.at)
+	local life = d.life or 3
+	if camNear(g, 170) then
+		domainTitle("滅神", "멸신 · 신을 끊는다", 2)
+	end
+	local c = g + V(0, 46, 0)
+	local parts = {}
+	for i = 1, 24 do
+		local a = i / 24 * math.pi * 2
+		local p = piece(V(7, 1.6, 2.4), CF(c + V(math.cos(a) * 26, 0, math.sin(a) * 26)) * CFrame.Angles(0, -a + math.pi / 2, 0), Color3.fromRGB(255, 240, 200), 1)
+		tween(p, 0.6, { Transparency = 0.1 })
+		Debris:AddItem(p, life + 0.6)
+		table.insert(parts, p)
+	end
+	if d.m then
+		haloOf[d.m] = parts
+	end
+	-- 뛰어올라 꿰뚫는다 (가운데로 흰 금이 솟는다)
+	task.delay(0.6, function()
+		seam(g + V(0, 2, 0), c + V(0, 4, 0), 2.6, 0.5)
+		afterimage(d.m, nil, 0.5, SL_K)
+		for _, p in ipairs(parts) do
+			local out = (p.Position - c)
+			out = out.Magnitude > 0.1 and out.Unit or V(1, 0, 0)
+			p.Color = SL_W
+			tween(p, life - 0.6, { CFrame = p.CFrame + out * 8 - V(0, 30, 0), Transparency = 1 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+		end
+		bloom(0.8, 0.4)
+		pcall(Fx.sound, "slash", 1, 0.6, c)
+		shake(0.8)
+	end)
+end
+VFX.slayShard = function(d)
+	local at = d.at :: Vector3
+	local g = ground(at)
+	local from = at + V((math.random() - 0.5) * 12, 44, (math.random() - 0.5) * 12)
+	local sh = piece(V(1.2, 1.2, 8), CFrame.lookAt(from, g), SL_W, 0)
+	tween(sh, 0.2, { CFrame = CFrame.lookAt(g + (from - g).Unit * 3, g) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+	task.delay(0.2, function()
+		fadeOut(sh, 0.3)
+		seam(g + V(-3, 0.4, -3), g + V(3, 0.4, 3), 1.2, 0.3)
+		seam(g + V(3, 0.4, -3), g + V(-3, 0.4, 3), 1.2, 0.3)
+		ash(g + V(0, 1, 0), 8, 0.4, 0.5)
+		shake(0.35)
+	end)
+end
+VFX.slayVoid = function(d)
+	local g = ground(d.at)
+	local r = d.radius or 40
+	if d.m then
+		haloOf[d.m] = nil
+	end
+	bloom(1.6, 0.8)
+	erase(g + V(0, 4, 0), r * 1.1, 1.0)
+	for i = 1, 10 do
+		local a = i / 10 * math.pi * 2 + math.random() * 0.3
+		local dir = V(math.cos(a), 0, math.sin(a))
+		task.delay(i * 0.02, function()
+			seam(g + V(0, 0.5, 0), g + dir * r + V(0, 0.5, 0), 1.6, 0.6)
+		end)
+	end
+	Fx.ring(g + V(0, 0.5, 0), SL_W, 5, r * 2.4, 0.7)
+	Fx.debris(g, 18, 34)
+	pcall(Fx.sound, "heavy", 1, 0.35, g)
+	shake(2)
+end
+-- 멸신화: 몸이 검은 그림자가 된다 (흰 윤곽). 내 화면만 세상의 색이 빠진다
+VFX.slayRise = function(d)
+	local g = ground(d.at)
+	local life = d.life or 20
+	local m = d.m
+	if typeof(m) == "Instance" and m:IsA("Model") then
+		local h = Instance.new("Highlight")
+		h.Name = "SlayForm"
+		h.FillColor = SL_K
+		h.OutlineColor = SL_W
+		h.FillTransparency = 1
+		h.OutlineTransparency = 1
+		h.DepthMode = Enum.HighlightDepthMode.Occluded
+		h.Parent = m
+		tween(h, 0.5, { FillTransparency = 0.12, OutlineTransparency = 0 })
+		task.delay(math.max(0.5, life - 0.6), function()
+			if h.Parent then
+				tween(h, 0.5, { FillTransparency = 1, OutlineTransparency = 1 })
+				Debris:AddItem(h, 0.55)
+			end
+		end)
+		local me = Players.LocalPlayer
+		if me and me.Character == m and life > 5 then
+			local cc = Instance.new("ColorCorrectionEffect")
+			cc.Name = "KwonSlayForm"
+			cc.Parent = Lighting
+			tween(cc, 0.6, { Saturation = -0.85, Contrast = 0.12 })
+			task.delay(life - 0.6, function()
+				tween(cc, 0.6, { Saturation = 0, Contrast = 0 })
+				Debris:AddItem(cc, 0.65)
+			end)
+		end
+	end
+	seam(g + V(0, 0.5, 0), g + V(0, 60, 0), 3, 0.7)
+	erase(g + V(0, 3, 0), (d.radius or 20), 0.8)
+	ash(g + V(0, 2, 0), 24, 0.5, 1)
+	bloom(1, 0.5)
+	pcall(Fx.sound, "heavy", 0.8, 0.4, g)
+	shake(1.2)
+end
+VFX.slayMark = function(d)
+	local at = d.at :: Vector3
+	-- 상대 가슴께에 흰 십자 표식이 새겨진다
+	local c = at + V(0, 2, 0)
+	local cam = workspace.CurrentCamera
+	local right = cam and cam.CFrame.RightVector or V(1, 0, 0)
+	seam(c - right * 2.5 + V(0, 2.5, 0), c + right * 2.5 - V(0, 2.5, 0), 0.8, 0.5)
+	seam(c + right * 2.5 + V(0, 2.5, 0), c - right * 2.5 - V(0, 2.5, 0), 0.8, 0.5)
+	afterimage(d.m, nil, 0.3, SL_K)
+end
+VFX.slayMarkBurst = function(d)
+	local at = (d.at :: Vector3) + V(0, 2, 0)
+	erase(at, (d.radius or 8) * 1.3, 0.5)
+	seam(at + V(0, 8, 0), at - V(0, 4, 0), 1.8, 0.3)
+	ash(at, 10, 0.4, 0.5)
+	pcall(Fx.sound, "slash", 0.8, 0.8, at)
+	shake(0.5)
+end
+VFX.slayFlash = function(d)
+	local from = (d.from :: Vector3) + V(0, 2.4, 0)
+	local dir = lookOf(d)
+	afterimage(d.m, nil, 0.35, SL_K)
+	seam(from, from + dir * (d.length or 24), d.big and 3 or 2, 0.5)
+	pcall(Fx.sound, "slash", 1, 1.1, from)
+	shake(d.big and 0.6 or 0.35)
+end
+VFX.slaySkySplit = function(d)
+	local from = d.from :: Vector3
+	local dir = lookOf(d)
+	local len = d.length or 40
+	-- 앞쪽 하늘부터 땅까지 세로로 갈라진 벽: 안은 검고 가장자리는 희다
+	local mid = ground(from + dir * (len / 2))
+	local h = 70
+	local cf = CFrame.lookAt(mid + V(0, h / 2, 0), mid + V(0, h / 2, 0) + dir)
+	local voidP = piece(V(0.2, h, len), cf, SL_K, 0)
+	voidP.Material = Enum.Material.SmoothPlastic
+	local e1 = piece(V(0.4, h, len), cf, SL_W, 0)
+	tween(voidP, 0.25, { Size = V(6, h, len) }, Enum.EasingStyle.Quint)
+	tween(e1, 0.25, { Size = V(7, h, len), Transparency = 0.6 }, Enum.EasingStyle.Quint)
+	Debris:AddItem(voidP, 1.4)
+	Debris:AddItem(e1, 1.4)
+	task.delay(d.life or 1, function()
+		tween(voidP, 0.12, { Size = V(0.05, h, len) }, Enum.EasingStyle.Quint, Enum.EasingDirection.In)
+		fadeOut(e1, 0.15)
+		task.delay(0.12, function()
+			fadeOut(voidP, 0.1)
+		end)
+	end)
+	bloom(0.8, 0.5)
+	pcall(Fx.sound, "slash", 1, 0.5, mid)
+	shake(0.8)
+end
+VFX.slaySkyClose = function(d)
+	local from = d.from :: Vector3
+	local dir = lookOf(d)
+	local len = d.length or 40
+	local mid = ground(from + dir * (len / 2))
+	seam(mid + V(0, 70, 0) + dir * 0, mid, 3, 0.4)
+	seam(from + dir * 2 + V(0, 0.5, 0), from + dir * len + V(0, 0.5, 0), 3, 0.6)
+	erase(mid + V(0, 3, 0), 24, 0.7)
+	Fx.ring(mid + V(0, 0.5, 0), SL_W, 4, 50, 0.5)
+	Fx.debris(mid, 16, 30)
+	pcall(Fx.sound, "heavy", 1, 0.4, mid)
+	shake(1.6)
+end
+-- 신살: 둘레의 빛이 꺼지고 (검은 돔) 흰 금만 남는다
+local darkOf: { [any]: BasePart } = {}
+VFX.slayDark = function(d)
+	local g = ground(d.at)
+	local r = d.radius or 50
+	local life = d.life or 3
+	if camNear(g, 180) then
+		domainTitle("神殺", "신살", 2)
+	end
+	local dome = piece(V(1, 1, 1), CF(g), SL_K, 1, Enum.PartType.Ball)
+	dome.Material = Enum.Material.SmoothPlastic
+	tween(dome, 0.5, { Size = V(r * 2, r * 1.2, r * 2), Transparency = 0.25 }, Enum.EasingStyle.Quint)
+	Debris:AddItem(dome, life + 0.6)
+	if d.m then
+		darkOf[d.m] = dome
+	end
+	task.delay(life, function()
+		fadeOut(dome, 0.4)
+	end)
+	bloom(0.6, 0.5)
+	shake(0.8)
+end
+VFX.slayCutOne = function(d)
+	local at = (d.at :: Vector3) + V(0, 2, 0)
+	local a = math.random() * math.pi
+	local dir = V(math.cos(a), (math.random() - 0.5) * 1.2, math.sin(a))
+	dir = dir.Unit
+	seam(at - dir * 14, at + dir * 14, 2, 0.5)
+	ash(at, 8, 0.4, 0.5)
+	pcall(Fx.sound, "slash", 0.9, 0.9, at)
+	shake(0.5)
+end
+VFX.slayEnd = function(d)
+	local g = ground(d.at)
+	local r = d.radius or 50
+	local dome = d.m and darkOf[d.m]
+	if d.m then
+		darkOf[d.m] = nil
+	end
+	if dome then
+		-- 검은 돔이 흰 금을 따라 한꺼번에 갈라진다
+		tween(dome, 0.15, { Transparency = 1 })
+	end
+	bloom(2.2, 0.9)
+	flashL(g + V(0, 6, 0), SL_W, r * 3, 10, 0.5)
+	for i = 1, 14 do
+		local a = i / 14 * math.pi * 2
+		local dir = V(math.cos(a), 0, math.sin(a))
+		seam(g + V(0, 0.5, 0), g + dir * r + V(0, math.random() * 20, 0), 2.4, 0.8)
+	end
+	for k = 1, 3 do
+		task.delay(k * 0.08, function()
+			Fx.ring(g + V(0, 0.5 + k, 0), k == 2 and SL_R or SL_W, 5, r * (1.4 + k * 0.4), 0.7)
+		end)
+	end
 	Fx.debris(g, 24, 40)
 	pcall(Fx.sound, "heavy", 1, 0.3, g)
 	shake(2.2)

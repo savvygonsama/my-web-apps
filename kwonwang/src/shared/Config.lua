@@ -2,7 +2,7 @@
 local Config = {}
 
 Config.GAME_TITLE = "권왕"
-Config.VERSION = "3.100" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
+Config.VERSION = "3.101" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
 -- 스튜디오와 게임 주인은 테스트 계정 (기록 저장 안 함, 테스트 창).
 -- 공개판(public.project.json)으로 만들면 ReplicatedStorage.KwonBuild가 들어가 테스트가 모두 꺼진다
 local buildMod = script.Parent and script.Parent:FindFirstChild("KwonBuild")
@@ -9013,6 +9013,132 @@ do
 		end
 		T.patterns = pats
 		Config.Bosses.titan = T
+	end
+end
+
+------------------------------------------------------------------------
+-- 3.101판 🌘 극 멸신권: 신을 끊는 주먹. 보스에게 더 아프고, 다섯 번 맞힐 때마다 상대 위로 흰 금이 그어져 끊긴다.
+--   극을 채우면 멸신화 (20초): 몸이 검은 그림자가 되고, 모든 공격을 막을 수 없게 되며 기술이 모두 바뀐다.
+--   얻는 법: 다섯 번 환생한 몸으로 세상 북동쪽 끝 낙신대에서 떨어진 신을 깨워 쓰러뜨린다
+------------------------------------------------------------------------
+do
+	local function seq(steps: { any }, iframes: boolean?): any
+		return { kind = "forgeSeq", iframes = iframes, steps = steps }
+	end
+	Config.SLAYER = {
+		at = Vector3.new(2600, 0, 4300), -- 낙신대 (지도에 나오지 않는다)
+		rebirth = 5,
+		cd = 600,
+		life = 360,
+		gems = 900, shards = 12, mats = 6, scrolls = 4,
+	}
+	local SL: any = {
+		id = "geukslayer", name = "극 멸신권", hanja = "滅神拳", icon = "🌘", grade = "극", geuk = true, fx = "ink",
+		color = Color3.fromRGB(236, 232, 224), color2 = Color3.fromRGB(200, 34, 44),
+		palette = { Color3.fromRGB(236, 232, 224), Color3.fromRGB(200, 34, 44), Color3.fromRGB(24, 22, 26) },
+		hidden = true,
+		unlockHint = "다섯 번 환생한 몸으로, 세상 북동쪽 끝 낙신대에서 떨어진 신을 깨워 쓰러뜨린다",
+		desc = "하늘에서 떨어진 신을 끊어 낸 주먹. 빛을 베어 지우고, 신이라 불리는 것일수록 더 깊이 끊는다. 극에 이르면 검은 그림자가 되어 무엇으로도 막을 수 없는 주먹을 휘두른다.",
+		gimmick = "신살: 보스에게 주는 피해 +20%. 다섯 번 맞힐 때마다 상대 위로 흰 금이 그어져 끊긴다 (단신). 극 패시브 · 멸신화: 극 (100) 을 채우면 20초 동안 검은 그림자가 된다 (모든 공격을 막을 수 없다 · 보스 피해 +40% · 기술이 모두 바뀐다)",
+		deflect = 0.25, postureMult = 1.4, speed = 1.05, stance = "stance_base",
+		slayer = { boss = 1.2, formBoss = 1.4 },
+		pulse = { every = 5, kind = "slayCut", radius = 8, delay = 0.12, name = "단신", dmg = 70, posture = 60, stun = 0.5, kb = 6, up = 4 },
+		geukGauge = { max = 100, hit = 2, skillHit = 1, hurt = 4, cut = 1.0, dur = 20 },
+		slayForm = { walk = 1.12 },
+		combo = {
+			{ id = "sl1", name = "단권", pose = "punch_r_heavy", dur = 0.34, lunge = 3, hits = { hit(0.14, 8, 6, 32, 26, 0.35, 12) } },
+			{ id = "sl2", name = "멸장", pose = "push_palm", dur = 0.36, lunge = 3, hits = { hit(0.16, 8, 6, 34, 28, 0.4, 14) } },
+			{ id = "sl3", name = "역천각", pose = "axe_kick", dur = 0.46, lunge = 3, hits = { hit(0.24, 9, 7, 48, 44, 0.5, 16, 6) } },
+			{ id = "sl4", name = "신단권", pose = "one_punch", dur = 0.56, lunge = 6, hits = { hit(0.26, 11, 7, 68, 76, 0.8, 42, 8) } },
+		},
+		heavy = { id = "slH", name = "추신", pose = "meteor_drop", dur = 0.72, lunge = 6, hits = { hit(0.38, 12, 10, 108, 130, 1.0, 50, 10, true) } },
+		finisher = { id = "slF", name = "역천", pose = "uppercut", dur = 0.6, lunge = 4, launcher = true, hits = { hit(0.24, 6, 5, 11, 24, 0.7, 6, 62) } },
+		skills = {
+			E = { id = "slE", name = "단신참", desc = "주먹을 그어 앞으로 30칸 흰 금을 낸다. 금은 지나는 적을 베고, 잠시 뒤 닫히며 한 번 더 끊는다", pose = "ult_sever", dur = 0.8, cd = 7, chi = 20,
+				mech = seq({
+					{ t = 0.25, shape = "line", at = "self", length = 30, width = 7, vfx = "slaySeam", hit = hit(0, 0, 0, 60, 60, 0.5, 8) },
+					{ t = 0.65, shape = "line", at = "self", length = 30, width = 7, vfx = "slaySeamClose", hit = hit(0, 0, 0, 50, 60, 0.6, 4, 6) },
+				}) },
+			R = { id = "slR", name = "멸광보", desc = "빛을 지우며 앞으로 20칸 꿰뚫고 지나간다 (그동안 무적). 지나간 자리의 적이 늦게 끊기고, 멈춘 자리에서 둘레가 지워진다", pose = "dash_strike", dur = 0.8, cd = 9, chi = 24,
+				mech = seq({
+					{ t = 0.1, shape = "line", at = "self", length = 20, width = 7, dash = 20, vfx = "slayDash", hit = hit(0, 0, 0, 40, 40, 0.4, 4) },
+					{ t = 0.4, shape = "line", at = "front", length = 20, width = 7, dist = -20, vfx = "slayLate", hit = hit(0, 0, 0, 40, 40, 0.4, 6, 6) },
+					{ t = 0.55, shape = "circle", at = "self", radius = 12, vfx = "slayErase", hit = hit(0, 0, 0, 50, 50, 0.6, 18, 8) },
+				}, true) },
+			G = { id = "slG", name = "낙신", desc = "가장 가까운 적을 하늘로 차올려 따라 올라간 뒤, 땅으로 내리꽂는다. 떨어진 자리에서 둘레 24칸이 무너진다", pose = "heaven_split", dur = 1.8, cd = 28, chi = 100, armor = true,
+				mech = seq({
+					{ t = 0.25, at = "target", range = 26, radius = 7, vfx = "slayLift", hit = hit(0, 0, 0, 60, 60, 1.2, 0, 60) },
+					{ t = 1.1, at = "target", range = 40, radius = 16, vfx = "slayDrop", big = true, hit = hit(0, 0, 0, 190, 240, 1.6, 30, -40) },
+					{ t = 1.3, shape = "ring", at = "self", inner = 8, radius = 24, vfx = "slayShock", hit = hit(0, 0, 0, 75, 80, 0.8, 36, 8) },
+				}) },
+			X = { id = "slX", name = "멸신", desc = "초 오의 (그동안 무적). 하늘에 신의 고리가 떠오르면 뛰어올라 꿰뚫는다. 부서진 고리의 조각이 세 번 쏟아져 적 여덟을 베고, 마지막에 둘레 40칸의 빛이 모두 지워진다", pose = "point_sky", dur = 3.4, cd = 50, chi = 150, armor = true,
+				mech = seq({
+					{ t = 0.1, shape = "circle", at = "self", radius = 40, life = 3.0, vfx = "slayHalo" },
+					{ t = 0.9, at = "each", n = 8, range = 40, radius = 7, vfx = "slayShard", hit = hit(0, 0, 0, 60, 70, 0.6, 6, 6) },
+					{ t = 1.5, at = "each", n = 8, range = 40, radius = 7, vfx = "slayShard", hit = hit(0, 0, 0, 60, 70, 0.6, 6, 6) },
+					{ t = 2.1, at = "each", n = 8, range = 40, radius = 7, vfx = "slayShard", hit = hit(0, 0, 0, 60, 70, 0.6, 6, 6) },
+					{ t = 2.8, shape = "circle", at = "self", radius = 40, vfx = "slayVoid", big = true, hit = hit(0, 0, 0, 300, 380, 1.8, 50, 20) },
+				}, true) },
+		},
+	}
+	SL.twilight = { name = "멸신화", color = Color3.fromRGB(24, 22, 26), color2 = Color3.fromRGB(236, 232, 224), dmg = 1.3,
+		pulse = { every = 3, kind = "slayCut", radius = 10, delay = 0.1, name = "단신 · 멸신화", dmg = 80, posture = 70, stun = 0.5, kb = 8, up = 6 },
+		skills = {
+			E = { id = "slTE", name = "무신", desc = "멸신화의 기술. 가장 가까운 적 셋에게 흰 표식을 새기고, 잠시 뒤 표식째로 지운다", pose = "ghost_flash", dur = 0.9, cd = 6, chi = 20,
+				mech = seq({
+					{ t = 0.15, at = "each", n = 3, range = 32, radius = 6, vfx = "slayMark", hit = hit(0, 0, 0, 100, 100, 0.6, 0, 6) },
+					{ t = 0.6, at = "each", n = 3, range = 34, radius = 8, vfx = "slayMarkBurst", hit = hit(0, 0, 0, 180, 160, 1.0, 20, 10) },
+				}) },
+			R = { id = "slTR", name = "신단일섬", desc = "멸신화의 기술 (그동안 무적). 앞으로 24칸을 두 번 오가며 벤다. 지나간 자리에 흰 금이 남는다", pose = "lightning_dash", dur = 1.0, cd = 8, chi = 22,
+				mech = seq({
+					{ t = 0.1, shape = "line", at = "self", length = 24, width = 8, dash = 24, vfx = "slayFlash", hit = hit(0, 0, 0, 110, 110, 0.8, 6) },
+					{ t = 0.55, shape = "line", at = "self", length = 24, width = 8, dash = -24, vfx = "slayFlash", big = true, hit = hit(0, 0, 0, 110, 120, 0.9, 10, 8) },
+				}, true) },
+			G = { id = "slTG", name = "천개 가르기", desc = "멸신화의 기술. 하늘부터 땅까지 세로로 갈라 앞쪽 40칸의 적을 금 안으로 빨아들인 뒤, 금을 닫아 짓누른다", pose = "heaven_split", dur = 2.0, cd = 22, chi = 100, armor = true,
+				mech = seq({
+					{ t = 0.3, shape = "line", at = "self", length = 40, width = 14, pull = 30, life = 1.0, vfx = "slaySkySplit", hit = hit(0, 0, 0, 80, 80, 0.6, 0, 10) },
+					{ t = 1.3, shape = "line", at = "self", length = 40, width = 14, vfx = "slaySkyClose", big = true, hit = hit(0, 0, 0, 370, 380, 1.6, 40, 10) },
+				}) },
+			X = { id = "slTX", name = "신살", desc = "멸신화의 초 오의 (그동안 무적). 세상의 빛이 꺼지고 흰 금만 남는다. 금이 세 번 그어져 적 넷씩을 끊고, 마지막에 둘레 50칸이 한꺼번에 갈라진다", pose = "ult_sever", dur = 3.6, cd = 45, chi = 150, armor = true,
+				mech = seq({
+					{ t = 0.1, shape = "circle", at = "self", radius = 50, life = 3.0, vfx = "slayDark" },
+					{ t = 0.9, at = "each", n = 4, range = 45, radius = 8, vfx = "slayCutOne", hit = hit(0, 0, 0, 120, 120, 0.9, 10, 8) },
+					{ t = 1.6, at = "each", n = 4, range = 45, radius = 8, vfx = "slayCutOne", hit = hit(0, 0, 0, 120, 120, 0.9, 10, 8) },
+					{ t = 2.3, at = "each", n = 4, range = 45, radius = 8, vfx = "slayCutOne", hit = hit(0, 0, 0, 120, 120, 0.9, 10, 8) },
+					{ t = 3.0, shape = "circle", at = "self", radius = 50, vfx = "slayEnd", big = true, hit = hit(0, 0, 0, 540, 520, 1.8, 60, 24) },
+				}, true) },
+		} }
+	SL.rank = OLD_RANK[SL.grade] or 1
+	SL.keepGrade = true
+	table.insert(Config.Styles, SL)
+	SL.index = #Config.Styles
+	Config.STYLE_BY_ID[SL.id] = SL
+	-- 낙신대 보스: 거신보다 한 단계 위 (염라대왕 × 지옥 배율 × 1.4)
+	local Y = Config.Bosses.yeomra
+	if Y then
+		local T = deepCopy(Y)
+		local A = Config.AREA.hell
+		T.name = "떨어진 신 · 이름을 잃은 자"
+		T.shirt, T.pants = Color3.fromRGB(232, 226, 214), Color3.fromRGB(40, 36, 40)
+		T.scale = 3.4
+		T.speed = 22
+		T.hp = math.floor(Y.hp * 1.4 * A.hp * (A.bossHp or 1))
+		T.dmgScale = (Y.dmgScale or 1) * 1.15 * A.dmg * (A.bossDmg or 1)
+		T.respawn = 99999
+		T.late = true
+		local NAMES = { rain = "빛의 비", donut = "후광", charge = "신의 걸음", quake = "천벌", leap = "강림" }
+		local pats = {}
+		for _, pt in ipairs(T.patterns or {}) do
+			if pt.kind ~= "summon" then
+				pt.name = NAMES[pt.kind] or pt.name
+				if pt.kind == "rain" then
+					pt.color = Color3.fromRGB(255, 244, 210)
+				end
+				table.insert(pats, pt)
+			end
+		end
+		T.patterns = pats
+		Config.Bosses.fallengod = T
 	end
 end
 
