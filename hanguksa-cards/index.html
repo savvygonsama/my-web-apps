@@ -101,7 +101,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;margin-top:16px}
 <label class="fc"><input type="checkbox" id="o-sh"> 섞기</label>
 <label class="fc"><input type="checkbox" id="o-only"> 모르는 것만</label>
 <label class="qz"><input type="checkbox" id="o-all"> 4묶음 전체에서</label>
-<label><input type="checkbox" id="o-mon"> 월 표시</label>
+<label class="hm"><input type="checkbox" id="o-mon"> 문제에서 월 숨기기</label>
 <button class="reset" id="o-reset">이 묶음 기록 지우기</button>
 </div>
 <main id="view"></main>
@@ -253,11 +253,11 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const load=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch(e){return f}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const K=load('hkc:known',{});
-const S=Object.assign({deck:'d1',mode:'e',sh:true,only:false,mon:true,all:false},load('hkc:set',{}));
+const S=Object.assign({deck:'d1',mode:'e',sh:true,only:false,hid:true,all:false},load('hkc:set',{}));
 let Q=[],pos=0,flip=false,tally=[],armed=false,QZ=null;
 const deck=()=>DECKS.find(d=>d.id===S.deck);
-const gy=y=>S.mon?y:y.split('.')[0];
-const tx=t=>S.mon?t:t.replace(/\s?\(~?\d{1,2}(월|\.\d{1,2})\)/g,'');
+const gy=y=>y;
+const tx=t=>!S.hid?t:t.replace(/\s?\(~?\d{1,2}(월|\.\d{1,2})\)/g,'');
 const years=d=>[...new Set(d.items.map(i=>gy(i.y)))];
 const at=(d,y)=>d.items.filter(i=>gy(i.y)===y);
 const fy=y=>{const[a,b]=y.split('.');return b?a+'. '+b:a};
@@ -291,17 +291,17 @@ function makeQuiz(){
    const it=pick(pool),a=gy(it.y);
    const o=mix(ys.filter(y=>y!==a)).slice(0,3).concat(a);
    o.sort((x,y)=>yk(x)-yk(y));
-   q={tag:'언제 일어났을까?',big:tx(it.t),c:it.c,opts:o.map(y=>({l:fyl(y),ok:y===a})),k:[it.k],exp:tx(it.t)+' → '+fyl(a)};
+   q={tag:'언제 일어났을까?',big:it.t,bev:1,c:it.c,opts:o.map(y=>({l:fyl(y),ok:y===a})),k:[it.k],exp:it.t+' → '+fyl(a)};
   }else if(t===1){
    const y=pick(ys),it=pick(pool.filter(i=>gy(i.y)===y));
    const others=mix(pool.filter(i=>gy(i.y)!==y));const ds=[];
    for(const o of others){if(ds.length===3)break;if(!ds.some(x=>x.t===o.t))ds.push(o)}
-   q={tag:'이때 있었던 일은?',big:fyl(y),opts:mix([it,...ds]).map(i=>({l:tx(i.t),s:fyl(gy(i.y)),ok:i===it})),k:[it.k],exp:fyl(y)+' → '+tx(it.t)};
+   q={tag:'이때 있었던 일은?',big:fyl(y),opts:mix([it,...ds]).map(i=>({l:i.t,ev:1,s:fyl(gy(i.y)),ok:i===it})),k:[it.k],exp:fyl(y)+' → '+it.t};
   }else{
    const ch=[],seen=new Set();
    for(const i of mix(pool)){const g=gy(i.y);if(!seen.has(g)){seen.add(g);ch.push(i)}if(ch.length===4)break}
    const first=ch.reduce((a,b)=>yk(gy(a.y))<yk(gy(b.y))?a:b);
-   q={tag:'가장 먼저 일어난 일은?',big:'',opts:ch.map(i=>({l:tx(i.t),s:fyl(gy(i.y)),ok:i===first})),k:ch.map(i=>i.k),exp:'순서: '+[...ch].sort((a,b)=>yk(gy(a.y))-yk(gy(b.y))).map(i=>tx(i.t)).join(' → ')};
+   q={tag:'가장 먼저 일어난 일은?',big:'',opts:ch.map(i=>({l:i.t,ev:1,s:fyl(gy(i.y)),ok:i===first})),k:ch.map(i=>i.k),exp:'순서: '+[...ch].sort((a,b)=>yk(gy(a.y))-yk(gy(b.y))).map(i=>i.t).join(' → ')};
   }
   qs.push(q);
  }
@@ -315,8 +315,8 @@ function renderQuiz(v){
   return;
  }
  const q=z.qs[z.i],a=z.p!==null;
- v.innerHTML=bar+`<div class="card qq"><span class="chip">${esc(q.tag)}${q.c?' · '+esc(q.c):''}</span>${q.big?`<div class="mid"><div class="big">${esc(q.big)}</div></div>`:''}</div>
- <div class="opt">${q.opts.map((o,n)=>`<button id="q-${n}" data-o="${n}" ${a?'disabled':''} class="${a&&o.ok?'r':a&&n===z.p?'x':''}"><span>${esc(o.l)}</span>${a&&o.s?`<small>${esc(o.s)}</small>`:''}</button>`).join('')}</div>
+ v.innerHTML=bar+`<div class="card qq"><span class="chip">${esc(q.tag)}${q.c?' · '+esc(q.c):''}</span>${q.big?`<div class="mid"><div class="big">${esc(q.bev&&!a?tx(q.big):q.big)}</div></div>`:''}</div>
+ <div class="opt">${q.opts.map((o,n)=>`<button id="q-${n}" data-o="${n}" ${a?'disabled':''} class="${a&&o.ok?'r':a&&n===z.p?'x':''}"><span>${esc(o.ev&&!a?tx(o.l):o.l)}</span>${a&&o.s?`<small>${esc(o.s)}</small>`:''}</button>`).join('')}</div>
  ${a?`<p class="exp">${q.opts[z.p].ok?'정답!':'오답.'} ${esc(q.exp)}</p><div class="act"><button class="btn ok one" id="q-next">다음 문제</button></div>`:''}`;
 }
 function answer(n){
@@ -328,14 +328,15 @@ function answer(n){
 function render(){
  document.body.dataset.d=S.deck;metro();
  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));
- $('#o-sh').checked=S.sh;$('#o-only').checked=S.only;$('#o-mon').checked=S.mon;$('#o-all').checked=S.all;
+ $('#o-sh').checked=S.sh;$('#o-only').checked=S.only;$('#o-mon').checked=S.hid;$('#o-all').checked=S.all;
  document.querySelectorAll('.fc').forEach(l=>l.style.display=S.mode==='e'||S.mode==='y'?'':'none');
  document.querySelector('.qz').style.display=S.mode==='q'?'':'none';
+ document.querySelector('.hm').style.display=S.mode==='t'?'none':'';
  save('hkc:set',S);
  const v=$('#view'),d=deck();
  if(S.mode==='q'){renderQuiz(v);return}
  if(S.mode==='t'){
-  v.innerHTML=`<div class="scroll"><table class="stack"><thead><tr><th>연도</th>${d.cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${years(d).map(y=>`<tr><td>${fy(y)}</td>${d.cols.map(c=>`<td>${at(d,y).filter(i=>i.c===c).map(i=>`<span class="${K[i.k]===1?'k':K[i.k]===0?'u':''}">${esc(tx(i.t))}</span>`).join('')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  v.innerHTML=`<div class="scroll"><table class="stack"><thead><tr><th>연도</th>${d.cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${years(d).map(y=>`<tr><td>${fy(y)}</td>${d.cols.map(c=>`<td>${at(d,y).filter(i=>i.c===c).map(i=>`<span class="${K[i.k]===1?'k':K[i.k]===0?'u':''}">${esc(i.t)}</span>`).join('')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   return;
  }
  if(!Q.length){v.innerHTML=`<div class="card done"><div class="mid"><div class="big">모르는 카드가 없어요</div><p class="q">‘모르는 것만’을 끄면 전체를 다시 볼 수 있어요.</p></div></div>`;return}
@@ -353,12 +354,12 @@ function render(){
   const same=at(d,gy(it.y)).filter(i=>i!==it);
   const ch=`<span class="chip">${esc(it.c)}</span>`;
   face=!flip?`${ch}<div class="mid"><div class="big">${esc(tx(it.t))}</div><div class="q">언제일까?</div></div><div class="tap">눌러서 뒤집기</div>`
-  :`${ch}<div class="mid"><div class="yr">${fyl(gy(it.y))}</div><div class="big" style="font-size:22px">${esc(tx(it.t))}</div>${it.h?`<div class="hint">${esc(it.h)}</div>`:''}</div>${same.length?`<div class="same"><b>같은 때</b>${same.map(i=>`<span>· ${esc(tx(i.t))}</span>`).join('')}</div>`:''}`;
+  :`${ch}<div class="mid"><div class="yr">${fyl(gy(it.y))}</div><div class="big" style="font-size:22px">${esc(it.t)}</div>${it.h?`<div class="hint">${esc(it.h)}</div>`:''}</div>${same.length?`<div class="same"><b>같은 때</b>${same.map(i=>`<span>· ${esc(i.t)}</span>`).join('')}</div>`:''}`;
  }else{
   const y=k.split('|')[2],its=at(d,y),cs=d.cols.filter(c=>its.some(i=>i.c===c));
   if(!its.length){pos++;render();return}
   face=!flip?`<span class="chip">${cs.map(esc).join(' · ')}</span><div class="mid"><div class="yr" style="color:var(--ct)">${fy(y)}</div><div class="q">이때 무슨 일이? 사건 ${its.length}개</div></div><div class="tap">눌러서 뒤집기</div>`
-  :`<span class="chip">${fyl(y)}</span><div class="mid">${cs.map(c=>`<div class="grp"><b>${esc(c)}</b>${its.filter(i=>i.c===c).map(i=>`<div>${esc(tx(i.t))}</div>`).join('')}</div>`).join('')}</div>`;
+  :`<span class="chip">${fyl(y)}</span><div class="mid">${cs.map(c=>`<div class="grp"><b>${esc(c)}</b>${its.filter(i=>i.c===c).map(i=>`<div>${esc(i.t)}</div>`).join('')}</div>`).join('')}</div>`;
  }
  v.innerHTML=bar+`<div class="card ${flip?'back':''}" id="card" role="button" tabindex="0" aria-label="카드 뒤집기">${face}</div>`+
   (flip?`<div class="act"><button class="btn no" id="no">몰랐어</button><button class="btn ok" id="ok">알았어</button></div>`:`<div class="act"><button class="btn ok one" id="fl">뒤집기</button></div>`)+
@@ -393,7 +394,7 @@ document.addEventListener('click',e=>{
 $('#o-sh').addEventListener('change',e=>{S.sh=e.target.checked;build()});
 $('#o-only').addEventListener('change',e=>{S.only=e.target.checked;build()});
 $('#o-all').addEventListener('change',e=>{S.all=e.target.checked;build()});
-$('#o-mon').addEventListener('change',e=>{S.mon=e.target.checked;if(S.mode==='q'&&QZ&&QZ.i<QZ.qs.length&&QZ.p===null){makeQuiz()}else if(S.mode==='y'){build();return}render()});
+$('#o-mon').addEventListener('change',e=>{S.hid=e.target.checked;render()});
 document.addEventListener('keydown',e=>{
  if(S.mode==='q'){if(QZ&&QZ.p===null&&/^[1-4]$/.test(e.key))answer(+e.key-1);else if(QZ&&QZ.p!==null&&e.key==='Enter'&&!e.target.matches('button')){QZ.i++;QZ.p=null;render()}return}
  if(S.mode==='t'||pos>=Q.length||e.target.matches('input'))return;
