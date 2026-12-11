@@ -2224,7 +2224,7 @@ function handlers.hit(data: any)
 			if data.style == "geuksword" or data.style == "geukphoenix" then
 				pcall((ForgeFx :: any).geukHitFx, data.style, pos, data.heavy == true or data.skill == true)
 			end
-			if data.style == "hondon" or data.style == "janwol" or data.style == "noeun" or data.style == "gwihwa" or data.style == "sashin" then
+			if data.style == "hondon" or data.style == "janwol" or data.style == "noeun" or data.style == "gwihwa" or data.style == "sashin" or data.style == "geukslayer" then
 				pcall(ForgeFx.hit, data.style, pos, data.heavy == true, data.skill == true)
 			end
 			if type(data.style) == "string" and (string.sub(data.style, 1, 9) == "chilseong" or string.sub(data.style, 1, 8) == "gwangeum") then
