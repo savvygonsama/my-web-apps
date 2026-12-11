@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>한국사 연표 카드</title>
-<meta name="claude:search" content="한국 현대사 연표를 외우는 플래시카드. 해방~정부 수립, 이승만 정부, 박정희 정부, 전두환 정부 네 묶음으로 나뉘어 있고, 카드를 뒤집어 사건의 연도나 그해의 사건을 확인한 뒤 알았어·몰랐어로 표시하고, 랜덤 4지선다 객관식 문제와 순서 배열·사이 시기 같은 심화 문제를 풀고, 시기별 흐름 설명도 읽을 수 있다. 지하철 노선도처럼 이어진 네 정거장에서 묶음을 고르고, 연표 표로 한눈에 복습할 수도 있다.">
+<meta name="claude:search" content="한국 현대사 연표를 외우는 플래시카드. 해방~정부 수립, 이승만 정부, 박정희 정부, 전두환 정부 네 묶음으로 나뉘어 있고, 카드를 뒤집어 사건의 연도나 그해의 사건을 확인한 뒤 알았어·몰랐어로 표시하고, 랜덤 4지선다 객관식 문제와 순서 배열·사이 시기 같은 심화 문제를 풀고, 시기별 흐름 설명과 시험 대비 공부 가이드도 볼 수 있다. 지하철 노선도처럼 이어진 네 정거장에서 묶음을 고르고, 연표 표로 한눈에 복습할 수도 있다.">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#10223a,#e9eef6);--mute:light-dark(#5b6b80,#98a6b8);--line:light-dark(#dfe5ee,#2a3646);--soft:light-dark(#f3f6fa,#18202b);--c:#e6261f;--ct:light-dark(#c81e18,#ff7b74);--on:#fff}
@@ -27,7 +27,7 @@ h1{font-size:clamp(28px,6vw,40px);line-height:1.05;font-weight:900;margin:6px 0 
 .st b{display:block;font-size:14px;line-height:1.25}
 .st small{display:block;color:var(--mute);font-size:13px}
 .st:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:10px}
+.tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:10px}
 .tabs button{padding:9px 4px!important;font-size:14px;line-height:1.2;word-break:keep-all}
 .tabs button,.btn{appearance:none;font:inherit;font-weight:700;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:9px 16px;min-height:44px;cursor:pointer}
 .tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -94,9 +94,25 @@ td span.u::before{content:"● ";color:#e6261f;font-size:10px;vertical-align:2px
 .ls{list-style:none;margin:12px 0 4px;padding:0;display:grid;gap:8px}
 .ls li{display:flex;gap:10px;font-size:18px;font-weight:700;line-height:1.35;word-break:keep-all}
 .ls b{color:var(--ct);flex:none}
+.gd h2{font-size:24px;line-height:1.2;font-weight:900;margin:26px 0 4px}
+.gd h2:first-child{margin-top:4px}
+.gd h3{font-size:17px;margin:18px 0 6px;color:var(--ct)}
+.pl{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.pl li{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:4px 0}
+.pl label{flex:1;display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+.pl input{width:20px;height:20px;flex:none;accent-color:var(--c)}
+.pl input:checked+span{color:var(--mute);text-decoration:line-through}
+.pl small{font-weight:700;color:var(--ct);margin-right:2px}
+.pl em{display:block;font-style:normal;font-size:13px;color:var(--mute)}
+.go{flex:none;appearance:none;font:inherit;font-size:13px;font-weight:700;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 10px;min-height:36px;cursor:pointer}
+.gd .reset{background:none;border:0;color:var(--mute);text-decoration:underline;font:inherit;font-size:14px;cursor:pointer;min-height:40px;padding:0;margin-top:6px}
+.tips{margin:8px 0 0;padding-left:22px;display:grid;gap:10px}
+.tips b{display:block;font-size:17px}
+.tips span{word-break:keep-all}
+.ex{margin:8px 0 0;padding-left:20px;display:grid;gap:6px;word-break:keep-all}
 .note{color:var(--mute);font-size:13px;margin-top:22px;border-top:1px solid var(--line);padding-top:12px}
 footer{color:var(--mute);font-size:13px;text-align:center;margin-top:16px}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mute);font-size:12px;font-weight:400}.stack td:empty{display:none}.stack td:first-child{padding-inline-start:0}.stack td:first-child::before{display:none}.st b{font-size:13px}}
+@media(max-width:600px){.tabs{grid-template-columns:repeat(3,minmax(0,1fr))}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mute);font-size:12px;font-weight:400}.stack td:empty{display:none}.stack td:first-child{padding-inline-start:0}.stack td:first-child::before{display:none}.st b{font-size:13px}}
 </style>
 </head>
 <body data-d="d1">
@@ -110,6 +126,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;margin-top:16px}
 <button id="m-q" data-m="q">객관식</button>
 <button id="m-f" data-m="f">흐름</button>
 <button id="m-t" data-m="t">연표</button>
+<button id="m-g" data-m="g">가이드</button>
 </div>
 <div class="opts" id="opts">
 <label class="fc"><input type="checkbox" id="o-sh"> 섞기</label>
@@ -300,6 +317,51 @@ d4:[
 ['1982~1986','커지는 민주화 요구','부산 미국 문화원 방화 사건은 5·18 진압에 대한 미국 책임을 물었다. 1985년 총선에서 신한민주당이 돌풍을 일으키며 직선제 개헌 요구가 거세졌다.',['부산 미 문화원 방화','신한민주당 총선 승리','직선제 개헌 요구']],
 ['1987','6월 민주 항쟁','박종철 고문치사 사건에 이어 4·13 호헌 조치로 직선제를 거부하자 분노가 커졌다. 사제단이 사건 은폐를 폭로하고 이한열이 최루탄에 쓰러지자, 6·10 국민 대회를 시작으로 전국적인 항쟁이 벌어졌다. 결국 6·29 민주화 선언이 나오고 대통령 5년 단임 직선제 개헌안이 통과되었다.',['박종철 고문치사','4·13 호헌 조치','사제단 폭로','이한열 피격','6·10 국민 대회','6·29 선언','5년 단임 직선제']]]
 };
+const PLAN=[
+['시험 이틀 전 (D-2) · 전체 흐름 잡기',[
+['f','40분','네 묶음 흐름을 한 번씩 읽기','「흐름」 탭, 위 노선에서 묶음을 바꿔 가며'],
+['e','30분','이승만 묶음 카드 → 몰랐던 것만 다시','「사건 카드」'],
+['e','30분','박정희 묶음 카드 → 몰랐던 것만 다시',''],
+['e','20분','전두환 묶음 카드 → 몰랐던 것만 다시',''],
+['e','40분','해방 묶음 카드 → 몰랐던 것만 다시','월까지 있어서 제일 어려워요'],
+['q','20분','묶음별 객관식 한 판씩','「객관식」'],
+['f','자기 전','흐름 하나만 다시 훑기','']]],
+['시험 하루 전 (D-1) · 틀린 것 잡기',[
+['q','20분','객관식 「4묶음 전체에서」 한 판','아침에'],
+['e','60분','묶음마다 「모르는 것만」 켜고 카드 돌리기',''],
+['q','40분','「심화 문제」 + 「4묶음 전체에서」 세 판',''],
+['e','30분','「문제에서 월 숨기기」 켜고 해방 묶음 다시',''],
+['t','30분','「연표」에서 ● 표시(모르는 것)만 훑기',''],
+['','밤','12시 전에 자기','자는 동안 외운 게 정리돼요']]],
+['시험 당일 아침 · 15분',[
+['t','10분','「연표」에서 ● 표시만 훑기',''],
+['g','5분','아래 비기 다섯 개 다시 보기','']]]
+];
+const TIPS=[
+['간직간직통선직','대통령 뽑는 방식: 국회 간선(제헌) → 직선(발췌 개헌) → 국회 간선(장면 내각) → 직선(박정희) → 통일 주체 국민 회의(유신) → 선거인단 간선(전두환) → 직선(6월 항쟁 뒤)'],
+['발사 삼유 칠오','이 연표의 개헌 순서: 발췌(1952) → 사사오입(1954) → 3선(1969) → 유신(1972) → 7년 단임(1980) → 5년 단임 직선(1987)'],
+['6월 항쟁은 1 → 4 → 5 → 6','박종철(1월) → 4·13 호헌 → 사제단 폭로(5월) → 이한열(6.9) → 6·10 → 6·29'],
+['수출은 0이 하나씩','1억(1964) → 10억(1971) → 100억(1977)'],
+['이름이 같은 함정','3·15는 부정 선거와 마산 의거 두 개, 대구 2·28이 먼저. 동일방직은 1972 여성 지부장과 1978 사건. 석유 파동은 1973·1978. 미·소 공위 1차 결렬 → 정읍 발언, 2차 결렬 → 유엔'],
+['1·2 가볍게, 3·4 무겁게','경제 개발 1·2차는 경공업, 3·4차는 중화학 공업. 포항 제철소 완공이 1973']
+];
+const START=[
+['기준 연도부터','45 광복 · 48 정부 수립 · 50 전쟁 · 60 4·19 · 61 5·16 · 72 유신 · 79 10·26 · 80 5·18 · 87 6월 항쟁. 나머지는 이 사이에 끼워 넣어요.'],
+['흐름을 이야기로','외우려 하지 말고 "왜 그다음 일이 일어났지?"만 따라가요.'],
+['카드는 하루 한 묶음','처음엔 대부분 몰라도 정상. 연도만 맞히면 성공, 월은 나중에.'],
+['다시 읽기보다 떠올리기','연표를 열 번 읽는 것보다 카드로 한 번 떠올리는 게 오래 남아요. 짧게 자주가 길게 한 번보다 나아요.']
+];
+const EXAM=['정확한 연도가 기억 안 나면 누가 대통령이었는지부터 떠올리면 보기가 반으로 줄어요.','순서 문제는 기준 사건(4·19, 5·16, 유신, 10·26, 6월 항쟁)을 먼저 찾고 앞뒤로 나눠요.','목표는 자주 나오는 것만 확실히, 나머지는 대통령 시기만 알기.'];
+const PD=load('hkc:plan',{});
+const TABN={e:'사건 카드',y:'연도 카드',q:'객관식',f:'흐름',t:'연표',g:'가이드'};
+function renderGuide(v){
+ v.innerHTML=`<section class="gd"><h2>시험 이틀 계획</h2><p class="q">끝낸 일은 체크해 두세요. 이 휴대폰에 저장돼요.</p>${PLAN.map(([h,st],a)=>`<h3>${esc(h)}</h3><ul class="pl">${st.map(([m,tm,t,n],b)=>{const id=`p${a}-${b}`;return `<li><label for="${id}"><input type="checkbox" id="${id}" data-p="${id}" ${PD[id]?'checked':''}><span><small>${esc(tm)}</small> ${esc(t)}${n?`<em>${esc(n)}</em>`:''}</span></label>${m&&m!=='g'?`<button class="go" data-m="${m}">${TABN[m]} 열기</button>`:''}</li>`}).join('')}</ul>`).join('')}
+ <button class="reset" id="plan-reset">체크 모두 지우기</button>
+ <h2>암기 비기</h2><p class="q">책에 없는 정리예요. 시험 직전에 훑어보기 좋아요.</p><ol class="tips">${TIPS.map(([a,b])=>`<li><b>${esc(a)}</b><span>${esc(b)}</span></li>`).join('')}</ol>
+ <h2>처음 외울 때</h2><ol class="tips">${START.map(([a,b])=>`<li><b>${esc(a)}</b><span>${esc(b)}</span></li>`).join('')}</ol>
+ <h2>시험장에서</h2><ul class="ex">${EXAM.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section>`;
+}
+document.addEventListener('change',e=>{const id=e.target.dataset&&e.target.dataset.p;if(!id)return;if(e.target.checked)PD[id]=1;else delete PD[id];save('hkc:plan',PD)});
 function renderFlow(v){
  const d=deck();
  v.innerHTML=`<p class="q">책 연표를 이어 주는 흐름 설명이에요. 책에 없는 설명도 섞여 있어요.</p><ol class="flow">${FLOW[d.id].map(([p,t,x,c])=>`<li><small>${esc(p)}</small><h3>${esc(t)}</h3><p>${esc(x)}</p><div class="chain">${c.map(esc).join('<i>→</i>')}</div></li>`).join('')}</ol>`;
@@ -414,11 +476,12 @@ function render(){
  document.querySelectorAll('.fc').forEach(l=>l.style.display=S.mode==='e'||S.mode==='y'?'':'none');
  document.querySelectorAll('.qz').forEach(l=>l.style.display=S.mode==='q'?'':'none');$('#o-deep').checked=S.deep;
  document.querySelector('.hm').style.display=S.mode==='t'?'none':'';
- $('#opts').style.display=S.mode==='f'?'none':'';
+ $('#opts').style.display=S.mode==='f'||S.mode==='g'?'none':'';
  save('hkc:set',S);
  const v=$('#view'),d=deck();
  if(S.mode==='q'){renderQuiz(v);return}
  if(S.mode==='f'){renderFlow(v);return}
+ if(S.mode==='g'){renderGuide(v);return}
  if(S.mode==='t'){
   v.innerHTML=`<div class="scroll"><table class="stack"><thead><tr><th>연도</th>${d.cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${years(d).map(y=>`<tr><td>${fy(y)}</td>${d.cols.map(c=>`<td>${at(d,y).filter(i=>i.c===c).map(i=>`<span class="${K[i.k]===1?'k':K[i.k]===0?'u':''}">${esc(i.t)}</span>`).join('')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   return;
@@ -470,6 +533,7 @@ document.addEventListener('click',e=>{
   case'again-no':Q=tally.filter(x=>!x[1]).map(x=>x[0]);pos=0;flip=false;tally=[];render();break;
   case'q-next':QZ.i++;QZ.p=null;render();break;
   case'q-new':build();break;
+  case'plan-reset':Object.keys(PD).forEach(k=>delete PD[k]);save('hkc:plan',PD);render();break;
   case'o-reset':
    if(!armed){armed=true;b.textContent='한 번 더 누르면 지워져요';setTimeout(()=>{armed=false;b.textContent='이 묶음 기록 지우기'},3000)}
    else{armed=false;Object.keys(K).forEach(k=>{if(k.startsWith(S.deck+'|'))delete K[k]});save('hkc:known',K);b.textContent='이 묶음 기록 지우기';build()}
