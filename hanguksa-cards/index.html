@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>한국사 연표 카드</title>
-<meta name="claude:search" content="한국 현대사 연표를 외우는 플래시카드. 해방~정부 수립, 이승만 정부, 박정희 정부, 전두환 정부 네 묶음으로 나뉘어 있고, 카드를 뒤집어 사건의 연도나 그해의 사건을 확인한 뒤 알았어·몰랐어로 표시하고, 랜덤 4지선다 객관식 문제와 순서 배열·사이 시기 같은 심화 문제와 연표 그림을 보고 푸는 그림 문제를 풀고, 시기별 흐름 설명과 시험 대비 공부 가이드도 볼 수 있다. 효과음 테마를 고를 수 있다. 어두운 화면에 절제된 시대별 색을 쓰며, 지하철 노선도처럼 이어진 네 정거장에서 묶음을 고르고, 연표 표로 한눈에 복습할 수도 있다.">
+<meta name="claude:search" content="한국 현대사 연표를 외우는 플래시카드. 해방~정부 수립, 이승만 정부, 박정희 정부, 전두환 정부 네 묶음으로 나뉘어 있고, 카드를 뒤집어 사건의 연도나 그해의 사건을 확인한 뒤 알았어·몰랐어로 표시하고, 랜덤 4지선다 객관식 문제와 순서 배열·사이 시기 같은 심화 문제와 연표 그림을 보고 푸는 그림 문제를 풀고, 시기별 흐름 설명과 시험 대비 공부 가이드도 볼 수 있다. 효과음 테마를 고르고, 여러 단원을 함께 고르고, 맞히면 코인을 모은다. 어두운 화면에 절제된 시대별 색을 쓰며, 지하철 노선도처럼 이어진 네 정거장에서 묶음을 고르고, 연표 표로 한눈에 복습할 수도 있다.">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@700;900&display=swap" rel="stylesheet">
 <style>
 :root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#0c0c0e;--sf:#141417;--sf2:#1b1b1f;--line:#26262b;--ink:#ecebe6;--mute:#8d8c86;--c:#d4573b;--ct:#e57a61}
@@ -215,16 +215,28 @@ footer{color:var(--mute);font-size:12.5px;text-align:center;margin-top:18px}
 .opt.era button{flex-direction:column;justify-content:center;min-height:76px;background:color-mix(in srgb,var(--ec) 16%,var(--sf));border-color:color-mix(in srgb,var(--ec) 45%,var(--line))}
 .opt.era button.r{border-color:#4fa58a;box-shadow:inset 0 0 0 2px #4fa58a}
 .opt.era button.x{border-color:#d4573b;box-shadow:inset 0 0 0 2px #d4573b}
+.msel{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);margin:-6px 0 14px;min-height:36px;cursor:pointer;width:max-content}
+.msel span{color:var(--ct)}
+.dh{font-size:22px;margin:22px 0 8px;font-family:"Noto Serif KR",serif}
+.dh:first-child{margin-top:0}
+.coin{position:fixed;top:10px;right:max(10px,env(safe-area-inset-right,0px));z-index:45;display:flex;align-items:center;gap:7px;background:color-mix(in srgb,var(--sf) 88%,transparent);border:1px solid var(--line);border-radius:999px;padding:6px 12px 6px 8px;font-weight:700;font-size:14px;color:#f2c14e;font-variant-numeric:tabular-nums;backdrop-filter:blur(6px)}
+.coin i,.coinl i{flex:none;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6cf,#f2c14e 55%,#a87920);box-shadow:inset 0 0 0 1.5px #c99535}
+.coin .fly{position:absolute;right:12px;top:100%;color:#f2c14e;font-size:13px;animation:fly .9s ease-out forwards;pointer-events:none}
+@keyframes fly{from{transform:translateY(0);opacity:1}to{transform:translateY(16px);opacity:0}}
+.coinl{display:flex;align-items:center;justify-content:center;gap:7px;color:#f2c14e;font-weight:700;margin:4px 0 0}
+@media(prefers-reduced-motion:reduce){.coin .fly{animation:none;opacity:0}}
 @media(prefers-reduced-motion:reduce){.card.turn,.wm.in{animation:none}.btn:active{transform:none}}
 @media(max-width:600px){.metro{gap:8px}.st b{font-size:13px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mute);font-size:12px;font-weight:400}.stack td:empty{display:none}.stack td:first-child{padding-inline-start:0}.stack td:first-child::before{display:none}}
 </style>
 </head>
 <body data-d="d1">
+<div class="coin" id="coin" aria-label="코인"><i></i><b>0</b></div>
 <header class="hd"><div class="wm" id="wm" aria-hidden="true">1945</div><div class="hin">
 <p class="ov">한국 현대사 · 1945–1988</p>
 <h1>한국사 연표 카드</h1>
 <div class="top"><p class="sub">연표 MASTER 사진 4장을 4묶음으로. 카드를 눌러 뒤집고, 알았는지 표시하세요.</p><label class="snd" for="o-snd">효과음<select id="o-snd"><option value="base">기본</option><option value="bit">8비트 게임</option><option value="fun">장난</option><option value="off">끄기</option></select></label></div>
-<nav class="metro" id="metro" aria-label="묶음 고르기"></nav>
+<nav class="metro" id="metro" aria-label="단원 고르기"></nav>
+<label class="msel" for="o-multi"><input type="checkbox" id="o-multi"> 여러 단원 함께 고르기<span id="msel-n"></span></label>
 </div></header>
 <div class="w">
 <div class="tabs" id="tabs">
@@ -242,7 +254,7 @@ footer{color:var(--mute);font-size:12.5px;text-align:center;margin-top:18px}
 <label class="qz"><input type="checkbox" id="o-deep"> 심화 문제</label>
 <label class="qz"><input type="checkbox" id="o-all"> 4묶음 전체에서</label>
 <label class="hm"><input type="checkbox" id="o-mon"> 문제에서 월 숨기기</label>
-<button class="reset" id="o-reset">이 묶음 기록 지우기</button>
+<button class="reset" id="o-reset">고른 단원 기록 지우기</button>
 </div>
 <main id="view"></main>
 <p class="note">날짜는 책 연표의 칸 위치를 따랐습니다. 카드는 책 연표에 인쇄된 항목만 담았고, 카드 아래 작은 글씨는 짧은 설명입니다.</p>
@@ -427,7 +439,7 @@ function sfx(n){
 }
 
 const K=load('hkc:known',{});
-const S=Object.assign({deck:'d1',mode:'e',sh:true,only:false,hid:true,all:false,deep:false,vis:false,snd:'base'},load('hkc:set',{}));
+const S=Object.assign({deck:'d1',mode:'e',sh:true,only:false,hid:true,all:false,deep:false,vis:false,multi:false,sel:['d1'],snd:'base'},load('hkc:set',{}));
 let Q=[],pos=0,flip=false,tally=[],armed=false,QZ=null,combo=0,lastD='';
 const GR=['F','D','C','B','A','S','SS','SSS','Z','ZZ','ZZZ','ZZZ+'];
 const MSG=['다시 가 보자','시작이 반','반은 왔어요','감 잡았다','거의 다 왔어요','잘했어요!','대단해요!','완벽!','전설의 시작','역사 그 자체','한국사의 신','측정 불가'];
@@ -438,14 +450,14 @@ function finish(kind){
   :[['섞기',S.sh],['월 숨기기',S.hid],['전체 카드',!S.only&&!SUB],['스피드: 카드당 4초 안',avg<=4]];
  let L=r<.4?0:r<.5?1:r<.6?2:r<.7?3:r<.8?4:r<.9?5:r<1?6:7;
  if(r>=1)L=Math.min(11,L+bon.filter(b=>b[1]).length);
- RES={L,bon,r};render();
+ RES={L,bon,r};earn(GB[L]);render();
  sfx(L>=8?'legend':L>=5?'perfect':'done');
  celebrate(L);
 }
 function resHTML(sc,tot,line){
  const R=RES||{L:0,bon:[],r:sc/tot},L=R.L,miss=R.bon.filter(b=>!b[1]).map(b=>b[0]);
  const hint=L===11?'더 이상 올라갈 곳이 없어요':R.r<1?'만점이면 SSS부터, 보너스를 켜면 ZZZ+까지':`남은 보너스: ${miss.join(', ')}`;
- return `<div class="card done res lv${L}">${L>=7?'<div class="rays"></div>':''}<div class="mid"><div class="rk g${L}">${GR[L]}</div><div class="rs">${sc} / ${tot}</div><div class="big">${MSG[L]}</div>${R.r>=1?`<div class="bon">${R.bon.map(([n,ok])=>`<span class="${ok?'on':''}">${ok?'+1 ':''}${esc(n)}</span>`).join('')}</div>`:''}<p class="q">${esc(line)}</p><p class="q nx">${esc(hint)}</p></div></div>`;
+ return `<div class="card done res lv${L}">${L>=7?'<div class="rays"></div>':''}<div class="mid"><div class="rk g${L}">${GR[L]}</div><div class="rs">${sc} / ${tot}</div><div class="big">${MSG[L]}</div>${R.r>=1?`<div class="bon">${R.bon.map(([n,ok])=>`<span class="${ok?'on':''}">${ok?'+1 ':''}${esc(n)}</span>`).join('')}</div>`:''}<p class="coinl"><i></i>이번 판 +${RC.toLocaleString()} 코인</p><p class="q">${esc(line)}</p><p class="q nx">${esc(hint)}</p></div></div>`;
 }
 function confetti(n,ms,fw){
  document.querySelectorAll('canvas.fx').forEach(c=>c.remove());
@@ -475,6 +487,12 @@ function celebrate(L){
 
 const cbTag=()=>combo>=2?`<span class="cb pop">${combo} 콤보</span>`:'';
 const deck=()=>DECKS.find(d=>d.id===S.deck);
+const sels=()=>{const a=S.multi&&Array.isArray(S.sel)?S.sel:[S.deck],r=DECKS.filter(d=>a.includes(d.id));return r.length?r:[deck()]};
+const dOf=k=>DECKS.find(x=>x.id===k.split('|')[0])||deck();
+const itemOf=k=>dOf(k).items.find(i=>i.k===k);
+let C=+load('hkc:coin',0)||0,RC=0;
+const GB=[0,0,5,10,20,30,50,80,120,170,230,300];
+function earn(n){if(!n)return;C+=n;RC+=n;save('hkc:coin',C);const el=$('#coin');if(!el)return;el.querySelector('b').textContent=C.toLocaleString();const f=document.createElement('span');f.className='fly';f.textContent='+'+n;el.appendChild(f);setTimeout(()=>f.remove(),900)}
 const FLOW={
 d1:[
 ['1945.8~9','광복과 분할 점령','일본이 항복하기 직전 소련이 참전하자, 미·소는 일본군 무장 해제를 명분으로 38도선을 경계로 남북을 나눠 점령했다. 여운형은 조선 건국 준비 위원회를 만들어 치안을 맡고 조선 인민 공화국을 선포했지만, 남쪽에 들어온 미군정은 이를 인정하지 않고 직접 통치했다.',['소련 참전','38도선 분할','건준 → 조선 인민 공화국','미군정이 불인정']],
@@ -626,8 +644,7 @@ d4:[
 ['대학생 박종철이 경찰 고문으로 숨졌는데 정부가 숨겼어요. 그런데도 전두환은 "헌법 안 바꾼다"고 버텼고(4·13 호헌), 이한열이 최루탄에 맞자 전국에서 시위가 터졌어요. 결국 정부가 손을 들고 직선제를 받아들였어요(6·29 선언).',[['호헌','헌법을 지킨다 = 간선제를 안 바꾼다'],['6·29 민주화 선언','직선제 개헌을 받아들인 노태우의 발표']]]]
 };
 function renderFlow(v){
- const d=deck();
- v.innerHTML=`<p class="q">책 연표를 이어 주는 흐름 설명이에요. 책에 없는 설명도 섞여 있어요. 화살표 순서만 기억해도 순서 문제가 풀려요.</p><ol class="flow">${FLOW[d.id].map(([p,t,x,c],n)=>{const[ez,tm]=EASY[d.id][n]||['',[]];return `<li><small>${esc(p)}</small><h3>${esc(t)}</h3>${ez?`<div class="easy"><b>쉽게 말하면</b><p>${esc(ez)}</p></div>`:''}<div class="chain">${c.map(esc).join('<i>→</i>')}</div>${tm.length?`<dl class="terms">${tm.map(([a,b])=>`<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>`:''}<details class="more"><summary>교과서식 설명 보기</summary><p>${esc(x)}</p></details></li>`}).join('')}</ol>`;
+ v.innerHTML=`<p class="q">책 연표를 이어 주는 흐름 설명이에요. 책에 없는 설명도 섞여 있어요. 화살표 순서만 기억해도 순서 문제가 풀려요.</p>${sels().map(d=>`${S.multi?`<h2 class="dh">${esc(d.name)}</h2>`:''}<ol class="flow">${FLOW[d.id].map(([p,t,x,c],n)=>{const[ez,tm]=EASY[d.id][n]||['',[]];return `<li><small>${esc(p)}</small><h3>${esc(t)}</h3>${ez?`<div class="easy"><b>쉽게 말하면</b><p>${esc(ez)}</p></div>`:''}<div class="chain">${c.map(esc).join('<i>→</i>')}</div>${tm.length?`<dl class="terms">${tm.map(([a,b])=>`<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>`:''}<details class="more"><summary>교과서식 설명 보기</summary><p>${esc(x)}</p></details></li>`}).join('')}</ol>`).join('')}`;
 }
 
 const gy=y=>y;
@@ -639,25 +656,25 @@ const fyl=y=>{const[a,b]=y.split('.');return a+'년'+(b?' '+b+'월':'')};
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function metro(){
- $('#metro').innerHTML=DECKS.map(d=>{const n=d.items.filter(i=>K[i.k]===1).length;return `<button class="st" id="st-${d.id}" data-d="${d.id}" style="--sc:${d.c}" aria-pressed="${d.id===S.deck}"><div class="bar"><span class="dot"></span></div><b>${d.name}</b><small>${d.span}</small><small>✓ ${n}/${d.items.length}</small></button>`}).join('');
+ $('#metro').innerHTML=DECKS.map(d=>{const n=d.items.filter(i=>K[i.k]===1).length;return `<button class="st" id="st-${d.id}" data-d="${d.id}" style="--sc:${d.c}" aria-pressed="${sels().includes(d)}"><div class="bar"><span class="dot"></span></div><b>${d.name}</b><small>${d.span}</small><small>✓ ${n}/${d.items.length}</small></button>`}).join('');
 }
 function known(k){
- const d=deck();
+ const d=dOf(k);
  if(k.includes('|Y|')){const y=k.split('|')[2];return at(d,y).every(i=>K[i.k]===1)?1:(K[k]??null)}
  return K[k];
 }
 function build(){
- T0=Date.now();SUB=false;RES=null;
+ T0=Date.now();SUB=false;RES=null;RC=0;
  QZ=null;
  if(S.mode==='q'){makeQuiz();render();return}
- const d=deck();
- let L=S.mode==='y'?years(d).map(y=>d.id+'|Y|'+y):d.items.map(i=>i.k);
+ const ds=sels();
+ let L=S.mode==='y'?ds.flatMap(d=>years(d).map(y=>d.id+'|Y|'+y)):ds.flatMap(d=>d.items.map(i=>i.k));
  if(S.only)L=L.filter(k=>known(k)!==1);
  if(S.sh)L=mix(L);
  Q=L;pos=0;flip=false;tally=[];combo=0;render();
 }
 function makeQuiz(){
- const pool=S.all?DECKS.flatMap(d=>d.items):deck().items;
+ const pool=S.all?DECKS.flatMap(d=>d.items):sels().flatMap(d=>d.items);
  const ys=[...new Set(pool.map(i=>gy(i.y)))];
  const qs=[];
  for(let n=0;n<10;n++){
@@ -708,7 +725,7 @@ function deepQ(pool){
    const it=pick(hs),ds=three(mix(pool),[it]);
    return {tag:'이 설명에 해당하는 것은?',big:it.h,sm:1,opts:mix([it,...ds]).map(i=>({l:i.t,ev:1,s:fyl(i.y),ok:i===it})),k:[it.k],exp:`${it.t}(${fyl(it.y)}) — ${it.h}`};
   }
-  const d=S.all?pick(DECKS):deck(),ys=d.items.map(Yr),lo=Math.min(...ys),hi=Math.max(...ys);
+  const d=S.all?pick(DECKS):pick(sels()),ys=d.items.map(Yr),lo=Math.min(...ys),hi=Math.max(...ys);
   const out=DECKS.flatMap(x=>x.items).filter(i=>Yr(i)<lo||Yr(i)>hi);if(!out.length)continue;
   const w=pick(out),ds=three(mix(d.items),[w]);
   return {tag:`${d.name} 시기(${lo}~${hi})의 일이 아닌 것은?`,opts:mix([w,...ds]).map(i=>({l:i.t,ev:1,s:fyl(i.y),ok:i===w})),k:[w.k],exp:`${w.t}은(는) ${fyl(w.y)}의 일이에요.`};
@@ -765,6 +782,7 @@ function answer(n){
  const z=QZ,q=z.qs[z.i];if(z.p!==null)return;
  z.p=n;
  combo=q.opts[n].ok?combo+1:0;
+ if(q.opts[n].ok)earn(10+(combo>=3?combo*2:0));
  sfx(q.opts[n].ok?(combo>=3?'combo':'right'):'wrong');
  if(q.opts[n].ok)z.sc++;else{q.k.forEach(k=>K[k]=0);save('hkc:known',K)}
  render();
@@ -775,7 +793,7 @@ function render(){
  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));
  $('#o-sh').checked=S.sh;$('#o-only').checked=S.only;$('#o-mon').checked=S.hid;$('#o-all').checked=S.all;
  document.querySelectorAll('.fc').forEach(l=>l.style.display=S.mode==='e'||S.mode==='y'?'':'none');
- document.querySelectorAll('.qz').forEach(l=>l.style.display=S.mode==='q'?'':'none');$('#o-deep').checked=S.deep;$('#o-vis').checked=S.vis;
+ document.querySelectorAll('.qz').forEach(l=>l.style.display=S.mode==='q'?'':'none');$('#o-deep').checked=S.deep;$('#o-vis').checked=S.vis;$('#o-multi').checked=!!S.multi;$('#msel-n').textContent=S.multi?` · ${sels().length}개 선택`:'';
  document.querySelector('.hm').style.display=S.mode==='t'?'none':'';
  $('#opts').style.display=S.mode==='f'||S.mode==='g'?'none':'';
  save('hkc:set',S);
@@ -784,7 +802,7 @@ function render(){
  if(S.mode==='f'){renderFlow(v);return}
  if(S.mode==='g'){renderGuide(v);return}
  if(S.mode==='t'){
-  v.innerHTML=`<div class="scroll"><table class="stack"><thead><tr><th>연도</th>${d.cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${years(d).map(y=>`<tr><td>${fy(y)}</td>${d.cols.map(c=>`<td>${at(d,y).filter(i=>i.c===c).map(i=>`<span class="${K[i.k]===1?'k':K[i.k]===0?'u':''}">${esc(i.t)}</span>`).join('')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  v.innerHTML=sels().map(d=>`${S.multi?`<h2 class="dh">${esc(d.name)}</h2>`:''}<div class="scroll"><table class="stack"><thead><tr><th>연도</th>${d.cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${years(d).map(y=>`<tr><td>${fy(y)}</td>${d.cols.map(c=>`<td>${at(d,y).filter(i=>i.c===c).map(i=>`<span class="${K[i.k]===1?'k':K[i.k]===0?'u':''}">${esc(i.t)}</span>`).join('')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`).join('');
   return;
  }
  if(!Q.length){v.innerHTML=`<div class="card done"><div class="mid"><div class="big">모르는 카드가 없어요</div><p class="q">‘모르는 것만’을 끄면 전체를 다시 볼 수 있어요.</p></div></div>`;return}
@@ -797,14 +815,14 @@ function render(){
  }
  const k=Q[pos];let face='';
  if(S.mode==='e'){
-  const it=d.items.find(i=>i.k===k);
+  const it=itemOf(k),d=dOf(k);
   if(!it){pos++;render();return}
   const same=at(d,gy(it.y)).filter(i=>i!==it);
   const ch=`<span class="chip">${esc(it.c)}</span>`;
   face=!flip?`${ch}<div class="mid"><div class="big">${esc(tx(it.t))}</div><div class="q">언제일까?</div></div><div class="tap">눌러서 뒤집기</div>`
   :`${ch}<div class="mid"><div class="yr">${fyl(gy(it.y))}</div><div class="big" style="font-size:22px">${esc(it.t)}</div>${it.h?`<div class="hint">${esc(it.h)}</div>`:''}</div>${same.length?`<div class="same"><b>같은 때</b>${same.map(i=>`<span>· ${esc(i.t)}</span>`).join('')}</div>`:''}`;
  }else{
-  const y=k.split('|')[2],its=at(d,y),cs=d.cols.filter(c=>its.some(i=>i.c===c));
+  const d=dOf(k),y=k.split('|')[2],its=at(d,y),cs=d.cols.filter(c=>its.some(i=>i.c===c));
   if(!its.length){pos++;render();return}
   face=!flip?`<span class="chip">${cs.map(esc).join(' · ')}</span><div class="mid"><div class="yr" style="color:var(--ct)">${fy(y)}</div><div class="q">이때 무슨 일이? 사건 ${its.length}개</div></div><div class="tap">눌러서 뒤집기</div>`
   :`<span class="chip">${fyl(y)}</span><div class="mid">${cs.map(c=>`<div class="grp"><b>${esc(c)}</b>${its.filter(i=>i.c===c).map(i=>`<div>${esc(i.t)}</div>`).join('')}</div>`).join('')}</div>`;
@@ -815,14 +833,14 @@ function render(){
 }
 function turn(){sfx('flip');flip=!flip;render();const c=$('#card');c&&c.classList.add('turn')}
 function mark(ok){
- const k=Q[pos],d=deck();
+ const k=Q[pos],d=dOf(k);
  if(k.includes('|Y|')){const y=k.split('|')[2];K[k]=ok?1:0;if(ok)at(d,y).forEach(i=>K[i.k]=1)}else K[k]=ok?1:0;
- save('hkc:known',K);tally[pos]=[k,ok];pos++;combo=ok?combo+1:0;flip=false;if(pos>=Q.length){finish('e');return}sfx(ok?(combo>=3?'combo':'ok'):'no');render();
+ save('hkc:known',K);tally[pos]=[k,ok];pos++;combo=ok?combo+1:0;flip=false;if(ok)earn(2+(combo>=3?1:0));if(pos>=Q.length){finish('e');return}sfx(ok?(combo>=3?'combo':'ok'):'no');render();
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button,#card');if(!b)return;
- if(b.classList.contains('st')){sfx('tab');S.deck=b.dataset.d;build();return}
- if(b.dataset.m){sfx('tab');if(b.dataset.gd)S.deck=b.dataset.gd;S.mode=b.dataset.m;build();scrollTo(0,0);return}
+ if(b.classList.contains('st')){sfx('tab');const id=b.dataset.d;if(S.multi){let a=(S.sel||[]).filter(x=>x!==id);if(a.length===(S.sel||[]).length)a.push(id);if(!a.length)a=[id];S.sel=DECKS.map(d=>d.id).filter(x=>a.includes(x));S.deck=a.includes(id)?id:S.sel[0]}else{S.deck=id;S.sel=[id]}build();return}
+ if(b.dataset.m){sfx('tab');if(b.dataset.gd){S.deck=b.dataset.gd;S.sel=[S.deck]}S.mode=b.dataset.m;build();scrollTo(0,0);return}
  if(b.dataset.o){answer(+b.dataset.o);return}
  switch(b.id){
   case'card':case'fl':turn();break;
@@ -831,13 +849,13 @@ document.addEventListener('click',e=>{
   case'prev':if(pos>0){pos--;flip=false;render()}break;
   case'skip':pos++;flip=false;render();break;
   case'again':build();break;
-  case'again-no':T0=Date.now();SUB=true;RES=null;Q=tally.filter(x=>!x[1]).map(x=>x[0]);pos=0;flip=false;tally=[];render();break;
+  case'again-no':RC=0;T0=Date.now();SUB=true;RES=null;Q=tally.filter(x=>!x[1]).map(x=>x[0]);pos=0;flip=false;tally=[];render();break;
   case'q-next':QZ.i++;QZ.p=null;if(QZ.i>=QZ.qs.length)finish('q');else render();break;
   case'q-new':build();break;
   case'plan-reset':Object.keys(PD).forEach(k=>delete PD[k]);save('hkc:plan',PD);render();break;
   case'o-reset':
-   if(!armed){armed=true;b.textContent='한 번 더 누르면 지워져요';setTimeout(()=>{armed=false;b.textContent='이 묶음 기록 지우기'},3000)}
-   else{armed=false;Object.keys(K).forEach(k=>{if(k.startsWith(S.deck+'|'))delete K[k]});save('hkc:known',K);b.textContent='이 묶음 기록 지우기';build()}
+   if(!armed){armed=true;b.textContent='한 번 더 누르면 지워져요';setTimeout(()=>{armed=false;b.textContent='고른 단원 기록 지우기'},3000)}
+   else{armed=false;Object.keys(K).forEach(k=>{if(sels().some(d=>k.startsWith(d.id+'|')))delete K[k]});save('hkc:known',K);b.textContent='고른 단원 기록 지우기';build()}
  }
 });
 $('#o-sh').addEventListener('change',e=>{S.sh=e.target.checked;build()});
@@ -846,6 +864,8 @@ $('#o-all').addEventListener('change',e=>{S.all=e.target.checked;build()});
 $('#o-snd').value=S.snd;$('#o-snd').addEventListener('change',e=>{S.snd=e.target.value;save('hkc:set',S);sfx('right')});
 $('#o-deep').addEventListener('change',e=>{S.deep=e.target.checked;build()});
 $('#o-vis').addEventListener('change',e=>{S.vis=e.target.checked;build()});
+$('#o-multi').addEventListener('change',e=>{S.multi=e.target.checked;S.sel=[S.deck];build()});
+$('#coin b').textContent=C.toLocaleString();
 $('#o-mon').addEventListener('change',e=>{S.hid=e.target.checked;render()});
 document.addEventListener('keydown',e=>{
  if(S.mode==='q'){if(QZ&&QZ.p===null&&/^[1-4]$/.test(e.key))answer(+e.key-1);else if(QZ&&QZ.p!==null&&e.key==='Enter'&&!e.target.matches('button')){const nb=$('#q-next');nb&&nb.click()}return}
