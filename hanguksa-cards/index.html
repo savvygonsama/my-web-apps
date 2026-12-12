@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>한국사 연표 카드</title>
-<meta name="claude:search" content="한국 현대사 연표를 외우는 플래시카드. 해방~정부 수립, 이승만 정부, 박정희 정부, 전두환 정부 네 묶음으로 나뉘어 있고, 카드를 뒤집어 사건의 연도나 그해의 사건을 확인한 뒤 알았어·몰랐어로 표시하고, 랜덤 4지선다 객관식 문제와 순서 배열·사이 시기 같은 심화 문제를 풀고, 시기별 흐름 설명과 시험 대비 공부 가이드도 볼 수 있다. 지하철 노선도처럼 이어진 네 정거장에서 묶음을 고르고, 연표 표로 한눈에 복습할 수도 있다.">
+<meta name="claude:search" content="한국 현대사 연표를 외우는 플래시카드. 해방~정부 수립, 이승만 정부, 박정희 정부, 전두환 정부 네 묶음으로 나뉘어 있고, 카드를 뒤집어 사건의 연도나 그해의 사건을 확인한 뒤 알았어·몰랐어로 표시하고, 랜덤 4지선다 객관식 문제와 순서 배열·사이 시기 같은 심화 문제를 풀고, 시기별 흐름 설명과 시험 대비 공부 가이드도 볼 수 있다. 효과음 테마를 고를 수 있다. 지하철 노선도처럼 이어진 네 정거장에서 묶음을 고르고, 연표 표로 한눈에 복습할 수도 있다.">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#10223a,#e9eef6);--mute:light-dark(#5b6b80,#98a6b8);--line:light-dark(#dfe5ee,#2a3646);--soft:light-dark(#f3f6fa,#18202b);--c:#e6261f;--ct:light-dark(#c81e18,#ff7b74);--on:#fff}
@@ -18,6 +18,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR
 .w{max-width:760px;margin:0 auto;padding:18px max(16px,4vw) 28px}
 h1{font-size:clamp(28px,6vw,40px);line-height:1.05;font-weight:900;margin:6px 0 4px}
 .sub{color:var(--mute);margin:0 0 18px;font-size:15px}
+.top{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;margin-bottom:18px}
+.top .sub{margin:0;flex:1 1 260px}
+.snd{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--mute)}
+.snd select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:6px 8px;min-height:40px}
 .metro{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-bottom:18px}
 .st{appearance:none;border:0;background:none;color:inherit;font:inherit;text-align:left;padding:0 6px 6px 0;cursor:pointer;min-height:44px}
 .st .bar{height:10px;background:var(--sc);position:relative;margin-bottom:12px}
@@ -128,7 +132,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;margin-top:16px}
 <body data-d="d1">
 <div class="w">
 <h1>한국사 연표 카드</h1>
-<p class="sub">연표 MASTER 사진 4장을 4묶음으로. 카드를 눌러 뒤집고, 알았는지 표시하세요.</p>
+<div class="top"><p class="sub">연표 MASTER 사진 4장을 4묶음으로. 카드를 눌러 뒤집고, 알았는지 표시하세요.</p><label class="snd" for="o-snd">효과음<select id="o-snd"><option value="base">기본</option><option value="bit">8비트 게임</option><option value="fun">장난</option><option value="off">끄기</option></select></label></div>
 <nav class="metro" id="metro" aria-label="묶음 고르기"></nav>
 <div class="tabs" id="tabs">
 <button id="m-e" data-m="e">사건 카드</button>
@@ -294,8 +298,40 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const load=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch(e){return f}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let AC=null;
+const SND={base:'기본',bit:'8비트 게임',fun:'장난',off:'끄기'};
+function tone(f,d,o={}){
+ try{
+  AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+  if(AC.state==='suspended')AC.resume();
+  const t=AC.currentTime+(o.at||0),os=AC.createOscillator(),g=AC.createGain();
+  os.type=o.w||'triangle';os.frequency.setValueAtTime(f,t);
+  if(o.to)os.frequency.exponentialRampToValueAtTime(o.to,t+d);
+  const v=(o.v||1)*(os.type==='square'||os.type==='sawtooth'?.05:.13);
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+  os.connect(g).connect(AC.destination);os.start(t);os.stop(t+d+.02);
+ }catch(e){}
+}
+function sfx(n){
+ const th=S.snd||'base';if(th==='off')return;
+ const w=th==='bit'?'square':th==='fun'?'sawtooth':'triangle',fun=th==='fun';
+ const seq=(fs,d,gap,o={})=>fs.forEach((f,i)=>tone(f,d,{w,...o,at:i*gap}));
+ switch(n){
+  case'tab':tone(fun?900:660,.05,{w,v:.6});break;
+  case'flip':fun?tone(300,.12,{w,to:1200,v:.7}):tone(520,.08,{w,to:880,v:.7});break;
+  case'ok':seq([784,1047],.09,.07);break;
+  case'no':fun?tone(260,.25,{w,to:140}):seq([330,262],.1,.08);break;
+  case'right':fun?seq([523,659,784,1047],.08,.06):seq([659,784,1047],.1,.08);break;
+  case'wrong':fun?(tone(400,.35,{w,to:90}),tone(410,.35,{w,to:95,v:.5})):seq([311,233],.16,.13);break;
+  case'done':seq([523,659,784,1047],.12,.1);break;
+  case'perfect':seq([523,659,784,1047,1319],.11,.09);[1047,1319,1568].forEach(f=>tone(f,.6,{w,at:.5,v:.6}));break;
+  case'tick':tone(fun?1600:1200,.04,{w,v:.6});break;
+  case'undo':tone(700,.06,{w,to:500,v:.5});break;
+ }
+}
+
 const K=load('hkc:known',{});
-const S=Object.assign({deck:'d1',mode:'e',sh:true,only:false,hid:true,all:false,deep:false},load('hkc:set',{}));
+const S=Object.assign({deck:'d1',mode:'e',sh:true,only:false,hid:true,all:false,deep:false,snd:'base'},load('hkc:set',{}));
 let Q=[],pos=0,flip=false,tally=[],armed=false,QZ=null;
 const deck=()=>DECKS.find(d=>d.id===S.deck);
 const FLOW={
@@ -412,13 +448,13 @@ function renderGuide(v){
 }
 const gUpd=()=>{save('hkc:guide',G);const p=$('#plan');if(p)p.innerHTML=planHTML()};
 document.addEventListener('change',e=>{const t=e.target;
- if(t.dataset&&t.dataset.p){if(t.checked)PD[t.dataset.p]=1;else delete PD[t.dataset.p];save('hkc:plan',PD);return}
+ if(t.dataset&&t.dataset.p){if(t.checked){PD[t.dataset.p]=1;sfx('tick')}else{delete PD[t.dataset.p];sfx('undo')}save('hkc:plan',PD);return}
  if(t.id==='g-date'){G.date=t.value;gUpd()}
  else if(t.id==='g-min'){G.min=+t.value;gUpd()}
  else if(t.name==='g-lv'){G.lv=t.value;gUpd()}
  else if(t.dataset&&t.dataset.gw){const id=t.dataset.gw;G.weak=t.checked?[...new Set([...G.weak,id])]:G.weak.filter(x=>x!==id);gUpd()}
 });
-document.addEventListener('click',e=>{const b=e.target.closest('[data-gp]');if(!b)return;G.date=ymd(addD(day0(),+b.dataset.gp));const i=$('#g-date');if(i)i.value=G.date;gUpd()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-gp]');if(!b)return;sfx('tab');G.date=ymd(addD(day0(),+b.dataset.gp));const i=$('#g-date');if(i)i.value=G.date;gUpd()});
 function renderFlow(v){
  const d=deck();
  v.innerHTML=`<p class="q">책 연표를 이어 주는 흐름 설명이에요. 책에 없는 설명도 섞여 있어요.</p><ol class="flow">${FLOW[d.id].map(([p,t,x,c])=>`<li><small>${esc(p)}</small><h3>${esc(t)}</h3><p>${esc(x)}</p><div class="chain">${c.map(esc).join('<i>→</i>')}</div></li>`).join('')}</ol>`;
@@ -523,6 +559,7 @@ function renderQuiz(v){
 function answer(n){
  const z=QZ,q=z.qs[z.i];if(z.p!==null)return;
  z.p=n;
+ sfx(q.opts[n].ok?'right':'wrong');
  if(q.opts[n].ok)z.sc++;else{q.k.forEach(k=>K[k]=0);save('hkc:known',K)}
  render();
 }
@@ -569,16 +606,16 @@ function render(){
   (flip?`<div class="act"><button class="btn no" id="no">몰랐어</button><button class="btn ok" id="ok">알았어</button></div>`:`<div class="act"><button class="btn ok one" id="fl">뒤집기</button></div>`)+
   `<div class="nav"><button id="prev">← 이전</button><button id="skip">건너뛰기 →</button></div>`;
 }
-function turn(){flip=!flip;render();const c=$('#card');c&&c.classList.add('turn')}
+function turn(){sfx('flip');flip=!flip;render();const c=$('#card');c&&c.classList.add('turn')}
 function mark(ok){
  const k=Q[pos],d=deck();
  if(k.includes('|Y|')){const y=k.split('|')[2];K[k]=ok?1:0;if(ok)at(d,y).forEach(i=>K[i.k]=1)}else K[k]=ok?1:0;
- save('hkc:known',K);tally[pos]=[k,ok];pos++;flip=false;render();
+ save('hkc:known',K);tally[pos]=[k,ok];pos++;sfx(pos>=Q.length?(tally.every(x=>x[1])?'perfect':'done'):ok?'ok':'no');flip=false;render();
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button,#card');if(!b)return;
- if(b.classList.contains('st')){S.deck=b.dataset.d;build();return}
- if(b.dataset.m){if(b.dataset.gd)S.deck=b.dataset.gd;S.mode=b.dataset.m;build();scrollTo(0,0);return}
+ if(b.classList.contains('st')){sfx('tab');S.deck=b.dataset.d;build();return}
+ if(b.dataset.m){sfx('tab');if(b.dataset.gd)S.deck=b.dataset.gd;S.mode=b.dataset.m;build();scrollTo(0,0);return}
  if(b.dataset.o){answer(+b.dataset.o);return}
  switch(b.id){
   case'card':case'fl':turn();break;
@@ -588,7 +625,7 @@ document.addEventListener('click',e=>{
   case'skip':pos++;flip=false;render();break;
   case'again':build();break;
   case'again-no':Q=tally.filter(x=>!x[1]).map(x=>x[0]);pos=0;flip=false;tally=[];render();break;
-  case'q-next':QZ.i++;QZ.p=null;render();break;
+  case'q-next':QZ.i++;QZ.p=null;if(QZ.i>=QZ.qs.length)sfx(QZ.sc===QZ.qs.length?'perfect':'done');render();break;
   case'q-new':build();break;
   case'plan-reset':Object.keys(PD).forEach(k=>delete PD[k]);save('hkc:plan',PD);render();break;
   case'o-reset':
@@ -599,10 +636,11 @@ document.addEventListener('click',e=>{
 $('#o-sh').addEventListener('change',e=>{S.sh=e.target.checked;build()});
 $('#o-only').addEventListener('change',e=>{S.only=e.target.checked;build()});
 $('#o-all').addEventListener('change',e=>{S.all=e.target.checked;build()});
+$('#o-snd').value=S.snd;$('#o-snd').addEventListener('change',e=>{S.snd=e.target.value;save('hkc:set',S);sfx('right')});
 $('#o-deep').addEventListener('change',e=>{S.deep=e.target.checked;build()});
 $('#o-mon').addEventListener('change',e=>{S.hid=e.target.checked;render()});
 document.addEventListener('keydown',e=>{
- if(S.mode==='q'){if(QZ&&QZ.p===null&&/^[1-4]$/.test(e.key))answer(+e.key-1);else if(QZ&&QZ.p!==null&&e.key==='Enter'&&!e.target.matches('button')){QZ.i++;QZ.p=null;render()}return}
+ if(S.mode==='q'){if(QZ&&QZ.p===null&&/^[1-4]$/.test(e.key))answer(+e.key-1);else if(QZ&&QZ.p!==null&&e.key==='Enter'&&!e.target.matches('button')){const nb=$('#q-next');nb&&nb.click()}return}
  if(S.mode==='t'||pos>=Q.length||e.target.matches('input'))return;
  if(e.key===' '||e.key==='Enter'){if(e.target.matches('button:not(#card)'))return;e.preventDefault();turn()}
  else if(flip&&e.key==='ArrowRight')mark(true);
