@@ -11,6 +11,7 @@
 - 오해의 이유: 이지는 "발령"만 말하고 어디냐는 말은 없음, 포오는 늘 하던 대로 짐을 수출 포장(방청지·스틸 밴드)함. 반전은 그림(창밖 스무 걸음, 꼬리표 "발령지: 옆동").
 - 복선: 1컷 창밖에 바로 옆 건물이 보임. 5컷 꼬리표는 글씨가 안 읽힘 → 8컷에서 읽힘. 6컷 마당에 얇게 눈이 쌓여 발자국이 보임(12월).
 - 이지: 1컷 청록 옆모습(이지 화면 왼쪽, 오른쪽을 봄), 7컷 회색 옆모습(이지 화면 오른쪽, 왼쪽을 봄, 얇은 네모 말풍선).
+- **3컷 롤링페이퍼 메시지(사용자 2026-12-12: 각자 포오에게 보내는 메시지)**: 씨알 "시차 적응 잘해!"(해외로 착각) / 도금이 "멀어도 괜찮잖아~" / 타래 "나도 따라가도 돼?"(비행기 낙서) / 이지 "점심 때 봬요♪"(이지만 옆 동인 걸 알아서 숨은 복선, 9컷 "점심은 여기서 먹어"와 이어짐). 셋은 먼 곳으로 가는 줄 아는 메시지라 반전 뒤 다시 보면 웃긴다.
 - 단체 컷은 3·6·9컷 셋(9컷은 사용자 지시). 술 없음(케이크·차). 피클 안 씀.
 
 ```
@@ -45,7 +46,12 @@ Bubble from SSIAL (higher, left): "수출 포장이야?!"
 Bubble from PO (lower, right): "…원래 이렇게 싸."
 
 Scene 3 of 9. SET: BREAK ROOM (S2), banner "송별회" on the wall. Group picture.
-PO sits at the table behind the cake, deadpan. SSIAL (left) stands holding up a big sheet of paper covered with many tiny scribbled messages (a rolling paper; the scribbles are not readable), SAD FACE, crying a little: eyes squeezed shut as downward curves, small tear drops, wobbly mouth. DOGEUM (right) holds out a small flower bouquet, SAD FACE: lowered eyelids with a small tear drop, a small trembling smile as if holding back tears.
+PO sits at the table behind the cake, deadpan. SSIAL (left) stands holding up a big ROLLING PAPER (a large white sheet facing the viewer, clearly readable) with exactly four handwritten messages, each in a different pen color, in its four corners, word for word:
+  top left (blue): "시차 적응 잘해! - 씨알"
+  top right (purple): "멀어도 괜찮잖아~ - 도금이"
+  bottom left (dark grey, with a tiny airplane doodle drawn in wire-thin lines): "나도 따라가도 돼? - 타래"
+  bottom right (teal): "점심 때 봬요♪ - 이지"
+  No other writing on the sheet. SSIAL is SAD FACE, crying a little: eyes squeezed shut as downward curves, small tear drops, wobbly mouth. DOGEUM (right) holds out a small flower bouquet, SAD FACE: lowered eyelids with a small tear drop, a small trembling smile as if holding back tears.
 Bubble from SSIAL (higher, left): "같이 일한 지 3년 4개월 9일이야!"
 Bubble from DOGEUM (lower, right): "바다 건너도 잘 지낼 거잖아~"
 
