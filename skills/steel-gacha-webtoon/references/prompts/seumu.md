@@ -11,6 +11,7 @@
 - 오해의 이유: 이지는 "발령"만 말하고 어디냐는 말은 없음, 포오는 늘 하던 대로 짐을 수출 포장(방청지·스틸 밴드)함. 반전은 그림(창밖 스무 걸음, 꼬리표 "발령지: 옆동").
 - 복선: 1컷 창밖에 바로 옆 건물이 보임. 5컷 꼬리표는 글씨가 안 읽힘 → 8컷에서 읽힘. 6컷 마당에 얇게 눈이 쌓여 발자국이 보임(12월).
 - 이지: 1컷 청록 옆모습(이지 화면 왼쪽, 오른쪽을 봄), 7컷 회색 옆모습(이지 화면 오른쪽, 왼쪽을 봄, 얇은 네모 말풍선).
+- **작화 붕괴 대비(2026-12-12 검수 뒤)**: 1컷 이지 팔 하나(R18), 7컷 씨알 앞 3/4·짧은 팔·등 엠블럼 없음(R17·R19), 씨알 볏 서 있게(C2)를 장면 줄에 다시 적음.
 - **3컷 롤링페이퍼 메시지(사용자 2026-12-12: 각자 포오에게 보내는 메시지)**: 씨알 "시차 적응 잘해!"(해외로 착각) / 도금이 "멀어도 괜찮잖아~" / 타래 "나도 따라가도 돼?"(비행기 낙서) / 이지 "점심 때 봬요♪"(이지만 옆 동인 걸 알아서 숨은 복선, 9컷 "점심은 여기서 먹어"와 이어짐). 셋은 먼 곳으로 가는 줄 아는 메시지라 반전 뒤 다시 보면 웃긴다.
 - 단체 컷은 3·6·9컷 셋(9컷은 사용자 지시). 술 없음(케이크·차). 피클 안 씀.
 
@@ -25,6 +26,7 @@ THIS EPISODE ONLY
 - The NEIGHBOR BUILDING: a plain two-story light beige building with one big window, right across a short paved courtyard from our office window. It must look very close: about twenty small steps away.
 - It is December: a thin layer of clean white snow on the courtyard and the window sills (scenes 6 and 8 only).
 - No alcohol anywhere: only cake, tea and teacups. Nobody is hurt. Handkerchiefs are plain white.
+- SSIAL's CREST stands up like the sheet in every scene (a small rounded fin rising from the top of the head, tip curling sideways) — never flat, never like bangs (C2).
 - SAD FAREWELL FACES (scenes 2-5): SSIAL, DOGEUM and TARAE look SAD to say goodbye. SAD FACE = eyebrows (if the character has them) tilted UP in the middle, eyes either watery with one or two small tear drops at the corners or squeezed shut as downward curves, a small wobbly mouth. PO alone stays deadpan the whole episode. Only in scene 9 do SSIAL, DOGEUM and TARAE become relieved and moved.
 
 SETS
@@ -36,7 +38,7 @@ S4. COMPANY CAFETERIA: a bright, clean company cafeteria, long light wood tables
 SCENES
 
 Scene 1 of 9. SET: OFFICE (S1), the NEIGHBOR BUILDING visible through the window behind.
-EG (left, TEAL side, facing right) holds out a plain white paper with one mitten, bright WORK MODE smile. PO (right) takes the paper, deadpan.
+EG (left, TEAL side, facing right) holds out a plain white paper with its ONE visible arm (the near arm reaches forward; no second arm hanging at its side, the far arm hidden behind the body — R18), bright WORK MODE smile. PO (right) takes the paper, deadpan.
 Bubble from EG (higher, left): "포오 부장님, 발령 나셨어요!♪"
 Bubble from PO (lower, right): "…응."
 
@@ -67,7 +69,7 @@ Scene 6 of 9. SET: COURTYARD VIEW (S3), seen from inside our office window. Grou
 In the foreground, seen from behind at the window: SSIAL, DOGEUM and TARAE, each still holding up a white handkerchief mid-wave as if still crying, completely frozen. Outside: PO, small, carrying its box, is just stepping into the door of the NEIGHBOR BUILDING right across the short courtyard. On the thin snow, a short neat line of small footprints (about twenty) from our building to the neighbor door.
 
 Scene 7 of 9. SET: OFFICE (S1), at the window.
-SSIAL (left) presses both mittens to the window glass, eyebrows high, mouth open, shocked. EG (right, GREY side, facing left toward SSIAL, copy "EG - GREY SIDE") stands with its clipboard, flat deadpan face.
+SSIAL (left) stands right up against the window, seen in a front 3/4 view so its face and the FRONT of its vest show, short arms with both mittens on the glass (it steps close instead of stretching — R17), eyebrows high, mouth open, shocked. No emblem on its back (R19). EG (right, GREY side, facing left toward SSIAL, copy "EG - GREY SIDE") stands with its clipboard, flat deadpan face.
 Bubble from SSIAL (higher, left): "…스무 걸음?!"
 Bubble from EG (lower, right, thin plain rectangle, smaller text): "…어디냐고 아무도 안 물어봤어요."
 
