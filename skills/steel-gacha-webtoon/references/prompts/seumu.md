@@ -5,6 +5,7 @@
 - 첨부: `assets/kit/REF_BOARD_EP_SEUMU.jpg`(위: 화풍 기준판, 아래: 포오·씨알 / 도금이·타래 / 이지 시트·이지 옆모습 패널 `EG_SIDE_PANEL.jpg`) + `assets/kit/LOCK_BOARD.jpg`.
 - 숫자: 3컷 씨알 "같이 일한 지 3년 4개월 9일이야!" = 2023.08.07 ~ 2026.12.15, 첫날을 1일째로 셈(사용자 확정).
 - **9컷 씨알 표정(사용자 2026-12-12)**: 굳은 얼굴 말고 포오를 다시 만나 **살짝 감동·안도**한 얼굴. 눈썹은 가운데가 살짝 올라가 풀리고, 눈은 웃는 곡선, 작은 미소, 꽃다발을 가슴에 안음.
+- **앞쪽(2~5컷) 표정(사용자 2026-12-12)**: 씨알·도금이·타래는 다들 슬퍼하는 얼굴. 포오만 덤덤. 1컷 이지는 발령을 알리는 일 모드라 청록 밝은 얼굴 그대로(바꾸려면 사용자에게). 9컷 안도 표정과 대비가 커진다.
 - 오해의 이유: 이지는 "발령"만 말하고 어디냐는 말은 없음, 포오는 늘 하던 대로 짐을 수출 포장(방청지·스틸 밴드)함. 반전은 그림(창밖 스무 걸음, 꼬리표 "받는 곳: 옆 동").
 - 복선: 1컷 창밖에 바로 옆 건물이 보임. 5컷 꼬리표는 글씨가 안 읽힘 → 8컷에서 읽힘. 6컷 마당에 얇게 눈이 쌓여 발자국이 보임(12월).
 - 이지: 1컷 청록 옆모습(이지 화면 왼쪽, 오른쪽을 봄), 7컷 회색 옆모습(이지 화면 오른쪽, 왼쪽을 봄, 얇은 네모 말풍선).
@@ -21,6 +22,7 @@ THIS EPISODE ONLY
 - The NEIGHBOR BUILDING: a plain two-story light beige building with one big window, right across a short paved courtyard from our office window. It must look very close: about twenty small steps away.
 - It is December: a thin layer of clean white snow on the courtyard and the window sills (scenes 6 and 8 only).
 - No alcohol anywhere: only cake, tea and teacups. Nobody is hurt. Handkerchiefs are plain white.
+- SAD FAREWELL FACES (scenes 2-5): SSIAL, DOGEUM and TARAE look SAD to say goodbye. SAD FACE = eyebrows (if the character has them) tilted UP in the middle, eyes either watery with one or two small tear drops at the corners or squeezed shut as downward curves, a small wobbly mouth. PO alone stays deadpan the whole episode. Only in scene 9 does SSIAL become relieved and moved.
 
 SETS
 S1. OFFICE (daytime): light beige wall (#F3E6D3), light wood desks with plain monitors (blank screens), a potted plant, light grey floor. A big window; through it, across a short courtyard, the NEIGHBOR BUILDING is clearly visible.
@@ -35,25 +37,25 @@ Bubble from EG (higher, left): "포오 부장님, 발령 나셨어요!♪"
 Bubble from PO (lower, right): "…응."
 
 Scene 2 of 9. SET: OFFICE (S1), at PO's desk.
-PO (right) calmly wraps its MOVING BOX in light grey anti-rust paper and pulls a thin flat steel strap tight around it, deadpan, as if this is normal. SSIAL (left) stares at the box, eyebrows high, shocked.
+PO (right) calmly wraps its MOVING BOX in light grey anti-rust paper and pulls a thin flat steel strap tight around it, deadpan, as if this is normal. SSIAL (left) stares at the box, shocked and SAD: eyebrows tilted up in the middle, small wobbly mouth, eyes watery.
 Bubble from SSIAL (higher, left): "수출 포장이야?!"
 Bubble from PO (lower, right): "…원래 이렇게 싸."
 
 Scene 3 of 9. SET: BREAK ROOM (S2), banner "송별회" on the wall. Group picture.
-PO sits at the table behind the cake, deadpan. SSIAL (left) stands holding up a big sheet of paper covered with many tiny scribbled messages (a rolling paper; the scribbles are not readable), eyes watery but proud. DOGEUM (right) holds out a small flower bouquet with a wide warm smile.
+PO sits at the table behind the cake, deadpan. SSIAL (left) stands holding up a big sheet of paper covered with many tiny scribbled messages (a rolling paper; the scribbles are not readable), SAD FACE, crying a little: eyes squeezed shut as downward curves, small tear drops, wobbly mouth. DOGEUM (right) holds out a small flower bouquet, SAD FACE: lowered eyelids with a small tear drop, a small trembling smile as if holding back tears.
 Bubble from SSIAL (higher, left): "같이 일한 지 3년 4개월 9일이야!"
 Bubble from DOGEUM (lower, right): "바다 건너도 잘 지낼 거잖아~"
 
 Scene 4 of 9. SET: BREAK ROOM (S2).
-TARAE hugs PO tightly from the side with both wire arms, its coil body squished a little, happy. PO stands still, deadpan, letting it happen. On the table the rolling paper lies with a small heart bent from wire placed on it.
+TARAE hugs PO tightly from the side with both wire arms, its coil body squished a little, SAD FACE: eyes squeezed shut as downward curves, small tear drops, small wobbly mouth. PO stands still, deadpan, letting it happen. On the table the rolling paper lies with a small heart bent from wire placed on it.
 Bubble from TARAE: "보고 싶으면 놀러 가도 돼?"
 
 Scene 5 of 9. SET: OFFICE (S1), at the office door.
-PO stands at the open door holding its wrapped MOVING BOX in both mittens, the tiny tag hanging from it (unreadable). SSIAL (left, in the back) waves a white handkerchief with its other hand pressed to its chest, eyebrows tilted sadly.
+PO stands at the open door holding its wrapped MOVING BOX in both mittens, the tiny tag hanging from it (unreadable). SSIAL (left, in the back) waves a white handkerchief and dabs its eyes with it, SAD FACE with small tear drops, eyebrows tilted up in the middle.
 Bubble from PO: "…갈게."
 
 Scene 6 of 9. SET: COURTYARD VIEW (S3), seen from inside our office window. Group picture. No bubbles.
-In the foreground, seen from behind at the window: SSIAL, DOGEUM and TARAE, each still holding up a white handkerchief, completely frozen. Outside: PO, small, carrying its box, is just stepping into the door of the NEIGHBOR BUILDING right across the short courtyard. On the thin snow, a short neat line of small footprints (about twenty) from our building to the neighbor door.
+In the foreground, seen from behind at the window: SSIAL, DOGEUM and TARAE, each still holding up a white handkerchief mid-wave as if still crying, completely frozen. Outside: PO, small, carrying its box, is just stepping into the door of the NEIGHBOR BUILDING right across the short courtyard. On the thin snow, a short neat line of small footprints (about twenty) from our building to the neighbor door.
 
 Scene 7 of 9. SET: OFFICE (S1), at the window.
 SSIAL (left) presses both mittens to the window glass, eyebrows high, mouth open, shocked. EG (right, GREY side, facing left toward SSIAL, copy "EG - GREY SIDE") stands with its clipboard, flat deadpan face.
