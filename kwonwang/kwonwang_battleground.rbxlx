@@ -22,7 +22,7 @@
 local Config = {}
 
 Config.GAME_TITLE = "권왕"
-Config.VERSION = "3.101.2" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
+Config.VERSION = "3.101.3" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
 -- 스튜디오와 게임 주인은 테스트 계정 (기록 저장 안 함, 테스트 창).
 -- 공개판(public.project.json)으로 만들면 ReplicatedStorage.KwonBuild가 들어가 테스트가 모두 꺼진다
 local buildMod = script.Parent and script.Parent:FindFirstChild("KwonBuild")
@@ -65171,15 +65171,17 @@ end
 ------------------------------------------------------------------------
 -- 3.100판 🗿 극 거신권 연출: 바위 · 용암의 금 · 흙먼지. 거신화는 하늘에 닿는 거신의 그림자
 ------------------------------------------------------------------------
-do
+;(function()
 	local TG_ROCK, TG_DARK, TG_LAVA, TG_DUST = Color3.fromRGB(150, 132, 112), Color3.fromRGB(90, 78, 68), Color3.fromRGB(255, 150, 50), Color3.fromRGB(170, 150, 125)
+	-- 3.101.3판: 바위는 둥근 덩어리 (네모 블록은 장난감처럼 보였다). 흙먼지는 두 겹 (빠른 먼지 + 느리게 피어오르는 큰 먼지)
 	local function rock(size: number, cf: CFrame): Part
-		local p = piece(V(size, size * 0.8, size * 0.9), cf * CFrame.Angles(math.random() * 6, math.random() * 6, 0), TG_ROCK:Lerp(TG_DARK, math.random() * 0.6), 0)
-		p.Material = Enum.Material.Slate
+		local p = piece(V(size * (0.9 + math.random() * 0.4), size * (0.7 + math.random() * 0.3), size * (0.8 + math.random() * 0.4)), cf * CFrame.Angles(math.random() * 6, math.random() * 6, 0), TG_ROCK:Lerp(TG_DARK, math.random() * 0.6), 0, Enum.PartType.Ball)
+		p.Material = Enum.Material.Rock
 		return p
 	end
 	local function dust(at: Vector3, n: number, size: number, life: number)
 		gEmit(at, TEX_SMOKE, TG_DUST, TG_DARK, n, size, size * 3, life, 0, V(0, 2, 0))
+		gEmit(at, TEX_SMOKE, TG_DUST:Lerp(TG_DARK, 0.3), TG_DARK:Lerp(Color3.new(0, 0, 0), 0.4), math.ceil(n * 0.4), size * 2, size * 1.2, life * 1.8, 0, V(0, 1.2, 0))
 	end
 	local function lavaCracks(g: Vector3, r: number, n: number, life: number)
 		for i = 1, n do
@@ -65187,8 +65189,16 @@ do
 			local prev = g
 			for k = 1, 4 do
 				local p = ground(g + V(math.cos(a), 0, math.sin(a)) * (r * k / 4) + V((math.random() - 0.5) * 2, 0, (math.random() - 0.5) * 2))
-				local seg = piece(V(0.7, 0.3, (p - prev).Magnitude + 0.4), CF((prev + p) / 2 + V(0, 0.2, 0), p + V(0, 0.2, 0)), TG_LAVA, 0)
-				fadeOut(seg, life)
+				local w = (1.2 - k * 0.2) * (0.7 + math.random() * 0.5)
+				local seg = piece(V(w, 0.3, (p - prev).Magnitude + 0.4), CF((prev + p) / 2 + V(0, 0.2, 0), p + V(0, 0.2, 0)), TG_LAVA, 0)
+				-- 금은 바로 꺼지지 않고 식어 간다 (주황 → 검붉음 → 사라짐)
+				tween(seg, life * 0.6, { Color = Color3.fromRGB(150, 40, 20) })
+				task.delay(life * 0.6, function()
+					fadeOut(seg, life * 0.9)
+				end)
+				if k == 4 and math.random() < 0.5 then
+					gEmit(p, TEX_SPARK, TG_LAVA, Color3.fromRGB(255, 80, 30), 3, 0.35, 3, life, 1, V(0, 4, 0))
+				end
 				prev = p
 			end
 		end
@@ -65546,11 +65556,102 @@ do
 		pcall(Fx.sound, "heavy", 1, 0.3, g)
 		shake(2.2)
 	end
-end
+	-- 3.101.3판 무게: 큰 한 방마다 공통으로 덧그리는 층
+	--   패인 자리 (검게 그을려 오래 남는다) · 사방으로 굴러가는 흙먼지 벽 · 포물선으로 날아가 떨어지는 바위 · 주황 빛 · 떠오르는 불티
+	local function rollDust(g: Vector3, r: number, life: number)
+		for i = 1, 10 do
+			local a = i / 10 * math.pi * 2 + math.random() * 0.3
+			local dir = V(math.cos(a), 0, math.sin(a))
+			local h = piece(V(0.1, 0.1, 0.1), CF(g + V(0, 1.5, 0)), WHITE, 1)
+			local e = Instance.new("ParticleEmitter")
+			e.Texture = TEX_SMOKE
+			e.Color = ColorSequence.new(TG_DUST, TG_DARK)
+			e.LightEmission = 0
+			e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, r * 0.12), NumberSequenceKeypoint.new(1, r * 0.3) })
+			e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.3), NumberSequenceKeypoint.new(1, 1) })
+			e.Lifetime = NumberRange.new(life * 0.6, life)
+			e.Rate = 30
+			e.Speed = NumberRange.new(1, 3)
+			e.SpreadAngle = Vector2.new(40, 40)
+			e.Acceleration = V(0, 1.5, 0)
+			e.Drag = 2
+			e.Parent = h
+			tween(h, 0.7, { CFrame = CF(g + dir * r * 1.1 + V(0, 1.5, 0)) }, Enum.EasingStyle.Quad)
+			task.delay(0.7, function()
+				e.Enabled = false
+			end)
+			Debris:AddItem(h, life + 0.9)
+		end
+	end
+	local function flingRocks(g: Vector3, r: number, n: number)
+		for _ = 1, n do
+			local a = math.random() * math.pi * 2
+			local dir = V(math.cos(a), 0, math.sin(a))
+			local from = g + V(0, 2, 0)
+			local to = ground(g + dir * r * (0.6 + math.random() * 0.8))
+			local up = 10 + math.random() * r * 0.5
+			local b = rock(1.2 + math.random() * 2.2, CF(from))
+			local spin = V(math.random() * 8, math.random() * 8, 0)
+			local T = 0.6 + math.random() * 0.4
+			local t0 = os.clock()
+			local conn
+			conn = RunService.RenderStepped:Connect(function()
+				local k = math.min(1, (os.clock() - t0) / T)
+				b.CFrame = CF(from:Lerp(to, k) + V(0, math.sin(k * math.pi) * up, 0)) * CFrame.Angles(spin.X * k, spin.Y * k, 0)
+				if k >= 1 then
+					conn:Disconnect()
+					gEmit(to + V(0, 0.5, 0), TEX_SMOKE, TG_DUST, TG_DARK, 4, 1.4, 3, 0.6, 0)
+					task.delay(1.5, function()
+						if b.Parent then
+							fadeOut(b, 0.6)
+						end
+					end)
+				end
+			end)
+			Debris:AddItem(b, T + 2.3)
+		end
+	end
+	local function heavy(g: Vector3, r: number)
+		local crater = piece(V(0.3, r * 1.4, r * 1.4), CF(g + V(0, 0.08, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(40, 30, 26), 0.15, Enum.PartType.Cylinder)
+		crater.Material = Enum.Material.Basalt
+		task.delay(2.5, function()
+			fadeOut(crater, 1.5)
+		end)
+		local glow = piece(V(0.1, 0.1, 0.1), CF(g + V(0, 3, 0)), WHITE, 1)
+		local L = Instance.new("PointLight")
+		L.Color = TG_LAVA
+		L.Range = math.min(60, r * 2.2)
+		L.Brightness = 5
+		L.Parent = glow
+		tween(L, 1.2, { Brightness = 0 })
+		Debris:AddItem(glow, 1.3)
+		rollDust(g, r, 1.8)
+		flingRocks(g, r, math.clamp(math.floor(r * 0.4), 5, 14))
+		gEmit(g + V(0, 1, 0), TEX_SPARK, TG_LAVA, Color3.fromRGB(255, 90, 30), math.clamp(math.floor(r), 8, 40), 0.4, 8, 2.2, 1, V(0, 5, 0))
+	end
+	-- 큰 한 방 (이름 → 맞는 순간까지 늦춤 · 반지름 배율)
+	local HEAVY = {
+		tgBoulderBurst = { 0, 1 }, tgMountainSlam = { 0.15, 1 }, tgRockFall = { 0.25, 0.7 }, tgEarthSplit = { 0, 0.8 },
+		tgHandCrush = { 0, 1 }, tgTitanStomp = { 0, 0.9 }, tgGroundFlip = { 0.2, 0.9 }, tgColossusFist = { 0.22, 1 },
+		tgColossusSlam = { 0, 0.8 }, tgRise = { 0, 1 },
+	}
+	for name, cfg in pairs(HEAVY) do
+		local f0 = VFX[name]
+		if f0 then
+			VFX[name] = function(d, a, b, c)
+				f0(d, a, b, c)
+				local g = ground(d.at)
+				task.delay(cfg[1], function()
+					heavy(g, (d.radius or 14) * cfg[2])
+				end)
+			end
+		end
+	end
+end)()
 ------------------------------------------------------------------------
 -- 3.101판 🌘 극 멸신권 연출: 흰 금 (빛을 벤 자리) · 그 속의 가는 붉은 선 · 검은 지움. 화려한 색은 쓰지 않는다
 ------------------------------------------------------------------------
-do
+;(function()
 	local SL_W, SL_R, SL_K = Color3.fromRGB(246, 242, 234), Color3.fromRGB(200, 34, 44), Color3.fromRGB(18, 16, 20)
 	-- 흰 금 한 줄: 넓게 번쩍였다가 가늘어지며 사라진다. 가운데에 붉은 실선이 조금 더 남는다
 	local function seam(a: Vector3, b: Vector3, w: number, life: number?)
@@ -65563,9 +65664,10 @@ do
 		local core = piece(V(w, 0.25, L), cf, SL_W, 0)
 		local red = piece(V(0.12, 0.3, L * 0.96), cf, SL_R, 0)
 		tween(core, lf, { Size = V(0.04, 0.04, L * 1.04), Transparency = 1 }, Enum.EasingStyle.Quint)
-		tween(red, lf * 1.6, { Size = V(0.02, 0.02, L), Transparency = 1 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+		-- 3.101.3판: 붉은 실선은 오래 남아 천천히 식는다 (베인 자리가 눈에 남게)
+		tween(red, lf * 3, { Size = V(0.04, 0.04, L), Transparency = 1 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
 		Debris:AddItem(core, lf + 0.05)
-		Debris:AddItem(red, lf * 1.6 + 0.05)
+		Debris:AddItem(red, lf * 3 + 0.05)
 	end
 	-- 3.101.1판: 멸신권의 바탕 그림은 "깨진 세상" 이다. 주먹이 닿은 자리에서 공간이 유리처럼 금 가고,
 	--   금 간 조각이 떨어져 나가면 그 뒤에 검은 틈이 드러났다가 닫힌다 (예전의 검은 공 대신)
@@ -65647,8 +65749,10 @@ do
 			cracks(pos, right, right:Cross(nn).Unit, 2.2, 5, 0.22, 0.25)
 		end
 	end
+	-- 재: 흰 재와 붉은 불티가 천천히 떠오르고, 검은 연기가 한 줄기 피어오른다
 	local function ash(at: Vector3, n: number, size: number, life: number)
-		gEmit(at, TEX_SPARK, SL_W, SL_R, n, size, 6, life, 0, V(0, 2, 0))
+		gEmit(at, TEX_SPARK, SL_W, SL_R, n, size, 6, life * 2.2, 0.6, V(0, 1.2, 0))
+		gEmit(at, TEX_SMOKE, Color3.fromRGB(30, 28, 32), Color3.fromRGB(8, 8, 10), math.ceil(n * 0.4), size * 5, 2, life * 2.5, 0, V(0, 2.5, 0))
 	end
 	-- 단신 (패시브): 상대 위로 세로 흰 금이 그어진다
 	VFX.slayCut = function(d)
@@ -66014,7 +66118,64 @@ do
 		pcall(Fx.sound, "heavy", 1, 0.3, g)
 		shake(2.2)
 	end
-end
+	-- 3.101.3판 무게: 큰 한 방마다 공통으로 덧그리는 층
+	--   한순간 세상이 멎는다 (대비가 확 올랐다 풀린다) · 흰 빛 · 바닥에 퍼지는 붉은 실 고리 · 검은 연기 기둥 · 흰 재
+	local function heavy(g: Vector3, r: number)
+		if camNear(g, 90) then
+			local cc = Instance.new("ColorCorrectionEffect")
+			cc.Contrast = 0.6
+			cc.Saturation = -0.6
+			cc.Brightness = 0.08
+			cc.Parent = Lighting
+			tween(cc, 0.35, { Contrast = 0, Saturation = 0, Brightness = 0 })
+			Debris:AddItem(cc, 0.4)
+		end
+		local glow = piece(V(0.1, 0.1, 0.1), CF(g + V(0, 3, 0)), WHITE, 1)
+		local L = Instance.new("PointLight")
+		L.Color = SL_W
+		L.Range = math.min(60, r * 2.2)
+		L.Brightness = 6
+		L.Parent = glow
+		tween(L, 0.6, { Brightness = 0 })
+		Debris:AddItem(glow, 0.7)
+		local ring = piece(V(0.2, 1, 1), CF(g + V(0, 0.25, 0)) * CFrame.Angles(0, 0, math.rad(90)), SL_R, 0.1, Enum.PartType.Cylinder)
+		local inner = piece(V(0.25, 0.9, 0.9), CF(g + V(0, 0.26, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(12, 10, 14), 0, Enum.PartType.Cylinder)
+		inner.Material = Enum.Material.SmoothPlastic
+		tween(ring, 0.5, { Size = V(0.2, r * 2.4, r * 2.4), Transparency = 1 }, Enum.EasingStyle.Quint)
+		tween(inner, 0.5, { Size = V(0.25, r * 2.34, r * 2.34), Transparency = 1 }, Enum.EasingStyle.Quint)
+		Debris:AddItem(ring, 0.55)
+		Debris:AddItem(inner, 0.55)
+		gEmit(g + V(0, 2, 0), TEX_SMOKE, Color3.fromRGB(26, 24, 28), Color3.fromRGB(6, 6, 8), math.clamp(math.floor(r * 0.8), 6, 30), r * 0.25, 4, 2.4, 0, V(0, 6, 0))
+		gEmit(g + V(0, 2, 0), TEX_SPARK, SL_W, SL_R, math.clamp(math.floor(r), 8, 36), 0.35, 10, 2.6, 0.7, V(0, 1.5, 0))
+	end
+	local HEAVY = {
+		slaySeamClose = { 0.12, 8, "front" }, slayErase = { 0, 1 }, slayDrop = { 0.08, 1 }, slayVoid = { 0, 0.8 },
+		slayMarkBurst = { 0, 1 }, slaySkyClose = { 0, 24 }, slayEnd = { 0, 0.8 }, slayRise = { 0, 1 },
+	}
+	for name, cfg in pairs(HEAVY) do
+		local f0 = VFX[name]
+		if f0 then
+			VFX[name] = function(d, a, b, c)
+				f0(d, a, b, c)
+				local at = d.at :: Vector3
+				local r
+				if cfg[3] == "front" then
+					-- 금이 닫힌 끝자리
+					at = (d.from :: Vector3) + lookOf(d) * (d.length or 30)
+					r = cfg[2]
+				elseif cfg[2] > 2 then
+					r = cfg[2]
+				else
+					r = (d.radius or 12) * cfg[2]
+				end
+				local g = ground(at)
+				task.delay(cfg[1], function()
+					heavy(g, r)
+				end)
+			end
+		end
+	end
+end)()
 -- 맞힐 때: 별가루 / 금모래
 -- 북두개천 (초 칠성보권 X): 북두낙성의 하늘을 더 크고 길게, 둘레에 잔별 고리를 하나 더
 VFX.dipperHeaven = function(d)
