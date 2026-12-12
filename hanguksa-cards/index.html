@@ -152,6 +152,43 @@ td span.u::before{content:"● ";color:#d4573b;font-size:9px;vertical-align:2px}
 .ex{margin:10px 0 0;padding-left:20px;display:grid;gap:8px;color:color-mix(in srgb,var(--ink) 85%,var(--bg));word-break:keep-all}
 .note{color:var(--mute);font-size:12.5px;margin-top:30px;border-top:1px solid var(--line);padding-top:14px}
 footer{color:var(--mute);font-size:12.5px;text-align:center;margin-top:18px}
+.res{overflow:hidden}
+.res .mid{position:relative;z-index:1;align-items:center}
+.rk{animation:rkin .7s cubic-bezier(.2,1.6,.4,1)}
+@keyframes rkin{from{transform:scale(.15) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
+.g0,.g1{color:var(--mute)}
+.g2,.g3{color:var(--ink)}
+.g4{color:var(--ct);text-shadow:0 0 28px color-mix(in srgb,var(--c) 55%,transparent)}
+.g5,.g6{color:#f2c14e;text-shadow:0 0 30px rgba(242,193,78,.5),0 0 70px rgba(242,193,78,.25)}
+.g6{transform-origin:center}
+.g7,.g8,.g9,.g10,.g11{color:transparent;-webkit-background-clip:text;background-clip:text;background-size:300% 100%;animation:rkin .7s cubic-bezier(.2,1.6,.4,1),shine 2.4s linear infinite}
+.g7{background-image:linear-gradient(90deg,#fff3c4,#f2c14e,#fffbe8,#f2c14e,#fff3c4)}
+.g8{background-image:linear-gradient(90deg,#fff3c4,#f2c14e,#7fe0ff,#fffbe8,#f2c14e,#fff3c4)}
+.g9,.g10,.g11{background-image:linear-gradient(90deg,#ff6b6b,#ffb84d,#fff36b,#5eff9a,#5ec8ff,#a77bff,#ff6b6b)}
+.g11{animation:rkin .7s cubic-bezier(.2,1.6,.4,1),shine 1.2s linear infinite,beat 1.1s ease-in-out .7s infinite}
+@keyframes shine{to{background-position:-300% 0}}
+@keyframes beat{50%{transform:scale(1.07)}}
+.res .g10,.res .g11{font-size:clamp(76px,21vw,132px)}
+.rays{position:absolute;left:50%;top:42%;width:240%;aspect-ratio:1;margin-left:-120%;margin-top:-120%;background:repeating-conic-gradient(from 0deg,color-mix(in srgb,#f2c14e 22%,transparent) 0 8deg,transparent 8deg 22deg);border-radius:50%;animation:spin 14s linear infinite;pointer-events:none;opacity:.7}
+.lv9 .rays,.lv10 .rays,.lv11 .rays,.lgd .rays{background:repeating-conic-gradient(from 0deg,rgba(255,107,107,.18) 0 6deg,transparent 6deg 15deg,rgba(94,200,255,.18) 15deg 21deg,transparent 21deg 30deg,rgba(255,243,107,.18) 30deg 36deg,transparent 36deg 45deg);animation-duration:8s}
+@keyframes spin{to{transform:rotate(360deg)}}
+.res.lv7,.res.lv8{border-color:#f2c14e}
+.res.lv9,.res.lv10,.res.lv11{border-color:transparent;background:linear-gradient(var(--sf),var(--sf)) padding-box,linear-gradient(90deg,#ff6b6b,#ffb84d,#fff36b,#5eff9a,#5ec8ff,#a77bff) border-box;border:2px solid transparent}
+.shake{animation:shake .5s}
+@keyframes shake{20%{transform:translate(-8px,2px) rotate(-1deg)}40%{transform:translate(7px,-3px) rotate(1deg)}60%{transform:translate(-5px,2px)}80%{transform:translate(3px,-1px)}}
+.bon{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:4px}
+.bon span{font-size:12.5px;border:1px solid var(--line);color:var(--mute);border-radius:999px;padding:3px 10px}
+.bon span.on{border-color:#f2c14e;color:#f2c14e;font-weight:600}
+.nx{font-size:13px}
+.fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
+.flash{position:fixed;inset:0;background:#fff;z-index:58;pointer-events:none;animation:flash .7s forwards}
+@keyframes flash{from{opacity:.85}to{opacity:0}}
+.lgd{position:fixed;inset:0;z-index:55;background:rgba(5,5,7,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;overflow:hidden;cursor:pointer;animation:fade .4s}
+.lgd .rk{position:relative;font-size:clamp(110px,32vw,240px);line-height:1}
+.lgd p{position:relative;font-family:"Noto Serif KR",serif;font-size:clamp(26px,7vw,40px);font-weight:900;margin:0}
+.lgd small{position:relative;color:var(--mute);margin-top:16px}
+.lgd .rays{top:50%}
+@media(prefers-reduced-motion:reduce){.rk,.g7,.g8,.g9,.g10,.g11,.rays,.shake,.lgd,.flash{animation:none!important}}
 @media(prefers-reduced-motion:reduce){.card.turn,.wm.in{animation:none}.btn:active{transform:none}}
 @media(max-width:600px){.metro{gap:8px}.st b{font-size:13px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mute);font-size:12px;font-weight:400}.stack td:empty{display:none}.stack td:first-child{padding-inline-start:0}.stack td:first-child::before{display:none}}
 </style>
@@ -357,6 +394,7 @@ function sfx(n){
   case'perfect':seq([523,659,784,1047,1319],.11,.09);[1047,1319,1568].forEach(f=>tone(f,.6,{w,at:.5,v:.6}));break;
   case'tick':tone(fun?1600:1200,.04,{w,v:.6});break;
   case'undo':tone(700,.06,{w,to:500,v:.5});break;
+  case'legend':seq([523,659,784,1047,1319,1568,2093],.12,.09);[1047,1319,1568,2093].forEach(f=>tone(f,1.3,{w,at:.7,v:.45}));break;
   case'combo':{const f=660*2**(Math.min(combo,10)/12);seq([f,f*1.26,f*1.5,f*2],.07,.05)}break;
  }
 }
@@ -364,7 +402,50 @@ function sfx(n){
 const K=load('hkc:known',{});
 const S=Object.assign({deck:'d1',mode:'e',sh:true,only:false,hid:true,all:false,deep:false,snd:'base'},load('hkc:set',{}));
 let Q=[],pos=0,flip=false,tally=[],armed=false,QZ=null,combo=0,lastD='';
-const rank=r=>r>=1?'S':r>=.8?'A':r>=.6?'B':r>=.4?'C':'D';
+const GR=['F','D','C','B','A','S','SS','SSS','Z','ZZ','ZZZ','ZZZ+'];
+const MSG=['다시 가 보자','시작이 반','반은 왔어요','감 잡았다','거의 다 왔어요','잘했어요!','대단해요!','완벽!','전설의 시작','역사 그 자체','한국사의 신','측정 불가'];
+let T0=Date.now(),SUB=false,RES=null;
+function finish(kind){
+ const tot=kind==='q'?QZ.qs.length:Q.length,sc=kind==='q'?QZ.sc:tally.filter(x=>x[1]).length,r=sc/tot,avg=(Date.now()-T0)/1000/tot;
+ const bon=kind==='q'?[['심화 문제',S.deep],['4묶음 전체',S.all],['월 숨기기',S.hid],['스피드: 문제당 6초 안',avg<=6]]
+  :[['섞기',S.sh],['월 숨기기',S.hid],['전체 카드',!S.only&&!SUB],['스피드: 카드당 4초 안',avg<=4]];
+ let L=r<.4?0:r<.5?1:r<.6?2:r<.7?3:r<.8?4:r<.9?5:r<1?6:7;
+ if(r>=1)L=Math.min(11,L+bon.filter(b=>b[1]).length);
+ RES={L,bon,r};render();
+ sfx(L>=8?'legend':L>=5?'perfect':'done');
+ celebrate(L);
+}
+function resHTML(sc,tot,line){
+ const R=RES||{L:0,bon:[],r:sc/tot},L=R.L,miss=R.bon.filter(b=>!b[1]).map(b=>b[0]);
+ const hint=L===11?'더 이상 올라갈 곳이 없어요':R.r<1?'만점이면 SSS부터, 보너스를 켜면 ZZZ+까지':`남은 보너스: ${miss.join(', ')}`;
+ return `<div class="card done res lv${L}">${L>=7?'<div class="rays"></div>':''}<div class="mid"><div class="rk g${L}">${GR[L]}</div><div class="rs">${sc} / ${tot}</div><div class="big">${MSG[L]}</div>${R.r>=1?`<div class="bon">${R.bon.map(([n,ok])=>`<span class="${ok?'on':''}">${ok?'+1 ':''}${esc(n)}</span>`).join('')}</div>`:''}<p class="q">${esc(line)}</p><p class="q nx">${esc(hint)}</p></div></div>`;
+}
+function confetti(n,ms,fw){
+ document.querySelectorAll('canvas.fx').forEach(c=>c.remove());
+ const c=document.createElement('canvas');c.className='fx';document.body.appendChild(c);
+ const x=c.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;
+ c.width=W*dpr;c.height=H*dpr;x.scale(dpr,dpr);
+ const cc=getComputedStyle(document.body).getPropertyValue('--ct').trim()||'#fff';
+ const cols=fw?['#ff5e5e','#ffb84d','#fff36b','#5eff9a','#5ec8ff','#a77bff','#ffffff',cc]:['#f2c14e','#fff3c4','#ffffff',cc,cc];
+ const P=[],add=(cx,cy,k,sp,up)=>{for(let i=0;i<k;i++){const a=Math.random()*Math.PI*2,v=sp*(.35+Math.random());P.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v-up,r:2.5+Math.random()*4,c:pick(cols),rt:Math.random()*6,vr:(Math.random()-.5)*.3,l:1})}};
+ add(W/2,H*.42,n,9,4);
+ const t0=performance.now();let lb=0;
+ const f=t=>{const el=t-t0;x.clearRect(0,0,W,H);
+  if(fw&&el<ms-900&&t-lb>420){lb=t;add(W*(.12+Math.random()*.76),H*(.12+Math.random()*.4),60,6,0)}
+  for(const p of P){p.vy+=.12;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.rt+=p.vr;p.l-=.0045;if(p.l<=0)continue;x.save();x.globalAlpha=Math.min(1,p.l*1.6);x.translate(p.x,p.y);x.rotate(p.rt);x.fillStyle=p.c;x.fillRect(-p.r,-p.r/2,p.r*2,p.r);x.restore()}
+  if(el<ms)requestAnimationFrame(f);else c.remove()};
+ requestAnimationFrame(f);
+}
+function celebrate(L){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches||L<5)return;
+ const N=[0,0,0,0,0,70,130,190,260,330,420,520];
+ confetti(N[L],2600+(L-5)*900,L>=8);
+ const card=document.querySelector('.card.res');
+ if(L>=6&&card){card.classList.remove('shake');void card.offsetWidth;card.classList.add('shake')}
+ if(L>=9){const fl=document.createElement('div');fl.className='flash';document.body.appendChild(fl);setTimeout(()=>fl.remove(),700)}
+ if(L>=10){const o=document.createElement('div');o.className='lgd';o.innerHTML=`<div class="rays"></div><div class="rk g${L}">${GR[L]}</div><p>${MSG[L]}</p><small>눌러서 닫기</small>`;o.addEventListener('click',()=>o.remove());document.body.appendChild(o);if(L===11)setTimeout(()=>{if(o.isConnected){confetti(400,4000,true);sfx('legend')}},1800)}
+}
+
 const cbTag=()=>combo>=2?`<span class="cb pop">${combo} 콤보</span>`:'';
 const deck=()=>DECKS.find(d=>d.id===S.deck);
 const FLOW={
@@ -539,6 +620,7 @@ function known(k){
  return K[k];
 }
 function build(){
+ T0=Date.now();SUB=false;RES=null;
  QZ=null;
  if(S.mode==='q'){makeQuiz();render();return}
  const d=deck();
@@ -610,7 +692,7 @@ function renderQuiz(v){
  const z=QZ,tot=z.qs.length;
  const bar=`<div class="prog"><span>${Math.min(z.i+1,tot)} / ${tot}</span><span class="t"><i style="width:${z.i/tot*100}%"></i></span><span>${cbTag()} 정답 ${z.sc}</span></div>`;
  if(z.i>=tot){
-  v.innerHTML=bar+`<div class="card done"><div class="mid"><div class="rk ${z.sc===tot?'s':''}">${rank(z.sc/tot)}</div><div class="rs">${z.sc} / ${tot}</div><div class="big">${z.sc===tot?'만점!':z.sc>=7?'잘했어요!':'한 번 더 해 봐요'}</div><p class="q">틀린 문제의 사건은 ‘모르는 것’으로 표시했어요.</p></div></div><div class="act"><button class="btn ok one" id="q-new">새 문제 10개</button></div>`;
+  v.innerHTML=bar+`${resHTML(z.sc,tot,z.sc===tot?'모든 문제를 맞혔어요':'틀린 문제의 사건은 ‘모르는 것’으로 표시했어요')}<div class="act"><button class="btn ok one" id="q-new">새 문제 10개</button></div>`;
   return;
  }
  const q=z.qs[z.i],a=z.p!==null;
@@ -649,7 +731,7 @@ function render(){
  const bar=`<div class="prog"><span>${Math.min(pos+1,tot)} / ${tot}</span><span class="t"><i style="width:${pos/tot*100}%"></i></span><span>${cbTag()} ✓ ${tally.filter(x=>x[1]).length}</span></div>`;
  if(pos>=tot){
   const no=tally.filter(x=>!x[1]).length;
-  v.innerHTML=bar+`<div class="card done"><div class="mid"><div class="rk ${no?'':'s'}">${rank((tot-no)/tot)}</div><div class="rs">${tot-no} / ${tot}</div><div class="big">한 바퀴 끝!</div><p class="q">알았어 ${tot-no}장 · 몰랐어 ${no}장</p></div></div><div class="act">${no?`<button class="btn ok" id="again-no">몰랐던 ${no}장만 다시</button>`:''}<button class="btn no ${no?'':'one'}" id="again">처음부터 다시</button></div>`;
+  v.innerHTML=bar+`${resHTML(tot-no,tot,`알았어 ${tot-no}장 · 몰랐어 ${no}장`)}<div class="act">${no?`<button class="btn ok" id="again-no">몰랐던 ${no}장만 다시</button>`:''}<button class="btn no ${no?'':'one'}" id="again">처음부터 다시</button></div>`;
   return;
  }
  const k=Q[pos];let face='';
@@ -674,7 +756,7 @@ function turn(){sfx('flip');flip=!flip;render();const c=$('#card');c&&c.classLis
 function mark(ok){
  const k=Q[pos],d=deck();
  if(k.includes('|Y|')){const y=k.split('|')[2];K[k]=ok?1:0;if(ok)at(d,y).forEach(i=>K[i.k]=1)}else K[k]=ok?1:0;
- save('hkc:known',K);tally[pos]=[k,ok];pos++;combo=ok?combo+1:0;sfx(pos>=Q.length?(tally.every(x=>x[1])?'perfect':'done'):ok?(combo>=3?'combo':'ok'):'no');flip=false;render();
+ save('hkc:known',K);tally[pos]=[k,ok];pos++;combo=ok?combo+1:0;flip=false;if(pos>=Q.length){finish('e');return}sfx(ok?(combo>=3?'combo':'ok'):'no');render();
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button,#card');if(!b)return;
@@ -688,8 +770,8 @@ document.addEventListener('click',e=>{
   case'prev':if(pos>0){pos--;flip=false;render()}break;
   case'skip':pos++;flip=false;render();break;
   case'again':build();break;
-  case'again-no':Q=tally.filter(x=>!x[1]).map(x=>x[0]);pos=0;flip=false;tally=[];render();break;
-  case'q-next':QZ.i++;QZ.p=null;if(QZ.i>=QZ.qs.length)sfx(QZ.sc===QZ.qs.length?'perfect':'done');render();break;
+  case'again-no':T0=Date.now();SUB=true;RES=null;Q=tally.filter(x=>!x[1]).map(x=>x[0]);pos=0;flip=false;tally=[];render();break;
+  case'q-next':QZ.i++;QZ.p=null;if(QZ.i>=QZ.qs.length)finish('q');else render();break;
   case'q-new':build();break;
   case'plan-reset':Object.keys(PD).forEach(k=>delete PD[k]);save('hkc:plan',PD);render();break;
   case'o-reset':
