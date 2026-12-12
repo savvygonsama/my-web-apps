@@ -291,6 +291,9 @@ footer{color:var(--mute);font-size:12.5px;text-align:center;margin-top:18px}
 @keyframes hue{0%,100%{border-color:#3fe0ff}25%{border-color:#b26bf0}50%{border-color:#ff3fa8}75%{border-color:#ffd84a}}
 .av.ai .c{animation:bob 1.1s steps(1) infinite,aig 1.4s ease-in-out infinite}
 @keyframes aig{0%,100%{filter:drop-shadow(0 0 1px #3fe0ff)}50%{filter:drop-shadow(0 0 3px #3fe0ff) drop-shadow(0 0 7px rgba(63,224,255,.6))}}
+.fx-live{width:9.375%;height:9.375%;inset:auto;background:#ff6070;box-shadow:0 0 6px #ff3040;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.av .fx.fx-live{inset:auto;left:21.875%;top:0}
 .fx-scan{background:linear-gradient(180deg,transparent 0,transparent 45%,rgba(63,224,255,.55) 49%,rgba(63,224,255,.9) 50%,transparent 54%);background-size:100% 220%;animation:scan 2.2s linear infinite}
 @keyframes scan{from{background-position:0 100%}to{background-position:0 -120%}}
 @media(prefers-reduced-motion:reduce){.fx-scan,.si.r4,.rt.r4,.av.ai .c{animation:none}}
@@ -1004,7 +1007,11 @@ const SHOP={
   {id:'b7',n:'궁궐',p:700,f:r=>{r(0,0,32,32,'#9fd0f0');r(0,14,32,12,'#efe4cc');[2,8,22,28].forEach(x=>r(x,14,2,12,'#a8322d'));r(0,12,32,2,'#2e7d6b');for(let x=0;x<32;x+=3)r(x,12,1,1,'#e0a33a');for(let x=1;x<32;x+=3)r(x,13,1,1,'#c8323c');r(1,9,30,3,'#33363d');r(0,8,2,2,'#33363d');r(30,8,2,2,'#33363d');r(4,6,24,3,'#3e424a');r(7,4,18,2,'#33363d');r(0,26,32,6,'#b9b1a2');r(0,26,32,1,'#d2cbbd')}},
   {id:'b8',n:'우주',p:1000,f:r=>{r(0,0,32,32,'#07070f');for(let i=0;i<34;i++)r(HSH(i*17+6)%32,HSH(i*19+7)%27,1,1,i%4?'#9aa3c8':'#ffffff');rr(r,2,4,8,8,'#d86b4a');r(4,6,3,2,'#e8916f');r(0,8,12,1,'#f0c27a');rr(r,24,15,5,5,'#3a7bd5');r(25,16,2,2,'#4fb36b');r(0,27,32,5,'#8d8c96');r(5,29,3,1,'#6d6c76');r(22,28,4,1,'#6d6c76')}},
   {id:'b14',n:'오로라',p:1100,f:r=>{r(0,0,32,32,'#0b1a2a');for(let x=0;x<32;x++){const y=4+Math.round(3*Math.sin(x/4));r(x,y,1,4,'#3fe0a0');r(x,y+4,1,3,'#2a8a8a');r(x,y-2,1,2,'#9a6af0')}for(let i=0;i<14;i++)r(HSH(i*7+17)%32,HSH(i*3+18)%3,1,1,'#fff');r(0,24,32,8,'#e6edf5');r(0,24,32,1,'#c9d6e6');r(0,22,10,2,'#d4dde8');r(23,23,9,1,'#d4dde8')}},
-  {id:'b15',n:'황금 보물방',p:2500,fx:'spark',f:r=>{r(0,0,32,32,'#2a1a10');r(0,6,32,1,'#3a2614');r(0,14,32,1,'#3a2614');for(let k=0;k<6;k++){r(1+k,20+k,10-2*k,1,'#e8b923');r(21+k,21+k,10-2*k,1,'#e8b923')}r(0,26,32,6,'#c99a1c');for(let i=0;i<20;i++)r(HSH(i*7+19)%32,20+HSH(i*3+20)%12,1,1,'#fff3a8');r(23,14,7,6,'#7a4a22');r(23,16,7,1,'#e8b923');r(26,16,1,2,'#fff3a8');r(3,15,3,4,'#3a7bd5');r(4,14,1,1,'#bfe0ff')}}
+  {id:'b15',n:'황금 보물방',p:2500,fx:'spark',f:r=>{r(0,0,32,32,'#2a1a10');r(0,6,32,1,'#3a2614');r(0,14,32,1,'#3a2614');for(let k=0;k<6;k++){r(1+k,20+k,10-2*k,1,'#e8b923');r(21+k,21+k,10-2*k,1,'#e8b923')}r(0,26,32,6,'#c99a1c');for(let i=0;i<20;i++)r(HSH(i*7+19)%32,20+HSH(i*3+20)%12,1,1,'#fff3a8');r(23,14,7,6,'#7a4a22');r(23,16,7,1,'#e8b923');r(26,16,1,2,'#fff3a8');r(3,15,3,4,'#3a7bd5');r(4,14,1,1,'#bfe0ff')}},
+  {id:'b16',n:'LIVE TEST 장소',p:444444,fx:'live spark',f:r=>{r(0,0,32,32,'#16142a');for(let k=0;k<6;k++){r(1+k,12+k*2,2+k,2,'#22203e');r(29-k*2,12+k*2,2+k,2,'#22203e')}
+   r(5,0,22,5,'#0b0b14');r(5,4,22,1,'#3a3a50');const F={L:['100','100','100','111'],I:['111','010','010','111'],V:['101','101','101','010'],E:['111','110','100','111']};
+   [...'LIVE'].forEach((ch,k)=>F[ch].forEach((row,y)=>[...row].forEach((v,x)=>{if(v==='1')r(11+k*4+x,y,1,1,'#ffffff')})));r(7,0,3,3,'#ff3040');
+   r(0,26,32,6,'#2e2a40');r(0,26,32,1,'#3e3a56');[[0,21],[24,21]].forEach(([x,y])=>{r(x,y,8,2,'#8a6440');r(x+1,y+2,1,4,'#5a3e2c');r(x+6,y+2,1,4,'#5a3e2c');r(x+2,y-1,3,1,'#f4f1ea')});r(1,6,2,2,'#ffe066');r(29,6,2,2,'#ffe066')}}
  ]
 };
 const CATN={top:'옷',acc:'액세서리',pet:'펫',bg:'배경'},ITM={},RN=['일반','희귀','영웅','전설','신화'],rar=p=>p>=100000?4:p>=1500?3:p>=500?2:p>=200?1:0;
@@ -1019,7 +1026,7 @@ function avHTML(eq){
  const O=C.map((c,k)=>{if(c)return c;const x=k%32,y=k>>5;return (x>0&&C[k-1])||(x<31&&C[k+1])||(y>0&&C[k-32])||(y<31&&C[k+32])?OL:null});
  const fx=new Set(['top','acc','pet','bg'].flatMap(c=>(it(c).fx||'').split(' ').filter(Boolean)));
  const dots=n=>'<i></i>'.repeat(n);
- return `<span class="av${fx.has('ai')?' ai':''}${fx.has('glow')?' glow':''}${fx.has('fire')?' hot':''}" aria-hidden="true">${svgOf(B,'b')}${fx.has('fire')?`<span class="fx fx-fire">${dots(8)}</span>`:''}${svgOf(O,'c')}${fx.has('ai')?'<span class="fx fx-scan"></span>':''}${fx.has('spark')?`<span class="fx fx-spark">${dots(6)}</span>`:''}</span>`;
+ return `<span class="av${fx.has('ai')?' ai':''}${fx.has('glow')?' glow':''}${fx.has('fire')?' hot':''}" aria-hidden="true">${svgOf(B,'b')}${fx.has('fire')?`<span class="fx fx-fire">${dots(8)}</span>`:''}${svgOf(O,'c')}${fx.has('live')?'<span class="fx fx-live"></span>':''}${fx.has('ai')?'<span class="fx fx-scan"></span>':''}${fx.has('spark')?`<span class="fx fx-spark">${dots(6)}</span>`:''}</span>`;
 }
 function drawAva(){const a=$('#ava');if(a)a.innerHTML=avHTML(EQ)+'<span class="tg">상점</span>'}
 function renderShop(v){
