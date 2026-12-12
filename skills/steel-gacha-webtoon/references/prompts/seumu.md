@@ -5,12 +5,13 @@
 - ChatGPT판: 그림 규칙은 사용자가 ChatGPT에 저장해 둔 `references/rules-gpt.md`. 화마다 아래 장면 프롬프트만 첨부 2장과 함께 보낸다(본문 코드 블록, txt 금지).
 - 첨부: `assets/kit/REF_BOARD_EP_SEUMU.jpg`(위: 화풍 기준판, 아래: 포오·씨알 / 도금이·타래 / 이지 시트·이지 옆모습 패널 `EG_SIDE_PANEL.jpg`) + `assets/kit/LOCK_BOARD.jpg`.
 - 숫자: 3컷 씨알 "같이 일한 지 3년 4개월 9일이야!" = 2023.08.07 ~ 2026.12.15, 첫날을 1일째로 셈(사용자 확정).
-- **9컷 씨알 표정(사용자 2026-12-12)**: 굳은 얼굴 말고 포오를 다시 만나 **살짝 감동·안도**한 얼굴. 눈썹은 가운데가 살짝 올라가 풀리고, 눈은 웃는 곡선, 작은 미소, 꽃다발을 가슴에 안음.
+- **9컷(사용자 2026-12-12 수정)**: 무대를 회사 식당으로, 씨알뿐 아니라 도금이·타래도 식판을 들고 와 포오를 만나 다 같이 안도·감동한 얼굴(단체 컷). 이지는 어디인지 알고 있었으니 안 나옴.
+- **9컷 씨알 표정(처음 요청)**: 굳은 얼굴 말고 포오를 다시 만나 **살짝 감동·안도**한 얼굴. 눈썹은 가운데가 살짝 올라가 풀리고, 눈은 웃는 곡선, 작은 미소, 꽃다발을 가슴에 안음.
 - **앞쪽(2~5컷) 표정(사용자 2026-12-12)**: 씨알·도금이·타래는 다들 슬퍼하는 얼굴. 포오만 덤덤. 1컷 이지는 발령을 알리는 일 모드라 청록 밝은 얼굴 그대로(바꾸려면 사용자에게). 9컷 안도 표정과 대비가 커진다.
 - 오해의 이유: 이지는 "발령"만 말하고 어디냐는 말은 없음, 포오는 늘 하던 대로 짐을 수출 포장(방청지·스틸 밴드)함. 반전은 그림(창밖 스무 걸음, 꼬리표 "발령지: 옆동").
 - 복선: 1컷 창밖에 바로 옆 건물이 보임. 5컷 꼬리표는 글씨가 안 읽힘 → 8컷에서 읽힘. 6컷 마당에 얇게 눈이 쌓여 발자국이 보임(12월).
 - 이지: 1컷 청록 옆모습(이지 화면 왼쪽, 오른쪽을 봄), 7컷 회색 옆모습(이지 화면 오른쪽, 왼쪽을 봄, 얇은 네모 말풍선).
-- 단체 컷은 3컷·6컷 둘. 술 없음(케이크·차). 피클 안 씀.
+- 단체 컷은 3·6·9컷 셋(9컷은 사용자 지시). 술 없음(케이크·차). 피클 안 씀.
 
 ```
 EPISODE "부서 이동" of "스틸가챠s" — follow my saved STEEL GACHA RULES for every image.
@@ -23,12 +24,13 @@ THIS EPISODE ONLY
 - The NEIGHBOR BUILDING: a plain two-story light beige building with one big window, right across a short paved courtyard from our office window. It must look very close: about twenty small steps away.
 - It is December: a thin layer of clean white snow on the courtyard and the window sills (scenes 6 and 8 only).
 - No alcohol anywhere: only cake, tea and teacups. Nobody is hurt. Handkerchiefs are plain white.
-- SAD FAREWELL FACES (scenes 2-5): SSIAL, DOGEUM and TARAE look SAD to say goodbye. SAD FACE = eyebrows (if the character has them) tilted UP in the middle, eyes either watery with one or two small tear drops at the corners or squeezed shut as downward curves, a small wobbly mouth. PO alone stays deadpan the whole episode. Only in scene 9 does SSIAL become relieved and moved.
+- SAD FAREWELL FACES (scenes 2-5): SSIAL, DOGEUM and TARAE look SAD to say goodbye. SAD FACE = eyebrows (if the character has them) tilted UP in the middle, eyes either watery with one or two small tear drops at the corners or squeezed shut as downward curves, a small wobbly mouth. PO alone stays deadpan the whole episode. Only in scene 9 do SSIAL, DOGEUM and TARAE become relieved and moved.
 
 SETS
 S1. OFFICE (daytime): light beige wall (#F3E6D3), light wood desks with plain monitors (blank screens), a potted plant, light grey floor. A big window; through it, across a short courtyard, the NEIGHBOR BUILDING is clearly visible.
 S2. BREAK ROOM: warm beige wall, a light wood table, plain chairs, a window with daylight. On the wall a simple paper banner reading exactly "송별회" (scenes 3 and 4 only). On the table a round white cream cake with no writing, teacups and a teapot.
 S3. COURTYARD VIEW: the view through our office window: a short paved courtyard with thin snow, and the NEIGHBOR BUILDING's door and window right across.
+S4. COMPANY CAFETERIA: a bright, clean company cafeteria, long light wood tables with plain chairs, light beige walls, big windows with daylight, plain light grey lunch trays with simple rice, soup and side dishes. No menu boards, no text.
 
 SCENES
 
@@ -66,7 +68,7 @@ Bubble from EG (lower, right, thin plain rectangle, smaller text): "…어디냐
 Scene 8 of 9. SET: the NEIGHBOR BUILDING's big window, seen from just outside it, thin snow on the sill. No bubbles.
 Inside, at a new desk right by the window, PO sits with a teacup and lazily lifts one mitten in a small wave toward the viewer, deadpan. On the desk, close to the glass, the wrapped MOVING BOX; its white tag faces us and is clearly readable: "발령지: 옆동".
 
-Scene 9 of 9. SET: BREAK ROOM (S2) the next day at lunch (no banner, no cake).
-PO (right) sits at its usual seat eating from a plain lunch box, deadpan; the corner of the rolling paper peeks out from the V collar of its red vest. SSIAL (left) has just come in, still holding yesterday's small bouquet, now hugged to its chest: a softly MOVED and RELIEVED face — its two short eyebrows gently tilted up in the middle (relaxed, not angry), eyes closed as two happy curves, a small warm smile, shoulders dropped.
+Scene 9 of 9. SET: COMPANY CAFETERIA (S4) the next day at lunch. Group picture.
+PO sits at its usual seat in the middle of a long table with a lunch tray, deadpan, eating; the corner of the rolling paper peeks out from the V collar of its red vest. SSIAL, DOGEUM and TARAE have just arrived with their own lunch trays and find PO there. All three show a softly MOVED and RELIEVED face: SSIAL with yesterday's small bouquet tucked under one arm, its two short eyebrows gently tilted up in the middle (relaxed, not angry), eyes closed as two happy curves, a small warm smile; DOGEUM with a gentle relieved smile and calm closed eyes; TARAE with happy closed eyes and a small open smile, already sitting down next to PO. Shoulders dropped, nobody crying anymore. Left to right: SSIAL, TARAE, PO, DOGEUM.
 Bubble from PO: "…점심은 여기서 먹어."
 ```
