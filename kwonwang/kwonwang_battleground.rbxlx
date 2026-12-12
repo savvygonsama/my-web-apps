@@ -22,7 +22,7 @@
 local Config = {}
 
 Config.GAME_TITLE = "권왕"
-Config.VERSION = "3.101.3" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
+Config.VERSION = "3.101.4" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
 -- 스튜디오와 게임 주인은 테스트 계정 (기록 저장 안 함, 테스트 창).
 -- 공개판(public.project.json)으로 만들면 ReplicatedStorage.KwonBuild가 들어가 테스트가 모두 꺼진다
 local buildMod = script.Parent and script.Parent:FindFirstChild("KwonBuild")
@@ -65169,6 +65169,88 @@ VFX.pearlBurst = function(d)
 	end)
 end
 ------------------------------------------------------------------------
+-- 3.101.4판 연출 도구 (큰 기술 전용): 위아래 검은 띠 · 카메라 시야 펀치 · 하늘 어둡게. 가까이 있는 사람 화면에만
+------------------------------------------------------------------------
+local CINE: any = {}
+do
+	local barsUntil = 0
+	function CINE.bars(at: Vector3, life: number)
+		if not camNear(at, 120) then
+			return
+		end
+		local me = Players.LocalPlayer
+		local pg = me and me:FindFirstChildOfClass("PlayerGui")
+		if not pg then
+			return
+		end
+		local untilT = os.clock() + life
+		if untilT <= barsUntil then
+			return
+		end
+		barsUntil = untilT
+		local old = pg:FindFirstChild("KwonCineBars")
+		if old then
+			old:Destroy()
+		end
+		local g = Instance.new("ScreenGui")
+		g.Name = "KwonCineBars"
+		g.IgnoreGuiInset = true
+		g.DisplayOrder = 5
+		g.ResetOnSpawn = false
+		local bars = {}
+		for i, y in ipairs({ 0, 1 }) do
+			local f = Instance.new("Frame")
+			f.BorderSizePixel = 0
+			f.BackgroundColor3 = Color3.new(0, 0, 0)
+			f.AnchorPoint = Vector2.new(0, y)
+			f.Size = UDim2.new(1, 0, 0.11, 0)
+			f.Position = UDim2.new(0, 0, y, (i == 1) and -80 or 80)
+			f.Parent = g
+			bars[i] = { f, y }
+		end
+		g.Parent = pg
+		for _, b in ipairs(bars) do
+			tween(b[1], 0.25, { Position = UDim2.new(0, 0, b[2], 0) }, Enum.EasingStyle.Quint)
+		end
+		task.delay(life - 0.3, function()
+			for i, b in ipairs(bars) do
+				tween(b[1], 0.3, { Position = UDim2.new(0, 0, b[2], (i == 1) and -80 or 80) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+			end
+			Debris:AddItem(g, 0.35)
+		end)
+	end
+	local kicking = false
+	function CINE.fov(at: Vector3, kick: number, dur: number?)
+		local cam = workspace.CurrentCamera
+		if not cam or kicking or not camNear(at, 100) then
+			return
+		end
+		kicking = true
+		local base = cam.FieldOfView
+		local d = dur or 0.4
+		tween(cam, 0.06, { FieldOfView = math.min(110, base + kick) }, Enum.EasingStyle.Quad)
+		task.delay(0.06, function()
+			tween(cam, d, { FieldOfView = base }, Enum.EasingStyle.Quint)
+			task.delay(d, function()
+				kicking = false
+			end)
+		end)
+	end
+	function CINE.sky(at: Vector3, life: number, tint: Color3, sat: number?)
+		if not camNear(at, 150) then
+			return
+		end
+		local cc = Instance.new("ColorCorrectionEffect")
+		cc.Name = "KwonCineSky"
+		cc.Parent = Lighting
+		tween(cc, 0.5, { TintColor = tint, Brightness = -0.12, Saturation = sat or -0.2, Contrast = 0.15 })
+		task.delay(math.max(0.5, life - 0.5), function()
+			tween(cc, 0.5, { TintColor = Color3.new(1, 1, 1), Brightness = 0, Saturation = 0, Contrast = 0 })
+			Debris:AddItem(cc, 0.55)
+		end)
+	end
+end
+------------------------------------------------------------------------
 -- 3.100판 🗿 극 거신권 연출: 바위 · 용암의 금 · 흙먼지. 거신화는 하늘에 닿는 거신의 그림자
 ------------------------------------------------------------------------
 ;(function()
@@ -65644,6 +65726,59 @@ end
 				task.delay(cfg[1], function()
 					heavy(g, (d.radius or 14) * cfg[2])
 				end)
+			end
+		end
+	end
+	-- 3.101.4판 영화 같은 순간: 큰 기술에 띠 · 시야 펀치 · 먼지빛 하늘. 거신강림은 땅의 바위가 날아올라 거신을 짓는다
+	local CIN = {
+		tgSkyRocks = function(d, g) CINE.bars(g, 3.1); CINE.sky(g, 3.2, Color3.fromRGB(255, 214, 170), -0.3) end,
+		tgEarthSplit = function(d, g) CINE.fov(g, 14, 0.6) end,
+		tgMountainSlam = function(d, g) task.delay(0.15, function() CINE.fov(g, 9, 0.45) end) end,
+		tgLiftMountain = function(d, g) CINE.bars(g, 1.6) end,
+		tgGroundFlip = function(d, g) task.delay(0.2, function() CINE.fov(g, 11, 0.5) end) end,
+		tgColossusSlam = function(d, g) CINE.fov(g, 16, 0.7) end,
+		tgRise = function(d, g) CINE.bars(g, 1.4); CINE.fov(g, 10, 0.6) end,
+		tgColossus = function(d, g)
+			CINE.bars(g, 3.4)
+			CINE.sky(g, 3.4, Color3.fromRGB(255, 200, 150), -0.35)
+			-- 땅 둘레의 바위 서른이 솟아 등 뒤 거신의 몸으로 날아가 박힌다
+			local r0 = rootOf(d.m)
+			local look = lookOf(d)
+			local base = (r0 and ground(r0.Position) or g) - look * 26
+			for i = 1, 30 do
+				task.delay(i * 0.012, function()
+					local a = math.random() * math.pi * 2
+					local from = ground(base + V(math.cos(a), 0, math.sin(a)) * (16 + math.random() * 30))
+					local to = base + V((math.random() - 0.5) * 22, 8 + math.random() * 52, (math.random() - 0.5) * 12)
+					local b = rock(2 + math.random() * 3, CF(from))
+					gEmit(from + V(0, 0.5, 0), TEX_SMOKE, TG_DUST, TG_DARK, 3, 1.6, 3, 0.7, 0)
+					local T = 0.45 + math.random() * 0.25
+					local t0 = os.clock()
+					local conn
+					conn = RunService.RenderStepped:Connect(function()
+						local k = math.min(1, (os.clock() - t0) / T)
+						local e = 1 - (1 - k) ^ 3
+						b.CFrame = CF(from:Lerp(to, e) + V(0, math.sin(k * math.pi) * 10, 0)) * CFrame.Angles(k * 5, k * 3, 0)
+						if k >= 1 then
+							conn:Disconnect()
+							task.delay((d.life or 3) - T, function()
+								if b.Parent then
+									fadeOut(b, 0.4)
+								end
+							end)
+						end
+					end)
+					Debris:AddItem(b, (d.life or 3) + 1)
+				end)
+			end
+		end,
+	}
+	for name, add in pairs(CIN) do
+		local f0 = VFX[name]
+		if f0 then
+			VFX[name] = function(d, a, b, c)
+				f0(d, a, b, c)
+				pcall(add, d, ground(d.at))
 			end
 		end
 	end
@@ -66172,6 +66307,58 @@ end)()
 				task.delay(cfg[1], function()
 					heavy(g, r)
 				end)
+			end
+		end
+	end
+	-- 3.101.4판 영화 같은 순간: 큰 기술에 띠 · 시야 펀치 · 색 빠진 하늘. 신살은 하늘을 가로지르는 거대한 금이 갈라진다
+	local function skyRift(g: Vector3, life: number)
+		local cam = workspace.CurrentCamera
+		local right = cam and V(cam.CFrame.RightVector.X, 0, cam.CFrame.RightVector.Z) or V(1, 0, 0)
+		right = right.Magnitude > 0.01 and right.Unit or V(1, 0, 0)
+		local pts = {}
+		for i = 0, 6 do
+			local u = i / 6 - 0.5
+			table.insert(pts, g + right * u * 320 + V(0, 90 + (math.random() - 0.5) * 30, 0))
+		end
+		for i = 1, #pts - 1 do
+			task.delay(i * 0.04, function()
+				seam(pts[i], pts[i + 1], 7, life)
+				local mid = (pts[i] + pts[i + 1]) / 2
+				local up = V(0, 1, 0)
+				local tdir = (pts[i + 1] - pts[i]).Unit
+				for _ = 1, 2 do
+					local s = math.random() < 0.5 and 1 or -1
+					local tip = mid + tdir * (math.random() - 0.5) * 30 + up * s * (12 + math.random() * 20)
+					seam(mid, tip, 2.5, life * 0.8)
+				end
+			end)
+		end
+	end
+	local CIN = {
+		slayHalo = function(d, g) CINE.bars(g, 3.1); CINE.sky(g, 3.2, Color3.fromRGB(220, 226, 240), -0.85) end,
+		slayVoid = function(d, g) CINE.fov(g, 14, 0.6) end,
+		slayDrop = function(d, g) task.delay(0.08, function() CINE.fov(g, 9, 0.45) end) end,
+		slayLift = function(d, g) CINE.bars(g, 1.4) end,
+		slaySkySplit = function(d, g) CINE.bars(g, 1.6); CINE.fov(g, 6, 0.4) end,
+		slaySkyClose = function(d, g) CINE.fov(g, 12, 0.5) end,
+		slayEnd = function(d, g) CINE.fov(g, 16, 0.7) end,
+		slayRise = function(d, g) CINE.bars(g, 1.4); CINE.fov(g, 10, 0.6) end,
+		slayDark = function(d, g)
+			CINE.bars(g, 3.4)
+			CINE.sky(g, 3.4, Color3.fromRGB(230, 230, 235), -1)
+			if camNear(g, 200) then
+				task.delay(0.3, function()
+					skyRift(g, 2.6)
+				end)
+			end
+		end,
+	}
+	for name, add in pairs(CIN) do
+		local f0 = VFX[name]
+		if f0 then
+			VFX[name] = function(d, a, b, c)
+				f0(d, a, b, c)
+				pcall(add, d, ground(d.at))
 			end
 		end
 	end
