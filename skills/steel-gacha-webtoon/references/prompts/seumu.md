@@ -6,7 +6,7 @@
 - 숫자: 3컷 씨알 "같이 일한 지 3년 4개월 9일이야!" = 2023.08.07 ~ 2026.12.15, 첫날을 1일째로 셈(사용자 확정).
 - **9컷 씨알 표정(사용자 2026-12-12)**: 굳은 얼굴 말고 포오를 다시 만나 **살짝 감동·안도**한 얼굴. 눈썹은 가운데가 살짝 올라가 풀리고, 눈은 웃는 곡선, 작은 미소, 꽃다발을 가슴에 안음.
 - **앞쪽(2~5컷) 표정(사용자 2026-12-12)**: 씨알·도금이·타래는 다들 슬퍼하는 얼굴. 포오만 덤덤. 1컷 이지는 발령을 알리는 일 모드라 청록 밝은 얼굴 그대로(바꾸려면 사용자에게). 9컷 안도 표정과 대비가 커진다.
-- 오해의 이유: 이지는 "발령"만 말하고 어디냐는 말은 없음, 포오는 늘 하던 대로 짐을 수출 포장(방청지·스틸 밴드)함. 반전은 그림(창밖 스무 걸음, 꼬리표 "받는 곳: 옆 동").
+- 오해의 이유: 이지는 "발령"만 말하고 어디냐는 말은 없음, 포오는 늘 하던 대로 짐을 수출 포장(방청지·스틸 밴드)함. 반전은 그림(창밖 스무 걸음, 꼬리표 "발령지: 옆동").
 - 복선: 1컷 창밖에 바로 옆 건물이 보임. 5컷 꼬리표는 글씨가 안 읽힘 → 8컷에서 읽힘. 6컷 마당에 얇게 눈이 쌓여 발자국이 보임(12월).
 - 이지: 1컷 청록 옆모습(이지 화면 왼쪽, 오른쪽을 봄), 7컷 회색 옆모습(이지 화면 오른쪽, 왼쪽을 봄, 얇은 네모 말풍선).
 - 단체 컷은 3컷·6컷 둘. 술 없음(케이크·차). 피클 안 씀.
@@ -18,7 +18,7 @@ Make 9 SEPARATE images, one per scene, in order from scene 1 to scene 9. Each is
 
 THIS EPISODE ONLY
 - EG is the HR clerk. In scene 1 EG shows its TEAL side (copy "EG - TEAL SIDE": EG on the LEFT of the image, facing the viewer's RIGHT, bright WORK MODE smile like the sheet). In scene 7 EG shows its GREY side (copy "EG - GREY SIDE": EG on the RIGHT of the image, facing the viewer's LEFT, deadpan, and EG's bubble only is a thin plain white RECTANGLE with smaller text).
-- PO's MOVING BOX (scenes 2, 5, 8): a cardboard box fully wrapped in plain light grey anti-rust paper, two thin flat steel straps around it, small cardboard corner guards. A small white paper tag hangs from it on a string. In scene 5 the tag is tiny and its writing cannot be read. In scene 8 the tag reads exactly "받는 곳: 옆 동".
+- PO's MOVING BOX (scenes 2, 5, 8): a cardboard box fully wrapped in plain light grey anti-rust paper, two thin flat steel straps around it, small cardboard corner guards. A small white paper tag hangs from it on a string. In scene 5 the tag is tiny and its writing cannot be read. In scene 8 the tag reads exactly "발령지: 옆동".
 - The NEIGHBOR BUILDING: a plain two-story light beige building with one big window, right across a short paved courtyard from our office window. It must look very close: about twenty small steps away.
 - It is December: a thin layer of clean white snow on the courtyard and the window sills (scenes 6 and 8 only).
 - No alcohol anywhere: only cake, tea and teacups. Nobody is hurt. Handkerchiefs are plain white.
@@ -63,7 +63,7 @@ Bubble from SSIAL (higher, left): "…스무 걸음?!"
 Bubble from EG (lower, right, thin plain rectangle, smaller text): "…어디냐고 아무도 안 물어봤어요."
 
 Scene 8 of 9. SET: the NEIGHBOR BUILDING's big window, seen from just outside it, thin snow on the sill. No bubbles.
-Inside, at a new desk right by the window, PO sits with a teacup and lazily lifts one mitten in a small wave toward the viewer, deadpan. On the desk, close to the glass, the wrapped MOVING BOX; its white tag faces us and is clearly readable: "받는 곳: 옆 동".
+Inside, at a new desk right by the window, PO sits with a teacup and lazily lifts one mitten in a small wave toward the viewer, deadpan. On the desk, close to the glass, the wrapped MOVING BOX; its white tag faces us and is clearly readable: "발령지: 옆동".
 
 Scene 9 of 9. SET: BREAK ROOM (S2) the next day at lunch (no banner, no cake).
 PO (right) sits at its usual seat eating from a plain lunch box, deadpan; the corner of the rolling paper peeks out from the V collar of its red vest. SSIAL (left) has just come in, still holding yesterday's small bouquet, now hugged to its chest: a softly MOVED and RELIEVED face — its two short eyebrows gently tilted up in the middle (relaxed, not angry), eyes closed as two happy curves, a small warm smile, shoulders dropped.
