@@ -51,7 +51,7 @@ PO sits at the table behind the cake, deadpan. SSIAL (left) stands holding up a 
   top right (purple): "멀어도 괜찮잖아~ - 도금이"
   bottom left (dark grey, with a tiny airplane doodle drawn in wire-thin lines): "나도 따라가도 돼? - 타래"
   bottom right (teal): "점심 때 봬요♪ - 이지"
-  No other writing on the sheet. SSIAL is SAD FACE, crying a little: eyes squeezed shut as downward curves, small tear drops, wobbly mouth. DOGEUM (right) holds out a small flower bouquet, SAD FACE: lowered eyelids with a small tear drop, a small trembling smile as if holding back tears.
+  No other writing on the sheet. SSIAL has a SAD FACE, crying a little: eyes squeezed shut as downward curves, small tear drops, wobbly mouth. DOGEUM (right) holds out a small flower bouquet, SAD FACE: lowered eyelids with a small tear drop, a small trembling smile as if holding back tears.
 Bubble from SSIAL (higher, left): "같이 일한 지 3년 4개월 9일이야!"
 Bubble from DOGEUM (lower, right): "바다 건너도 잘 지낼 거잖아~"
 
