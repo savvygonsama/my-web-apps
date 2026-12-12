@@ -1058,7 +1058,7 @@ function renderBoss(v){
  const d=DECKS.find(x=>x.id===BF.d),B=BOSS[BF.d],L=BLV[BF.lv];
  if(BF.st==='sel'){
   v.innerHTML=`<div class="bsel">
-  <p class="q">제한 시간 안에 문제를 전부 맞히면 보스를 쓰러뜨려요. 틀리면 시간이 깎이고 같은 수만큼 문제가 하나 더 나와요.</p>
+  <p class="q">제한 시간 안에 문제를 전부 맞히면 보스를 쓰러뜨려요. 틀리면 보스는 멀쩡하고 시간만 깎여요.</p>
   <div class="blist">${DECKS.map(x=>{const b=BOSS[x.id];return `<button class="bcard" data-bd="${x.id}" aria-pressed="${x.id===BF.d}" style="--bc:${x.c}"><span class="bart">${bossSVG(x.id)}</span><b>${esc(b.n)}</b><small>${esc(x.name)}</small><span class="stars">${BLV.map((l,k)=>`<i class="${BR[x.id+'-'+k]?'on':''}" title="${l.n}"></i>`).join('')}</span></button>`}).join('')}</div>
   <div class="blv">${BLV.map((l,k)=>`<button class="lv lv${k}" data-bl="${k}" aria-pressed="${k===BF.lv}"><b>${l.n}</b><small>${l.d}</small>${BR[BF.d+'-'+k]?`<em>최고 기록 ${BR[BF.d+'-'+k].left}초 남김</em>`:''}</button>`).join('')}</div>
   <button class="go-b" id="b-go" style="--bc:${d.c}">${esc(B.n)} · ${L.n} 도전!</button>
