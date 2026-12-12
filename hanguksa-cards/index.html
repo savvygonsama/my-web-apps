@@ -267,6 +267,26 @@ footer{color:var(--mute);font-size:12.5px;text-align:center;margin-top:18px}
 .si.on .pr{color:#6be38a}
 .si.pv{border-color:#fff}
 @media(prefers-reduced-motion:reduce){.av .c,.stage.got{animation:none}}
+.scat{grid-template-columns:repeat(4,1fr)}
+.sc-pet{background:#e08a2a;box-shadow:0 4px 0 #94561a}
+.rt{display:inline-block;font-style:normal;font-size:11px;font-weight:800;padding:1px 6px;border-radius:2px;vertical-align:middle;width:max-content}
+.rt.r0{background:#3a3948;color:#c9c6dd}.rt.r1{background:#1f4a8a;color:#cfe2ff}.rt.r2{background:#5a2a8a;color:#ecd6ff}.rt.r3{background:linear-gradient(90deg,#f2c14e,#fff3b0,#f2c14e);background-size:200% 100%;color:#4a3208;animation:shine 2s linear infinite}
+@keyframes shine{to{background-position:-200% 0}}
+.si.r1{border-color:#2c4f8a}.si.r2{border-color:#6a3aa0}.si.r3{border-color:#c99a1c;background:linear-gradient(180deg,#2e2614,#1c1a33)}
+.si.on{border-color:#6be38a}
+.snm .rt{font-size:12px}
+.av .fx{position:absolute;inset:0;pointer-events:none}
+.fx-spark i{position:absolute;width:9.4%;height:9.4%;background:#fff6cf;clip-path:polygon(33% 0,67% 0,67% 33%,100% 33%,100% 67%,67% 67%,67% 100%,33% 100%,33% 67%,0 67%,0 33%,33% 33%);animation:tw 1.6s steps(3) infinite;opacity:0}
+.fx-spark i:nth-child(1){left:10%;top:16%}.fx-spark i:nth-child(2){left:80%;top:8%;animation-delay:.3s}.fx-spark i:nth-child(3){left:86%;top:52%;animation-delay:.7s}.fx-spark i:nth-child(4){left:4%;top:58%;animation-delay:1s}.fx-spark i:nth-child(5){left:48%;top:2%;animation-delay:.5s}.fx-spark i:nth-child(6){left:70%;top:80%;animation-delay:1.3s}
+@keyframes tw{0%,100%{opacity:0;transform:scale(.3)}50%{opacity:1;transform:scale(1)}}
+.fx-fire i{position:absolute;bottom:12%;width:6.25%;height:6.25%;background:#ff7a2a;animation:rise 1.2s steps(6) infinite;opacity:0}
+.fx-fire i:nth-child(odd){background:#ffd24a}
+.fx-fire i:nth-child(1){left:22%}.fx-fire i:nth-child(2){left:30%;animation-delay:.3s}.fx-fire i:nth-child(3){left:72%;animation-delay:.15s}.fx-fire i:nth-child(4){left:66%;animation-delay:.6s}.fx-fire i:nth-child(5){left:26%;animation-delay:.9s}.fx-fire i:nth-child(6){left:76%;animation-delay:.45s}.fx-fire i:nth-child(7){left:38%;animation-delay:.75s}.fx-fire i:nth-child(8){left:58%;animation-delay:1.05s}
+@keyframes rise{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-900%)}}
+.av.hot .c{filter:drop-shadow(0 0 2px #ff6a2a) drop-shadow(0 0 5px rgba(255,90,40,.55))}
+.av.glow .c{animation:bob 1.1s steps(1) infinite,glo 1.6s ease-in-out infinite}
+@keyframes glo{0%,100%{filter:drop-shadow(0 0 1px #ffe27a)}50%{filter:drop-shadow(0 0 3px #ffe27a) drop-shadow(0 0 6px rgba(255,200,60,.6))}}
+@media(prefers-reduced-motion:reduce){.fx i,.av.glow .c,.rt.r3{animation:none}.fx-spark i{opacity:1}}
 </style>
 </head>
 <body data-d="d1">
@@ -896,6 +916,9 @@ function head(r){
  r(13,12,2,2,'#1b1b2a');r(17,12,2,2,'#1b1b2a');r(13,12,1,1,'#fff');r(17,12,1,1,'#fff');
  r(12,14,1,1,'#f29b9b');r(19,14,1,1,'#f29b9b');r(15,15,2,1,'#8a3b30');
 }
+const mir=(r,x,y,w,h,c)=>{r(x,y,w,h,c);r(32-x-w,y,w,h,c)};
+const EYE='#17121f';
+function slime(r,c,hl,dk){r(2,24,4,1,c);r(1,25,6,2,c);r(0,27,8,2,c);r(2,25,1,1,hl);r(2,26,1,1,EYE);r(5,26,1,1,EYE);r(3,27,2,1,dk)}
 const SHOP={
  top:[
   {id:'t0',n:'기본 티셔츠',p:0,f:r=>std(r,'#e8e4d8','#4a5a8a')},
@@ -903,59 +926,101 @@ const SHOP={
   {id:'t2',n:'체육복',p:120,f:r=>{std(r,'#2f7d5a','#2f7d5a','#f1f1f1');r(9,19,1,5,'#fff');r(22,19,1,5,'#fff');r(12,25,1,4,'#fff');r(19,25,1,4,'#fff');r(14,19,4,1,'#fff');r(15,20,2,5,'#d9d9d9')}},
   {id:'t3',n:'후드티',p:160,f:r=>{std(r,'#6a4bc4','#26262e');r(11,17,10,2,'#5038a0');r(13,22,6,2,'#5038a0');r(14,20,1,2,'#eee');r(17,20,1,2,'#eee')}},
   {id:'t4',n:'정장',p:250,f:r=>{std(r,'#23242c','#23242c','#111');r(14,19,4,1,'#f1f1f1');r(15,20,2,1,'#f1f1f1');r(15,21,2,3,'#3b5ca8');r(13,20,1,2,'#3a3b45');r(18,20,1,2,'#3a3b45')}},
+  {id:'t10',n:'닌자복',p:300,f:r=>{std(r,'#1f2433','#1f2433','#111');r(11,23,10,1,'#c8323c');r(20,24,2,2,'#c8323c');r(14,19,4,4,'#2a3044')},h:r=>{r(11,14,10,4,'#1f2433');r(11,8,10,1,'#1f2433');r(20,8,3,1,'#c8323c');r(22,9,2,1,'#c8323c')}},
   {id:'t5',n:'한복',p:350,f:r=>{std(r,'#f3efe3','#4a6fb0','#f1f1f1');r(11,25,10,3,'#4a6fb0');r(12,28,3,1,'#2c3e7a');r(17,28,3,1,'#2c3e7a');r(13,19,1,1,'#2c3e7a');r(14,20,1,1,'#2c3e7a');r(15,21,1,1,'#2c3e7a');r(16,22,1,1,'#2c3e7a');r(17,21,1,3,'#c8323c');r(18,22,1,2,'#c8323c');r(9,23,2,1,'#2c3e7a');r(21,23,2,1,'#2c3e7a')}},
+  {id:'t11',n:'해적 옷',p:380,f:r=>{std(r,'#f1ece0','#2a2a30','#4a2f22');r(11,19,3,6,'#a6262e');r(18,19,3,6,'#a6262e');r(11,24,10,1,'#3a2a22');r(15,24,2,1,'#e8b923');r(12,26,3,3,'#2a2a30')}},
   {id:'t6',n:'산타 옷',p:400,f:r=>{std(r,'#c8323c','#c8323c','#1d1d24');r(13,19,6,1,'#f4f1ea');r(11,22,10,1,'#1d1d24');r(15,22,2,1,'#e8b923');r(11,24,10,1,'#f4f1ea');r(9,23,2,1,'#f4f1ea');r(21,23,2,1,'#f4f1ea')}},
+  {id:'t12',n:'마법사 로브',p:450,f:r=>{std(r,'#4b2f96','#4b2f96','#2a1e4a');r(11,25,10,4,'#4b2f96');r(14,20,1,1,'#ffe066');r(18,23,1,1,'#ffe066');r(12,26,1,1,'#ffe066');r(19,27,1,1,'#ffe066');r(11,19,10,1,'#e8b923');r(9,23,2,1,'#e8b923');r(21,23,2,1,'#e8b923')}},
+  {id:'t13',n:'공룡 잠옷',p:550,f:r=>{std(r,'#4fb36b','#4fb36b','#3b8a52');r(13,20,6,5,'#e9f0a8');r(23,26,3,2,'#4fb36b');r(25,25,2,1,'#4fb36b')},h:r=>{r(10,3,12,6,'#4fb36b');r(10,9,2,6,'#4fb36b');r(20,9,2,6,'#4fb36b');for(let x=12;x<20;x+=2)r(x,9,1,1,'#fff');r(13,1,2,2,'#2f8a4a');r(17,1,2,2,'#2f8a4a');r(15,2,2,1,'#2f8a4a');r(13,5,1,1,EYE);r(18,5,1,1,EYE)}},
+  {id:'t14',n:'판다 잠옷',p:550,f:r=>{std(r,'#f4f4f0','#24242c','#24242c');r(9,19,2,5,'#24242c');r(21,19,2,5,'#24242c');r(13,21,6,3,'#e2e2dc')},h:r=>{r(10,4,12,5,'#f4f4f0');r(10,9,2,6,'#f4f4f0');r(20,9,2,6,'#f4f4f0');r(10,2,3,3,'#24242c');r(19,2,3,3,'#24242c')}},
   {id:'t7',n:'장군 갑옷',p:600,f:r=>{std(r,'#7d8796','#5a4636');for(let y=20;y<24;y+=2)for(let x=11+(y/2%2);x<21;x+=2)r(x,y,1,1,'#5d6674');r(8,19,3,2,'#a62b32');r(21,19,3,2,'#a62b32');r(11,24,10,1,'#3a2a22');r(15,24,2,1,'#e8b923')}},
+  {id:'t15',n:'아이돌 무대의상',p:700,f:r=>{std(r,'#f58fb8','#f4f1f6','#f4f1f6');for(let y=19;y<25;y++)for(let x=11+(y%2);x<21;x+=3)r(x,y,1,1,'#fff3a8');r(11,24,10,1,'#c45c9a');r(12,25,8,1,'#f58fb8')}},
+  {id:'t16',n:'히어로 수트',p:800,b:r=>{r(9,19,14,10,'#c8323c');r(8,27,16,2,'#a6262e')},f:r=>{std(r,'#2c5ccf','#2c5ccf','#c8323c');r(14,20,4,3,'#ffd84a');r(15,21,2,1,'#c8323c');r(11,24,10,1,'#ffd84a');r(9,23,2,1,'#c8323c');r(21,23,2,1,'#c8323c')}},
   {id:'t8',n:'곤룡포',p:900,f:r=>{std(r,'#b3262e','#b3262e','#18161c');r(11,25,10,4,'#b3262e');r(14,20,4,3,'#e2b23c');r(15,21,2,1,'#c8323c');r(11,24,10,1,'#2a2a30');r(13,24,1,1,'#c9e4d0');r(18,24,1,1,'#c9e4d0')}},
-  {id:'t9',n:'우주복',p:1000,f:r=>{std(r,'#e9edf2','#e9edf2','#9aa3ad');r(13,20,6,3,'#3a7bd5');r(14,21,1,1,'#ff5a5a');r(16,21,1,1,'#ffe066');r(17,21,1,1,'#6be38a');r(9,24,2,1,'#9aa3ad');r(21,24,2,1,'#9aa3ad');r(12,27,3,1,'#c9d0d8');r(17,27,3,1,'#c9d0d8')}}
+  {id:'t9',n:'우주복',p:1000,f:r=>{std(r,'#e9edf2','#e9edf2','#9aa3ad');r(13,20,6,3,'#3a7bd5');r(14,21,1,1,'#ff5a5a');r(16,21,1,1,'#ffe066');r(17,21,1,1,'#6be38a');r(9,24,2,1,'#9aa3ad');r(21,24,2,1,'#9aa3ad');r(12,27,3,1,'#c9d0d8');r(17,27,3,1,'#c9d0d8')}},
+  {id:'t17',n:'황금 갑옷',p:1800,fx:'glow',f:r=>{std(r,'#e8b923','#c99a1c','#7d5f0f');for(let y=20;y<24;y+=2)for(let x=11+(y/2%2);x<21;x+=2)r(x,y,1,1,'#fff0a8');r(8,18,3,3,'#f6d561');r(21,18,3,3,'#f6d561');r(15,21,2,2,'#d33a3a');r(11,24,10,1,'#7d5f0f')}}
  ],
  acc:[
   {id:'a0',n:'없음',p:0,f:()=>{}},
   {id:'a1',n:'머리띠',p:50,f:r=>{r(10,8,12,1,'#e84a5f');r(18,6,3,2,'#e84a5f')}},
+  {id:'a10',n:'귀에 꽂은 연필',p:60,f:r=>{r(22,6,1,1,'#f29bb8');r(22,7,1,6,'#f2c14e');r(22,13,1,1,'#f6d9b0');r(22,14,1,1,'#333')}},
   {id:'a2',n:'안경',p:80,f:r=>{[12,16].forEach(x=>{r(x,11,4,1,'#3a3040');r(x,14,4,1,'#3a3040');r(x,11,1,4,'#3a3040');r(x+3,11,1,4,'#3a3040')})}},
   {id:'a3',n:'꽃 머리핀',p:120,f:r=>{r(19,6,3,1,'#ff8fb1');r(20,5,1,3,'#ff8fb1');r(20,6,1,1,'#ffe066')}},
+  {id:'a11',n:'선글라스',p:150,f:r=>{r(12,11,4,3,'#151520');r(16,11,4,3,'#151520');r(13,11,1,1,'#6a7ca8');r(17,11,1,1,'#6a7ca8');r(11,12,1,1,'#151520');r(20,12,1,1,'#151520')}},
   {id:'a4',n:'헤드폰',p:200,f:r=>{r(11,4,10,1,'#34343c');r(10,5,1,4,'#34343c');r(21,5,1,4,'#34343c');r(9,10,2,4,'#e84a5f');r(21,10,2,4,'#e84a5f')}},
   {id:'a5',n:'고양이 귀',p:250,f:r=>{r(11,2,1,1,HC);r(11,3,2,1,HC);r(11,4,3,1,HC);r(12,4,1,1,'#f29bb8');r(20,2,1,1,HC);r(19,3,2,1,HC);r(18,4,3,1,HC);r(19,4,1,1,'#f29bb8')}},
   {id:'a6',n:'산타 모자',p:300,f:r=>{r(11,3,10,3,'#c8323c');r(13,2,7,1,'#c8323c');r(19,1,2,1,'#c8323c');r(21,2,1,1,'#c8323c');r(22,2,2,2,'#f4f1ea');r(10,6,12,2,'#f4f1ea')}},
+  {id:'a12',n:'마이크',p:300,f:r=>{r(21,20,3,3,'#3a3a44');r(21,20,1,1,'#8a8a96');r(22,23,1,2,'#1d1d24')}},
   {id:'a7',n:'학사모',p:350,f:r=>{r(12,4,8,2,'#1d1d24');r(10,2,12,1,'#1d1d24');r(8,3,16,1,'#1d1d24');r(22,4,1,4,'#e8b923')}},
+  {id:'a13',n:'마법사 모자',p:400,f:r=>{r(8,6,16,1,'#4b2f96');r(10,4,12,2,'#4b2f96');r(11,5,10,1,'#e8b923');r(12,2,8,2,'#4b2f96');r(14,0,5,2,'#4b2f96');r(19,0,3,1,'#4b2f96');r(15,3,1,1,'#ffe066');r(18,2,1,1,'#ffe066')}},
+  {id:'a14',n:'악마 뿔',p:450,f:r=>{r(10,3,2,3,'#c8323c');r(9,2,1,2,'#c8323c');r(20,3,2,3,'#c8323c');r(22,2,1,2,'#c8323c')}},
   {id:'a8',n:'갓',p:500,f:r=>{r(12,1,8,5,'#18161c');r(12,4,8,1,'#3b3542');r(6,6,20,1,'#18161c');r(10,14,1,1,'#7a5c3a');r(21,14,1,1,'#7a5c3a');r(10,16,1,1,'#7a5c3a');r(21,16,1,1,'#7a5c3a')}},
-  {id:'a9',n:'왕관',p:1200,f:r=>{const G='#e8b923';r(11,3,10,3,G);r(11,2,1,1,G);r(13,1,1,2,G);r(15,1,2,2,G);r(18,1,1,2,G);r(20,2,1,1,G);r(13,4,1,1,'#d33a3a');r(15,4,2,1,'#3a7bd5');r(18,4,1,1,'#d33a3a')}}
+  {id:'a15',n:'천사 링',p:600,fx:'glow',f:r=>{r(12,1,8,1,'#ffe066');r(11,2,1,1,'#ffe066');r(20,2,1,1,'#ffe066');r(12,3,8,1,'#f2c14e')}},
+  {id:'a16',n:'용사의 검',p:700,f:r=>{r(23,7,2,14,'#dfe6ee');r(24,7,1,14,'#aab4c0');r(23,6,1,1,'#dfe6ee');r(21,21,6,1,'#e8b923');r(23,22,2,2,'#5a3e2c');r(23,24,2,1,'#e8b923')}},
+  {id:'a17',n:'천사 날개',p:900,b:r=>{mir(r,3,16,6,2,'#ffffff');mir(r,2,18,7,2,'#f4f4fa');mir(r,3,20,6,2,'#e8e8f4');mir(r,5,22,4,1,'#dcdcee')},f:()=>{}},
+  {id:'a9',n:'왕관',p:1200,f:r=>{const G='#e8b923';r(11,3,10,3,G);r(11,2,1,1,G);r(13,1,1,2,G);r(15,1,2,2,G);r(18,1,1,2,G);r(20,2,1,1,G);r(13,4,1,1,'#d33a3a');r(15,4,2,1,'#3a7bd5');r(18,4,1,1,'#d33a3a')}},
+  {id:'a18',n:'불꽃 오라',p:1500,fx:'fire',f:()=>{}},
+  {id:'a19',n:'100점 시험지',p:5000,fx:'glow spark',f:r=>{const R='#e0302f',P='#fffdf5';r(9,18,14,10,P);r(9,18,14,1,'#e9e4d4');[21,23].forEach(y=>r(10,y,12,1,'#dde6f2'));
+   const D={1:['010','110','010','010','111'],0:['111','101','101','101','111']};[1,0,0].forEach((d,k)=>D[d].forEach((row,y)=>[...row].forEach((v,x)=>{if(v==='1')r(10+k*4+x,19+y,1,1,R)})));
+   r(10,25,11,1,R);r(11,26,10,1,R);r(8,21,2,2,SK);r(22,21,2,2,SK)}}
+ ],
+ pet:[
+  {id:'p0',n:'없음',p:0,f:()=>{}},
+  {id:'p1',n:'초록 슬라임',p:120,f:r=>slime(r,'#5cc46a','#a8ecb0','#2f7d3e')},
+  {id:'p2',n:'파랑 슬라임',p:150,f:r=>slime(r,'#4a8be8','#a8ccff','#24508f')},
+  {id:'p3',n:'병아리',p:200,f:r=>{r(1,25,6,4,'#ffd84a');r(2,23,4,2,'#ffd84a');r(6,24,1,1,'#f08a2a');r(4,24,1,1,EYE);r(2,26,2,1,'#f2c13a');r(2,29,1,1,'#f08a2a');r(5,29,1,1,'#f08a2a')}},
+  {id:'p4',n:'고양이',p:350,f:r=>{r(1,26,6,3,'#f0a04b');r(1,23,5,3,'#f0a04b');r(1,22,1,1,'#f0a04b');r(5,22,1,1,'#f0a04b');r(2,24,1,1,EYE);r(4,24,1,1,EYE);r(3,25,1,1,'#e86a6a');r(7,24,1,3,'#f0a04b');r(2,27,1,1,'#c87a2a');r(4,27,1,1,'#c87a2a')}},
+  {id:'p5',n:'강아지',p:350,f:r=>{r(1,26,6,3,'#efe3cf');r(1,23,5,3,'#efe3cf');r(0,23,1,3,'#8a5a3a');r(6,23,1,3,'#8a5a3a');r(2,24,1,1,EYE);r(4,24,1,1,EYE);r(3,25,1,1,'#2a2a30');r(7,26,1,1,'#efe3cf');r(4,27,2,1,'#c8323c')}},
+  {id:'p6',n:'펭귄',p:450,f:r=>{r(1,23,5,6,'#24242c');r(2,25,3,3,'#fff');r(2,24,1,1,'#fff');r(4,24,1,1,'#fff');r(3,25,1,1,'#f08a2a');r(1,29,2,1,'#f08a2a');r(4,29,2,1,'#f08a2a')}},
+  {id:'p7',n:'아기 용',p:900,f:r=>{r(1,25,5,4,'#4fb36b');r(2,22,4,3,'#4fb36b');r(2,21,1,1,'#ffe066');r(5,21,1,1,'#ffe066');r(4,23,1,1,EYE);r(2,26,2,2,'#e9f0a8');r(0,23,1,3,'#8be39a');r(6,27,2,1,'#4fb36b');r(7,26,1,1,'#4fb36b')}},
+  {id:'p8',n:'해태',p:1300,f:r=>{r(0,25,7,4,'#ecdcb0');r(2,22,5,4,'#ecdcb0');r(1,22,1,4,'#4a6fb0');r(2,21,4,1,'#4a6fb0');r(0,25,1,2,'#4a6fb0');r(4,20,1,1,'#2b3550');r(5,23,1,1,EYE);r(6,24,1,1,'#8a3b30');r(1,28,1,1,'#c9b37a');r(5,28,1,1,'#c9b37a')}},
+  {id:'p9',n:'황금 슬라임',p:2000,fx:'spark',f:r=>{slime(r,'#f2c14e','#fff3b0','#a87920');r(3,23,2,1,'#e8b923');r(2,22,1,1,'#e8b923');r(5,22,1,1,'#e8b923')}}
  ],
  bg:[
   {id:'b0',n:'기본',p:0,f:r=>{r(0,0,32,32,'#24232e');r(0,27,32,5,'#302f3c');r(0,27,32,1,'#3a3948')}},
   {id:'b1',n:'교실',p:150,f:r=>{r(0,0,32,32,'#d8cfb4');r(2,3,28,13,'#7a5a3a');r(3,4,26,11,'#2f5a46');r(5,6,6,1,'#e9efe9');r(5,8,9,1,'#cfe3d5');r(22,6,5,1,'#e9efe9');r(22,8,3,1,'#f2d97a');r(3,15,26,1,'#8a6a46');r(0,26,32,6,'#a46e43');r(0,28,32,1,'#8d5c36');r(0,30,32,1,'#8d5c36')}},
   {id:'b2',n:'도서관',p:250,f:r=>{r(0,0,32,32,'#3a2a22');const B=['#b8333a','#3b5ca8','#2f7d5a','#e8b923','#7b4fc4','#d8cfb4','#c46a3a'];[1,9,17].forEach((y,s)=>{for(let x=0;x<32;x++){const h=HSH(x+s*40);if(h%5===0)continue;const t=5+h%3;r(x,y+7-t,1,t,B[h%7])}r(0,y+7,32,1,'#6b4a33')});r(0,25,32,7,'#5a3e2c')}},
   {id:'b3',n:'눈 오는 밤',p:300,f:r=>{r(0,0,32,10,'#1a2240');r(0,10,32,10,'#22305a');r(0,20,32,8,'#2c3d6e');[[3,14],[27,16]].forEach(([x,y])=>{for(let i=0;i<5;i++)r(x-i,y+i*2,1+i*2,2,'#2f6b4f');r(x,y+10,1,2,'#5a3e2c')});r(0,27,32,5,'#e6edf5');r(0,27,32,1,'#c9d6e6');for(let i=0;i<26;i++)r(HSH(i*3)%32,HSH(i*7+1)%27,1,1,'#ffffff')}},
-  {id:'b4',n:'벚꽃길',p:450,f:r=>{r(0,0,32,14,'#bfe3f2');r(0,14,32,13,'#d7eef7');r(0,27,32,5,'#7cc28a');r(0,27,32,1,'#9bd3a6');r(3,10,2,17,'#6b4a33');r(28,12,2,15,'#6b4a33');rr(r,0,3,10,9,'#f7b6cf');rr(r,24,5,8,9,'#f7b6cf');r(2,5,3,2,'#fbd3e2');r(26,7,3,2,'#fbd3e2');for(let i=0;i<14;i++)r(HSH(i*5+2)%32,HSH(i*11+3)%27,1,1,'#f49ac0')}},
+  {id:'b9',n:'무지개 들판',p:350,f:r=>{r(0,0,32,27,'#9fd8f5');['#e84a5f','#f08a2a','#ffd84a','#5cc46a','#4a8be8','#7b4fc4'].forEach((c,k)=>{r(3+k,4+k,26-2*k,1,c);r(3+k,4+k,1,23-k,c);r(28-k,4+k,1,23-k,c)});rr(r,1,2,6,3,'#fff');rr(r,24,8,7,3,'#fff');r(0,27,32,5,'#6cbf5a');r(0,27,32,1,'#8fd67a');for(let i=0;i<8;i++)r(HSH(i*7+9)%32,28+HSH(i)%3,1,1,i%2?'#ff8fb1':'#ffe066')}},
   {id:'b5',n:'노을 바다',p:400,f:r=>{r(0,0,32,7,'#c45c9a');r(0,7,32,6,'#ff7a7a');r(0,13,32,7,'#ff9a5a');rr(r,20,14,8,6,'#ffd27a');r(0,20,32,8,'#2b4f8a');[21,23,25].forEach((y,i)=>{r(2+i*3,y,5,1,'#4a74b8');r(21,y,6-i,1,'#ffd27a')});r(0,28,32,4,'#e8c98f')}},
+  {id:'b4',n:'벚꽃길',p:450,f:r=>{r(0,0,32,14,'#bfe3f2');r(0,14,32,13,'#d7eef7');r(0,27,32,5,'#7cc28a');r(0,27,32,1,'#9bd3a6');r(3,10,2,17,'#6b4a33');r(28,12,2,15,'#6b4a33');rr(r,0,3,10,9,'#f7b6cf');rr(r,24,5,8,9,'#f7b6cf');r(2,5,3,2,'#fbd3e2');r(26,7,3,2,'#fbd3e2');for(let i=0;i<14;i++)r(HSH(i*5+2)%32,HSH(i*11+3)%27,1,1,'#f49ac0')}},
   {id:'b6',n:'별밤',p:500,f:r=>{r(0,0,32,32,'#141030');r(0,18,32,10,'#1f1846');rr(r,23,3,6,6,'#f3e9b5');r(26,2,4,5,'#141030');for(let i=0;i<30;i++)r(HSH(i*9+4)%32,HSH(i*13+5)%24,1,1,i%5?'#cfd3ff':'#ffe9a8');r(0,26,32,6,'#0d0b1e');r(0,24,9,2,'#0d0b1e');r(20,25,12,1,'#0d0b1e')}},
+  {id:'b10',n:'바닷속',p:550,f:r=>{r(0,0,32,10,'#2a8ac4');r(0,10,32,10,'#1f6aa6');r(0,20,32,8,'#174f86');r(0,28,32,4,'#e3cc8f');[2,6,26,29].forEach((x,i)=>{for(let y=17+i%2*2;y<28;y++)r(x+(y%3===0?1:0),y,1,1,'#3fae6a')});rr(r,22,6,5,3,'#ff9a3a');r(27,7,2,1,'#ff9a3a');r(23,7,1,1,EYE);rr(r,3,11,4,2,'#ffe066');r(7,11,1,2,'#ffe066');for(let i=0;i<9;i++)r(HSH(i*5+11)%32,HSH(i*3+12)%26,1,1,'#bfe8ff')}},
+  {id:'b11',n:'화산',p:650,f:r=>{r(0,0,32,32,'#3a1220');r(0,12,32,15,'#5a1a22');for(let i=0;i<10;i++)r(6+i,6+i*2,20-2*i,2,'#2a1a1e');r(13,6,6,2,'#ff7a2a');r(14,8,2,6,'#ff5a2a');r(17,9,1,5,'#ffb03a');r(0,27,32,5,'#1a1014');r(4,28,6,1,'#ff5a2a');r(22,29,5,1,'#ff7a2a');for(let i=0;i<10;i++)r(HSH(i*7+13)%32,HSH(i*5+14)%12,1,1,i%2?'#ffb03a':'#ff5a2a')}},
+  {id:'b12',n:'디스코',p:750,f:r=>{r(0,0,32,32,'#120a24');r(15,0,2,3,'#8a8a96');rr(r,12,3,8,7,'#c9ccd6');for(let y=4;y<9;y++)for(let x=13+(y%2);x<19;x+=2)r(x,y,1,1,'#ffffff');const C=['#e84a5f','#4a8be8','#ffd84a','#5cc46a','#b26bf0'];for(let y=24;y<32;y+=2)for(let x=0;x<32;x+=4)r(x,y,4,2,C[(x/4+y/2)%5]);for(let i=0;i<12;i++)r(HSH(i*7+15)%32,12+HSH(i*3+16)%10,1,1,C[i%5])}},
+  {id:'b13',n:'판타지 성',p:850,f:r=>{r(0,0,32,32,'#a9d6f5');rr(r,2,4,7,3,'#fff');r(4,10,24,17,'#8d93a8');[[2,6],[26,6],[13,3]].forEach(([x,y])=>{r(x,y,6,21,'#a3a9be');for(let k=0;k<6;k+=2)r(x+k,y-1,1,1,'#a3a9be');r(x+2,y-5,1,4,'#5a3e2c');r(x+3,y-5,3,2,'#e84a5f')});r(14,18,4,9,'#3a2a22');r(5,13,1,2,'#3a3a50');r(28,13,1,2,'#3a3a50');r(0,27,32,5,'#6cbf5a')}},
   {id:'b7',n:'궁궐',p:700,f:r=>{r(0,0,32,32,'#9fd0f0');r(0,14,32,12,'#efe4cc');[2,8,22,28].forEach(x=>r(x,14,2,12,'#a8322d'));r(0,12,32,2,'#2e7d6b');for(let x=0;x<32;x+=3)r(x,12,1,1,'#e0a33a');for(let x=1;x<32;x+=3)r(x,13,1,1,'#c8323c');r(1,9,30,3,'#33363d');r(0,8,2,2,'#33363d');r(30,8,2,2,'#33363d');r(4,6,24,3,'#3e424a');r(7,4,18,2,'#33363d');r(0,26,32,6,'#b9b1a2');r(0,26,32,1,'#d2cbbd')}},
-  {id:'b8',n:'우주',p:1000,f:r=>{r(0,0,32,32,'#07070f');for(let i=0;i<34;i++)r(HSH(i*17+6)%32,HSH(i*19+7)%27,1,1,i%4?'#9aa3c8':'#ffffff');rr(r,2,4,8,8,'#d86b4a');r(4,6,3,2,'#e8916f');r(0,8,12,1,'#f0c27a');rr(r,24,15,5,5,'#3a7bd5');r(25,16,2,2,'#4fb36b');r(0,27,32,5,'#8d8c96');r(5,29,3,1,'#6d6c76');r(22,28,4,1,'#6d6c76')}}
+  {id:'b8',n:'우주',p:1000,f:r=>{r(0,0,32,32,'#07070f');for(let i=0;i<34;i++)r(HSH(i*17+6)%32,HSH(i*19+7)%27,1,1,i%4?'#9aa3c8':'#ffffff');rr(r,2,4,8,8,'#d86b4a');r(4,6,3,2,'#e8916f');r(0,8,12,1,'#f0c27a');rr(r,24,15,5,5,'#3a7bd5');r(25,16,2,2,'#4fb36b');r(0,27,32,5,'#8d8c96');r(5,29,3,1,'#6d6c76');r(22,28,4,1,'#6d6c76')}},
+  {id:'b14',n:'오로라',p:1100,f:r=>{r(0,0,32,32,'#0b1a2a');for(let x=0;x<32;x++){const y=4+Math.round(3*Math.sin(x/4));r(x,y,1,4,'#3fe0a0');r(x,y+4,1,3,'#2a8a8a');r(x,y-2,1,2,'#9a6af0')}for(let i=0;i<14;i++)r(HSH(i*7+17)%32,HSH(i*3+18)%3,1,1,'#fff');r(0,24,32,8,'#e6edf5');r(0,24,32,1,'#c9d6e6');r(0,22,10,2,'#d4dde8');r(23,23,9,1,'#d4dde8')}},
+  {id:'b15',n:'황금 보물방',p:2500,fx:'spark',f:r=>{r(0,0,32,32,'#2a1a10');r(0,6,32,1,'#3a2614');r(0,14,32,1,'#3a2614');for(let k=0;k<6;k++){r(1+k,20+k,10-2*k,1,'#e8b923');r(21+k,21+k,10-2*k,1,'#e8b923')}r(0,26,32,6,'#c99a1c');for(let i=0;i<20;i++)r(HSH(i*7+19)%32,20+HSH(i*3+20)%12,1,1,'#fff3a8');r(23,14,7,6,'#7a4a22');r(23,16,7,1,'#e8b923');r(26,16,1,2,'#fff3a8');r(3,15,3,4,'#3a7bd5');r(4,14,1,1,'#bfe0ff')}}
  ]
 };
-const CATN={top:'옷',acc:'액세서리',bg:'배경'},ITM={};
-Object.entries(SHOP).forEach(([c,a])=>a.forEach(it=>{it.c=c;ITM[it.id]=it}));
-let OWN=load('hkc:own',['t0','a0','b0']),EQ=Object.assign({top:'t0',acc:'a0',bg:'b0'},load('hkc:eq',{}));
+const CATN={top:'옷',acc:'액세서리',pet:'펫',bg:'배경'},ITM={},RN=['일반','희귀','영웅','전설'],rar=p=>p>=1500?3:p>=500?2:p>=200?1:0;
+Object.entries(SHOP).forEach(([c,a])=>{a.sort((x,y)=>x.p-y.p);a.forEach(it=>{it.c=c;ITM[it.id]=it})});
+let OWN=load('hkc:own',['t0','a0','b0']),EQ=Object.assign({top:'t0',acc:'a0',pet:'p0',bg:'b0'},load('hkc:eq',{}));
+if(!OWN.includes('p0'))OWN.push('p0');Object.keys(EQ).forEach(c=>{if(!ITM[EQ[c]]||!OWN.includes(EQ[c]))EQ[c]=SHOP[c][0].id});
 const SH={cat:'top',pv:null,armed:false};
 function px(draw){const A=new Array(1024).fill(null),r=(x,y,w,h,c)=>{for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)if(i>=0&&i<32&&j>=0&&j<32)A[j*32+i]=c};draw(r);return A}
 function svgOf(A,cls){let s='';for(let y=0;y<32;y++){let x=0;while(x<32){const c=A[y*32+x];let e=x+1;while(e<32&&A[y*32+e]===c)e++;if(c)s+=`<rect x="${x}" y="${y}" width="${e-x}" height="1" fill="${c}"/>`;x=e}}return `<svg class="${cls}" viewBox="0 0 32 32" shape-rendering="crispEdges">${s}</svg>`}
 function avHTML(eq){
- const B=px(ITM[eq.bg].f),C=px(r=>{ITM[eq.top].f(r);head(r);ITM[eq.acc].f(r)});
+ const it=c=>ITM[eq[c]],B=px(it('bg').f),C=px(r=>{it('top').b?.(r);it('acc').b?.(r);it('top').f(r);head(r);it('top').h?.(r);it('acc').f(r);it('pet').f(r)});
  const O=C.map((c,k)=>{if(c)return c;const x=k%32,y=k>>5;return (x>0&&C[k-1])||(x<31&&C[k+1])||(y>0&&C[k-32])||(y<31&&C[k+32])?OL:null});
- return `<span class="av" aria-hidden="true">${svgOf(B,'b')}${svgOf(O,'c')}</span>`;
+ const fx=new Set(['top','acc','pet','bg'].flatMap(c=>(it(c).fx||'').split(' ').filter(Boolean)));
+ const dots=n=>'<i></i>'.repeat(n);
+ return `<span class="av${fx.has('glow')?' glow':''}${fx.has('fire')?' hot':''}" aria-hidden="true">${svgOf(B,'b')}${fx.has('fire')?`<span class="fx fx-fire">${dots(8)}</span>`:''}${svgOf(O,'c')}${fx.has('spark')?`<span class="fx fx-spark">${dots(6)}</span>`:''}</span>`;
 }
 function drawAva(){const a=$('#ava');if(a)a.innerHTML=avHTML(EQ)+'<span class="tg">상점</span>'}
 function renderShop(v){
- const items=SHOP[SH.cat],pv=SH.pv&&ITM[SH.pv],pe=pv?{...EQ,[pv.c]:pv.id}:EQ,cur=ITM[EQ[SH.cat]];
+ const items=SHOP[SH.cat],pv=SH.pv&&ITM[SH.pv],pe=pv?{...EQ,[pv.c]:pv.id,...(pv.c==='top'&&EQ.acc==='a19'?{acc:'a0'}:{})}:EQ,cur=ITM[EQ[SH.cat]];
  const need=pv&&!OWN.includes(pv.id)?pv:null;
  v.innerHTML=`<div class="shop">
  <div class="stage"><div class="big">${avHTML(pe)}</div><div class="sin">
   <p class="sk">${need?'입어보는 중':'지금 착용'}</p>
-  <p class="snm">${esc(need?need.n:cur.n)}</p>
-  ${need?`<button class="buy" id="s-buy" ${C<need.p?'disabled':''}>${C<need.p?`코인 ${(need.p-C).toLocaleString()}개 부족`:SH.armed?'한 번 더 누르면 구매':`<i></i>${need.p.toLocaleString()} 사기`}</button><button class="cxl" id="s-cxl">그만 입어보기</button>`:`<p class="sh">보유 ${OWN.length-3} / ${Object.keys(ITM).length-3}개 · 문제 맞히고 코인 모으기</p>`}
+  <p class="snm">${esc(need?need.n:cur.n)} <em class="rt r${rar((need||cur).p)}">${RN[rar((need||cur).p)]}</em></p>
+  ${need?`<button class="buy" id="s-buy" ${C<need.p?'disabled':''}>${C<need.p?`코인 ${(need.p-C).toLocaleString()}개 부족`:SH.armed?'한 번 더 누르면 구매':`<i></i>${need.p.toLocaleString()} 사기`}</button><button class="cxl" id="s-cxl">그만 입어보기</button>`:`<p class="sh">보유 ${OWN.filter(id=>ITM[id]&&ITM[id].p).length} / ${Object.values(ITM).filter(x=>x.p).length}개 · 문제 맞히고 코인 모으기</p>`}
  </div></div>
  <div class="scat">${Object.keys(CATN).map(c=>`<button class="sc sc-${c}" data-sc="${c}" aria-pressed="${c===SH.cat}">${CATN[c]}</button>`).join('')}</div>
- <div class="sgrid">${items.map(it=>{const own=OWN.includes(it.id),on=EQ[it.c]===it.id;return `<button class="si${on?' on':''}${SH.pv===it.id?' pv':''}" data-si="${it.id}">${avHTML({...EQ,[it.c]:it.id})}<b>${esc(it.n)}</b><span class="pr">${on?'착용 중':own?'보유 · 입기':`<i></i>${it.p.toLocaleString()}`}</span></button>`}).join('')}</div>
+ <div class="sgrid">${items.map(it=>{const own=OWN.includes(it.id),on=EQ[it.c]===it.id;return `<button class="si r${rar(it.p)}${on?' on':''}${SH.pv===it.id?' pv':''}" data-si="${it.id}">${avHTML({...EQ,[it.c]:it.id,...(it.c==='top'&&EQ.acc==='a19'?{acc:'a0'}:{})})}<b>${esc(it.n)}</b>${it.p?`<em class="rt r${rar(it.p)}">${RN[rar(it.p)]}</em>`:''}<span class="pr">${on?'착용 중':own?'보유 · 입기':`<i></i>${it.p.toLocaleString()}`}</span></button>`}).join('')}</div>
  </div>`;
 }
 function spend(n){C-=n;save('hkc:coin',C);$('#coin b').textContent=C.toLocaleString()}
