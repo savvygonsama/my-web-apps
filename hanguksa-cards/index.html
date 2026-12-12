@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>한국사 연표 카드</title>
-<meta name="claude:search" content="한국 현대사 연표를 외우는 플래시카드. 해방~정부 수립, 이승만 정부, 박정희 정부, 전두환 정부 네 묶음으로 나뉘어 있고, 카드를 뒤집어 사건의 연도나 그해의 사건을 확인한 뒤 알았어·몰랐어로 표시하고, 랜덤 4지선다 객관식 문제와 순서 배열·사이 시기 같은 심화 문제를 풀고, 시기별 흐름 설명과 시험 대비 공부 가이드도 볼 수 있다. 효과음 테마를 고를 수 있다. 지하철 노선도처럼 이어진 네 정거장에서 묶음을 고르고, 연표 표로 한눈에 복습할 수도 있다.">
+<meta name="claude:search" content="한국 현대사 연표를 외우는 플래시카드. 해방~정부 수립, 이승만 정부, 박정희 정부, 전두환 정부 네 묶음으로 나뉘어 있고, 카드를 뒤집어 사건의 연도나 그해의 사건을 확인한 뒤 알았어·몰랐어로 표시하고, 랜덤 4지선다 객관식 문제와 순서 배열·사이 시기 같은 심화 문제를 풀고, 시기별 흐름 설명과 시험 대비 공부 가이드도 볼 수 있다. 효과음 테마를 고를 수 있다. 어두운 화면에 시대별 색을 쓰며, 지하철 노선도처럼 이어진 네 정거장에서 묶음을 고르고, 연표 표로 한눈에 복습할 수도 있다.">
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#10223a,#e9eef6);--mute:light-dark(#5b6b80,#98a6b8);--line:light-dark(#dfe5ee,#2a3646);--soft:light-dark(#f3f6fa,#18202b);--c:#e6261f;--ct:light-dark(#c81e18,#ff7b74);--on:#fff}
@@ -166,12 +166,53 @@ th{background:var(--tint);color:var(--ink)}
 .gd h2{font-size:30px}
 .go{border-width:2px}
 @media(prefers-reduced-motion:reduce){.act .btn,.opt button{transition:none}}
+/* 간지 버전: 밤 화면 고정 */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#0b0b0c;--ink:#f4f1ea;--mute:#9b978e;--line:#2b2b30;--soft:#161619}
+body[data-d=d1]{--c:#ff3b30;--ct:#ff6b63;--on:#0b0b0c}
+body[data-d=d2]{--c:#2f6bff;--ct:#86a8ff;--on:#fff}
+body[data-d=d3]{--c:#ffb400;--ct:#ffc94a;--on:#0b0b0c}
+body[data-d=d4]{--c:#00c46c;--ct:#3fe096;--on:#0b0b0c}
+body{--tint:color-mix(in srgb,var(--c) 16%,var(--soft))}
+.hd{background:var(--bg);color:var(--ink);position:relative;overflow:hidden;border-bottom:1px solid var(--line);padding-top:26px}
+.wm{position:absolute;right:-8px;top:-22px;font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-size:clamp(130px,36vw,240px);line-height:1;color:transparent;-webkit-text-stroke:2px var(--c);opacity:.6;pointer-events:none;user-select:none}
+.hin{position:relative}
+.hd h1{font-size:clamp(42px,11vw,66px);line-height:1;margin-bottom:10px}
+.hd h1 span{color:var(--c)}
+.hd .sub{opacity:.72}
+.hd .snd select{background:var(--soft);color:var(--ink);border:1.5px solid var(--line)}
+.hd .st .bar{background:color-mix(in srgb,var(--sc) 30%,var(--bg))}
+.hd .st[aria-pressed=true] .bar{background:var(--sc)}
+.hd .st .dot{background:var(--bg);border:4px solid var(--sc)}
+.hd .st[aria-pressed=true] .dot{background:var(--sc);box-shadow:0 0 0 4px var(--bg),0 0 0 6px var(--sc)}
+.hd .st b{font-size:14px}
+.hd .st small{opacity:.65}
+.tabs{background:var(--soft);border:1px solid var(--line)}
+.tabs button{color:var(--mute)}
+.tabs button[aria-pressed=true]{background:var(--c);color:var(--on);box-shadow:none}
+.card{background:var(--soft);border:2px solid var(--line);box-shadow:8px 8px 0 var(--c);margin-right:8px}
+.card.back{background:var(--c);color:var(--on);border-color:var(--c);box-shadow:8px 8px 0 var(--ink)}
+.card.done,.card.qq{box-shadow:8px 8px 0 var(--c)}
+.chip{background:var(--tint);color:var(--ct)}
+.back .chip{background:color-mix(in srgb,var(--on) 18%,transparent);color:inherit}
+.same{border-color:color-mix(in srgb,var(--on) 35%,transparent)!important}
+.act .btn,.opt button{background:var(--soft);color:var(--ink);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--c)}
+.act .btn:active,.opt button:active:not(:disabled){box-shadow:0 0 0 var(--c)}
+.act .ok{background:var(--ink);color:var(--bg)}
+.opt button.r{background:#0f3324;border-color:#00c46c;box-shadow:4px 4px 0 #00c46c}
+.opt button.x{background:#3a1513;border-color:#ff3b30;box-shadow:4px 4px 0 #ff3b30}
+.opts input,.gf input{accent-color:var(--c)}
+.prog .t{background:var(--soft)}
+th{background:var(--soft);color:var(--mute)}
+.gf{background:var(--soft);border:1px solid var(--line)}
+.gf input[type=date],.gf select{background:var(--bg)}
+.go{background:var(--bg);border-color:var(--line)}
+.flow li::after{background:var(--bg)}
 @media(max-width:600px){.tabs{grid-template-columns:repeat(3,minmax(0,1fr))}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mute);font-size:12px;font-weight:400}.stack td:empty{display:none}.stack td:first-child{padding-inline-start:0}.stack td:first-child::before{display:none}.st b{font-size:13px}}
 </style>
 </head>
 <body data-d="d1">
-<header class="hd"><div class="hin">
-<h1>한국사 연표 카드</h1>
+<header class="hd"><div class="wm" id="wm" aria-hidden="true">1945</div><div class="hin">
+<h1>한국사<br><span>연표</span> 카드</h1>
 <div class="top"><p class="sub">연표 MASTER 사진 4장을 4묶음으로. 카드를 눌러 뒤집고, 알았는지 표시하세요.</p><label class="snd" for="o-snd">효과음<select id="o-snd"><option value="base">기본</option><option value="bit">8비트 게임</option><option value="fun">장난</option><option value="off">끄기</option></select></label></div>
 <nav class="metro" id="metro" aria-label="묶음 고르기"></nav>
 </div></header>
@@ -606,7 +647,7 @@ function answer(n){
  render();
 }
 function render(){
- document.body.dataset.d=S.deck;metro();
+ document.body.dataset.d=S.deck;metro();$('#wm').textContent=deck().span.split('–')[0];
  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));
  $('#o-sh').checked=S.sh;$('#o-only').checked=S.only;$('#o-mon').checked=S.hid;$('#o-all').checked=S.all;
  document.querySelectorAll('.fc').forEach(l=>l.style.display=S.mode==='e'||S.mode==='y'?'':'none');
