@@ -378,6 +378,10 @@ footer{color:var(--mute);font-size:12.5px;text-align:center;margin-top:18px}
 .bo.aim::after{content:"";position:absolute;left:50%;top:-6px;transform:translateX(-50%);border:6px solid transparent;border-top-color:#ffd84a;animation:blink .6s steps(1) infinite}
 .bo.sm .dmg{font-size:20px}
 .who{display:inline-block;background:var(--bc);color:#fff;font-weight:800;padding:0 6px;border-radius:2px;margin-right:2px}
+.who.aoe-t{background:linear-gradient(90deg,#d64550,#e08a2a,#7b4fc4)}
+.aoe{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font-family:"Noto Serif KR",serif;font-weight:900;font-size:34px;color:#ffd84a;text-shadow:0 3px 0 #7d1f2a,0 0 14px #ff6a2a;white-space:nowrap;pointer-events:none;animation:aoe .9s ease-out forwards;z-index:3}
+@keyframes aoe{0%{transform:translate(-50%,-50%) scale(.4);opacity:0}25%{transform:translate(-50%,-50%) scale(1.15);opacity:1}70%{opacity:1}100%{transform:translate(-50%,-50%) scale(1);opacity:0}}
+.arena:has(.aoe)::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 65% 50%,rgba(255,180,60,.45),transparent 60%);animation:fade .9s reverse forwards;pointer-events:none;z-index:2}
 </style>
 </head>
 <body data-d="d1">
@@ -1042,13 +1046,27 @@ function bossQ(pool,lv){
 const bDeck=id=>DECKS.find(x=>x.id===id);
 const bList=()=>BF.multi?BF.ds:[BF.d];
 const bKey=()=>bList().join('+')+'-'+BF.lv;
-function bPlan(){const L=BLV[BF.lv],n=bList().length;if(n===1)return {q:L.q,t:L.t,rw:L.rw};const q=Math.ceil(L.q*.6);return {q,t:Math.round(L.t*.6*n+10),rw:Math.round(L.rw*.6*n*(1+.25*(n-1)))}}
+function bPlan(){const L=BLV[BF.lv],n=bList().length;if(n===1)return {q:L.q,t:L.t,rw:L.rw};const q=Math.ceil(L.q*.6);return {q,t:Math.round(L.t*.45*n+10),rw:Math.round(L.rw*.6*n*(1+.25*(n-1)))}}
 function bMake(id){BOSSD=bDeck(id);const q=bossQ(BOSSD.items,BF.lv);BOSSD=null;q.bd=id;return q}
 const bHp=()=>Object.values(BF.hp).reduce((a,b)=>a+b,0),bMax=()=>Object.values(BF.max).reduce((a,b)=>a+b,0);
+function aoeQ(alive){
+ const ds=mix(alive).slice(0,Math.min(alive.length,Math.random()<.5?2:3)).map(bDeck);
+ if(Math.random()<.3){const all=ds.flatMap(d=>d.items.map(i=>[i,d])),[i,d]=pick(all);
+  return {tag:'어느 시대의 일일까?',big:i.t,bev:1,era:1,opts:ds.map(x=>({l:x.name,s:x.span,ok:x===d,ec:x.c})),k:[i.k],exp:`${i.t} → ${d.name} (${fyl(i.y)})`,bds:ds.map(d=>d.id),aoe:1}}
+ const ch=[],seen=new Set();let g=0;
+ while(ch.length<4&&g++<200){const d=ds[ch.length%ds.length],i=pick(d.items),y=gy(i.y);if(!seen.has(y)){seen.add(y);ch.push(i)}}
+ const last=Math.random()<.4,tgt=ch.reduce((a,b)=>(yk(gy(a.y))<yk(gy(b.y)))!==last?a:b);
+ return {tag:last?'가장 나중에 일어난 일은?':'가장 먼저 일어난 일은?',big:'',opts:mix(ch).map(i=>({l:i.t,ev:1,s:fyl(gy(i.y)),ok:i===tgt})),k:ch.map(i=>i.k),exp:'순서: '+[...ch].sort((a,b)=>yk(gy(a.y))-yk(gy(b.y))).map(i=>i.t).join(' → '),bds:ds.map(d=>d.id),aoe:1};
+}
+function bNext(){
+ const alive=BF.ids.filter(id=>BF.hp[id]>0);
+ if(alive.length>=2&&Math.random()<.3)return aoeQ(alive);
+ let r=Math.random()*alive.reduce((a,id)=>a+BF.hp[id],0),id=alive[0];for(const x of alive){r-=BF.hp[x];if(r<0){id=x;break}}
+ const q=bMake(id);q.bds=[id];return q;
+}
 function bossStart(){
  const P=bPlan(),ids=bList();BH=BF.lv===2;
- const qs=[];ids.forEach(id=>{for(let k=0;k<P.q;k++)qs.push(bMake(id))});
- Object.assign(BF,{st:'ready',qs:ids.length>1?mix(qs):qs,i:0,hp:Object.fromEntries(ids.map(id=>[id,P.q])),max:Object.fromEntries(ids.map(id=>[id,P.q])),T:P.t,p:null,lock:false,wrong:0,last:-1,res:null,ids});
+ Object.assign(BF,{st:'ready',hp:Object.fromEntries(ids.map(id=>[id,P.q])),max:Object.fromEntries(ids.map(id=>[id,P.q])),T:P.t,p:null,lock:false,wrong:0,last:-1,res:null,ids});BF.q=bNext();
  sfx('tab');render();
  setTimeout(()=>{if(BF.st!=='ready')return;if(S.mode!=='b'){BF.st='sel';BH=false;return}BF.st='fight';BF.end=Date.now()+P.t*1000;sfx('combo');render();clearInterval(BF.tm);BF.tm=setInterval(bossTick,100)},ids.length>1?1700:1300);
 }
@@ -1071,33 +1089,36 @@ function bossEnd(win){
 }
 function bossAnswer(n){
  if(BF.st!=='fight'||BF.lock)return;
- const q=BF.qs[BF.i],ok=q.opts[n].ok,id=q.bd;BF.p=n;BF.lock=true;
- let ko=false;
- if(ok){BF.hp[id]--;ko=BF.hp[id]===0;combo++;sfx(ko&&BF.ids.length>1?'perfect':combo>=3?'combo':'right')}
- else{combo=0;BF.wrong++;BF.end-=BLV[BF.lv].pen*1000;sfx('wrong');q.k.forEach(k=>K[k]=0);save('hkc:known',K);BF.qs.push(bMake(id))}
+ const q=BF.q,ok=q.opts[n].ok,multi=BF.ids.length>1;BF.p=n;BF.lock=true;
+ const hits=[],kos=[];BF.blast=false;
+ if(ok){combo++;let tg=q.bds.filter(id=>BF.hp[id]>0);const blast=multi&&combo%5===0;if(blast)tg=BF.ids.filter(id=>BF.hp[id]>0);
+  tg.forEach(id=>{BF.hp[id]=Math.max(0,BF.hp[id]-1);hits.push(id);if(!BF.hp[id])kos.push(id)});BF.blast=blast;
+  sfx(kos.length&&multi?'perfect':(q.aoe||blast||combo>=3)?'combo':'right')}
+ else{combo=0;BF.wrong++;BF.end-=BLV[BF.lv].pen*1000;sfx('wrong');q.k.forEach(k=>K[k]=0);save('hkc:known',K)}
  render();
- const bo=$('#bo-'+id),pl=$('#bpl');
- if(ok&&bo){bo.classList.remove('hit');void bo.offsetWidth;bo.classList.add('hit');const f=document.createElement('span');f.className='dmg';f.textContent=ko&&BF.ids.length>1?'K.O.':'-1';bo.appendChild(f)}
+ hits.forEach(id=>{const bo=$('#bo-'+id);if(!bo)return;bo.classList.remove('hit');void bo.offsetWidth;bo.classList.add('hit');const f=document.createElement('span');f.className='dmg';f.textContent=kos.includes(id)&&multi?'K.O.':'-1';bo.appendChild(f)});
+ if(ok&&(BF.blast||(q.aoe&&hits.length>1))){const a=$('.arena');if(a){const w=document.createElement('div');w.className='aoe';w.textContent=BF.blast?'범위 폭발!':'범위 공격!';a.appendChild(w);setTimeout(()=>w.remove(),900)}}
+ const pl=$('#bpl');
  if(!ok&&pl){pl.classList.remove('ouch');void pl.offsetWidth;pl.classList.add('ouch');const f=document.createElement('span');f.className='dmg pen';f.textContent='-'+BLV[BF.lv].pen+'초';pl.appendChild(f)}
- setTimeout(()=>{if(BF.st!=='fight')return;BF.i++;BF.p=null;BF.lock=false;if(bHp()<=0)bossEnd(true);else render()},ok?(ko&&BF.ids.length>1?750:420):1100);
+ setTimeout(()=>{if(BF.st!=='fight')return;BF.p=null;BF.lock=false;if(bHp()<=0)bossEnd(true);else{BF.q=bNext();render()}},ok?((kos.length&&multi)||hits.length>1?800:420):1100);
 }
 function renderBoss(v){
  const L=BLV[BF.lv];
  if(BF.st==='sel'){
   const ids=bList(),P=bPlan(),d0=bDeck(ids[0]),rec=BR[bKey()],nm=ids.length>1?`보스 ${ids.length}명`:BOSS[ids[0]].n;
   v.innerHTML=`<div class="bsel">
-  <p class="q">제한 시간 안에 문제를 전부 맞히면 보스를 쓰러뜨려요. 틀리면 보스는 멀쩡하고 시간만 깎여요.</p>
+  <p class="q">제한 시간 안에 문제를 전부 맞히면 보스를 쓰러뜨려요. 틀리면 보스는 멀쩡하고 시간만 깎여요.${BF.multi?' 여럿을 상대하면 <b>범위 공격</b>이 나와요. 여러 단원을 섞은 문제를 맞히면 관련된 보스가 한꺼번에 맞고, 5콤보마다 <b>범위 폭발</b>로 전원에게 피해를 줘요.':''}</p>
   <label class="msel bmul" for="b-multi"><input type="checkbox" id="b-multi" ${BF.multi?'checked':''}> 여러 보스 한꺼번에 상대하기${BF.multi?`<span> · ${ids.length}명 선택</span>`:''}</label>
   <div class="blist">${DECKS.map(x=>{const b=BOSS[x.id];return `<button class="bcard" data-bd="${x.id}" aria-pressed="${ids.includes(x.id)}" style="--bc:${x.c}"><span class="bart">${bossSVG(x.id)}</span><b>${esc(b.n)}</b><small>${esc(x.name)}</small><span class="stars">${BLV.map((l,k)=>`<i class="${BR[x.id+'-'+k]?'on':''}" title="${l.n}"></i>`).join('')}</span></button>`}).join('')}</div>
-  <div class="blv">${BLV.map((l,k)=>{const c=bList().join('+')+'-'+k;return `<button class="lv lv${k}" data-bl="${k}" aria-pressed="${k===BF.lv}"><b>${l.n}</b><small>${ids.length>1?`${l.n==='쉬움'?'기본':l.n==='보통'?'기본+심화':'심화+그림'} · 보스마다 ${Math.ceil(l.q*.6)}개 · 모두 ${Math.round(l.t*.6*ids.length+10)}초 · 오답 −${l.pen}초${k===2?' · 월 숨김':''}`:l.d}</small>${BR[c]?`<em>최고 기록 ${BR[c].left}초 남김</em>`:''}</button>`}).join('')}</div>
+  <div class="blv">${BLV.map((l,k)=>{const c=bList().join('+')+'-'+k;return `<button class="lv lv${k}" data-bl="${k}" aria-pressed="${k===BF.lv}"><b>${l.n}</b><small>${ids.length>1?`${l.n==='쉬움'?'기본':l.n==='보통'?'기본+심화':'심화+그림'} · 보스마다 ${Math.ceil(l.q*.6)}개 · 모두 ${Math.round(l.t*.45*ids.length+10)}초 · 오답 −${l.pen}초${k===2?' · 월 숨김':''}`:l.d}</small>${BR[c]?`<em>최고 기록 ${BR[c].left}초 남김</em>`:''}</button>`}).join('')}</div>
   <button class="go-b" id="b-go" style="--bc:${d0.c}">${esc(nm)} · ${L.n} 도전!</button>
   <p class="rwd">보상: 기본 ${P.rw}코인 + 남은 1초마다 ${L.m}코인 · 처음 깨면 2배${ids.length>1?` · 여럿 보너스 포함`:''}</p></div>`;
   return;
  }
- const ids=BF.ids,multi=ids.length>1,cur=BF.st==='fight'&&BF.qs[BF.i]?BF.qs[BF.i].bd:null,end=BF.st==='end',d0=bDeck(cur||ids[0]);
- const hud=multi?`<div class="hud mh">${ids.map(id=>`<div class="mrow${id===cur?' on':''}${BF.hp[id]===0?' ko':''}"><b>${esc(BOSS[id].n)}</b><div class="hp"><i style="width:${BF.hp[id]/BF.max[id]*100}%"></i></div><span class="hpn">${BF.hp[id]===0?'K.O.':BF.hp[id]+'/'+BF.max[id]}</span></div>`).join('')}</div>`
+ const ids=BF.ids,multi=ids.length>1,curs=BF.st==='fight'&&BF.q?BF.q.bds:[],cur=curs[0]||null,end=BF.st==='end',d0=bDeck(cur||ids[0]);
+ const hud=multi?`<div class="hud mh">${ids.map(id=>`<div class="mrow${curs.includes(id)?' on':''}${BF.hp[id]===0?' ko':''}"><b>${esc(BOSS[id].n)}</b><div class="hp"><i style="width:${BF.hp[id]/BF.max[id]*100}%"></i></div><span class="hpn">${BF.hp[id]===0?'K.O.':BF.hp[id]+'/'+BF.max[id]}</span></div>`).join('')}</div>`
   :`<div class="hud"><span class="bn">BOSS</span><b>${esc(BOSS[ids[0]].n)}</b><div class="hp"><i style="width:${bHp()/bMax()*100}%"></i></div><span class="hpn">${bHp()} / ${bMax()}</span></div>`;
- const bos=ids.map(id=>`<div class="bo${multi?' sm':''}${BF.hp[id]===0||(end&&BF.res.win)?' down':''}${end&&!BF.res.win&&BF.hp[id]>0?' laugh':''}${multi&&id===cur?' aim':''}" id="bo-${id}" style="--bc:${bDeck(id).c}">${bossSVG(id)}</div>`).join('');
+ const bos=ids.map(id=>`<div class="bo${multi?' sm':''}${BF.hp[id]===0||(end&&BF.res.win)?' down':''}${end&&!BF.res.win&&BF.hp[id]>0?' laugh':''}${multi&&curs.includes(id)?' aim':''}" id="bo-${id}" style="--bc:${bDeck(id).c}">${bossSVG(id)}</div>`).join('');
  const left=BF.st==='ready'?BF.T:Math.max(0,BF.end-Date.now())/1000;
  const arena=`<div class="arena" style="--bc:${d0.c}">${hud}
   <div class="field${multi?' multi':''}"><div class="bpl" id="bpl">${avHTML(EQ)}</div><div class="vs">VS</div>${multi?`<div class="bos n${ids.length}">${bos}</div>`:bos}</div>
@@ -1109,8 +1130,8 @@ function renderBoss(v){
   v.innerHTML=arena+`<div class="bend ${R.win?'win':'lose'}"><b>${R.win?(multi?'전원 격파!':'격파!'):'시간 초과'}</b><p>${R.win?(multi?`보스 ${ids.length}명을 모두 쓰러뜨렸다!`:esc(BOSS[ids[0]].win)):`${alive.map(id=>esc(BOSS[id].n)+' '+BF.hp[id]).join(' · ')} 남음 · 틀린 문제 ${BF.wrong}개`}</p>
   ${R.win?`<p class="bst">${L.n} · ${R.left.toFixed(1)}초 남김 · 오답 ${BF.wrong}개${R.best?' · 최고 기록!':''}</p><p class="coinl"><i></i>+${R.coin.toLocaleString()} 코인${R.first?' (첫 격파 2배)':''}</p>`:`<p class="bst">틀린 사건은 ‘모르는 것’으로 표시했어요. 카드로 복습하고 다시 도전!</p>`}
   <div class="act"><button class="btn ok" id="b-re">다시 도전</button><button class="btn" id="b-sel">보스 고르기</button></div></div>`;return}
- const q=BF.qs[BF.i],a=BF.p!==null;
- v.innerHTML=arena+`<div class="card qq bq"><span class="chip">${multi?`<b class="who" style="--bc:${bDeck(q.bd).c}">${esc(BOSS[q.bd].n)}</b> `:''}${esc(q.tag)}${q.c?' · '+esc(q.c):''}</span>${q.list?`<ol class="ls">${q.list.map((t,n)=>`<li><b>${q.lab[n]}</b><span>${esc(a?t:tx(t))}</span></li>`).join('')}</ol>`:''}${q.big?`<div class="mid"><div class="big"${q.sm?' style="font-size:21px"':''}>${esc(q.bev&&!a?tx(q.big):q.big)}</div></div>`:''}${q.tl?tlHTML(q.tl,a):''}</div>
+ const q=BF.q,a=BF.p!==null;
+ v.innerHTML=arena+`<div class="card qq bq"><span class="chip">${multi?(q.aoe?`<b class="who aoe-t">범위 공격 · ${q.bds.map(id=>esc(BOSS[id].n)).join('+')}</b> `:`<b class="who" style="--bc:${bDeck(q.bds[0]).c}">${esc(BOSS[q.bds[0]].n)}</b> `):''}${esc(q.tag)}${q.c?' · '+esc(q.c):''}</span>${q.list?`<ol class="ls">${q.list.map((t,n)=>`<li><b>${q.lab[n]}</b><span>${esc(a?t:tx(t))}</span></li>`).join('')}</ol>`:''}${q.big?`<div class="mid"><div class="big"${q.sm?' style="font-size:21px"':''}>${esc(q.bev&&!a?tx(q.big):q.big)}</div></div>`:''}${q.tl?tlHTML(q.tl,a):''}</div>
  <div class="opt${q.grid?' g4':''}${q.era?' era':''}">${q.opts.map((o,n)=>`<button data-bo="${n}" ${a?'disabled':''} class="${a&&o.ok?'r':a&&n===BF.p?'x':''}"${o.ec?` style="--ec:${o.ec}"`:''}><span>${esc(o.ev&&!a?tx(o.l):o.l)}</span>${(a||q.era)&&o.s?`<small>${esc(o.s)}</small>`:''}</button>`).join('')}</div>
  ${a&&!q.opts[BF.p].ok?`<p class="exp">오답. ${esc(q.exp)}</p>`:''}`;
 }
