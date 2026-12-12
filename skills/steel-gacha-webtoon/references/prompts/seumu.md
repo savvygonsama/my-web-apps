@@ -1,5 +1,6 @@
-# 스무 걸음 (「송별회」 발전판) · ChatGPT 장면 프롬프트 (9컷, 2026-12-12)
+# 부서 이동 (가제 「스무 걸음」, 「송별회」 발전판) · ChatGPT 장면 프롬프트 (9컷, 2026-12-12)
 
+- **제목: 「부서 이동」(사용자 확정 2026-12-12)**. 가제는 「스무 걸음」(7컷 대사 "…스무 걸음?!"은 그대로).
 - 콘티: `episodes.md`의 「송별회」 발전판 콘티 「스무 걸음」. 사용자 확정 2026-12-12.
 - ChatGPT판: 그림 규칙은 사용자가 ChatGPT에 저장해 둔 `references/rules-gpt.md`. 화마다 아래 장면 프롬프트만 첨부 2장과 함께 보낸다(본문 코드 블록, txt 금지).
 - 첨부: `assets/kit/REF_BOARD_EP_SEUMU.jpg`(위: 화풍 기준판, 아래: 포오·씨알 / 도금이·타래 / 이지 시트·이지 옆모습 패널 `EG_SIDE_PANEL.jpg`) + `assets/kit/LOCK_BOARD.jpg`.
@@ -12,7 +13,7 @@
 - 단체 컷은 3컷·6컷 둘. 술 없음(케이크·차). 피클 안 씀.
 
 ```
-EPISODE "스무 걸음" of "스틸가챠s" — follow my saved STEEL GACHA RULES for every image.
+EPISODE "부서 이동" of "스틸가챠s" — follow my saved STEEL GACHA RULES for every image.
 Attached: 1) REFERENCE BOARD (sheets: PO, SSIAL, DOGEUM, TARAE, EG, and the panel "EG - TEAL SIDE / EG - GREY SIDE"), 2) LOCK BOARD.
 Make 9 SEPARATE images, one per scene, in order from scene 1 to scene 9. Each is ONE single full-bleed portrait image, 2:3 (1024 x 1536), no panels, no borders. If you can make only one image per reply, make scene 1 and wait for "next".
 
