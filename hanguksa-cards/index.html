@@ -382,6 +382,19 @@ footer{color:var(--mute);font-size:12.5px;text-align:center;margin-top:18px}
 .aoe{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font-family:"Noto Serif KR",serif;font-weight:900;font-size:34px;color:#ffd84a;text-shadow:0 3px 0 #7d1f2a,0 0 14px #ff6a2a;white-space:nowrap;pointer-events:none;animation:aoe .9s ease-out forwards;z-index:3}
 @keyframes aoe{0%{transform:translate(-50%,-50%) scale(.4);opacity:0}25%{transform:translate(-50%,-50%) scale(1.15);opacity:1}70%{opacity:1}100%{transform:translate(-50%,-50%) scale(1);opacity:0}}
 .arena:has(.aoe)::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 65% 50%,rgba(255,180,60,.45),transparent 60%);animation:fade .9s reverse forwards;pointer-events:none;z-index:2}
+.rmode{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 12px}
+.rmode button,.rpre button{appearance:none;font-family:inherit;cursor:pointer;border:2px solid #34305a;background:#1c1a33;color:#c9c6dd;font-weight:800;border-radius:3px;min-height:42px;font-size:14px}
+.rmode button[aria-pressed=true]{border-color:#e8b923;color:#fff;background:#2a2440}
+.rbox{background:#1c1a33;border:2px solid #34305a;border-radius:3px;padding:12px;margin-bottom:12px}
+.rsel{display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:#c9c6dd;font-size:14px}
+.rsel select{appearance:auto;background:#100c18;color:#fff;border:1px solid #4a4570;border-radius:3px;font-size:17px;font-weight:800;padding:8px 6px;min-height:42px;font-family:inherit}
+.rpre{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.rpre button{min-height:38px;font-size:13px}
+.rpre button[aria-pressed=true]{border-color:#4fd1e8;color:#fff}
+.rinfo{margin:10px 0 0;font-size:13px;color:#f2c14e}
+.blist.rdim .bcard{pointer-events:none}
+.blist.rdim .bcard[aria-pressed=false]{opacity:.3}
+.go-b:disabled{background:#4a475e;box-shadow:0 5px 0 #2e2c3d;color:#c9c6dd;cursor:default}
 </style>
 </head>
 <body data-d="d1">
@@ -1037,17 +1050,32 @@ const BART={
 };
 function bossSVG(id){const C=px(BART[id]);const O=C.map((c,k)=>{if(c)return c;const x=k%32,y=k>>5;return (x>0&&C[k-1])||(x<31&&C[k+1])||(y>0&&C[k-32])||(y<31&&C[k+32])?OL:null});return svgOf(O,'c')}
 let BR=load('hkc:boss',{});
-const BF={st:'sel',d:'d1',ds:['d1'],multi:false,lv:0,qs:[],i:0,hp:{},max:{},end:0,T:0,lock:false,p:null,tm:null,wrong:0,last:-1,res:null};
+const BF={st:'sel',d:'d1',ds:['d1'],multi:false,rm:false,ra:1945,rb:1988,lv:0,qs:[],i:0,hp:{},max:{},end:0,T:0,lock:false,p:null,tm:null,wrong:0,last:-1,res:null};
 function bossQ(pool,lv){
  const gs=lv===0?[]:lv===1?[deepQ]:[deepQ,visQ,deepQ];
  if(gs.length&&Math.random()<(lv===1?.5:.75)){const q=pick(gs)(pool);if(q)return q}
  return basicQ(pool);
 }
 const bDeck=id=>DECKS.find(x=>x.id===id);
-const bList=()=>BF.multi?BF.ds:[BF.d];
-const bKey=()=>bList().join('+')+'-'+BF.lv;
+const inR=i=>Yr(i)>=BF.ra&&Yr(i)<=BF.rb;
+const rPool=()=>DECKS.flatMap(d=>d.items.filter(inR));
+const rOk=()=>new Set(rPool().map(i=>gy(i.y))).size>=4;
+const bList=()=>BF.rm?DECKS.filter(d=>d.items.some(inR)).map(d=>d.id):BF.multi?BF.ds:[BF.d];
+const RPRE=[['해방 직후',1945,1950],['1950년대',1950,1959],['1960년대',1960,1969],['1970년대',1970,1979],['1980년대',1980,1988],['전체',1945,1988]];
+function rangeQ(id,lv){
+ const pool=rPool(),T=bDeck(id).items.filter(inR),ys=[...new Set(pool.map(i=>gy(i.y)))];
+ const t=Math.floor(Math.random()*3),dOf2=i=>i.k.split('|')[0];
+ if(t===0){const it=pick(T),a=gy(it.y),o=mix(ys.filter(y=>y!==a)).slice(0,3).concat(a);o.sort((x,y)=>yk(x)-yk(y));
+  return {tag:'언제 일어났을까?',big:it.t,bev:1,c:it.c,opts:o.map(y=>({l:fyl(y),ok:y===a})),k:[it.k],exp:it.t+' → '+fyl(a),bds:[id]}}
+ if(t===1){const it=pick(T),y=gy(it.y),ds=[];for(const o of mix(pool.filter(i=>gy(i.y)!==y))){if(ds.length===3)break;if(!ds.some(x=>x.t===o.t))ds.push(o)}
+  return {tag:'이때 있었던 일은?',big:fyl(y),opts:mix([it,...ds]).map(i=>({l:i.t,ev:1,s:fyl(gy(i.y)),ok:i===it})),k:[it.k],exp:fyl(y)+' → '+it.t,bds:[id]}}
+ const first=pick(T),ch=[first],seen=new Set([gy(first.y)]);for(const i of mix(pool)){if(ch.length===4)break;const g=gy(i.y);if(!seen.has(g)){seen.add(g);ch.push(i)}}
+ const last=lv>0&&Math.random()<.5,tgt=ch.reduce((a,b)=>(yk(gy(a.y))<yk(gy(b.y)))!==last?a:b),bds=[...new Set(ch.map(dOf2))];
+ return {tag:last?'가장 나중에 일어난 일은?':'가장 먼저 일어난 일은?',big:'',opts:mix(ch).map(i=>({l:i.t,ev:1,s:fyl(gy(i.y)),ok:i===tgt})),k:ch.map(i=>i.k),exp:'순서: '+[...ch].sort((a,b)=>yk(gy(a.y))-yk(gy(b.y))).map(i=>i.t).join(' → '),bds,aoe:bds.length>1?1:0};
+}
+const bKey=()=>(BF.rm?`R${BF.ra}-${BF.rb}`:bList().join('+'))+'-'+BF.lv;
 function bPlan(){const L=BLV[BF.lv],n=bList().length;if(n===1)return {q:L.q,t:L.t,rw:L.rw};const q=Math.ceil(L.q*.6);return {q,t:Math.round(L.t*.45*n+10),rw:Math.round(L.rw*.6*n*(1+.25*(n-1)))}}
-function bMake(id){BOSSD=bDeck(id);const q=bossQ(BOSSD.items,BF.lv);BOSSD=null;q.bd=id;return q}
+function bMake(id){if(BF.rm){const q=rangeQ(id,BF.lv);return q}BOSSD=bDeck(id);const q=bossQ(BOSSD.items,BF.lv);BOSSD=null;q.bd=id;return q}
 const bHp=()=>Object.values(BF.hp).reduce((a,b)=>a+b,0),bMax=()=>Object.values(BF.max).reduce((a,b)=>a+b,0);
 function aoeQ(alive){
  const ds=mix(alive).slice(0,Math.min(alive.length,Math.random()<.5?2:3)).map(bDeck);
@@ -1060,9 +1088,9 @@ function aoeQ(alive){
 }
 function bNext(){
  const alive=BF.ids.filter(id=>BF.hp[id]>0);
- if(alive.length>=2&&Math.random()<.3)return aoeQ(alive);
+ if(!BF.rm&&alive.length>=2&&Math.random()<.3)return aoeQ(alive);
  let r=Math.random()*alive.reduce((a,id)=>a+BF.hp[id],0),id=alive[0];for(const x of alive){r-=BF.hp[x];if(r<0){id=x;break}}
- const q=bMake(id);q.bds=[id];return q;
+ const q=bMake(id);if(!q.bds)q.bds=[id];return q;
 }
 function bossStart(){
  const P=bPlan(),ids=bList();BH=BF.lv===2;
@@ -1105,13 +1133,16 @@ function bossAnswer(n){
 function renderBoss(v){
  const L=BLV[BF.lv];
  if(BF.st==='sel'){
-  const ids=bList(),P=bPlan(),d0=bDeck(ids[0]),rec=BR[bKey()],nm=ids.length>1?`보스 ${ids.length}명`:BOSS[ids[0]].n;
+  const ids=bList(),P=bPlan(),d0=bDeck(ids[0]||'d1'),rec=BR[bKey()],nm=ids.length>1?`보스 ${ids.length}명`:BOSS[ids[0]].n;
   v.innerHTML=`<div class="bsel">
   <p class="q">제한 시간 안에 문제를 전부 맞히면 보스를 쓰러뜨려요. 틀리면 보스는 멀쩡하고 시간만 깎여요.${BF.multi?' 여럿을 상대하면 <b>범위 공격</b>이 나와요. 여러 단원을 섞은 문제를 맞히면 관련된 보스가 한꺼번에 맞고, 5콤보마다 <b>범위 폭발</b>로 전원에게 피해를 줘요.':''}</p>
-  <label class="msel bmul" for="b-multi"><input type="checkbox" id="b-multi" ${BF.multi?'checked':''}> 여러 보스 한꺼번에 상대하기${BF.multi?`<span> · ${ids.length}명 선택</span>`:''}</label>
-  <div class="blist">${DECKS.map(x=>{const b=BOSS[x.id];return `<button class="bcard" data-bd="${x.id}" aria-pressed="${ids.includes(x.id)}" style="--bc:${x.c}"><span class="bart">${bossSVG(x.id)}</span><b>${esc(b.n)}</b><small>${esc(x.name)}</small><span class="stars">${BLV.map((l,k)=>`<i class="${BR[x.id+'-'+k]?'on':''}" title="${l.n}"></i>`).join('')}</span></button>`}).join('')}</div>
-  <div class="blv">${BLV.map((l,k)=>{const c=bList().join('+')+'-'+k;return `<button class="lv lv${k}" data-bl="${k}" aria-pressed="${k===BF.lv}"><b>${l.n}</b><small>${ids.length>1?`${l.n==='쉬움'?'기본':l.n==='보통'?'기본+심화':'심화+그림'} · 보스마다 ${Math.ceil(l.q*.6)}개 · 모두 ${Math.round(l.t*.45*ids.length+10)}초 · 오답 −${l.pen}초${k===2?' · 월 숨김':''}`:l.d}</small>${BR[c]?`<em>최고 기록 ${BR[c].left}초 남김</em>`:''}</button>`}).join('')}</div>
-  <button class="go-b" id="b-go" style="--bc:${d0.c}">${esc(nm)} · ${L.n} 도전!</button>
+  <div class="rmode"><button data-rm="0" aria-pressed="${!BF.rm}">단원으로 고르기</button><button data-rm="1" aria-pressed="${BF.rm}">날짜로 범위 정하기</button></div>
+  ${BF.rm?`<div class="rbox"><div class="rsel"><select id="r-a" aria-label="시작 연도">${Array.from({length:44},(_,k)=>1945+k).map(y=>`<option${y===BF.ra?' selected':''}>${y}</option>`).join('')}</select><span>년부터</span><select id="r-b" aria-label="끝 연도">${Array.from({length:44},(_,k)=>1945+k).map(y=>`<option${y===BF.rb?' selected':''}>${y}</option>`).join('')}</select><span>년까지</span></div>
+   <div class="rpre">${RPRE.map(([n,a,b])=>`<button data-rp="${a}-${b}" aria-pressed="${BF.ra===a&&BF.rb===b}">${n}</button>`).join('')}</div>
+   <p class="rinfo">${rOk()?`사건 ${rPool().length}개 · 나오는 보스: ${ids.map(id=>esc(BOSS[id].n)).join(', ')}`:'이 범위엔 사건이 너무 적어요. 범위를 넓혀 주세요.'}</p></div>`:`<label class="msel bmul" for="b-multi"><input type="checkbox" id="b-multi" ${BF.multi?'checked':''}> 여러 보스 한꺼번에 상대하기${BF.multi?`<span> · ${ids.length}명 선택</span>`:''}</label>`}
+  <div class="blist${BF.rm?' rdim':''}">${DECKS.map(x=>{const b=BOSS[x.id];return `<button class="bcard" data-bd="${x.id}" aria-pressed="${ids.includes(x.id)}" style="--bc:${x.c}"><span class="bart">${bossSVG(x.id)}</span><b>${esc(b.n)}</b><small>${esc(x.name)}</small><span class="stars">${BLV.map((l,k)=>`<i class="${BR[x.id+'-'+k]?'on':''}" title="${l.n}"></i>`).join('')}</span></button>`}).join('')}</div>
+  <div class="blv">${BLV.map((l,k)=>{const c=bList().join('+')+'-'+k;return `<button class="lv lv${k}" data-bl="${k}" aria-pressed="${k===BF.lv}"><b>${l.n}</b><small>${ids.length>1||BF.rm?`${BF.rm?['기본','기본+순서','기본+순서'][k]:l.n==='쉬움'?'기본':l.n==='보통'?'기본+심화':'심화+그림'} · 보스마다 ${Math.ceil(l.q*.6)}개 · 모두 ${Math.round(l.t*.45*ids.length+10)}초 · 오답 −${l.pen}초${k===2?' · 월 숨김':''}`:l.d}</small>${BR[c]?`<em>최고 기록 ${BR[c].left}초 남김</em>`:''}</button>`}).join('')}</div>
+  <button class="go-b" id="b-go" style="--bc:${d0.c}" ${BF.rm&&!rOk()?'disabled':''}>${BF.rm?`${BF.ra}–${BF.rb}년 · `:''}${esc(nm)} · ${L.n} 도전!</button>
   <p class="rwd">보상: 기본 ${P.rw}코인 + 남은 1초마다 ${L.m}코인 · 처음 깨면 2배${ids.length>1?` · 여럿 보너스 포함`:''}</p></div>`;
   return;
  }
@@ -1123,7 +1154,7 @@ function renderBoss(v){
  const arena=`<div class="arena" style="--bc:${d0.c}">${hud}
   <div class="field${multi?' multi':''}"><div class="bpl" id="bpl">${avHTML(EQ)}</div><div class="vs">VS</div>${multi?`<div class="bos n${ids.length}">${bos}</div>`:bos}</div>
   ${end?'':`<div class="tm"><b id="bt">${left.toFixed(1)}</b><div class="tb"><i id="tbi" style="width:${Math.min(100,left/BF.T*100)}%"></i></div></div>`}
-  ${BF.st==='ready'?`<div class="ready">${multi?`<small>${ids.map(id=>esc(BOSS[id].n)).join(' · ')}</small><p>보스 ${ids.length}명이 한꺼번에 나타났다!</p>`:`<small>${esc(BOSS[ids[0]].s)}</small><p>“${esc(BOSS[ids[0]].taunt)}”</p>`}<b>READY</b></div>`:''}
+  ${BF.st==='ready'?`<div class="ready">${multi?`<small>${ids.map(id=>esc(BOSS[id].n)).join(' · ')}</small><p>${BF.rm?`${BF.ra}–${BF.rb}년 · `:''}보스 ${ids.length}명이 한꺼번에 나타났다!</p>`:`<small>${esc(BOSS[ids[0]].s)}</small><p>“${esc(BOSS[ids[0]].taunt)}”</p>`}<b>READY</b></div>`:''}
  </div>`;
  if(BF.st==='ready'){v.innerHTML=arena;return}
  if(end){const R=BF.res,alive=ids.filter(id=>BF.hp[id]>0);
@@ -1135,13 +1166,15 @@ function renderBoss(v){
  <div class="opt${q.grid?' g4':''}${q.era?' era':''}">${q.opts.map((o,n)=>`<button data-bo="${n}" ${a?'disabled':''} class="${a&&o.ok?'r':a&&n===BF.p?'x':''}"${o.ec?` style="--ec:${o.ec}"`:''}><span>${esc(o.ev&&!a?tx(o.l):o.l)}</span>${(a||q.era)&&o.s?`<small>${esc(o.s)}</small>`:''}</button>`).join('')}</div>
  ${a&&!q.opts[BF.p].ok?`<p class="exp">오답. ${esc(q.exp)}</p>`:''}`;
 }
-document.addEventListener('change',e=>{if(e.target.id!=='b-multi')return;sfx('tab');BF.multi=e.target.checked;BF.ds=[BF.d];render()});
+document.addEventListener('change',e=>{if(e.target.id==='r-a'||e.target.id==='r-b'){let a=+$('#r-a').value,b=+$('#r-b').value;if(a>b){if(e.target.id==='r-a')b=a;else a=b}BF.ra=a;BF.rb=b;sfx('tab');render();return}if(e.target.id!=='b-multi')return;sfx('tab');BF.multi=e.target.checked;BF.ds=[BF.d];render()});
 document.addEventListener('click',e=>{
- const b=e.target.closest('[data-bo],[data-bd],[data-bl],#b-go,#b-re,#b-sel');if(!b)return;
+ const b=e.target.closest('[data-bo],[data-bd],[data-bl],[data-rm],[data-rp],#b-go,#b-re,#b-sel');if(!b)return;
+ if(b.dataset.rm){sfx('tab');BF.rm=b.dataset.rm==='1';render();return}
+ if(b.dataset.rp){sfx('tab');[BF.ra,BF.rb]=b.dataset.rp.split('-').map(Number);render();return}
  if(b.dataset.bo){bossAnswer(+b.dataset.bo);return}
- if(b.dataset.bd){sfx('tab');const id=b.dataset.bd;if(BF.multi){let a=BF.ds.filter(x=>x!==id);if(a.length===BF.ds.length)a.push(id);if(!a.length)a=[id];BF.ds=DECKS.map(d=>d.id).filter(x=>a.includes(x));BF.d=BF.ds.includes(id)?id:BF.ds[0]}else{BF.d=id;BF.ds=[id]}render();return}
+ if(b.dataset.bd){if(BF.rm)return;sfx('tab');const id=b.dataset.bd;if(BF.multi){let a=BF.ds.filter(x=>x!==id);if(a.length===BF.ds.length)a.push(id);if(!a.length)a=[id];BF.ds=DECKS.map(d=>d.id).filter(x=>a.includes(x));BF.d=BF.ds.includes(id)?id:BF.ds[0]}else{BF.d=id;BF.ds=[id]}render();return}
  if(b.dataset.bl){sfx('tab');BF.lv=+b.dataset.bl;render();return}
- if(b.id==='b-go'||b.id==='b-re'){combo=0;bossStart();return}
+ if(b.id==='b-go'||b.id==='b-re'){if(BF.rm&&!rOk())return;combo=0;bossStart();return}
  if(b.id==='b-sel'){sfx('tab');BF.st='sel';render()}
 });
 // ---- 픽셀 캐릭터 & 상점 ----
