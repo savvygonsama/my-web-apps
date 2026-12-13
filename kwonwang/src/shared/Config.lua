@@ -2,7 +2,7 @@
 local Config = {}
 
 Config.GAME_TITLE = "권왕"
-Config.VERSION = "3.102.3" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
+Config.VERSION = "3.102.4" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
 -- 스튜디오와 게임 주인은 테스트 계정 (기록 저장 안 함, 테스트 창).
 -- 공개판(public.project.json)으로 만들면 ReplicatedStorage.KwonBuild가 들어가 테스트가 모두 꺼진다
 local buildMod = script.Parent and script.Parent:FindFirstChild("KwonBuild")
@@ -8977,7 +8977,7 @@ do
 		deflect = 0.2, postureMult = 1.6, speed = 0.95, stance = "stance_base",
 		pulse = { every = 4, kind = "titanQuake", radius = 10, delay = 0.15, name = "거신의 발", dmg = 60, posture = 60, stun = 0.5, kb = 14, up = 6 },
 		geukGauge = { max = 100, hit = 2, skillHit = 1, hurt = 4, cut = 1.0, dur = 20 },
-		giantForm = { scale = 2.2, def = 0.75, walk = 0.9 },
+		giantForm = { scale = 3, def = 0.75, walk = 0.9 },
 		combo = {
 			{ id = "tg1", name = "돌주먹", pose = "punch_r_heavy", dur = 0.38, lunge = 3, hits = { hit(0.16, 8, 6, 34, 30, 0.4, 14) } },
 			{ id = "tg2", name = "바위 내려치기", pose = "hammer_down", dur = 0.4, lunge = 3, hits = { hit(0.18, 8, 6, 36, 32, 0.45, 16) } },

@@ -4347,12 +4347,12 @@ task.spawn(function()
 	end
 end)
 -- 3.100판 극 거신권 · 자라기: 맞힐 때마다 몸이 조금씩 커진다 (n 단계 × 4%, 최대 10단계 = 1.4배). 4초 안 맞히면 두 단계씩 줄어든다.
---   거신화 동안은 거신화 크기 (2.2배). 크기는 몸 (Model:ScaleTo) 으로 바꾸고, 두 단계마다만 고친다 (자주 바꾸면 관절이 흔들린다)
+--   거신화 동안은 거신화 크기 (3배). 크기는 몸 (Model:ScaleTo) 으로 바꾸고, 두 단계마다만 고친다 (자주 바꾸면 관절이 흔들린다)
 local Giant = {}
 function Giant.size(f: any): number
 	if (f.giantFormUntil or 0) > os.clock() then
 		local st = Combat.styleOf(f)
-		return (st and st.giantForm and st.giantForm.scale) or 2.2
+		return (st and st.giantForm and st.giantForm.scale) or 3
 	end
 	return 1 + 0.04 * (f.giantN or 0)
 end
@@ -4368,13 +4368,42 @@ function Giant.apply(f: any)
 	if okS and type(cur) == "number" then
 		f.giantCur = cur
 	end
-	if math.abs((f.giantCur or 1) - want) < 0.01 or not f.model.Parent or f.dead then
+	if math.abs((f.giantCur or 1) - want) < 0.01 or not f.model.Parent or f.dead or f.giantGrowing then
 		return
 	end
 	f.giantCur = want
 	pcall(function()
 		f.model:ScaleTo(want)
 	end)
+end
+-- 3.102.4판 거신화: 한 번에 커지지 않고 1.4초에 걸쳐 천천히 솟는다 (끝날 때도 천천히 줄어든다)
+function Giant.grow(f: any, time: number)
+	local want = Giant.size(f)
+	if f.buffs and (f.buffs.giant or 0) > os.clock() then
+		return
+	end
+	local okS, from = pcall(function()
+		return f.model:GetScale()
+	end)
+	from = (okS and type(from) == "number") and from or 1
+	local tok = {}
+	f.giantGrowing = tok
+	local n = math.max(1, math.floor(time / 0.07))
+	for i = 1, n do
+		if f.giantGrowing ~= tok or f.dead or not f.model.Parent then
+			return
+		end
+		local u = i / n
+		local e = u * u * (3 - 2 * u)
+		pcall(function()
+			f.model:ScaleTo(from + (want - from) * e)
+		end)
+		task.wait(0.07)
+	end
+	if f.giantGrowing == tok then
+		f.giantGrowing = nil
+		f.giantCur = want
+	end
 end
 function Giant.hit(att: any)
 	local st = Combat.styleOf(att)
@@ -4491,14 +4520,18 @@ function Geuk.trigger(f: any, st: any)
 		Push:FireAllClients("skillfx", { kind = "forgeStep", vfx = "tgRise", m = f.model, at = f.root.Position, radius = 20, style = st.id })
 		f.giantFormUntil = token
 		f.hasteMul = GFm.walk
-		Giant.apply(f)
+		f.model:SetAttribute("GiantForm", true)
+		task.spawn(Giant.grow, f, 1.4)
 		task.delay(G.cut + G.dur + 0.05, function()
 			if f.giantFormUntil == token then
 				f.giantFormUntil = 0
 				if f.hasteMul == GFm.walk then
 					f.hasteMul = nil
 				end
-				Giant.apply(f)
+				if f.model.Parent then
+					f.model:SetAttribute("GiantForm", nil)
+				end
+				task.spawn(Giant.grow, f, 0.9)
 			end
 		end)
 		return
