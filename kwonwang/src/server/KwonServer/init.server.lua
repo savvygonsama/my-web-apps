@@ -2683,6 +2683,19 @@ Combat.init(PushNear, {
 			if f.raid then
 				Raid.killed(f)
 			end
+			-- 3.100 · 3.101판 거신 · 떨어진 신: 깨운 사람이 보상을 받는다 (다른 사람이 막타를 쳐도 · 3.102.2판 고침: 전에는 보상이 없고 6분 동안 다시 못 깨웠다)
+			if f.slayerOwner then
+				local SK = (_G :: any).KwonSlayer
+				if SK then
+					SK.killed(f.slayerOwner, f)
+				end
+			end
+			if f.titanOwner then
+				local TK = (_G :: any).KwonTitan
+				if TK then
+					TK.killed(f.titanOwner, f)
+				end
+			end
 			local killer = by and by.player
 			local p = killer and profiles[killer]
 			if killer and p then
@@ -2711,20 +2724,6 @@ Combat.init(PushNear, {
 					end
 				elseif f.typeId then
 					Story.event(killer, "kill", f.typeId)
-				end
-				-- 3.101판 낙신대
-				if f.slayerOwner == killer then
-					local SK = (_G :: any).KwonSlayer
-					if SK then
-						SK.killed(killer, f)
-					end
-				end
-				-- 3.100판 거신의 유적
-				if f.titanOwner == killer then
-					local TK = (_G :: any).KwonTitan
-					if TK then
-						TK.killed(killer, f)
-					end
 				end
 				-- 3.99.56판 업경의 업
 				if f.karmaOwner == killer then
@@ -4359,6 +4358,16 @@ function Giant.size(f: any): number
 end
 function Giant.apply(f: any)
 	local want = Giant.size(f)
+	-- 3.102.2판: 금강 법신으로 커진 동안은 건드리지 않는다. 다른 기술이 몸 크기를 바꿨을 수 있으니 실제 크기로 견준다
+	if f.buffs and (f.buffs.giant or 0) > os.clock() then
+		return
+	end
+	local okS, cur = pcall(function()
+		return f.model:GetScale()
+	end)
+	if okS and type(cur) == "number" then
+		f.giantCur = cur
+	end
 	if math.abs((f.giantCur or 1) - want) < 0.01 or not f.model.Parent or f.dead then
 		return
 	end
