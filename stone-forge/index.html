@@ -27,7 +27,7 @@ h1{margin:0 0 4px;font-size:26px;font-weight:800;letter-spacing:-.01em}
 .kbar{display:grid;grid-template-columns:1fr auto;gap:10px}
 .kbar>div{background:#17141f;border:2px solid #2c2840;border-radius:3px;padding:8px 12px;min-width:0}
 .kbar small,.kval small,.knext small{display:block;font-size:11.5px;color:var(--mute);font-weight:700}
-.kbar b{display:block;font-size:17px;color:#f2c14e;font-variant-numeric:tabular-nums;word-break:break-all;line-height:1.3}
+.kbar b{display:block;font-size:17px;color:#f2c14e;font-variant-numeric:tabular-nums;word-break:keep-all;line-height:1.3}
 .kbar>div:last-child b{color:#fff}
 .kstage{position:relative;height:300px;contain:paint;border:3px solid var(--gd);box-shadow:0 5px 0 #7d5f0f,inset 0 0 0 3px #17121f;border-radius:3px;overflow:hidden;
  background:radial-gradient(60% 55% at 50% 45%,color-mix(in srgb,var(--sc) 28%,transparent),transparent 70%),repeating-linear-gradient(0deg,#1a1626 0 2px,#16131f 2px 4px);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:12px}
@@ -57,7 +57,7 @@ h1{margin:0 0 4px;font-size:26px;font-weight:800;letter-spacing:-.01em}
 .kval span{font-size:13px;color:var(--mute)}
 .kinfo{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:12.5px;color:var(--mute);text-align:center}
 .kinfo span{background:#17141f;border:1px solid #2c2840;border-radius:3px;padding:6px 4px}
-.kinfo b{display:block;font-size:15px;color:#fff;word-break:break-all}.kinfo b.bad{color:#ff5a6a}.kinfo em{font-style:normal;color:#7dffa8}
+.kinfo b{display:block;font-size:15px;color:#fff;word-break:keep-all}.kinfo b.bad{color:#ff5a6a}.kinfo em{font-style:normal;color:#7dffa8}
 .kbtns{display:grid;gap:8px}
 .ksub{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .ksub .btn{min-height:46px;font-weight:800}
@@ -88,7 +88,7 @@ h1{margin:0 0 4px;font-size:26px;font-weight:800;letter-spacing:-.01em}
 .ktr b{color:var(--rc);font-size:11px}
 .kup .ktr,.ktrl .ktr{position:static}
 .kstage .kres{top:44px}
-.ktrd{margin:-4px 0 0;text-align:center;font-size:13px;color:var(--mute)}
+.ktrd{margin:4px 0 0;text-align:center;font-size:13px;color:var(--mute)}
 .ksub .btn{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
 .ksub .btn small{font-size:11px;font-weight:600;opacity:.75}
 .kaup{appearance:none;font:inherit;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;background:#1a2230;border:2px solid #2f4a6a;border-radius:3px;color:#cfe0ff;padding:8px 12px;font-size:13.5px}
@@ -176,7 +176,8 @@ function svgOf(A,cls){let s='';for(let y=0;y<32;y++){let x=0;while(x<32){const c
 const UN=['','만','억','조','경','해','자','양','구','간','정','재','극','항하사','아승기','나유타','불가사의','무량대수'];
 const SUP=n=>String(n).replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
 function kb(lg){if(lg<4)return Math.floor(10**lg+1e-9).toLocaleString();const i=Math.min(17,Math.floor(lg/4)),m=10**(lg-4*i);return (m>=100?Math.floor(m).toLocaleString():m>=10?Math.floor(m*10)/10:Math.floor(m*100)/100)+UN[i]}
-function kn(lg){if(!(lg>-50))return '0';if(lg<72)return kb(lg);if(lg>=1e7)return '10^'+Math.floor(lg).toLocaleString();const n=Math.floor(lg/68);return kb(lg-68*n)+' 무량대수'+(n>1?SUP(n):'')}
+function cnt(x){x=Math.floor(x);if(x<1e4)return x.toLocaleString();if(x>=1e16)return kn(Math.log10(x));const g=[];let i=0;while(x>0){g.push([x%1e4,UN[i]]);x=Math.floor(x/1e4);i++}const t=g.reverse().filter(a=>a[0]);return t.slice(0,2).map(([v,u])=>v+u).join(' ')}
+function kn(lg){if(!(lg>-50))return '0';if(lg<72)return kb(lg);if(lg>=680)return `1 뒤에 0이 ${cnt(lg)} 개`;const n=Math.floor(lg/68);return kb(lg-68*n)+' 무량대수'+(n>1?SUP(n):'')}
 const ksci=lg=>lg<4?'':`10<sup>${Math.floor(lg).toLocaleString()}</sup>`;
 const lAdd=(a,b)=>a<-50?b:b<-50?a:Math.max(a,b)+Math.log10(1+10**(Math.min(a,b)-Math.max(a,b)));
 const lSub=(a,b)=>{if(b<-50)return a;const d=b-a;if(d>=-1e-9)return -99;if(d<-15)return a;return a+Math.log10(1-10**d)};
