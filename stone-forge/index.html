@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>무한 돌 강화</title>
+<meta name="claude:search" content="조약돌을 끝없이 강화하는 게임. 강화할수록 성공 확률은 떨어지고 실패하면 단계가 내려가거나 돌이 부서진다. 돌을 팔아 골드를 모으고, 파괴 방지권과 자동 강화를 쓴다. 값어치는 만, 억, 조, 경부터 무량대수와 그 제곱까지 커지고, 5단계마다 돌이 보석, 별, 블랙홀, 초월석으로 진화하며 도감에 모인다.">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0e0c14;--ink:#ecebe6;--mute:#8d8a9c;--line:#2c2840}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR","Noto Sans KR",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+.w{max-width:560px;margin:0 auto;padding:18px 16px 28px}
+.top{font-size:12px;color:var(--mute);margin:0 0 6px}
+h1{margin:0 0 4px;font-size:26px;font-weight:800;letter-spacing:-.01em}
+.sub{margin:0 0 16px;color:var(--mute);font-size:14px}
+.btn{appearance:none;font:inherit;font-weight:600;font-size:16px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:3px;min-height:46px;cursor:pointer}
+.btn:active{transform:scale(.98)}.btn:disabled{opacity:.4;cursor:default}
+.go-b{appearance:none;border:0;cursor:pointer;font-family:inherit;width:100%;min-height:56px;font-size:19px;font-weight:900;color:#fff;border-radius:3px;background:#d64550;box-shadow:0 5px 0 #8e2630;letter-spacing:.02em}
+.go-b:active{transform:translateY(3px);box-shadow:none}
+.go-b:disabled{background:#4a475e;box-shadow:0 5px 0 #2e2c3d;color:#c9c6dd;cursor:default;font-size:16px}
+.fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.kreset{appearance:none;font:inherit;font-size:12px;color:var(--mute);background:none;border:1px solid var(--line);border-radius:3px;padding:1px 8px;margin-right:8px;cursor:pointer}
+.credit{margin:26px 0 0;padding-top:14px;border-top:1px solid var(--line);text-align:center;font-size:12.5px;color:var(--mute)}
+.forge{--gd:#e8b923;display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.kbar{display:grid;grid-template-columns:1fr auto;gap:10px}
+.kbar>div{background:#17141f;border:2px solid #2c2840;border-radius:3px;padding:8px 12px;min-width:0}
+.kbar small,.kval small,.knext small{display:block;font-size:11.5px;color:var(--mute);font-weight:700}
+.kbar b{display:block;font-size:17px;color:#f2c14e;font-variant-numeric:tabular-nums;word-break:break-all;line-height:1.3}
+.kbar>div:last-child b{color:#fff}
+.kstage{position:relative;height:300px;contain:paint;border:3px solid var(--gd);box-shadow:0 5px 0 #7d5f0f,inset 0 0 0 3px #17121f;border-radius:3px;overflow:hidden;
+ background:radial-gradient(60% 55% at 50% 45%,color-mix(in srgb,var(--sc) 28%,transparent),transparent 70%),repeating-linear-gradient(0deg,#1a1626 0 2px,#16131f 2px 4px);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:12px}
+.kstage.krays::before{content:"";position:absolute;left:50%;top:42%;width:520px;height:520px;margin:-260px 0 0 -260px;background:repeating-conic-gradient(color-mix(in srgb,var(--sc) 22%,transparent) 0 10deg,transparent 10deg 30deg);animation:kspin 14s linear infinite;border-radius:50%;mask:radial-gradient(closest-side,#000 30%,transparent)}
+@keyframes kspin{to{transform:rotate(1turn)}}
+.kst-w{position:absolute;left:50%;top:42%;width:150px;height:150px;margin:-75px 0 0 -75px;animation:kbob 2.4s ease-in-out infinite}
+@keyframes kbob{50%{transform:translateY(-6px)}}
+.kst-w svg{width:100%;height:100%;image-rendering:pixelated;shape-rendering:crispEdges;filter:drop-shadow(0 0 var(--gl) var(--sc));position:relative;z-index:1}
+.rainbow .kst-w svg{animation:khue 3s linear infinite}
+@keyframes khue{to{filter:drop-shadow(0 0 var(--gl) var(--sc)) hue-rotate(1turn)}}
+.korb{position:absolute;inset:-14px;animation:kspin 5s linear infinite}
+.korb i{position:absolute;left:50%;top:0;width:6px;height:6px;margin-left:-3px;background:#fff;box-shadow:0 0 8px var(--sc);transform-origin:3px 89px}
+.korb i:nth-child(2){transform:rotate(60deg)}.korb i:nth-child(3){transform:rotate(120deg)}.korb i:nth-child(4){transform:rotate(180deg)}.korb i:nth-child(5){transform:rotate(240deg)}.korb i:nth-child(6){transform:rotate(300deg)}
+.klv{position:relative;z-index:2;font-size:34px;font-weight:900;color:#fff;line-height:1;text-shadow:0 3px 0 #000,0 0 16px var(--sc);font-variant-numeric:tabular-nums}
+.kname{position:relative;z-index:2;font-weight:800;color:color-mix(in srgb,var(--sc) 60%,#fff);font-size:14px;margin-top:2px}
+.kres{position:absolute;z-index:3;top:12px;left:50%;transform:translateX(-50%);white-space:nowrap;font-weight:900;font-size:16px;padding:5px 12px;border-radius:3px;background:#000a;animation:kup .7s ease-out}
+.kres em{font-style:normal;color:#ffe27a;font-size:14px}
+.kres.r-ok{color:#7dffa8}.kres.r-big{color:#ffe27a;font-size:20px}.kres.r-down,.kres.r-poor{color:#ff9a8a}.kres.r-keep{color:#c9c6dd}.kres.r-sold{color:#f2c14e;white-space:normal;text-align:center;max-width:90%}
+@keyframes kup{from{transform:translate(-50%,10px) scale(.8);opacity:0}}
+.r-ok .kst-w svg,.r-big .kst-w svg{animation:kflash .45s ease-out}
+@keyframes kflash{0%{filter:drop-shadow(0 0 40px #fff) brightness(2.4)}}
+.r-big::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,#fff8,transparent 60%);animation:fade .8s reverse forwards;pointer-events:none}
+.r-down .kst-w,.r-keep .kst-w{animation:kshk .35s steps(3)}
+@keyframes kshk{33%{transform:translateX(-5px)}66%{transform:translateX(5px)}}
+.ktoast{position:absolute;z-index:3;bottom:70px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#e8b923;color:#2a2208;font-weight:900;padding:5px 12px;border-radius:3px;box-shadow:0 3px 0 #7d5f0f;animation:kup .7s ease-out}
+.kgone{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding-bottom:50px}
+.kgone>b{font-size:40px;font-weight:900;color:#ff5a6a;text-shadow:0 3px 0 #000;animation:kup .5s ease-out}
+.kgone p{margin:4px 0 0;color:#e8e4f0;font-weight:700;font-size:14px}.kgone small{color:#f2c14e}
+.kshard{position:absolute;left:50%;top:42%}
+.kshard i{position:absolute;width:10px;height:10px;background:var(--sc);box-shadow:0 0 0 2px #17121f;animation:kfly .9s cubic-bezier(.2,.7,.3,1) forwards;opacity:0}
+@keyframes kfly{0%{opacity:1;transform:rotate(var(--a)) translate(0)}100%{opacity:0;transform:rotate(var(--a)) translate(calc(var(--d)*2)) rotate(200deg)}}
+.kval{text-align:center}
+.kval b{display:block;font-size:24px;font-weight:900;color:#f2c14e;line-height:1.25;word-break:keep-all}
+.kval span{font-size:13px;color:var(--mute)}
+.kinfo{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:12.5px;color:var(--mute);text-align:center}
+.kinfo span{background:#17141f;border:1px solid #2c2840;border-radius:3px;padding:6px 4px}
+.kinfo b{display:block;font-size:15px;color:#fff;word-break:break-all}.kinfo b.bad{color:#ff5a6a}.kinfo em{font-style:normal;color:#7dffa8}
+.kbtns{display:grid;gap:8px}
+.ksub{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ksub .btn{min-height:46px;font-weight:800}
+#k-auto[aria-pressed=true]{background:#e8b923;color:#2a2208;border-color:#e8b923}
+.kprot{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:14px;font-weight:700;cursor:pointer}
+.kprot small{color:var(--mute);font-weight:400;font-size:12.5px}
+.knext{text-align:center;font-size:14px;color:#c9c6dd;background:#17141f;border:1px dashed #3a3550;border-radius:3px;padding:8px}
+.knext small{display:inline;font-size:12px}.knext b{color:#ffe27a}
+.kdex h3{font-size:15px;margin:6px 0 8px}.kdex h3 small{color:var(--mute);font-weight:400;margin-left:6px}
+.kdg{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:6px}
+.kdg span{display:flex;flex-direction:column;align-items:center;background:#17141f;border:1px solid #2c2840;border-radius:3px;padding:4px 2px}
+.kdg svg{width:38px;height:38px;image-rendering:pixelated;shape-rendering:crispEdges;filter:drop-shadow(0 0 4px var(--sc))}
+.kdg .klk b{width:38px;height:38px;display:grid;place-items:center;color:#4a4560;font-size:20px}
+.kdg small{font-size:10.5px;color:var(--mute)}
+.kstat{font-size:12.5px;color:var(--mute);margin:10px 0 0}
+@media(prefers-reduced-motion:reduce){.kstage.krays::before,.kst-w,.korb,.rainbow .kst-w svg{animation:none}}
+</style>
+</head>
+<body>
+<div class="w">
+<p class="top">© 2026 기획과 구성 by 곤사마</p>
+<h1>무한 돌 강화</h1>
+<p class="sub">조약돌 하나로 시작해서 끝없이 강화해요. 부서지기 전에 팔지, 더 올릴지는 당신 마음.</p>
+<div id="view"></div>
+<p class="credit">무한 돌 강화 · 기획과 구성 by 곤사마</p>
+</div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const load=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch(e){return f}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const OL='#17121f';
+let AC=null;
+function tone(f,d,o={}){
+ try{
+  AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+  if(AC.state==='suspended')AC.resume();
+  const t=AC.currentTime+(o.at||0),os=AC.createOscillator(),g=AC.createGain();
+  os.type=o.w||'square';os.frequency.setValueAtTime(f,t);
+  if(o.to)os.frequency.exponentialRampToValueAtTime(o.to,t+d);
+  const v=(o.v||1)*.05;
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+  os.connect(g).connect(AC.destination);os.start(t);os.stop(t+d+.02);
+ }catch(e){}
+}
+function sfx(n){
+ const seq=(fs,d,gap,o={})=>fs.forEach((f,i)=>tone(f,d,{...o,at:i*gap}));
+ switch(n){
+  case'tab':tone(660,.05,{v:.6});break;
+  case'no':seq([330,262],.1,.08);break;
+  case'right':seq([659,784,1047],.08,.06);break;
+  case'wrong':tone(400,.4,{to:70,w:'sawtooth'});tone(120,.5,{w:'sawtooth',v:.8});break;
+  case'perfect':seq([523,659,784,1047,1319],.11,.09);[1047,1319,1568].forEach(f=>tone(f,.6,{at:.5,v:.6}));break;
+  case'legend':seq([523,659,784,1047,1319,1568,2093],.12,.09);[1047,1319,1568,2093].forEach(f=>tone(f,1.3,{at:.7,v:.45}));break;
+  case'buy':seq([1319,1568,2093],.08,.06);tone(2637,.5,{at:.2,v:.6});break;
+ }
+}
+function confetti(n,ms,fw){
+ document.querySelectorAll('canvas.fx').forEach(c=>c.remove());
+ const c=document.createElement('canvas');c.className='fx';document.body.appendChild(c);
+ const x=c.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;
+ c.width=W*dpr;c.height=H*dpr;x.scale(dpr,dpr);
+ const cc=getComputedStyle(document.body).getPropertyValue('--ct').trim()||'#fff';
+ const cols=fw?['#ff5e5e','#ffb84d','#fff36b','#5eff9a','#5ec8ff','#a77bff','#ffffff',cc]:['#f2c14e','#fff3c4','#ffffff',cc,cc];
+ const P=[],add=(cx,cy,k,sp,up)=>{for(let i=0;i<k;i++){const a=Math.random()*Math.PI*2,v=sp*(.35+Math.random());P.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v-up,r:2.5+Math.random()*4,c:pick(cols),rt:Math.random()*6,vr:(Math.random()-.5)*.3,l:1})}};
+ add(W/2,H*.42,n,9,4);
+ const t0=performance.now();let lb=0;
+ const f=t=>{const el=t-t0;x.clearRect(0,0,W,H);
+  if(fw&&el<ms-900&&t-lb>420){lb=t;add(W*(.12+Math.random()*.76),H*(.12+Math.random()*.4),60,6,0)}
+  for(const p of P){p.vy+=.12;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.rt+=p.vr;p.l-=.0045;if(p.l<=0)continue;x.save();x.globalAlpha=Math.min(1,p.l*1.6);x.translate(p.x,p.y);x.rotate(p.rt);x.fillStyle=p.c;x.fillRect(-p.r,-p.r/2,p.r*2,p.r);x.restore()}
+  if(el<ms)requestAnimationFrame(f);else c.remove()};
+ requestAnimationFrame(f);
+}
+function px(draw){const A=new Array(1024).fill(null),r=(x,y,w,h,c)=>{for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)if(i>=0&&i<32&&j>=0&&j<32)A[j*32+i]=c};draw(r);return A}
+function svgOf(A,cls){let s='';for(let y=0;y<32;y++){let x=0;while(x<32){const c=A[y*32+x];let e=x+1;while(e<32&&A[y*32+e]===c)e++;if(c)s+=`<rect x="${x}" y="${y}" width="${e-x}" height="1" fill="${c}"/>`;x=e}}return `<svg class="${cls}" viewBox="0 0 32 32" shape-rendering="crispEdges">${s}</svg>`}
+// ---- 무한 돌 강화 ----
+const UN=['','만','억','조','경','해','자','양','구','간','정','재','극','항하사','아승기','나유타','불가사의','무량대수'];
+const SUP=n=>String(n).replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
+function kb(lg){if(lg<4)return Math.floor(10**lg+1e-9).toLocaleString();const i=Math.min(17,Math.floor(lg/4)),m=10**(lg-4*i);return (m>=100?Math.floor(m).toLocaleString():m>=10?Math.floor(m*10)/10:Math.floor(m*100)/100)+UN[i]}
+function kn(lg){if(!(lg>-50))return '0';if(lg<72)return kb(lg);if(lg>=1e7)return '10^'+Math.floor(lg).toLocaleString();const n=Math.floor(lg/68);return kb(lg-68*n)+' 무량대수'+(n>1?SUP(n):'')}
+const ksci=lg=>lg<4?'':`10<sup>${Math.floor(lg).toLocaleString()}</sup>`;
+const lAdd=(a,b)=>a<-50?b:b<-50?a:Math.max(a,b)+Math.log10(1+10**(Math.min(a,b)-Math.max(a,b)));
+const lSub=(a,b)=>{if(b<-50)return a;const d=b-a;if(d>=-1e-9)return -99;if(d<-15)return a;return a+Math.log10(1-10**d)};
+const kv=L=>2+L*.8+.04*L*L;              // 돌 값어치(10의 몇 제곱)
+const kc=L=>1+L*.5+.02*L*L;              // 강화 비용
+const kp=L=>L<3?1:Math.max(.05,.95-(L-3)*.035);
+const kd=L=>L<12?0:Math.min(.6,.15+(L-12)*.02);   // 실패했을 때 파괴될 확률
+const KT=[['조약돌',['#c9c3b8','#8e887d','#5f5a52'],'rock'],['자갈',['#d9b892','#9c7c5c','#6b523a'],'rock'],['화강암',['#ece2dc','#b09a94','#6e5c58'],'rock'],['대리석',['#ffffff','#d9dde3','#9aa3b0'],'rock'],['흑요석',['#8a7fb0','#2e2840','#151220'],'rock'],
+ ['자수정',['#e9c8ff','#a65ee8','#5d2a96'],'gem'],['루비',['#ffb0bb','#e8243f','#8a0f22'],'gem'],['사파이어',['#b0d0ff','#2a6ae8','#163a8a'],'gem'],['에메랄드',['#b8ffd2','#1fbf66','#0b6b38'],'gem'],['다이아몬드',['#ffffff','#bff4ff','#6ac8e0'],'gem'],
+ ['운석',['#ffb27a','#7a4a3a','#3a2420'],'rock'],['별조각',['#fff9c8','#ffd84a','#c08a10'],'star'],['태양석',['#fff3b0','#ff9a2a','#c8401a'],'orb'],['성운석',['#ffd0f4','#c05ae8','#3a2a8a'],'orb'],['은하석',['#dde8ff','#6a7af0','#1a1a5a'],'orb'],
+ ['블랙홀석',['#ffb36a','#1a1022','#000000'],'hole'],['퀘이사석',['#ffffff','#7af0ff','#2a40c0'],'star'],['차원석',['#c0fff6','#3ad0c0','#1a4a6a'],'gem'],['시간석',['#fff0c8','#c8a060','#5a4020'],'orb'],['무한석',['#ffffff','#ff6ad0','#6a2aff'],'gem'],
+ ['개념석',['#ffffff','#a8a8a8','#404040'],'orb'],['창세석',['#fffbe0','#ffe070','#e0a000'],'star'],['「돌」 그 자체',['#ffffff','#e8e4d8','#8a8478'],'rock']];
+const SHP=['rock','gem','orb','star'];
+function kt(L){const t=Math.floor(L/5);if(t<KT.length)return {i:t,n:KT[t][0],c:KT[t][1],s:KT[t][2]};
+ const k=t-KT.length+1,h=(k*47)%360;return {i:t,n:`초월석 ${k}단`,c:[`hsl(${h} 100% 85%)`,`hsl(${h} 80% 55%)`,`hsl(${(h+40)%360} 70% 25%)`],s:SHP[k%4]}}
+const kGlow=t=>t.s==='hole'?t.c[0]:t.c[1];
+function stoneSVG(t){
+ let sd=t.i*9301+49297;const rnd=()=>(sd=(sd*9301+49297)%233280)/233280,ph=[rnd()*6.3,rnd()*6.3,rnd()*6.3];
+ const [L,M,D]=t.c,A=new Array(1024).fill(null);
+ for(let y=0;y<32;y++)for(let x=0;x<32;x++){
+  let inn=false,s=0;const dx=x+.5-16,dy=y+.5-17;
+  if(t.s==='rock'){const a=Math.atan2(dy,dx),r=1+.11*Math.sin(3*a+ph[0])+.07*Math.sin(5*a+ph[1])+.05*Math.sin(7*a+ph[2]);inn=Math.hypot(dx/12.5,dy/10)<=r;s=-dx/12*.6-dy/10*.8}
+  else if(t.s==='gem'){const yy=y+.5;if(yy>=6&&yy<12)inn=Math.abs(dx)<=8+(yy-6)*1;else if(yy>=12&&yy<=28)inn=Math.abs(dx)<=14*(28-yy)/16;s=yy<12?.6:dx<-4?.45:dx>4?-.5:0;if(yy>=11&&yy<12.5)s=-.5}
+  else if(t.s==='star'){const ax=Math.abs(dx),ay=Math.abs(y+.5-16);inn=Math.sqrt(ax)+Math.sqrt(ay)<=Math.sqrt(14.5)||Math.hypot(dx,y+.5-16)<=5;s=-dx/9*.6-(y+.5-16)/9*.8}
+  else if(t.s==='hole'){const d=Math.hypot(dx,(y+.5-16));const ring=Math.hypot(dx/15,(y+.5-16)/4.2);if(d<=8){inn=true;s=-1}else if(ring<=1&&ring>=.62){inn=true;s=Math.abs(dx)>10?.2:.6}}
+  else{const d=Math.hypot(dx,y+.5-16);inn=d<=12;s=-dx/12*.6-(y+.5-16)/12*.8;if(Math.abs(Math.sin(dx*.4+(y+.5)*.3+ph[0]))<.12&&d<10)s=.5}
+  if(!inn)continue;
+  let c=s>.35?L:s<-.25?D:M;
+  if(t.s==='rock'){const q=rnd();if(q<.06)c=D;else if(q<.09)c=L}
+  if(t.s==='hole'&&s===-1)c='#05030a';
+  A[y*32+x]=c}
+ const hl=t.s==='gem'?[[11,8],[12,8],[11,9]]:t.s==='hole'?[]:[[10,10],[11,10],[10,11]];
+ hl.forEach(([x,y])=>{if(A[y*32+x])A[y*32+x]='#ffffff'});
+ const O=A.map((c,k)=>{if(c)return c;const x=k%32,y=k>>5;return (x>0&&A[k-1])||(x<31&&A[k+1])||(y>0&&A[k-32])||(y<31&&A[k+32])?OL:null});
+ return svgOf(O,'kst')}
+const KM=[[8,'억'],[12,'조'],[16,'경'],[20,'해'],[24,'자'],[28,'양'],[32,'구'],[36,'간'],[40,'정'],[44,'재'],[48,'극'],[52,'항하사'],[56,'아승기'],[60,'나유타'],[64,'불가사의'],[68,'무량대수'],[100,'구골'],[136,'무량대수²'],[204,'무량대수³'],[303,'센틸리언'],[500,'10의 500제곱'],[1000,'10의 1000제곱']];
+const kmAt=i=>i<KM.length?KM[i]:[1000*(i-KM.length+2),`10의 ${(1000*(i-KM.length+2)).toLocaleString()}제곱`];
+const E=Object.assign({lv:0,g:4,best:0,bestV:2,pt:0,ms:0,top:0,sold:0,brk:0,prot:false,n:0},load('stone-forge',{}));
+let KF={r:null,auto:false,tm:0,toast:null};
+const kSave=()=>save('stone-forge',E);
+function kHit(){
+ if(KF.r&&KF.r.k==='brk'){KF.r=null}
+ const L=E.lv,cost=kc(L)+(E.prot&&kd(L)?1:0);
+ if(E.g<cost-1e-9){KF.auto=false;KF.r={k:'poor'};sfx('no');renderForge();return false}
+ E.g=lSub(E.g,cost);E.n++;
+ const p=Math.min(1,kp(L)+E.pt),tb=kt(L).i;let ok=Math.random()<p;
+ if(ok){const big=L>=3&&Math.random()<.06;E.lv+=big?2:1;E.pt=0;KF.r={k:big?'big':'ok',d:E.lv-L};}
+ else{E.pt+=Math.max(.01,kp(L)*.2);
+  if(kd(L)&&!E.prot&&Math.random()<kd(L)){const v=kv(L)-1.3;E.g=lAdd(E.g,v);E.brk++;KF.r={k:'brk',was:L,t:kt(L),v};E.lv=0;E.pt=0;KF.auto=false}
+  else if(L>=5&&Math.random()<.4){E.lv--;KF.r={k:'down'}}else KF.r={k:'keep'}}
+ E.top=Math.max(E.top,E.lv);
+ let msg='';while(kv(E.lv)>=kmAt(E.ms)[0]){const [,n]=kmAt(E.ms);E.ms++;msg=`🎉 ${n} 돌파!`}
+ if(msg)KF.toast=msg;
+ const tu=kt(E.lv).i>tb&&KF.r.k!=='brk';if(tu)KF.r.tier=kt(E.lv).n;
+ kSave();
+ if(KF.r.k==='brk'){sfx('wrong')}else if(tu||KF.r.k==='big'){sfx(tu&&E.lv>=50?'legend':'perfect');confetti(tu?140:70,tu?2200:1400,tu&&E.lv>=50)}else if(ok)sfx('right');else sfx('no');
+ renderForge();return KF.r.k!=='brk'
+}
+function kSell(){if(!E.lv)return;const v=kv(E.lv);E.g=lAdd(E.g,v);E.sold++;if(v>E.bestV)E.bestV=v;E.lv=0;E.pt=0;KF.r={k:'sold',v};KF.auto=false;kSave();sfx('buy');renderForge()}
+function kAuto(){KF.auto=!KF.auto;sfx('tab');clearTimeout(KF.tm);renderForge();if(KF.auto)kStep()}
+function kStep(){if(!KF.auto)return;const go=kHit();if(go&&KF.auto)KF.tm=setTimeout(kStep,E.lv>=30?200:280)}
+function renderForge(){
+ const v=$('#view');
+ const L=E.lv,t=kt(L),p=Math.min(1,kp(L)+E.pt),d=kd(L),cost=kc(L)+(E.prot&&d?1:0),r=KF.r||{},nx=kmAt(E.ms);
+ const aura=L>=30?' krays':'',orb=L>=50?`<span class="korb">${'<i></i>'.repeat(6)}</span>`:'',rb=L>=95?' rainbow':'';
+ const res={ok:`+${r.d||1} 강화 성공!`,big:`대성공!! +${r.d}`,down:'실패… 한 단계 떨어짐',keep:'실패 (유지)',poor:'골드가 모자라요. 돌을 팔아 보세요',sold:`${kn(r.v)} 골드에 팔았어요`,brk:''}[r.k]||'';
+ const shards=r.k==='brk'?`<span class="kshard" style="--sc:${kGlow(r.t)}">${Array.from({length:12},(_,k)=>`<i style="--a:${k*30}deg;--d:${50+(k%3)*22}px"></i>`).join('')}</span>`:'';
+ v.innerHTML=`<div class="forge">
+ <div class="kbar"><div><small>보유 골드</small><b>${kn(E.g)}</b></div><div><small>최고 강화</small><b>+${E.top}</b></div></div>
+ <div class="kstage${aura}${rb} r-${r.k||'none'}" style="--sc:${kGlow(t)};--gl:${Math.min(40,6+L*.6)}px">
+  ${r.k==='brk'?`<div class="kgone">${shards}<b>콰직!</b><p>+${r.was} ${esc(r.t.n)}이(가) 부서졌어요<br><small>파편을 팔아 ${kn(r.v)} 골드</small></p></div>`:
+  `<div class="kst-w">${orb}${stoneSVG(t)}</div>`}
+  <div class="klv">+${L}</div><div class="kname">${esc(t.n)}</div>
+  ${res?`<div class="kres r-${r.k}">${res}${r.tier?`<br><em>✨ ${esc(r.tier)}(으)로 진화!</em>`:''}</div>`:''}
+  ${KF.toast?`<div class="ktoast">${esc(KF.toast)}</div>`:''}
+ </div>
+ <div class="kval"><small>지금 팔면</small><b>${kn(kv(L))} 골드</b><span>${ksci(kv(L))}</span></div>
+ <div class="kinfo"><span>성공 <b>${(p*100).toFixed(p<.1?1:0)}%</b>${E.pt>0?` <em>(기운 +${(E.pt*100).toFixed(0)}%)</em>`:''}</span><span>파괴 <b class="${d&&!E.prot?'bad':''}">${d?(E.prot?'방지 중':((1-p)*d*100).toFixed(1)+'%'):'없음'}</b></span><span>비용 <b>${kn(cost)}</b></span></div>
+ <div class="kbtns"><button class="go-b" id="k-hit"${E.g<cost-1e-9?' disabled':''}>${E.g<cost-1e-9?'골드 부족 · 돌을 팔아서 모아요':'강화하기'}</button>
+ <div class="ksub"><button class="btn" id="k-auto" aria-pressed="${KF.auto}">${KF.auto?'■ 자동 멈춤':'▶ 자동 강화'}</button><button class="btn" id="k-sell"${!L?' disabled':''}>팔기</button></div>
+ <label class="kprot"><input type="checkbox" id="k-prot"${E.prot?' checked':''}> 파괴 방지권 쓰기 <small>비용 10배, 실패해도 안 부서져요</small></label></div>
+ <div class="knext"><small>다음 목표</small> 돌 값어치 <b>${esc(nx[1])}</b> 돌파</div>
+ <div class="kdex"><h3>돌 도감 <small>${Math.min(kt(E.top).i+1,KT.length)} / ${KT.length}${kt(E.top).i>=KT.length?` · 초월 ${kt(E.top).i-KT.length+1}단`:''}</small></h3><div class="kdg">${KT.map((x,i)=>i<=kt(E.top).i?`<span title="${esc(x[0])}" style="--sc:${x[2]==='hole'?x[1][0]:x[1][1]}">${stoneSVG(kt(i*5))}<small>+${i*5}</small></span>`:`<span class="klk"><b>?</b><small>+${i*5}</small></span>`).join('')}</div>
+ <p class="kstat"><button class="kreset" id="k-reset">처음부터</button>강화 ${E.n.toLocaleString()}번 · 판 돌 ${E.sold} · 부서진 돌 ${E.brk} · 최고 판매 ${kn(E.bestV)}</p></div>
+ </div>`;
+ KF.toast=null;
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('#k-hit,#k-auto,#k-sell');if(!b)return;
+ if(b.id==='k-hit'){if(KF.auto){KF.auto=false;clearTimeout(KF.tm)}kHit()}
+ else if(b.id==='k-auto')kAuto();
+ else kSell();
+});
+document.addEventListener('change',e=>{if(e.target.id==='k-prot'){E.prot=e.target.checked;kSave();sfx('tab');renderForge()}});
+
+let rArm=false;
+document.addEventListener('click',e=>{const b=e.target.closest('#k-reset');if(!b)return;
+ if(!rArm){rArm=true;b.textContent='한 번 더 누르면 초기화';setTimeout(()=>{rArm=false;const x=$('#k-reset');if(x)x.textContent='처음부터'},3000);return}
+ rArm=false;KF.auto=false;clearTimeout(KF.tm);localStorage.removeItem('stone-forge');Object.keys(E).forEach(k=>delete E[k]);Object.assign(E,{lv:0,g:4,best:0,bestV:2,pt:0,ms:0,top:0,sold:0,brk:0,prot:false,n:0});KF.r=null;sfx('tab');renderForge()});
+renderForge();
+}
+</script>
+</body>
+</html>
