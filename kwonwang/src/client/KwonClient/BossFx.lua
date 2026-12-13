@@ -56,7 +56,35 @@ local function fadeOut(p: BasePart, time: number, goal: { [string]: any }?)
 		p:Destroy()
 	end)
 end
+-- 3.102.1판: 진짜 바닥을 찾는다 (뛰어오른 사람 · 경사 · 섬 위에서 장판이 공중에 뜨지 않게)
+local groundRay = RaycastParams.new()
+groundRay.FilterType = Enum.RaycastFilterType.Exclude
 local function ground(at: Vector3): Vector3
+	local ex: { Instance } = { folder }
+	for _, pl in ipairs(game:GetService("Players"):GetPlayers()) do
+		if pl.Character then
+			table.insert(ex, pl.Character)
+		end
+	end
+	local origin = at + Vector3.new(0, 4, 0)
+	for _ = 1, 8 do
+		groundRay.FilterDescendantsInstances = ex
+		local hit = workspace:Raycast(origin, Vector3.new(0, -70, 0), groundRay)
+		if not hit then
+			break
+		end
+		local q = hit.Instance
+		local m = q:FindFirstAncestorOfClass("Model")
+		if q:IsA("Terrain") then
+			return Vector3.new(at.X, hit.Position.Y + 0.05, at.Z)
+		elseif m and m:FindFirstChildOfClass("Humanoid") then
+			table.insert(ex, m)
+		elseif q:IsA("BasePart") and q.CanCollide and q.Transparency < 0.9 and math.max(q.Size.X, q.Size.Z) >= 6 and hit.Normal.Y > 0.6 then
+			return Vector3.new(at.X, hit.Position.Y + 0.05, at.Z)
+		else
+			table.insert(ex, q)
+		end
+	end
 	return Vector3.new(at.X, at.Y - 2.6, at.Z)
 end
 local function rootOf(m: any): BasePart?
@@ -774,6 +802,171 @@ do
 			emit(a + (b - a).Unit * (k * 10) + Vector3.new(0, 1, 0), TEX_SMOKE, Color3.fromRGB(80, 70, 70), Color3.fromRGB(26, 22, 22), 3, w * 0.2, w * 0.4, w * 0.8, 0.9, 0, Vector3.new(0, 1.5, 0), 60)
 		end
 		lightAt((a + b) / 2 + Vector3.new(0, 4, 0), color, len * 0.6, 4, 0.35)
+	end
+	--------------------------------------------------------------------
+	-- 3.102.1판 더 화려하게: 위 연출 위에 한 겹씩 더 얹는다
+	--   경고: 테두리에서 빛 알갱이가 피어오른다 · 터짐: 솟는 돌가시 고리 · 가는 빛기둥 · 불꽃 분수 · 금빛 두 번째 파동 · 빛 껍질
+	--------------------------------------------------------------------
+	local function motes(g: Vector3, r: number, color: Color3, time: number)
+		local n = math.clamp(math.floor(time / 0.06), 4, 36)
+		for k = 1, n do
+			task.delay((k - 1) / n * time, function()
+				local a = math.random() * math.pi * 2
+				local rr = r * (0.75 + math.random() * 0.25)
+				local p = g + Vector3.new(math.cos(a) * rr, 0.3, math.sin(a) * rr)
+				local m = part(Vector3.new(0.45, 0.45, 0.45), (k % 3 == 0) and GOLD or color:Lerp(WHITE, 0.3), Enum.Material.Neon, 0.1)
+				m.CFrame = CFrame.new(p) * CFrame.Angles(math.random() * 3, math.random() * 3, 0)
+				fadeOut(m, 0.7 + math.random() * 0.4, { Position = p + Vector3.new(0, 4 + math.random() * 5, 0), Size = Vector3.new(0.1, 0.1, 0.1) })
+			end)
+		end
+	end
+	local function spikes(g: Vector3, R: number, color: Color3)
+		local n = math.clamp(math.floor(R / 2.2), 8, 26)
+		for k = 1, n do
+			local a = k / n * math.pi * 2 + math.random() * 0.2
+			local rr = R * (0.55 + math.random() * 0.4)
+			local w = math.clamp(R * 0.08, 1.4, 5) * (0.7 + math.random() * 0.6)
+			local h = w * (2.2 + math.random() * 1.4)
+			local p = g + Vector3.new(math.cos(a) * rr, 0, math.sin(a) * rr)
+			local out = Vector3.new(math.cos(a), 0, math.sin(a))
+			local cf = CFrame.lookAt(p, p + out) * CFrame.Angles(math.rad(-(18 + math.random() * 22)), 0, 0)
+			local rock = part(Vector3.new(w, h, w), Color3.fromRGB(46, 38, 42), Enum.Material.Slate, 0)
+			rock.CFrame = cf * CFrame.new(0, -h * 0.6, 0)
+			local tip = part(Vector3.new(w * 0.5, h * 0.25, w * 0.5), color:Lerp(WHITE, 0.2), Enum.Material.Neon, 0.1)
+			tip.CFrame = cf * CFrame.new(0, -h * 0.6 + h * 0.4, 0)
+			local delay = (rr / R) * 0.12
+			task.delay(delay, function()
+				tween(rock, 0.14, { CFrame = cf * CFrame.new(0, h * 0.2, 0) }, Enum.EasingStyle.Back)
+				tween(tip, 0.14, { CFrame = cf * CFrame.new(0, h * 0.6, 0) }, Enum.EasingStyle.Back)
+				tween(tip, 1.1, { Color = Color3.fromRGB(80, 22, 18) })
+			end)
+			task.delay(delay + 1.3 + math.random() * 0.4, function()
+				if rock.Parent then
+					tween(rock, 0.5, { CFrame = cf * CFrame.new(0, -h, 0) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+					fadeOut(tip, 0.3)
+					task.delay(0.55, function()
+						rock:Destroy()
+					end)
+				end
+			end)
+		end
+	end
+	local function pillar(g: Vector3, R: number, color: Color3)
+		local h = math.clamp(R * 2.6, 30, 160)
+		local w = math.clamp(R * 0.14, 1.2, 7)
+		local col = part(Vector3.new(h, w, w), color, Enum.Material.Neon, 0.15, "cyl")
+		col.CFrame = CFrame.new(g + Vector3.new(0, h / 2, 0)) * CFrame.Angles(0, 0, math.rad(90))
+		fadeOut(col, 0.45, { Size = Vector3.new(h * 1.1, 0.2, 0.2) })
+		local core = part(Vector3.new(h, w * 0.35, w * 0.35), WHITE, Enum.Material.Neon, 0, "cyl")
+		core.CFrame = col.CFrame
+		fadeOut(core, 0.3, { Size = Vector3.new(h * 1.15, 0.05, 0.05) })
+	end
+	local function shell(g: Vector3, R: number, color: Color3)
+		local b = part(Vector3.new(R * 0.4, R * 0.4, R * 0.4), color:Lerp(WHITE, 0.4), Enum.Material.ForceField, 0.1, "ball")
+		b.Position = g
+		fadeOut(b, 0.5, { Size = Vector3.new(R * 2.2, R * 1.2, R * 2.2) })
+	end
+
+	local baseTele = H.bossTele
+	H.bossTele = function(d)
+		baseTele(d)
+		local r = math.max(1, d.radius or 6)
+		if r >= 5 and near(d.at, 260) then
+			motes(ground(d.at), r, d.color or Color3.fromRGB(255, 60, 40), math.max(0.15, d.time or 1))
+		end
+	end
+	local baseDonut = H.bossDonut
+	H.bossDonut = function(d)
+		baseDonut(d)
+		if near(d.at, 260) then
+			motes(ground(d.at), d.outer or 20, d.color or Color3.fromRGB(255, 60, 40), math.max(0.15, d.time or 1))
+		end
+	end
+	local baseImpact = H.bossImpact
+	H.bossImpact = function(d)
+		baseImpact(d)
+		local at: Vector3 = d.at
+		if not near(at, 320) then
+			return
+		end
+		local color: Color3 = d.color or Color3.fromRGB(255, 70, 50)
+		local R = math.clamp(d.radius or 20, 6, 90)
+		local g = ground(at)
+		local kind = d.pkind or "quake"
+		if kind == "rain" then
+			-- 위에서 꽂히는 한 줄기
+			local h = 70
+			local streak = part(Vector3.new(h, 1.2, 1.2), color:Lerp(WHITE, 0.4), Enum.Material.Neon, 0, "cyl")
+			streak.CFrame = CFrame.new(g + Vector3.new(0, h / 2, 0)) * CFrame.Angles(0, 0, math.rad(90))
+			fadeOut(streak, 0.25, { Size = Vector3.new(h, 0.1, 0.1) })
+			shell(g, R, color)
+			emit(g + Vector3.new(0, 1, 0), TEX_SPARK, WHITE, color, math.floor(10 + R), 0.4, 0.05, R * 1.4, 0.8, 1, Vector3.new(0, -30, 0), 40)
+			return
+		end
+		pillar(g, R, color)
+		shell(g, R, color)
+		spikes(g, R, color)
+		emit(g + Vector3.new(0, 1, 0), TEX_SPARK, WHITE, color:Lerp(GOLD, 0.5), math.floor(20 + R), 0.6, 0.05, R * 1.6, 1.4, 1, Vector3.new(0, -35, 0), 30)
+		task.delay(0.18, function()
+			Fx.ring(g + Vector3.new(0, 0.6, 0), GOLD, R * 0.5, R * 2.6, 0.7)
+		end)
+	end
+	local baseStart = H.bossStart
+	H.bossStart = function(d)
+		baseStart(d)
+		local r = rootOf(d.m)
+		if not r or not near(r.Position, 320) then
+			return
+		end
+		local color: Color3 = d.color or Color3.fromRGB(255, 70, 50)
+		local R = math.clamp(d.radius or 20, 10, 80)
+		local t = math.max(0.3, d.time or 1)
+		local g = ground(r.Position)
+		for k = 0, 2 do
+			task.delay(k * t / 3, function()
+				Fx.ring(g + Vector3.new(0, 0.4 + k * 0.1, 0), k == 1 and GOLD or color, R * 1.4, R * 0.2, t / 2)
+			end)
+		end
+		emit(r.Position, TEX_SPARK, color:Lerp(WHITE, 0.3), GOLD, 24, 0.5, 0.05, 6, t, 1, Vector3.new(0, 10, 0), 180)
+		task.delay(t, function()
+			pillar(g, R * 0.6, color)
+		end)
+	end
+	local baseBeam = H.bossBeam
+	H.bossBeam = function(d)
+		baseBeam(d)
+		local a, b = ground(d.from), ground(d.to)
+		local len = (b - a).Magnitude
+		if len < 0.5 or not near(a, 260) then
+			return
+		end
+		local color = d.color or Color3.fromRGB(255, 60, 40)
+		for k = 0, math.floor(len / 12) do
+			emit(a + (b - a).Unit * (k * 12) + Vector3.new(0, 1, 0), TEX_SPARK, WHITE, color, 6, 0.4, 0.05, 14, 0.8, 1, Vector3.new(0, -25, 0), 50)
+		end
+	end
+	local baseLine = H.bossLineTele
+	H.bossLineTele = function(d)
+		baseLine(d)
+		local a, b = ground(d.from), ground(d.to)
+		local len = (b - a).Magnitude
+		if len < 4 or not near(a, 260) then
+			return
+		end
+		local time = math.max(0.15, d.time or 1)
+		local w = d.width or 8
+		local color = d.color or Color3.fromRGB(255, 60, 40)
+		local dir = (b - a).Unit
+		local side = Vector3.new(-dir.Z, 0, dir.X)
+		local n = math.clamp(math.floor(len / 3), 4, 30)
+		for k = 1, n do
+			task.delay((k - 1) / n * time, function()
+				local p = a + dir * (math.random() * len) + side * ((math.random() < 0.5) and -w / 2 or w / 2) + Vector3.new(0, 0.3, 0)
+				local m = part(Vector3.new(0.4, 0.4, 0.4), (k % 3 == 0) and GOLD or color:Lerp(WHITE, 0.3), Enum.Material.Neon, 0.1)
+				m.Position = p
+				fadeOut(m, 0.8, { Position = p + Vector3.new(0, 5, 0), Size = Vector3.new(0.1, 0.1, 0.1) })
+			end)
+		end
 	end
 end
 

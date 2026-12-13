@@ -7625,9 +7625,42 @@ local function bossArenas(_out: any)
 	for _, o in ipairs(Config.bossArenas()) do
 		table.insert(spots, o)
 	end
+	-- 3.102.1판: 기둥 · 테두리를 진짜 바닥에 세운다 (마당이 넓어져 움푹한 땅 위에 떠 있던 것 고침)
+	local ray = RaycastParams.new()
+	ray.FilterType = Enum.RaycastFilterType.Exclude
+	local function floorY(x: number, z: number, y0: number): number
+		local ex: { Instance } = { f }
+		for _ = 1, 8 do
+			ray.FilterDescendantsInstances = ex
+			local hit = workspace:Raycast(Vector3.new(x, y0 + 25, z), Vector3.new(0, -70, 0), ray)
+			if not hit then
+				break
+			end
+			local q = hit.Instance
+			if q:IsA("Terrain") or (q:IsA("BasePart") and q.CanCollide and q.Transparency < 0.9 and math.max(q.Size.X, q.Size.Z) >= 12 and hit.Normal.Y > 0.6) then
+				return hit.Position.Y
+			end
+			table.insert(ex, q)
+		end
+		return y0
+	end
 	for _, sp in ipairs(spots) do
 		local at, R, tier = sp[1], sp[2], sp[3] or 0
 		local c = Vector3.new(at.X, at.Y + 0.3, at.Z)
+		-- 마당 둘레가 바닥보다 떠 있으면 돌판을 두껍게 아래로 내려 받친다 (딛고 설 수 있게)
+		if not sp[4] then
+			local low = 0
+			for k = 0, 11 do
+				local a = k / 12 * math.pi * 2
+				for _, fr in ipairs({ 0.5, 0.95 }) do
+					low = math.max(low, c.Y - floorY(at.X + math.cos(a) * R * fr, at.Z + math.sin(a) * R * fr, at.Y))
+				end
+			end
+			if low > 1 then
+				local th = math.min(low + 4, 40)
+				part({ Name = "BossPlinth", Shape = Enum.PartType.Cylinder, Size = Vector3.new(th, R * 2 + 2, R * 2 + 2), CFrame = CFrame.new(at.X, c.Y - 0.1 - th / 2, at.Z) * CFrame.Angles(0, 0, math.rad(90)), Color = Color3.fromRGB(70, 60, 64), Material = Enum.Material.Basalt, Parent = f })
+			end
+		end
 		-- 3.102판: 섬 끝을 넘는 마당은 아래에 돌판을 덧대 딛고 설 수 있게 (테두리 아래로 두꺼운 받침과 늘어진 돌뿌리)
 		if sp[4] then
 			part({ Name = "BossDais", Shape = Enum.PartType.Cylinder, Size = Vector3.new(4, R * 2 + 6, R * 2 + 6), CFrame = CFrame.new(at.X, at.Y - 2.05, at.Z) * CFrame.Angles(0, 0, math.rad(90)), Color = Color3.fromRGB(62, 54, 58), Material = Enum.Material.Basalt, Parent = f })
@@ -7665,6 +7698,12 @@ local function bossArenas(_out: any)
 		for k = 0, np - 1 do
 			local a = k / np * math.pi * 2 + math.pi / np
 			local p = c + Vector3.new(math.cos(a) * (R + 3), 0, math.sin(a) * (R + 3))
+			local gy = floorY(p.X, p.Z, c.Y)
+			local sink = math.max(0, p.Y - gy)
+			if sink > 0.5 then
+				-- 떠 있으면 받침을 아래까지 내린다
+				part({ Name = "BossPillarFoot", Size = Vector3.new(pw + 2.2, sink + 1, pw + 2.2), Position = Vector3.new(p.X, gy + (sink + 1) / 2 - 1, p.Z), Color = Color3.fromRGB(44, 36, 42), Material = Enum.Material.Basalt, Parent = f })
+			end
 			part({ Name = "BossPillarBase", Size = Vector3.new(pw + 2.2, 1.6, pw + 2.2), Position = p + Vector3.new(0, 0.8, 0), Color = Color3.fromRGB(44, 36, 42), Material = Enum.Material.Basalt, Parent = f })
 			part({ Name = "BossPillar", Size = Vector3.new(pw, ph, pw), Position = p + Vector3.new(0, 1.6 + ph / 2, 0), Color = Color3.fromRGB(58, 48, 54), Material = Enum.Material.Granite, Parent = f })
 			part({ Name = "BossPillarCap", Size = Vector3.new(pw + 1.6, 1.4, pw + 1.6), Position = p + Vector3.new(0, 2.3 + ph, 0), Color = Color3.fromRGB(44, 36, 42), Material = Enum.Material.Basalt, Parent = f })
