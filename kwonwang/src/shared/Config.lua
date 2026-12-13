@@ -2,7 +2,7 @@
 local Config = {}
 
 Config.GAME_TITLE = "권왕"
-Config.VERSION = "3.101.4" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
+Config.VERSION = "3.102" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
 -- 스튜디오와 게임 주인은 테스트 계정 (기록 저장 안 함, 테스트 창).
 -- 공개판(public.project.json)으로 만들면 ReplicatedStorage.KwonBuild가 들어가 테스트가 모두 꺼진다
 local buildMod = script.Parent and script.Parent:FindFirstChild("KwonBuild")
@@ -6175,7 +6175,72 @@ Config.LATE_BOSS_MATCH = 0.75 -- 2.3판: 후반 보스는 훨씬 센 상대에�
 Config.LATE_BOSS_DMG = 1.56 -- 후반 보스 (빙마부터 천상계까지)의 공격력 배율 (1.0판: 0.45 → 0.52). 2.7.1판: 3배 (0.52 → 1.56)
 Config.BOSS_LEASH = 480 -- 3.25판: 340 → 480 (보스의 영역을 넓혔다)
 Config.BOSS_PATTERN = { warn = 1.9, cd = 1.6, area = 1.3, length = 1.2, width = 1.25, hit = 1.15 } -- 3.25.3판: 경고 ×1.4 → ×1.9 · 대기 ×1.3 → ×1.6 · 한 방 ×1.1 → ×1.15
-Config.BOSS_ZONE = { arena = 120, clear = 170 } -- 3.99.33판: 92 · 135 → 120 · 170 (보스가 커진 만큼 마당도). 하늘 섬에서는 섬 끝을 넘지 않게 줄인다 (World.bossArenas)
+Config.BOSS_ZONE = { arena = 120, clear = 170, min = 110, max = 230, gap = 50, areaCap = 165 } -- 3.102판: 뒤로 갈수록 마당이 커진다 (첫 보스 110 → 마지막 230칸, 둘레 gap 칸까지 보통 적 없음)
+Config.BossArenaR = {} :: { [string]: number } -- 3.102판: 보스 자리마다 마당 반지름 (Config.bossArenas 가 채운다)
+Config.BossClearR = {} :: { [string]: number }
+function Config.arenaKey(at: Vector3): string
+	return string.format("%d,%d", math.floor(at.X / 4 + 0.5), math.floor(at.Z / 4 + 0.5))
+end
+-- 보스 마당 목록 (처음 부를 때 한 번 만든다): { at, R (반지름), t (0 첫 보스 → 1 마지막) }
+local arenaList: { { any } }? = nil
+function Config.bossArenas(): { { any } }
+	if arenaList then
+		return arenaList
+	end
+	local Z = Config.BOSS_ZONE
+	local order: { { any } } = {}
+	for _, r in ipairs(Config.Regions) do
+		if r.boss then
+			table.insert(order, { r.boss.at, nil })
+		end
+	end
+	for _, isl in ipairs(Config.SKY.islands) do
+		if isl.boss then
+			table.insert(order, { isl.boss.at, isl })
+		end
+	end
+	for _, zz in ipairs(Config.HELL.zones or {}) do
+		if zz.boss then
+			table.insert(order, { zz.boss.at, zz })
+		end
+	end
+	-- 섬 · 지옥 땅: 원래 섬 끝까지만 (fit) 이던 마당을 섬 밖으로 돌판을 덧대 넓힌다 (ext = true).
+	--   다만 둘레의 보통 적 자리 (BOSS_ZONE.clear) 를 넘지 않게 areaCap 까지, 이웃 섬과 겹치지 않게
+	local areas = {}
+	for _, isl in ipairs(Config.SKY.islands) do
+		table.insert(areas, isl)
+	end
+	for _, zz in ipairs(Config.HELL.zones or {}) do
+		table.insert(areas, zz)
+	end
+	local out = {}
+	for i, o in ipairs(order) do
+		local t = #order > 1 and (i - 1) / (#order - 1) or 0
+		local R = math.floor(Z.min + (Z.max - Z.min) * t)
+		local area = o[2]
+		local ext = false
+		if area and area.radius and (area.at or area.center) then
+			local c0 = area.at or area.center
+			local d = Vector3.new(o[1].X - c0.X, 0, o[1].Z - c0.Z).Magnitude
+			local fitR = math.clamp(area.radius - d - 10, 60, Z.arena)
+			local room = Z.areaCap + 50 * t -- 하늘 섬 약 170~185 · 지옥 약 190~200
+			for _, other in ipairs(areas) do
+				local c1 = other.at or other.center
+				if other ~= area and c1 and other.radius and math.abs(c1.Y - o[1].Y) < 400 then
+					room = math.min(room, Vector3.new(o[1].X - c1.X, 0, o[1].Z - c1.Z).Magnitude - other.radius - 15)
+				end
+			end
+			R = math.floor(math.max(fitR, math.min(R, room)))
+			ext = R > fitR + 4
+		end
+		Config.BossArenaR[Config.arenaKey(o[1])] = R
+		-- 보통 적을 비켜 둘 거리: 땅은 마당 + gap, 섬 · 지옥은 예전대로 (섬 밖으로 밀려나 떨어지지 않게)
+		Config.BossClearR[Config.arenaKey(o[1])] = area and Z.clear or (R + Z.gap)
+		table.insert(out, { o[1], R, t, ext })
+	end
+	arenaList = out
+	return out
+end -- 3.99.33판: 92 · 135 → 120 · 170 (보스가 커진 만큼 마당도). 하늘 섬에서는 섬 끝을 넘지 않게 줄인다 (World.bossArenas)
 -- -- 3.47판: 78 · 120 → 92 · 135 (보스전 마당을 넓혔다). -- 보스 마당 (바닥에 그려진다) 반지름 · 이 안쪽 +40칸에는 보통 적을 두지 않는다 -- 보스가 자기 자리에서 이만큼 끌려 나와야 돌아간다 (보통 적은 150)
 Config.BOSS_CHASE = 200 -- 상대가 이만큼 멀어져야 보스가 쫓기를 그만둔다
 -- 흡혈 한도: 거대한 체력의 보스를 치면 한 대에 다 차던 것을 막는다

@@ -7619,35 +7619,26 @@ local function bossArenas(_out: any)
 	local f = Instance.new("Folder")
 	f.Name = "BossArenas"
 	f.Parent = folder
-	local Z = Config.BOSS_ZONE
 	local spots: { { any } } = {}
 	-- 3.99.33판: 마당을 넓혔다. 섬 · 지옥 땅에서는 끝을 넘지 않게 (적어도 60칸)
-	local function fit(at: Vector3, area: any): number
-		if area and area.radius and (area.at or area.center) then
-			local c0 = area.at or area.center
-			local d = Vector3.new(at.X - c0.X, 0, at.Z - c0.Z).Magnitude
-			return math.clamp(area.radius - d - 10, 60, Z.arena)
-		end
-		return Z.arena
-	end
-	for _, r in ipairs(Config.Regions) do
-		if r.boss then
-			table.insert(spots, { r.boss.at, Z.arena })
-		end
-	end
-	for _, isl in ipairs(Config.SKY.islands) do
-		if isl.boss then
-			table.insert(spots, { isl.boss.at, fit(isl.boss.at, isl) })
-		end
-	end
-	for _, zz in ipairs(Config.HELL.zones or {}) do
-		if zz.boss then
-			table.insert(spots, { zz.boss.at, fit(zz.boss.at, zz) })
-		end
+	-- 3.102판: 뒤로 갈수록 마당이 커진다 (Config.bossArenas: 땅 → 하늘 섬 → 지옥 차례로, 섬 · 지옥 땅은 끝을 넘지 않게)
+	for _, o in ipairs(Config.bossArenas()) do
+		table.insert(spots, o)
 	end
 	for _, sp in ipairs(spots) do
-		local at, R = sp[1], sp[2]
+		local at, R, tier = sp[1], sp[2], sp[3] or 0
 		local c = Vector3.new(at.X, at.Y + 0.3, at.Z)
+		-- 3.102판: 섬 끝을 넘는 마당은 아래에 돌판을 덧대 딛고 설 수 있게 (테두리 아래로 두꺼운 받침과 늘어진 돌뿌리)
+		if sp[4] then
+			part({ Name = "BossDais", Shape = Enum.PartType.Cylinder, Size = Vector3.new(4, R * 2 + 6, R * 2 + 6), CFrame = CFrame.new(at.X, at.Y - 2.05, at.Z) * CFrame.Angles(0, 0, math.rad(90)), Color = Color3.fromRGB(62, 54, 58), Material = Enum.Material.Basalt, Parent = f })
+			part({ Name = "BossDaisUnder", Shape = Enum.PartType.Cylinder, Size = Vector3.new(10, R * 1.7, R * 1.7), CFrame = CFrame.new(at.X, at.Y - 9, at.Z) * CFrame.Angles(0, 0, math.rad(90)), Color = Color3.fromRGB(50, 44, 48), Material = Enum.Material.Basalt, CanCollide = false, Parent = f })
+			for k = 0, 9 do
+				local a = k / 10 * math.pi * 2 + 0.3
+				local rr = R * (0.55 + (k % 3) * 0.12)
+				local h = 14 + (k % 4) * 7
+				part({ Name = "BossDaisRoot", Size = Vector3.new(7, h, 7), CFrame = CFrame.new(at.X + math.cos(a) * rr, at.Y - 12 - h / 2, at.Z + math.sin(a) * rr) * CFrame.Angles(0.15 * math.cos(a), k, 0.15 * math.sin(a)), Color = Color3.fromRGB(56, 48, 52), Material = Enum.Material.Slate, CanCollide = false, Parent = f })
+			end
+		end
 		local floor = part({ Name = "BossFloor", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.3, R * 2, R * 2), CFrame = CFrame.new(c) * CFrame.Angles(0, 0, math.rad(90)), Color = Color3.fromRGB(46, 36, 40), Material = Enum.Material.Slate, CanCollide = false, Parent = f })
 		floor.Transparency = 0.12
 		local rune = part({ Name = "BossRune", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.3, R * 1.1, R * 1.1), CFrame = CFrame.new(c + Vector3.new(0, 0.08, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = Color3.fromRGB(170, 40, 36), Material = Enum.Material.Neon, CanCollide = false, Parent = f })
@@ -7667,18 +7658,22 @@ local function bossArenas(_out: any)
 			local tile = part({ Name = "BossGlyph", Size = Vector3.new(2.2, 0.2, 2.2), CFrame = CFrame.new(p) * CFrame.Angles(0, -a + math.rad(45), 0), Color = Color3.fromRGB(220, 60, 40), Material = Enum.Material.Neon, CanCollide = false, Parent = f })
 			tile.Transparency = 0.55
 		end
-		for k = 0, 7 do
-			local a = k / 8 * math.pi * 2 + math.pi / 8
+		-- 3.102판: 뒤 보스일수록 기둥이 많고 (8 → 16) 높고 굵다
+		local np = 8 + math.floor(tier * 8 + 0.5)
+		local ph = 20 + tier * 22
+		local pw = 3.8 + tier * 2.4
+		for k = 0, np - 1 do
+			local a = k / np * math.pi * 2 + math.pi / np
 			local p = c + Vector3.new(math.cos(a) * (R + 3), 0, math.sin(a) * (R + 3))
-			part({ Name = "BossPillarBase", Size = Vector3.new(6, 1.6, 6), Position = p + Vector3.new(0, 0.8, 0), Color = Color3.fromRGB(44, 36, 42), Material = Enum.Material.Basalt, Parent = f })
-			part({ Name = "BossPillar", Size = Vector3.new(3.8, 20, 3.8), Position = p + Vector3.new(0, 11.6, 0), Color = Color3.fromRGB(58, 48, 54), Material = Enum.Material.Granite, Parent = f })
-			part({ Name = "BossPillarCap", Size = Vector3.new(5.4, 1.4, 5.4), Position = p + Vector3.new(0, 22.3, 0), Color = Color3.fromRGB(44, 36, 42), Material = Enum.Material.Basalt, Parent = f })
-			local flame = part({ Name = "BossFlame", Shape = Enum.PartType.Ball, Size = Vector3.new(3.6, 4.8, 3.6), Position = p + Vector3.new(0, 25, 0), Color = Color3.fromRGB(255, 90, 50), Material = Enum.Material.Neon, Transparency = 0.25, CanCollide = false, Parent = f })
+			part({ Name = "BossPillarBase", Size = Vector3.new(pw + 2.2, 1.6, pw + 2.2), Position = p + Vector3.new(0, 0.8, 0), Color = Color3.fromRGB(44, 36, 42), Material = Enum.Material.Basalt, Parent = f })
+			part({ Name = "BossPillar", Size = Vector3.new(pw, ph, pw), Position = p + Vector3.new(0, 1.6 + ph / 2, 0), Color = Color3.fromRGB(58, 48, 54), Material = Enum.Material.Granite, Parent = f })
+			part({ Name = "BossPillarCap", Size = Vector3.new(pw + 1.6, 1.4, pw + 1.6), Position = p + Vector3.new(0, 2.3 + ph, 0), Color = Color3.fromRGB(44, 36, 42), Material = Enum.Material.Basalt, Parent = f })
+			local flame = part({ Name = "BossFlame", Shape = Enum.PartType.Ball, Size = Vector3.new(3.6, 4.8, 3.6) * (1 + tier * 0.4), Position = p + Vector3.new(0, 5 + ph, 0), Color = Color3.fromRGB(255, 90, 50), Material = Enum.Material.Neon, Transparency = 0.25, CanCollide = false, Parent = f })
 			light(flame, Color3.fromRGB(255, 110, 60), 34, 1.2)
 			-- 기둥 사이 바닥에 깔린 붉은 빛줄기 (마당의 경계)
-			local a2 = a + math.pi / 8
+			local a2 = a + math.pi / np
 			local q = c + Vector3.new(math.cos(a2) * (R - 1.5), 0.15, math.sin(a2) * (R - 1.5))
-			local edge = part({ Name = "BossEdgeGlow", Size = Vector3.new(2 * math.pi * R / 8 * 0.9, 0.2, 1.2), CFrame = CFrame.lookAt(q, Vector3.new(c.X, q.Y, c.Z)), Color = Color3.fromRGB(255, 70, 50), Material = Enum.Material.Neon, CanCollide = false, Parent = f })
+			local edge = part({ Name = "BossEdgeGlow", Size = Vector3.new(2 * math.pi * R / np * 0.9, 0.2, 1.2), CFrame = CFrame.lookAt(q, Vector3.new(c.X, q.Y, c.Z)), Color = Color3.fromRGB(255, 70, 50), Material = Enum.Material.Neon, CanCollide = false, Parent = f })
 			edge.Transparency = 0.5
 		end
 	end

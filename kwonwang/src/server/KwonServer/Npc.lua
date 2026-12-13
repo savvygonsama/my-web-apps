@@ -339,7 +339,10 @@ function Npc.spawn(typeId: string, isBoss: boolean, at: Vector3, region: string)
 		for _, bh in ipairs(Npc.bossHomes) do
 			local dx, dz = pos.X - bh.X, pos.Z - bh.Z
 			local d = math.sqrt(dx * dx + dz * dz)
-			if math.abs(pos.Y - bh.Y) < 120 and d < Z.clear then
+			-- 3.102판: 마당마다 크기가 다르다 (뒤 보스일수록 넓다)
+			Config.bossArenas()
+			local clear = Config.BossClearR[Config.arenaKey(bh)] or Z.clear
+			if math.abs(pos.Y - bh.Y) < 120 and d < clear then
 				local ux, uz = 1, 0
 				if d > 1 then
 					ux, uz = dx / d, dz / d
@@ -347,7 +350,7 @@ function Npc.spawn(typeId: string, isBoss: boolean, at: Vector3, region: string)
 					local a = math.random() * math.pi * 2
 					ux, uz = math.cos(a), math.sin(a)
 				end
-				local want = Z.clear + math.random(0, 30)
+				local want = clear + math.random(0, 30)
 				pos = Vector3.new(bh.X + ux * want, pos.Y, bh.Z + uz * want)
 			end
 		end

@@ -405,6 +405,378 @@ H.bossOrbit = function(d)
 	end)
 end
 
+------------------------------------------------------------------------
+-- 3.102판 보스 패턴 고급스럽게: 형광 덩어리 대신 "의식의 원"
+--   경고: 어둡게 가라앉는 바닥 (위험한 땅) · 가늘고 또렷한 이중 테두리 · 눈금 · 천천히 도는 안쪽 문양 고리 · 끝나기 직전 테두리가 조여들며 하얗게
+--   터짐: 짧고 흰 섬광 → 얇은 충격파 두 겹 → 굴러가는 연기 · 불티 · 식어 가는 금 · 그을린 자리 (큰 빛기둥 · 형광 돔은 뺐다)
+------------------------------------------------------------------------
+do
+	local TEX_SMOKE = "rbxasset://textures/particles/smoke_main.dds"
+	local TEX_SPARK = "rbxasset://textures/particles/sparkles_main.dds"
+	local GOLD = Color3.fromRGB(255, 226, 170)
+	local function emit(at: Vector3, tex: string, c1: Color3, c2: Color3, n: number, s0: number, s1: number, speed: number, life: number, light: number, accel: Vector3, spread: number?)
+		local h = part(Vector3.new(0.1, 0.1, 0.1), WHITE, Enum.Material.SmoothPlastic, 1)
+		h.Position = at
+		local e = Instance.new("ParticleEmitter")
+		e.Texture = tex
+		e.Color = ColorSequence.new(c1, c2)
+		e.LightEmission = light
+		e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, s0), NumberSequenceKeypoint.new(1, s1) })
+		e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.12, 0.35), NumberSequenceKeypoint.new(1, 1) })
+		e.Lifetime = NumberRange.new(life * 0.6, life)
+		e.Rate = 0
+		e.Speed = NumberRange.new(speed * 0.4, speed)
+		e.SpreadAngle = Vector2.new(spread or 180, spread or 180)
+		e.Rotation = NumberRange.new(0, 360)
+		e.RotSpeed = NumberRange.new(-40, 40)
+		e.Acceleration = accel
+		e.Drag = 2.2
+		e.Parent = h
+		e:Emit(n)
+		task.delay(life + 0.2, function()
+			h:Destroy()
+		end)
+	end
+	local function lightAt(at: Vector3, color: Color3, range: number, bright: number, time: number)
+		local h = part(Vector3.new(0.1, 0.1, 0.1), WHITE, Enum.Material.SmoothPlastic, 1)
+		h.Position = at
+		local L = Instance.new("PointLight")
+		L.Color = color
+		L.Range = math.min(60, range)
+		L.Brightness = bright
+		L.Parent = h
+		tween(L, time, { Brightness = 0 })
+		task.delay(time + 0.05, function()
+			h:Destroy()
+		end)
+	end
+	local function shadowDisc(g: Vector3, r: number, color: Color3, lift: number): BasePart
+		local d = part(Vector3.new(0.18, r * 2, r * 2), color:Lerp(Color3.new(0, 0, 0), 0.72), Enum.Material.SmoothPlastic, 1, "cyl")
+		d.CFrame = CFrame.new(g + Vector3.new(0, lift, 0)) * CFrame.Angles(0, 0, math.rad(90))
+		return d
+	end
+	-- 가는 고리 (조각을 잇는다): 두께 w
+	local function thinRing(g: Vector3, r: number, color: Color3, lift: number, w: number, alpha: number): { BasePart }
+		local n = math.clamp(math.floor(r * 1.6), 16, 64)
+		local out = {}
+		for k = 0, n - 1 do
+			local a = k / n * math.pi * 2
+			local p = g + Vector3.new(math.cos(a) * r, lift, math.sin(a) * r)
+			local seg = part(Vector3.new(2 * math.pi * r / n + 0.08, 0.12, w), color, Enum.Material.Neon, alpha, nil)
+			seg.CFrame = CFrame.lookAt(p, Vector3.new(g.X, p.Y, g.Z))
+			table.insert(out, seg)
+		end
+		return out
+	end
+	local function add(all: { BasePart }, list: { BasePart })
+		for _, q in ipairs(list) do
+			table.insert(all, q)
+		end
+	end
+	-- 끝: 테두리가 조금 조여들며 하얗게 번쩍하고 사라진다
+	local function close(all: { BasePart }, rims: { BasePart }, g: Vector3, time: number)
+		task.delay(math.max(0, time - 0.12), function()
+			for _, q in ipairs(rims) do
+				if q.Parent then
+					q.Color = WHITE
+					local p = q.Position
+					local toC = Vector3.new(g.X - p.X, 0, g.Z - p.Z)
+					tween(q, 0.12, { Position = p + toC * 0.06 })
+				end
+			end
+		end)
+		task.delay(time, function()
+			for _, q in ipairs(all) do
+				if q.Parent then
+					fadeOut(q, 0.2)
+				end
+			end
+		end)
+	end
+	-- 도는 문양 고리: 짧은 호 여섯이 천천히 돈다 (+ 눈금)
+	local function runeRing(all: { BasePart }, g: Vector3, r: number, color: Color3, time: number, dir: number)
+		local arcs = {}
+		local n = 6
+		for k = 1, n do
+			local q = part(Vector3.new(r * 0.42, 0.1, math.clamp(r * 0.025, 0.2, 0.6)), color:Lerp(GOLD, 0.35), Enum.Material.Neon, 0.35, nil)
+			table.insert(arcs, q)
+			table.insert(all, q)
+		end
+		local ticks = {}
+		local nt = r >= 14 and 24 or 12
+		for k = 1, nt do
+			local q = part(Vector3.new(0.18, 0.1, math.clamp(r * 0.07, 0.6, 2.6)), color:Lerp(GOLD, 0.2), Enum.Material.Neon, 0.3, nil)
+			table.insert(ticks, q)
+			table.insert(all, q)
+		end
+		local t0 = os.clock()
+		local conn
+		conn = RunService.Heartbeat:Connect(function()
+			local t = os.clock() - t0
+			if t > time or not arcs[1].Parent then
+				conn:Disconnect()
+				return
+			end
+			for k, q in ipairs(arcs) do
+				local a = k / n * math.pi * 2 + t * 0.7 * dir
+				local p = g + Vector3.new(math.cos(a) * r * 0.62, 0.2, math.sin(a) * r * 0.62)
+				q.CFrame = CFrame.lookAt(p, p + Vector3.new(-math.sin(a), 0, math.cos(a))) * CFrame.Angles(0, math.rad(90), 0)
+			end
+			for k, q in ipairs(ticks) do
+				local a = k / nt * math.pi * 2 - t * 0.25 * dir
+				local p = g + Vector3.new(math.cos(a) * r * 0.9, 0.2, math.sin(a) * r * 0.9)
+				q.CFrame = CFrame.lookAt(p, Vector3.new(g.X, p.Y, g.Z))
+			end
+		end)
+	end
+	H.bossTele = function(d)
+		local at, r, time = d.at, math.max(1, d.radius or 6), math.max(0.15, d.time or 1)
+		if not near(at, 320) then
+			return
+		end
+		local color: Color3 = d.color or Color3.fromRGB(255, 60, 40)
+		local g = ground(at)
+		local all: { BasePart } = {}
+		local shade = shadowDisc(g, r, color, 0.1)
+		tween(shade, math.min(0.3, time), { Transparency = 0.5 })
+		table.insert(all, shade)
+		-- 가운데서 차오르는 엷은 빛 (다 차면 떨어진다)
+		local fill = part(Vector3.new(0.14, 0.6, 0.6), color, Enum.Material.Neon, 0.78, "cyl")
+		fill.CFrame = CFrame.new(g + Vector3.new(0, 0.14, 0)) * CFrame.Angles(0, 0, math.rad(90))
+		tween(fill, time, { Size = Vector3.new(0.14, r * 2, r * 2), Transparency = 0.6 }, Enum.EasingStyle.Linear)
+		table.insert(all, fill)
+		local rims = thinRing(g, r, color:Lerp(WHITE, 0.25), 0.22, math.clamp(r * 0.03, 0.22, 0.7), 0)
+		add(all, rims)
+		add(all, thinRing(g, r + math.clamp(r * 0.06, 0.5, 2), color, 0.2, 0.15, 0.45))
+		if r >= 7 then
+			runeRing(all, g, r, color, time, (math.floor(at.X) % 2 == 0) and 1 or -1)
+		end
+		close(all, rims, g, time)
+	end
+	H.bossLineTele = function(d)
+		local from, to, w, time = d.from, d.to, d.width or 8, math.max(0.15, d.time or 1)
+		if not near(from, 320) then
+			return
+		end
+		local color: Color3 = d.color or Color3.fromRGB(255, 60, 40)
+		local a, b = ground(from), ground(to)
+		local len = (b - a).Magnitude
+		if len < 0.5 then
+			return
+		end
+		local cf = CFrame.lookAt((a + b) / 2 + Vector3.new(0, 0.12, 0), b + Vector3.new(0, 0.12, 0))
+		local all: { BasePart } = {}
+		local shade = part(Vector3.new(w, 0.16, len), color:Lerp(Color3.new(0, 0, 0), 0.72), Enum.Material.SmoothPlastic, 1, nil)
+		shade.CFrame = cf
+		tween(shade, math.min(0.3, time), { Transparency = 0.5 })
+		table.insert(all, shade)
+		local rims = {}
+		for sx = -1, 1, 2 do
+			local edge = part(Vector3.new(math.clamp(w * 0.04, 0.2, 0.6), 0.14, len), color:Lerp(WHITE, 0.25), Enum.Material.Neon, 0, nil)
+			edge.CFrame = cf * CFrame.new(sx * w / 2, 0.06, 0)
+			table.insert(all, edge)
+			table.insert(rims, edge)
+		end
+		-- 끝 선 (가로)
+		local cap = part(Vector3.new(w, 0.14, 0.25), color:Lerp(WHITE, 0.25), Enum.Material.Neon, 0, nil)
+		cap.CFrame = cf * CFrame.new(0, 0.06, -len / 2)
+		table.insert(all, cap)
+		table.insert(rims, cap)
+		local fill = part(Vector3.new(w * 0.9, 0.15, 0.3), color, Enum.Material.Neon, 0.78, nil)
+		fill.CFrame = cf * CFrame.new(0, 0.04, len / 2)
+		tween(fill, time, { Size = Vector3.new(w * 0.9, 0.15, len), CFrame = cf * CFrame.new(0, 0.04, 0), Transparency = 0.6 }, Enum.EasingStyle.Linear)
+		table.insert(all, fill)
+		-- 가는 V 표식이 갈 쪽으로 흐른다
+		local n = math.clamp(math.floor(len / 9), 1, 8)
+		for k = 0, n - 1 do
+			local z0 = len / 2 - (k / n) * len
+			for sx = -1, 1, 2 do
+				local arm = part(Vector3.new(0.22, 0.14, w * 0.34), GOLD, Enum.Material.Neon, 0.25, nil)
+				local base = cf * CFrame.new(sx * w * 0.12, 0.08, z0) * CFrame.Angles(0, sx * math.rad(-40), 0)
+				arm.CFrame = base
+				tween(arm, time, { CFrame = base * CFrame.new(0, 0, 0) + (cf.LookVector * (len / n)) }, Enum.EasingStyle.Linear)
+				table.insert(all, arm)
+			end
+		end
+		close(all, rims, (a + b) / 2, time)
+	end
+	H.bossDonut = function(d)
+		local at, r0, r1, time = d.at, d.inner or 6, d.outer or 20, math.max(0.15, d.time or 1)
+		if not near(at, 320) then
+			return
+		end
+		local color: Color3 = d.color or Color3.fromRGB(255, 60, 40)
+		local g = ground(at)
+		local all: { BasePart } = {}
+		-- 고리 모양 그늘: 바깥 원을 어둡게, 안쪽 안전한 원은 맑게 (흰 가는 테두리)
+		local shade = shadowDisc(g, r1, color, 0.1)
+		tween(shade, math.min(0.3, time), { Transparency = 0.5 })
+		table.insert(all, shade)
+		local safe = part(Vector3.new(0.2, r0 * 2, r0 * 2), Color3.fromRGB(30, 34, 32), Enum.Material.SmoothPlastic, 0.4, "cyl")
+		safe.CFrame = CFrame.new(g + Vector3.new(0, 0.13, 0)) * CFrame.Angles(0, 0, math.rad(90))
+		table.insert(all, safe)
+		local rims = thinRing(g, r1, color:Lerp(WHITE, 0.25), 0.22, math.clamp(r1 * 0.025, 0.25, 0.7), 0)
+		add(all, rims)
+		add(all, thinRing(g, r0, Color3.fromRGB(200, 255, 220), 0.24, 0.3, 0.1))
+		local fill = part(Vector3.new(0.14, r1 * 2, r1 * 2), color, Enum.Material.Neon, 0.95, "cyl")
+		fill.CFrame = CFrame.new(g + Vector3.new(0, 0.11, 0)) * CFrame.Angles(0, 0, math.rad(90))
+		tween(fill, time, { Transparency = 0.72 }, Enum.EasingStyle.Linear)
+		table.insert(all, fill)
+		if r0 < r1 * 0.55 then
+			runeRing(all, g, r1, color, time, 1)
+		end
+		if r0 >= 5 then
+			Fx.text(g + Vector3.new(0, 4, 0), "안으로!", Color3.fromRGB(190, 255, 210), 26, time)
+		end
+		close(all, rims, g, time)
+	end
+	-- 기를 모은다: 둘레의 빛 알갱이가 보스에게 빨려 들고, 발밑에 가는 고리가 조여든다. 빛이 서서히 밝아진다
+	H.bossStart = function(d)
+		local r = rootOf(d.m)
+		if not r or not near(r.Position, 420) then
+			return
+		end
+		local color: Color3 = d.color or Color3.fromRGB(255, 70, 50)
+		local R = math.clamp(d.radius or 20, 10, 80)
+		local t = math.max(0.3, d.time or 1)
+		local g = ground(r.Position)
+		Fx.ring(g + Vector3.new(0, 0.3, 0), color:Lerp(WHITE, 0.3), R * 1.8, 4, t)
+		for k = 1, 18 do
+			local a = k / 18 * math.pi * 2
+			local from = g + Vector3.new(math.cos(a) * R * 0.9, 1 + (k % 3) * 2.5, math.sin(a) * R * 0.9)
+			local mote = part(Vector3.new(0.5, 0.5, 2.2), k % 3 == 0 and GOLD or color, Enum.Material.Neon, 0.1, nil)
+			mote.CFrame = CFrame.lookAt(from, r.Position)
+			local delay = (k % 6) / 6 * t * 0.5
+			task.delay(delay, function()
+				if mote.Parent then
+					tween(mote, t * 0.5, { CFrame = CFrame.lookAt(r.Position + Vector3.new(0, 2, 0), r.Position + Vector3.new(0, 2, 0) + (r.Position - from).Unit), Size = Vector3.new(0.15, 0.15, 3.5) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+					task.delay(t * 0.5, function()
+						if mote.Parent then
+							mote:Destroy()
+						end
+					end)
+				end
+			end)
+		end
+		emit(g + Vector3.new(0, 1, 0), TEX_SMOKE, color:Lerp(Color3.new(0, 0, 0), 0.6), Color3.fromRGB(20, 16, 18), 10, R * 0.08, R * 0.16, 3, t, 0, Vector3.new(0, 2, 0))
+		local h = part(Vector3.new(0.1, 0.1, 0.1), WHITE, Enum.Material.SmoothPlastic, 1)
+		h.Position = r.Position
+		local L = Instance.new("PointLight")
+		L.Color = color
+		L.Range = 0
+		L.Brightness = 3
+		L.Parent = h
+		tween(L, t, { Range = math.min(60, R * 1.4) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+		task.delay(t + 0.1, function()
+			h:Destroy()
+		end)
+		Fx.breakSound("whoosh", 0.7, 0.5, r.Position)
+		task.delay(t * 0.6, function()
+			shakeBy(r.Position, 0.3)
+		end)
+	end
+	-- 터짐
+	H.bossImpact = function(d)
+		local at: Vector3 = d.at
+		if not near(at, 450) then
+			return
+		end
+		local color: Color3 = d.color or Color3.fromRGB(255, 70, 50)
+		local R = math.clamp(d.radius or 20, 6, 90)
+		local g = ground(at)
+		local kind = d.pkind or "quake"
+		-- 짧은 흰 섬광 (반구)
+		local flashB = part(Vector3.new(R * 0.6, R * 0.6, R * 0.6), WHITE, Enum.Material.Neon, 0.2, "ball")
+		flashB.Position = g
+		fadeOut(flashB, 0.12, { Size = Vector3.new(R * 1.3, R * 0.5, R * 1.3) })
+		lightAt(g + Vector3.new(0, 4, 0), color:Lerp(WHITE, 0.4), R * 2, 6, 0.5)
+		-- 얇은 충격파 두 겹 (흰 → 빛깔)
+		Fx.ring(g + Vector3.new(0, 0.3, 0), WHITE, 2, R * 2.3, 0.4)
+		task.delay(0.06, function()
+			Fx.ring(g + Vector3.new(0, 0.5, 0), color, 2, R * 2.0, 0.6)
+		end)
+		-- 굴러가는 연기 (낮게 깔려 사방으로) · 위로 솟는 짙은 연기
+		emit(g + Vector3.new(0, 1, 0), TEX_SMOKE, Color3.fromRGB(70, 60, 58), Color3.fromRGB(25, 20, 20), math.floor(14 + R * 0.4), R * 0.1, R * 0.28, R * 0.7, 1.4, 0, Vector3.new(0, 0.5, 0), 80)
+		emit(g + Vector3.new(0, 2, 0), TEX_SMOKE, color:Lerp(Color3.new(0, 0, 0), 0.5), Color3.fromRGB(20, 16, 16), math.floor(6 + R * 0.15), R * 0.12, R * 0.3, 6, 2, 0, Vector3.new(0, 5, 0), 30)
+		-- 불티: 빛깔 → 금빛, 천천히 떠올라 사라진다
+		emit(g + Vector3.new(0, 1.5, 0), TEX_SPARK, color:Lerp(WHITE, 0.3), GOLD, math.floor(16 + R * 0.6), 0.5, 0.05, R * 0.6, 1.6, 1, Vector3.new(0, 4, 0))
+		-- 갈라지는 땅: 가는 금이 빛나다 식는다 (빛깔 → 검붉음)
+		local n = kind == "rain" and 4 or 9
+		for k = 1, n do
+			local a = k / n * math.pi * 2 + math.random() * 0.3
+			local len = R * (0.5 + math.random() * 0.5)
+			local crack = part(Vector3.new(len, 0.12, math.clamp(R * 0.03, 0.25, 0.8)), color:Lerp(WHITE, 0.2), Enum.Material.Neon, 0.05)
+			crack.CFrame = CFrame.new(g + Vector3.new(math.cos(a) * len * 0.5, 0.18, math.sin(a) * len * 0.5)) * CFrame.Angles(0, -a, 0)
+			tween(crack, 1.2, { Color = Color3.fromRGB(90, 24, 18) })
+			task.delay(1.2, function()
+				fadeOut(crack, 1)
+			end)
+		end
+		Fx.debris(at, math.floor(8 + R * 0.35), R * 0.7)
+		-- 그을린 자리
+		local scorch = part(Vector3.new(0.16, R * 1.5, R * 1.5), Color3.fromRGB(24, 18, 18), Enum.Material.SmoothPlastic, 0.3, "cyl")
+		scorch.CFrame = CFrame.new(g + Vector3.new(0, 0.08, 0)) * CFrame.Angles(0, 0, math.rad(90))
+		task.delay(0.6, function()
+			fadeOut(scorch, 2.4)
+		end)
+		Fx.breakSound("boom", 1, 0.6, at)
+		shakeBy(at, 0.6 + R / 40)
+	end
+	-- 돌진: 지나간 길에 낮게 깔리는 연기와 가는 흰 궤적
+	H.bossDash = function(d)
+		local a: Vector3, b: Vector3 = d.from, d.to
+		if not near(a, 400) then
+			return
+		end
+		local color: Color3 = d.color or Color3.fromRGB(255, 70, 50)
+		local dir = Vector3.new(b.X - a.X, 0, b.Z - a.Z)
+		local len = dir.Magnitude
+		if len < 1 then
+			return
+		end
+		dir = dir.Unit
+		local w = d.width or 10
+		for k = 0, math.floor(len / 8) do
+			task.delay(k * 0.03, function()
+				local p = ground(a + dir * (k * 8))
+				emit(p + Vector3.new(0, 1, 0), TEX_SMOKE, Color3.fromRGB(90, 80, 76), Color3.fromRGB(30, 26, 26), 5, w * 0.15, w * 0.35, w * 0.6, 1, 0, Vector3.new(0, 1, 0), 70)
+			end)
+		end
+		for sx = -1, 1, 2 do
+			local line = part(Vector3.new(0.25, 0.25, len), WHITE, Enum.Material.Neon, 0, nil)
+			line.CFrame = CFrame.lookAt((a + b) / 2 + Vector3.new(0, 2, 0), b + Vector3.new(0, 2, 0)) * CFrame.new(sx * w * 0.35, 0, 0)
+			fadeOut(line, 0.35, { Size = Vector3.new(0.05, 0.05, len) })
+		end
+		local core = part(Vector3.new(w * 0.5, w * 0.5, len), color, Enum.Material.Neon, 0.75, "cyl")
+		core.CFrame = CFrame.lookAt((a + b) / 2 + Vector3.new(0, 2.5, 0), b + Vector3.new(0, 2.5, 0)) * CFrame.Angles(0, math.rad(90), 0)
+		core.Size = Vector3.new(len, w * 0.5, w * 0.5)
+		fadeOut(core, 0.3, { Size = Vector3.new(len, 0.2, 0.2) })
+		Fx.breakSound("whoosh", 1, 0.5, a)
+		shakeBy(a, 0.8)
+	end
+	-- 빛줄기: 땅에서 솟는 얇은 칼날 벽 (흰 심 · 빛깔 테) + 양옆으로 갈라지는 연기
+	H.bossBeam = function(d)
+		local a, b = ground(d.from), ground(d.to)
+		local len = (b - a).Magnitude
+		if len < 0.5 or not near(a, 260) then
+			return
+		end
+		local w = d.width or 7
+		local color = d.color or Color3.fromRGB(255, 60, 40)
+		local cf = CFrame.lookAt((a + b) / 2 + Vector3.new(0, 4, 0), b + Vector3.new(0, 4, 0))
+		local wall = part(Vector3.new(w * 0.3, 8, len), color, Enum.Material.Neon, 0.45, nil)
+		wall.CFrame = cf
+		local core = part(Vector3.new(0.3, 10, len), WHITE, Enum.Material.Neon, 0, nil)
+		core.CFrame = cf
+		fadeOut(wall, 0.3, { Size = Vector3.new(0.1, 14, len) })
+		fadeOut(core, 0.2, { Size = Vector3.new(0.05, 16, len) })
+		for k = 0, math.floor(len / 10) do
+			emit(a + (b - a).Unit * (k * 10) + Vector3.new(0, 1, 0), TEX_SMOKE, Color3.fromRGB(80, 70, 70), Color3.fromRGB(26, 22, 22), 3, w * 0.2, w * 0.4, w * 0.8, 0.9, 0, Vector3.new(0, 1.5, 0), 60)
+		end
+		lightAt((a + b) / 2 + Vector3.new(0, 4, 0), color, len * 0.6, 4, 0.35)
+	end
+end
+
 function BossFx.handles(data: any): boolean
 	return H[data.kind] ~= nil
 end

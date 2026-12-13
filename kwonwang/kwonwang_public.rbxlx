@@ -22,7 +22,7 @@
 local Config = {}
 
 Config.GAME_TITLE = "권왕"
-Config.VERSION = "3.101.4" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
+Config.VERSION = "3.102" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
 -- 스튜디오와 게임 주인은 테스트 계정 (기록 저장 안 함, 테스트 창).
 -- 공개판(public.project.json)으로 만들면 ReplicatedStorage.KwonBuild가 들어가 테스트가 모두 꺼진다
 local buildMod = script.Parent and script.Parent:FindFirstChild("KwonBuild")
@@ -6195,7 +6195,72 @@ Config.LATE_BOSS_MATCH = 0.75 -- 2.3판: 후반 보스는 훨씬 센 상대에�
 Config.LATE_BOSS_DMG = 1.56 -- 후반 보스 (빙마부터 천상계까지)의 공격력 배율 (1.0판: 0.45 → 0.52). 2.7.1판: 3배 (0.52 → 1.56)
 Config.BOSS_LEASH = 480 -- 3.25판: 340 → 480 (보스의 영역을 넓혔다)
 Config.BOSS_PATTERN = { warn = 1.9, cd = 1.6, area = 1.3, length = 1.2, width = 1.25, hit = 1.15 } -- 3.25.3판: 경고 ×1.4 → ×1.9 · 대기 ×1.3 → ×1.6 · 한 방 ×1.1 → ×1.15
-Config.BOSS_ZONE = { arena = 120, clear = 170 } -- 3.99.33판: 92 · 135 → 120 · 170 (보스가 커진 만큼 마당도). 하늘 섬에서는 섬 끝을 넘지 않게 줄인다 (World.bossArenas)
+Config.BOSS_ZONE = { arena = 120, clear = 170, min = 110, max = 230, gap = 50, areaCap = 165 } -- 3.102판: 뒤로 갈수록 마당이 커진다 (첫 보스 110 → 마지막 230칸, 둘레 gap 칸까지 보통 적 없음)
+Config.BossArenaR = {} :: { [string]: number } -- 3.102판: 보스 자리마다 마당 반지름 (Config.bossArenas 가 채운다)
+Config.BossClearR = {} :: { [string]: number }
+function Config.arenaKey(at: Vector3): string
+	return string.format("%d,%d", math.floor(at.X / 4 + 0.5), math.floor(at.Z / 4 + 0.5))
+end
+-- 보스 마당 목록 (처음 부를 때 한 번 만든다): { at, R (반지름), t (0 첫 보스 → 1 마지막) }
+local arenaList: { { any } }? = nil
+function Config.bossArenas(): { { any } }
+	if arenaList then
+		return arenaList
+	end
+	local Z = Config.BOSS_ZONE
+	local order: { { any } } = {}
+	for _, r in ipairs(Config.Regions) do
+		if r.boss then
+			table.insert(order, { r.boss.at, nil })
+		end
+	end
+	for _, isl in ipairs(Config.SKY.islands) do
+		if isl.boss then
+			table.insert(order, { isl.boss.at, isl })
+		end
+	end
+	for _, zz in ipairs(Config.HELL.zones or {}) do
+		if zz.boss then
+			table.insert(order, { zz.boss.at, zz })
+		end
+	end
+	-- 섬 · 지옥 땅: 원래 섬 끝까지만 (fit) 이던 마당을 섬 밖으로 돌판을 덧대 넓힌다 (ext = true).
+	--   다만 둘레의 보통 적 자리 (BOSS_ZONE.clear) 를 넘지 않게 areaCap 까지, 이웃 섬과 겹치지 않게
+	local areas = {}
+	for _, isl in ipairs(Config.SKY.islands) do
+		table.insert(areas, isl)
+	end
+	for _, zz in ipairs(Config.HELL.zones or {}) do
+		table.insert(areas, zz)
+	end
+	local out = {}
+	for i, o in ipairs(order) do
+		local t = #order > 1 and (i - 1) / (#order - 1) or 0
+		local R = math.floor(Z.min + (Z.max - Z.min) * t)
+		local area = o[2]
+		local ext = false
+		if area and area.radius and (area.at or area.center) then
+			local c0 = area.at or area.center
+			local d = Vector3.new(o[1].X - c0.X, 0, o[1].Z - c0.Z).Magnitude
+			local fitR = math.clamp(area.radius - d - 10, 60, Z.arena)
+			local room = Z.areaCap + 50 * t -- 하늘 섬 약 170~185 · 지옥 약 190~200
+			for _, other in ipairs(areas) do
+				local c1 = other.at or other.center
+				if other ~= area and c1 and other.radius and math.abs(c1.Y - o[1].Y) < 400 then
+					room = math.min(room, Vector3.new(o[1].X - c1.X, 0, o[1].Z - c1.Z).Magnitude - other.radius - 15)
+				end
+			end
+			R = math.floor(math.max(fitR, math.min(R, room)))
+			ext = R > fitR + 4
+		end
+		Config.BossArenaR[Config.arenaKey(o[1])] = R
+		-- 보통 적을 비켜 둘 거리: 땅은 마당 + gap, 섬 · 지옥은 예전대로 (섬 밖으로 밀려나 떨어지지 않게)
+		Config.BossClearR[Config.arenaKey(o[1])] = area and Z.clear or (R + Z.gap)
+		table.insert(out, { o[1], R, t, ext })
+	end
+	arenaList = out
+	return out
+end -- 3.99.33판: 92 · 135 → 120 · 170 (보스가 커진 만큼 마당도). 하늘 섬에서는 섬 끝을 넘지 않게 줄인다 (World.bossArenas)
 -- -- 3.47판: 78 · 120 → 92 · 135 (보스전 마당을 넓혔다). -- 보스 마당 (바닥에 그려진다) 반지름 · 이 안쪽 +40칸에는 보통 적을 두지 않는다 -- 보스가 자기 자리에서 이만큼 끌려 나와야 돌아간다 (보통 적은 150)
 Config.BOSS_CHASE = 200 -- 상대가 이만큼 멀어져야 보스가 쫓기를 그만둔다
 -- 흡혈 한도: 거대한 체력의 보스를 치면 한 대에 다 차던 것을 막는다
@@ -27528,7 +27593,10 @@ function Npc.spawn(typeId: string, isBoss: boolean, at: Vector3, region: string)
 		for _, bh in ipairs(Npc.bossHomes) do
 			local dx, dz = pos.X - bh.X, pos.Z - bh.Z
 			local d = math.sqrt(dx * dx + dz * dz)
-			if math.abs(pos.Y - bh.Y) < 120 and d < Z.clear then
+			-- 3.102판: 마당마다 크기가 다르다 (뒤 보스일수록 넓다)
+			Config.bossArenas()
+			local clear = Config.BossClearR[Config.arenaKey(bh)] or Z.clear
+			if math.abs(pos.Y - bh.Y) < 120 and d < clear then
 				local ux, uz = 1, 0
 				if d > 1 then
 					ux, uz = dx / d, dz / d
@@ -27536,7 +27604,7 @@ function Npc.spawn(typeId: string, isBoss: boolean, at: Vector3, region: string)
 					local a = math.random() * math.pi * 2
 					ux, uz = math.cos(a), math.sin(a)
 				end
-				local want = Z.clear + math.random(0, 30)
+				local want = clear + math.random(0, 30)
 				pos = Vector3.new(bh.X + ux * want, pos.Y, bh.Z + uz * want)
 			end
 		end
@@ -42997,35 +43065,26 @@ local function bossArenas(_out: any)
 	local f = Instance.new("Folder")
 	f.Name = "BossArenas"
 	f.Parent = folder
-	local Z = Config.BOSS_ZONE
 	local spots: { { any } } = {}
 	-- 3.99.33판: 마당을 넓혔다. 섬 · 지옥 땅에서는 끝을 넘지 않게 (적어도 60칸)
-	local function fit(at: Vector3, area: any): number
-		if area and area.radius and (area.at or area.center) then
-			local c0 = area.at or area.center
-			local d = Vector3.new(at.X - c0.X, 0, at.Z - c0.Z).Magnitude
-			return math.clamp(area.radius - d - 10, 60, Z.arena)
-		end
-		return Z.arena
-	end
-	for _, r in ipairs(Config.Regions) do
-		if r.boss then
-			table.insert(spots, { r.boss.at, Z.arena })
-		end
-	end
-	for _, isl in ipairs(Config.SKY.islands) do
-		if isl.boss then
-			table.insert(spots, { isl.boss.at, fit(isl.boss.at, isl) })
-		end
-	end
-	for _, zz in ipairs(Config.HELL.zones or {}) do
-		if zz.boss then
-			table.insert(spots, { zz.boss.at, fit(zz.boss.at, zz) })
-		end
+	-- 3.102판: 뒤로 갈수록 마당이 커진다 (Config.bossArenas: 땅 → 하늘 섬 → 지옥 차례로, 섬 · 지옥 땅은 끝을 넘지 않게)
+	for _, o in ipairs(Config.bossArenas()) do
+		table.insert(spots, o)
 	end
 	for _, sp in ipairs(spots) do
-		local at, R = sp[1], sp[2]
+		local at, R, tier = sp[1], sp[2], sp[3] or 0
 		local c = Vector3.new(at.X, at.Y + 0.3, at.Z)
+		-- 3.102판: 섬 끝을 넘는 마당은 아래에 돌판을 덧대 딛고 설 수 있게 (테두리 아래로 두꺼운 받침과 늘어진 돌뿌리)
+		if sp[4] then
+			part({ Name = "BossDais", Shape = Enum.PartType.Cylinder, Size = Vector3.new(4, R * 2 + 6, R * 2 + 6), CFrame = CFrame.new(at.X, at.Y - 2.05, at.Z) * CFrame.Angles(0, 0, math.rad(90)), Color = Color3.fromRGB(62, 54, 58), Material = Enum.Material.Basalt, Parent = f })
+			part({ Name = "BossDaisUnder", Shape = Enum.PartType.Cylinder, Size = Vector3.new(10, R * 1.7, R * 1.7), CFrame = CFrame.new(at.X, at.Y - 9, at.Z) * CFrame.Angles(0, 0, math.rad(90)), Color = Color3.fromRGB(50, 44, 48), Material = Enum.Material.Basalt, CanCollide = false, Parent = f })
+			for k = 0, 9 do
+				local a = k / 10 * math.pi * 2 + 0.3
+				local rr = R * (0.55 + (k % 3) * 0.12)
+				local h = 14 + (k % 4) * 7
+				part({ Name = "BossDaisRoot", Size = Vector3.new(7, h, 7), CFrame = CFrame.new(at.X + math.cos(a) * rr, at.Y - 12 - h / 2, at.Z + math.sin(a) * rr) * CFrame.Angles(0.15 * math.cos(a), k, 0.15 * math.sin(a)), Color = Color3.fromRGB(56, 48, 52), Material = Enum.Material.Slate, CanCollide = false, Parent = f })
+			end
+		end
 		local floor = part({ Name = "BossFloor", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.3, R * 2, R * 2), CFrame = CFrame.new(c) * CFrame.Angles(0, 0, math.rad(90)), Color = Color3.fromRGB(46, 36, 40), Material = Enum.Material.Slate, CanCollide = false, Parent = f })
 		floor.Transparency = 0.12
 		local rune = part({ Name = "BossRune", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.3, R * 1.1, R * 1.1), CFrame = CFrame.new(c + Vector3.new(0, 0.08, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = Color3.fromRGB(170, 40, 36), Material = Enum.Material.Neon, CanCollide = false, Parent = f })
@@ -43045,18 +43104,22 @@ local function bossArenas(_out: any)
 			local tile = part({ Name = "BossGlyph", Size = Vector3.new(2.2, 0.2, 2.2), CFrame = CFrame.new(p) * CFrame.Angles(0, -a + math.rad(45), 0), Color = Color3.fromRGB(220, 60, 40), Material = Enum.Material.Neon, CanCollide = false, Parent = f })
 			tile.Transparency = 0.55
 		end
-		for k = 0, 7 do
-			local a = k / 8 * math.pi * 2 + math.pi / 8
+		-- 3.102판: 뒤 보스일수록 기둥이 많고 (8 → 16) 높고 굵다
+		local np = 8 + math.floor(tier * 8 + 0.5)
+		local ph = 20 + tier * 22
+		local pw = 3.8 + tier * 2.4
+		for k = 0, np - 1 do
+			local a = k / np * math.pi * 2 + math.pi / np
 			local p = c + Vector3.new(math.cos(a) * (R + 3), 0, math.sin(a) * (R + 3))
-			part({ Name = "BossPillarBase", Size = Vector3.new(6, 1.6, 6), Position = p + Vector3.new(0, 0.8, 0), Color = Color3.fromRGB(44, 36, 42), Material = Enum.Material.Basalt, Parent = f })
-			part({ Name = "BossPillar", Size = Vector3.new(3.8, 20, 3.8), Position = p + Vector3.new(0, 11.6, 0), Color = Color3.fromRGB(58, 48, 54), Material = Enum.Material.Granite, Parent = f })
-			part({ Name = "BossPillarCap", Size = Vector3.new(5.4, 1.4, 5.4), Position = p + Vector3.new(0, 22.3, 0), Color = Color3.fromRGB(44, 36, 42), Material = Enum.Material.Basalt, Parent = f })
-			local flame = part({ Name = "BossFlame", Shape = Enum.PartType.Ball, Size = Vector3.new(3.6, 4.8, 3.6), Position = p + Vector3.new(0, 25, 0), Color = Color3.fromRGB(255, 90, 50), Material = Enum.Material.Neon, Transparency = 0.25, CanCollide = false, Parent = f })
+			part({ Name = "BossPillarBase", Size = Vector3.new(pw + 2.2, 1.6, pw + 2.2), Position = p + Vector3.new(0, 0.8, 0), Color = Color3.fromRGB(44, 36, 42), Material = Enum.Material.Basalt, Parent = f })
+			part({ Name = "BossPillar", Size = Vector3.new(pw, ph, pw), Position = p + Vector3.new(0, 1.6 + ph / 2, 0), Color = Color3.fromRGB(58, 48, 54), Material = Enum.Material.Granite, Parent = f })
+			part({ Name = "BossPillarCap", Size = Vector3.new(pw + 1.6, 1.4, pw + 1.6), Position = p + Vector3.new(0, 2.3 + ph, 0), Color = Color3.fromRGB(44, 36, 42), Material = Enum.Material.Basalt, Parent = f })
+			local flame = part({ Name = "BossFlame", Shape = Enum.PartType.Ball, Size = Vector3.new(3.6, 4.8, 3.6) * (1 + tier * 0.4), Position = p + Vector3.new(0, 5 + ph, 0), Color = Color3.fromRGB(255, 90, 50), Material = Enum.Material.Neon, Transparency = 0.25, CanCollide = false, Parent = f })
 			light(flame, Color3.fromRGB(255, 110, 60), 34, 1.2)
 			-- 기둥 사이 바닥에 깔린 붉은 빛줄기 (마당의 경계)
-			local a2 = a + math.pi / 8
+			local a2 = a + math.pi / np
 			local q = c + Vector3.new(math.cos(a2) * (R - 1.5), 0.15, math.sin(a2) * (R - 1.5))
-			local edge = part({ Name = "BossEdgeGlow", Size = Vector3.new(2 * math.pi * R / 8 * 0.9, 0.2, 1.2), CFrame = CFrame.lookAt(q, Vector3.new(c.X, q.Y, c.Z)), Color = Color3.fromRGB(255, 70, 50), Material = Enum.Material.Neon, CanCollide = false, Parent = f })
+			local edge = part({ Name = "BossEdgeGlow", Size = Vector3.new(2 * math.pi * R / np * 0.9, 0.2, 1.2), CFrame = CFrame.lookAt(q, Vector3.new(c.X, q.Y, c.Z)), Color = Color3.fromRGB(255, 70, 50), Material = Enum.Material.Neon, CanCollide = false, Parent = f })
 			edge.Transparency = 0.5
 		end
 	end
@@ -56133,6 +56196,378 @@ H.bossOrbit = function(d)
 			bl[2].CFrame = cf
 		end
 	end)
+end
+
+------------------------------------------------------------------------
+-- 3.102판 보스 패턴 고급스럽게: 형광 덩어리 대신 "의식의 원"
+--   경고: 어둡게 가라앉는 바닥 (위험한 땅) · 가늘고 또렷한 이중 테두리 · 눈금 · 천천히 도는 안쪽 문양 고리 · 끝나기 직전 테두리가 조여들며 하얗게
+--   터짐: 짧고 흰 섬광 → 얇은 충격파 두 겹 → 굴러가는 연기 · 불티 · 식어 가는 금 · 그을린 자리 (큰 빛기둥 · 형광 돔은 뺐다)
+------------------------------------------------------------------------
+do
+	local TEX_SMOKE = "rbxasset://textures/particles/smoke_main.dds"
+	local TEX_SPARK = "rbxasset://textures/particles/sparkles_main.dds"
+	local GOLD = Color3.fromRGB(255, 226, 170)
+	local function emit(at: Vector3, tex: string, c1: Color3, c2: Color3, n: number, s0: number, s1: number, speed: number, life: number, light: number, accel: Vector3, spread: number?)
+		local h = part(Vector3.new(0.1, 0.1, 0.1), WHITE, Enum.Material.SmoothPlastic, 1)
+		h.Position = at
+		local e = Instance.new("ParticleEmitter")
+		e.Texture = tex
+		e.Color = ColorSequence.new(c1, c2)
+		e.LightEmission = light
+		e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, s0), NumberSequenceKeypoint.new(1, s1) })
+		e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.12, 0.35), NumberSequenceKeypoint.new(1, 1) })
+		e.Lifetime = NumberRange.new(life * 0.6, life)
+		e.Rate = 0
+		e.Speed = NumberRange.new(speed * 0.4, speed)
+		e.SpreadAngle = Vector2.new(spread or 180, spread or 180)
+		e.Rotation = NumberRange.new(0, 360)
+		e.RotSpeed = NumberRange.new(-40, 40)
+		e.Acceleration = accel
+		e.Drag = 2.2
+		e.Parent = h
+		e:Emit(n)
+		task.delay(life + 0.2, function()
+			h:Destroy()
+		end)
+	end
+	local function lightAt(at: Vector3, color: Color3, range: number, bright: number, time: number)
+		local h = part(Vector3.new(0.1, 0.1, 0.1), WHITE, Enum.Material.SmoothPlastic, 1)
+		h.Position = at
+		local L = Instance.new("PointLight")
+		L.Color = color
+		L.Range = math.min(60, range)
+		L.Brightness = bright
+		L.Parent = h
+		tween(L, time, { Brightness = 0 })
+		task.delay(time + 0.05, function()
+			h:Destroy()
+		end)
+	end
+	local function shadowDisc(g: Vector3, r: number, color: Color3, lift: number): BasePart
+		local d = part(Vector3.new(0.18, r * 2, r * 2), color:Lerp(Color3.new(0, 0, 0), 0.72), Enum.Material.SmoothPlastic, 1, "cyl")
+		d.CFrame = CFrame.new(g + Vector3.new(0, lift, 0)) * CFrame.Angles(0, 0, math.rad(90))
+		return d
+	end
+	-- 가는 고리 (조각을 잇는다): 두께 w
+	local function thinRing(g: Vector3, r: number, color: Color3, lift: number, w: number, alpha: number): { BasePart }
+		local n = math.clamp(math.floor(r * 1.6), 16, 64)
+		local out = {}
+		for k = 0, n - 1 do
+			local a = k / n * math.pi * 2
+			local p = g + Vector3.new(math.cos(a) * r, lift, math.sin(a) * r)
+			local seg = part(Vector3.new(2 * math.pi * r / n + 0.08, 0.12, w), color, Enum.Material.Neon, alpha, nil)
+			seg.CFrame = CFrame.lookAt(p, Vector3.new(g.X, p.Y, g.Z))
+			table.insert(out, seg)
+		end
+		return out
+	end
+	local function add(all: { BasePart }, list: { BasePart })
+		for _, q in ipairs(list) do
+			table.insert(all, q)
+		end
+	end
+	-- 끝: 테두리가 조금 조여들며 하얗게 번쩍하고 사라진다
+	local function close(all: { BasePart }, rims: { BasePart }, g: Vector3, time: number)
+		task.delay(math.max(0, time - 0.12), function()
+			for _, q in ipairs(rims) do
+				if q.Parent then
+					q.Color = WHITE
+					local p = q.Position
+					local toC = Vector3.new(g.X - p.X, 0, g.Z - p.Z)
+					tween(q, 0.12, { Position = p + toC * 0.06 })
+				end
+			end
+		end)
+		task.delay(time, function()
+			for _, q in ipairs(all) do
+				if q.Parent then
+					fadeOut(q, 0.2)
+				end
+			end
+		end)
+	end
+	-- 도는 문양 고리: 짧은 호 여섯이 천천히 돈다 (+ 눈금)
+	local function runeRing(all: { BasePart }, g: Vector3, r: number, color: Color3, time: number, dir: number)
+		local arcs = {}
+		local n = 6
+		for k = 1, n do
+			local q = part(Vector3.new(r * 0.42, 0.1, math.clamp(r * 0.025, 0.2, 0.6)), color:Lerp(GOLD, 0.35), Enum.Material.Neon, 0.35, nil)
+			table.insert(arcs, q)
+			table.insert(all, q)
+		end
+		local ticks = {}
+		local nt = r >= 14 and 24 or 12
+		for k = 1, nt do
+			local q = part(Vector3.new(0.18, 0.1, math.clamp(r * 0.07, 0.6, 2.6)), color:Lerp(GOLD, 0.2), Enum.Material.Neon, 0.3, nil)
+			table.insert(ticks, q)
+			table.insert(all, q)
+		end
+		local t0 = os.clock()
+		local conn
+		conn = RunService.Heartbeat:Connect(function()
+			local t = os.clock() - t0
+			if t > time or not arcs[1].Parent then
+				conn:Disconnect()
+				return
+			end
+			for k, q in ipairs(arcs) do
+				local a = k / n * math.pi * 2 + t * 0.7 * dir
+				local p = g + Vector3.new(math.cos(a) * r * 0.62, 0.2, math.sin(a) * r * 0.62)
+				q.CFrame = CFrame.lookAt(p, p + Vector3.new(-math.sin(a), 0, math.cos(a))) * CFrame.Angles(0, math.rad(90), 0)
+			end
+			for k, q in ipairs(ticks) do
+				local a = k / nt * math.pi * 2 - t * 0.25 * dir
+				local p = g + Vector3.new(math.cos(a) * r * 0.9, 0.2, math.sin(a) * r * 0.9)
+				q.CFrame = CFrame.lookAt(p, Vector3.new(g.X, p.Y, g.Z))
+			end
+		end)
+	end
+	H.bossTele = function(d)
+		local at, r, time = d.at, math.max(1, d.radius or 6), math.max(0.15, d.time or 1)
+		if not near(at, 320) then
+			return
+		end
+		local color: Color3 = d.color or Color3.fromRGB(255, 60, 40)
+		local g = ground(at)
+		local all: { BasePart } = {}
+		local shade = shadowDisc(g, r, color, 0.1)
+		tween(shade, math.min(0.3, time), { Transparency = 0.5 })
+		table.insert(all, shade)
+		-- 가운데서 차오르는 엷은 빛 (다 차면 떨어진다)
+		local fill = part(Vector3.new(0.14, 0.6, 0.6), color, Enum.Material.Neon, 0.78, "cyl")
+		fill.CFrame = CFrame.new(g + Vector3.new(0, 0.14, 0)) * CFrame.Angles(0, 0, math.rad(90))
+		tween(fill, time, { Size = Vector3.new(0.14, r * 2, r * 2), Transparency = 0.6 }, Enum.EasingStyle.Linear)
+		table.insert(all, fill)
+		local rims = thinRing(g, r, color:Lerp(WHITE, 0.25), 0.22, math.clamp(r * 0.03, 0.22, 0.7), 0)
+		add(all, rims)
+		add(all, thinRing(g, r + math.clamp(r * 0.06, 0.5, 2), color, 0.2, 0.15, 0.45))
+		if r >= 7 then
+			runeRing(all, g, r, color, time, (math.floor(at.X) % 2 == 0) and 1 or -1)
+		end
+		close(all, rims, g, time)
+	end
+	H.bossLineTele = function(d)
+		local from, to, w, time = d.from, d.to, d.width or 8, math.max(0.15, d.time or 1)
+		if not near(from, 320) then
+			return
+		end
+		local color: Color3 = d.color or Color3.fromRGB(255, 60, 40)
+		local a, b = ground(from), ground(to)
+		local len = (b - a).Magnitude
+		if len < 0.5 then
+			return
+		end
+		local cf = CFrame.lookAt((a + b) / 2 + Vector3.new(0, 0.12, 0), b + Vector3.new(0, 0.12, 0))
+		local all: { BasePart } = {}
+		local shade = part(Vector3.new(w, 0.16, len), color:Lerp(Color3.new(0, 0, 0), 0.72), Enum.Material.SmoothPlastic, 1, nil)
+		shade.CFrame = cf
+		tween(shade, math.min(0.3, time), { Transparency = 0.5 })
+		table.insert(all, shade)
+		local rims = {}
+		for sx = -1, 1, 2 do
+			local edge = part(Vector3.new(math.clamp(w * 0.04, 0.2, 0.6), 0.14, len), color:Lerp(WHITE, 0.25), Enum.Material.Neon, 0, nil)
+			edge.CFrame = cf * CFrame.new(sx * w / 2, 0.06, 0)
+			table.insert(all, edge)
+			table.insert(rims, edge)
+		end
+		-- 끝 선 (가로)
+		local cap = part(Vector3.new(w, 0.14, 0.25), color:Lerp(WHITE, 0.25), Enum.Material.Neon, 0, nil)
+		cap.CFrame = cf * CFrame.new(0, 0.06, -len / 2)
+		table.insert(all, cap)
+		table.insert(rims, cap)
+		local fill = part(Vector3.new(w * 0.9, 0.15, 0.3), color, Enum.Material.Neon, 0.78, nil)
+		fill.CFrame = cf * CFrame.new(0, 0.04, len / 2)
+		tween(fill, time, { Size = Vector3.new(w * 0.9, 0.15, len), CFrame = cf * CFrame.new(0, 0.04, 0), Transparency = 0.6 }, Enum.EasingStyle.Linear)
+		table.insert(all, fill)
+		-- 가는 V 표식이 갈 쪽으로 흐른다
+		local n = math.clamp(math.floor(len / 9), 1, 8)
+		for k = 0, n - 1 do
+			local z0 = len / 2 - (k / n) * len
+			for sx = -1, 1, 2 do
+				local arm = part(Vector3.new(0.22, 0.14, w * 0.34), GOLD, Enum.Material.Neon, 0.25, nil)
+				local base = cf * CFrame.new(sx * w * 0.12, 0.08, z0) * CFrame.Angles(0, sx * math.rad(-40), 0)
+				arm.CFrame = base
+				tween(arm, time, { CFrame = base * CFrame.new(0, 0, 0) + (cf.LookVector * (len / n)) }, Enum.EasingStyle.Linear)
+				table.insert(all, arm)
+			end
+		end
+		close(all, rims, (a + b) / 2, time)
+	end
+	H.bossDonut = function(d)
+		local at, r0, r1, time = d.at, d.inner or 6, d.outer or 20, math.max(0.15, d.time or 1)
+		if not near(at, 320) then
+			return
+		end
+		local color: Color3 = d.color or Color3.fromRGB(255, 60, 40)
+		local g = ground(at)
+		local all: { BasePart } = {}
+		-- 고리 모양 그늘: 바깥 원을 어둡게, 안쪽 안전한 원은 맑게 (흰 가는 테두리)
+		local shade = shadowDisc(g, r1, color, 0.1)
+		tween(shade, math.min(0.3, time), { Transparency = 0.5 })
+		table.insert(all, shade)
+		local safe = part(Vector3.new(0.2, r0 * 2, r0 * 2), Color3.fromRGB(30, 34, 32), Enum.Material.SmoothPlastic, 0.4, "cyl")
+		safe.CFrame = CFrame.new(g + Vector3.new(0, 0.13, 0)) * CFrame.Angles(0, 0, math.rad(90))
+		table.insert(all, safe)
+		local rims = thinRing(g, r1, color:Lerp(WHITE, 0.25), 0.22, math.clamp(r1 * 0.025, 0.25, 0.7), 0)
+		add(all, rims)
+		add(all, thinRing(g, r0, Color3.fromRGB(200, 255, 220), 0.24, 0.3, 0.1))
+		local fill = part(Vector3.new(0.14, r1 * 2, r1 * 2), color, Enum.Material.Neon, 0.95, "cyl")
+		fill.CFrame = CFrame.new(g + Vector3.new(0, 0.11, 0)) * CFrame.Angles(0, 0, math.rad(90))
+		tween(fill, time, { Transparency = 0.72 }, Enum.EasingStyle.Linear)
+		table.insert(all, fill)
+		if r0 < r1 * 0.55 then
+			runeRing(all, g, r1, color, time, 1)
+		end
+		if r0 >= 5 then
+			Fx.text(g + Vector3.new(0, 4, 0), "안으로!", Color3.fromRGB(190, 255, 210), 26, time)
+		end
+		close(all, rims, g, time)
+	end
+	-- 기를 모은다: 둘레의 빛 알갱이가 보스에게 빨려 들고, 발밑에 가는 고리가 조여든다. 빛이 서서히 밝아진다
+	H.bossStart = function(d)
+		local r = rootOf(d.m)
+		if not r or not near(r.Position, 420) then
+			return
+		end
+		local color: Color3 = d.color or Color3.fromRGB(255, 70, 50)
+		local R = math.clamp(d.radius or 20, 10, 80)
+		local t = math.max(0.3, d.time or 1)
+		local g = ground(r.Position)
+		Fx.ring(g + Vector3.new(0, 0.3, 0), color:Lerp(WHITE, 0.3), R * 1.8, 4, t)
+		for k = 1, 18 do
+			local a = k / 18 * math.pi * 2
+			local from = g + Vector3.new(math.cos(a) * R * 0.9, 1 + (k % 3) * 2.5, math.sin(a) * R * 0.9)
+			local mote = part(Vector3.new(0.5, 0.5, 2.2), k % 3 == 0 and GOLD or color, Enum.Material.Neon, 0.1, nil)
+			mote.CFrame = CFrame.lookAt(from, r.Position)
+			local delay = (k % 6) / 6 * t * 0.5
+			task.delay(delay, function()
+				if mote.Parent then
+					tween(mote, t * 0.5, { CFrame = CFrame.lookAt(r.Position + Vector3.new(0, 2, 0), r.Position + Vector3.new(0, 2, 0) + (r.Position - from).Unit), Size = Vector3.new(0.15, 0.15, 3.5) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+					task.delay(t * 0.5, function()
+						if mote.Parent then
+							mote:Destroy()
+						end
+					end)
+				end
+			end)
+		end
+		emit(g + Vector3.new(0, 1, 0), TEX_SMOKE, color:Lerp(Color3.new(0, 0, 0), 0.6), Color3.fromRGB(20, 16, 18), 10, R * 0.08, R * 0.16, 3, t, 0, Vector3.new(0, 2, 0))
+		local h = part(Vector3.new(0.1, 0.1, 0.1), WHITE, Enum.Material.SmoothPlastic, 1)
+		h.Position = r.Position
+		local L = Instance.new("PointLight")
+		L.Color = color
+		L.Range = 0
+		L.Brightness = 3
+		L.Parent = h
+		tween(L, t, { Range = math.min(60, R * 1.4) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+		task.delay(t + 0.1, function()
+			h:Destroy()
+		end)
+		Fx.breakSound("whoosh", 0.7, 0.5, r.Position)
+		task.delay(t * 0.6, function()
+			shakeBy(r.Position, 0.3)
+		end)
+	end
+	-- 터짐
+	H.bossImpact = function(d)
+		local at: Vector3 = d.at
+		if not near(at, 450) then
+			return
+		end
+		local color: Color3 = d.color or Color3.fromRGB(255, 70, 50)
+		local R = math.clamp(d.radius or 20, 6, 90)
+		local g = ground(at)
+		local kind = d.pkind or "quake"
+		-- 짧은 흰 섬광 (반구)
+		local flashB = part(Vector3.new(R * 0.6, R * 0.6, R * 0.6), WHITE, Enum.Material.Neon, 0.2, "ball")
+		flashB.Position = g
+		fadeOut(flashB, 0.12, { Size = Vector3.new(R * 1.3, R * 0.5, R * 1.3) })
+		lightAt(g + Vector3.new(0, 4, 0), color:Lerp(WHITE, 0.4), R * 2, 6, 0.5)
+		-- 얇은 충격파 두 겹 (흰 → 빛깔)
+		Fx.ring(g + Vector3.new(0, 0.3, 0), WHITE, 2, R * 2.3, 0.4)
+		task.delay(0.06, function()
+			Fx.ring(g + Vector3.new(0, 0.5, 0), color, 2, R * 2.0, 0.6)
+		end)
+		-- 굴러가는 연기 (낮게 깔려 사방으로) · 위로 솟는 짙은 연기
+		emit(g + Vector3.new(0, 1, 0), TEX_SMOKE, Color3.fromRGB(70, 60, 58), Color3.fromRGB(25, 20, 20), math.floor(14 + R * 0.4), R * 0.1, R * 0.28, R * 0.7, 1.4, 0, Vector3.new(0, 0.5, 0), 80)
+		emit(g + Vector3.new(0, 2, 0), TEX_SMOKE, color:Lerp(Color3.new(0, 0, 0), 0.5), Color3.fromRGB(20, 16, 16), math.floor(6 + R * 0.15), R * 0.12, R * 0.3, 6, 2, 0, Vector3.new(0, 5, 0), 30)
+		-- 불티: 빛깔 → 금빛, 천천히 떠올라 사라진다
+		emit(g + Vector3.new(0, 1.5, 0), TEX_SPARK, color:Lerp(WHITE, 0.3), GOLD, math.floor(16 + R * 0.6), 0.5, 0.05, R * 0.6, 1.6, 1, Vector3.new(0, 4, 0))
+		-- 갈라지는 땅: 가는 금이 빛나다 식는다 (빛깔 → 검붉음)
+		local n = kind == "rain" and 4 or 9
+		for k = 1, n do
+			local a = k / n * math.pi * 2 + math.random() * 0.3
+			local len = R * (0.5 + math.random() * 0.5)
+			local crack = part(Vector3.new(len, 0.12, math.clamp(R * 0.03, 0.25, 0.8)), color:Lerp(WHITE, 0.2), Enum.Material.Neon, 0.05)
+			crack.CFrame = CFrame.new(g + Vector3.new(math.cos(a) * len * 0.5, 0.18, math.sin(a) * len * 0.5)) * CFrame.Angles(0, -a, 0)
+			tween(crack, 1.2, { Color = Color3.fromRGB(90, 24, 18) })
+			task.delay(1.2, function()
+				fadeOut(crack, 1)
+			end)
+		end
+		Fx.debris(at, math.floor(8 + R * 0.35), R * 0.7)
+		-- 그을린 자리
+		local scorch = part(Vector3.new(0.16, R * 1.5, R * 1.5), Color3.fromRGB(24, 18, 18), Enum.Material.SmoothPlastic, 0.3, "cyl")
+		scorch.CFrame = CFrame.new(g + Vector3.new(0, 0.08, 0)) * CFrame.Angles(0, 0, math.rad(90))
+		task.delay(0.6, function()
+			fadeOut(scorch, 2.4)
+		end)
+		Fx.breakSound("boom", 1, 0.6, at)
+		shakeBy(at, 0.6 + R / 40)
+	end
+	-- 돌진: 지나간 길에 낮게 깔리는 연기와 가는 흰 궤적
+	H.bossDash = function(d)
+		local a: Vector3, b: Vector3 = d.from, d.to
+		if not near(a, 400) then
+			return
+		end
+		local color: Color3 = d.color or Color3.fromRGB(255, 70, 50)
+		local dir = Vector3.new(b.X - a.X, 0, b.Z - a.Z)
+		local len = dir.Magnitude
+		if len < 1 then
+			return
+		end
+		dir = dir.Unit
+		local w = d.width or 10
+		for k = 0, math.floor(len / 8) do
+			task.delay(k * 0.03, function()
+				local p = ground(a + dir * (k * 8))
+				emit(p + Vector3.new(0, 1, 0), TEX_SMOKE, Color3.fromRGB(90, 80, 76), Color3.fromRGB(30, 26, 26), 5, w * 0.15, w * 0.35, w * 0.6, 1, 0, Vector3.new(0, 1, 0), 70)
+			end)
+		end
+		for sx = -1, 1, 2 do
+			local line = part(Vector3.new(0.25, 0.25, len), WHITE, Enum.Material.Neon, 0, nil)
+			line.CFrame = CFrame.lookAt((a + b) / 2 + Vector3.new(0, 2, 0), b + Vector3.new(0, 2, 0)) * CFrame.new(sx * w * 0.35, 0, 0)
+			fadeOut(line, 0.35, { Size = Vector3.new(0.05, 0.05, len) })
+		end
+		local core = part(Vector3.new(w * 0.5, w * 0.5, len), color, Enum.Material.Neon, 0.75, "cyl")
+		core.CFrame = CFrame.lookAt((a + b) / 2 + Vector3.new(0, 2.5, 0), b + Vector3.new(0, 2.5, 0)) * CFrame.Angles(0, math.rad(90), 0)
+		core.Size = Vector3.new(len, w * 0.5, w * 0.5)
+		fadeOut(core, 0.3, { Size = Vector3.new(len, 0.2, 0.2) })
+		Fx.breakSound("whoosh", 1, 0.5, a)
+		shakeBy(a, 0.8)
+	end
+	-- 빛줄기: 땅에서 솟는 얇은 칼날 벽 (흰 심 · 빛깔 테) + 양옆으로 갈라지는 연기
+	H.bossBeam = function(d)
+		local a, b = ground(d.from), ground(d.to)
+		local len = (b - a).Magnitude
+		if len < 0.5 or not near(a, 260) then
+			return
+		end
+		local w = d.width or 7
+		local color = d.color or Color3.fromRGB(255, 60, 40)
+		local cf = CFrame.lookAt((a + b) / 2 + Vector3.new(0, 4, 0), b + Vector3.new(0, 4, 0))
+		local wall = part(Vector3.new(w * 0.3, 8, len), color, Enum.Material.Neon, 0.45, nil)
+		wall.CFrame = cf
+		local core = part(Vector3.new(0.3, 10, len), WHITE, Enum.Material.Neon, 0, nil)
+		core.CFrame = cf
+		fadeOut(wall, 0.3, { Size = Vector3.new(0.1, 14, len) })
+		fadeOut(core, 0.2, { Size = Vector3.new(0.05, 16, len) })
+		for k = 0, math.floor(len / 10) do
+			emit(a + (b - a).Unit * (k * 10) + Vector3.new(0, 1, 0), TEX_SMOKE, Color3.fromRGB(80, 70, 70), Color3.fromRGB(26, 22, 22), 3, w * 0.2, w * 0.4, w * 0.8, 0.9, 0, Vector3.new(0, 1.5, 0), 60)
+		end
+		lightAt((a + b) / 2 + Vector3.new(0, 4, 0), color, len * 0.6, 4, 0.35)
+	end
 end
 
 function BossFx.handles(data: any): boolean
