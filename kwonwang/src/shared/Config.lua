@@ -2,7 +2,7 @@
 local Config = {}
 
 Config.GAME_TITLE = "권왕"
-Config.VERSION = "3.102.4" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
+Config.VERSION = "3.102.5" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
 -- 스튜디오와 게임 주인은 테스트 계정 (기록 저장 안 함, 테스트 창).
 -- 공개판(public.project.json)으로 만들면 ReplicatedStorage.KwonBuild가 들어가 테스트가 모두 꺼진다
 local buildMod = script.Parent and script.Parent:FindFirstChild("KwonBuild")
@@ -5373,7 +5373,7 @@ function Config.geukForm(style: any): (string, string, string)
 	elseif style.geukRain then
 		return "🗡 만검귀종", "극을 채우면 25초 동안 머리 위에 검의 고리가 서고 둘레의 적에게 검이 비처럼 내리며 기술이 모두 바뀐다", "극"
 	elseif style.giantForm then
-		return "🗿 거신화", "극을 채우면 20초 동안 산만 한 거신이 되어 받는 피해가 줄고 기술이 모두 바뀐다", "극"
+		return "🗿 거신화", "극을 채우면 40초 동안 산만 한 거신이 되어 받는 피해가 줄고 기술이 모두 바뀐다", "극"
 	elseif style.phoenixForm then
 		return "🐦 불사조 화신", "극을 채우면 25초 동안 등에 검은 불꽃 날개가 돋고 걸음이 빨라지며 지나는 자리를 태우고 기술이 모두 바뀐다", "극"
 	end
@@ -8976,7 +8976,7 @@ do
 		gimmick = "자라기: 맞힐 때마다 몸이 조금씩 커진다 (최대 1.4배, 싸움을 멈추면 돌아온다). 네 번 맞힐 때마다 발밑이 울린다. 극 패시브 · 거신화: 극 (100) 을 채우면 20초 동안 산만 한 거신이 된다 (몸 2.2배 · 받는 피해 ×0.75 · 걸음 조금 느림 · 기술이 모두 바뀐다)",
 		deflect = 0.2, postureMult = 1.6, speed = 0.95, stance = "stance_base",
 		pulse = { every = 4, kind = "titanQuake", radius = 10, delay = 0.15, name = "거신의 발", dmg = 60, posture = 60, stun = 0.5, kb = 14, up = 6 },
-		geukGauge = { max = 100, hit = 2, skillHit = 1, hurt = 4, cut = 1.0, dur = 20 },
+		geukGauge = { max = 100, hit = 2, skillHit = 1, hurt = 4, cut = 1.0, dur = 40 },
 		giantForm = { scale = 3, def = 0.75, walk = 0.9 },
 		combo = {
 			{ id = "tg1", name = "돌주먹", pose = "punch_r_heavy", dur = 0.38, lunge = 3, hits = { hit(0.16, 8, 6, 34, 30, 0.4, 14) } },

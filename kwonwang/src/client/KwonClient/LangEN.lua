@@ -5668,7 +5668,7 @@ return {
 	["극 권법 · 싸울수록 커지고, 극을 채우면 산만 한 거신이 된다"] = "Geuk style · grow as you fight, and become a mountain-sized titan at full Geuk",
 	["바위를 던지고 땅을 뒤집고 산을 내리찍는다"] = "Hurl boulders, flip the earth, slam down mountains",
 	["게임 안에서도 얻을 수 있다 (세 번 환생 · 거신의 유적)"] = "Also obtainable in-game (three rebirths · Titan Ruins)",
-	["극을 채우면 20초 동안 산만 한 거신이 되어 받는 피해가 줄고 기술이 모두 바뀐다"] = "Fill Geuk to become a mountain-sized titan for 20s: less damage taken and all skills change",
+	["극을 채우면 40초 동안 산만 한 거신이 되어 받는 피해가 줄고 기술이 모두 바뀐다"] = "Fill Geuk to become a mountain-sized titan for 40s: less damage taken and all skills change",
 	["산을 짊어지고 잠든 거신의 주먹. 싸울수록 몸이 조금씩 커지고, 한 걸음마다 땅이 울린다. 극에 이르면 산만 한 거신이 되어 땅을 들어 올려 뒤집는다."] = "The fist of a titan who slept bearing a mountain. Your body grows as you fight and the ground shakes with every step. At Geuk you become a mountain-sized titan that lifts and flips the earth.",
 	["세 번 환생한 몸으로, 세상 남서쪽 끝 거신의 유적에서 잠든 거신을 깨워 쓰러뜨린다 (또는 상점 게임패스)"] = "After three rebirths, wake and defeat the Sleeping Titan at the Titan Ruins in the far southwest (or the shop game pass)",
 	["자라기: 맞힐 때마다 몸이 조금씩 커진다 (최대 1.4배, 싸움을 멈추면 돌아온다). 네 번 맞힐 때마다 발밑이 울린다. 극 패시브 · 거신화: 극 (100) 을 채우면 20초 동안 산만 한 거신이 된다 (몸 2.2배 · 받는 피해 ×0.75 · 걸음 조금 느림 · 기술이 모두 바뀐다)"] = "Growth: each hit makes you a little bigger (up to 1.4x, resets when you stop fighting). Every four hits the ground shakes beneath you. Geuk passive · Titan Form: fill Geuk (100) to become a mountain-sized titan for 20s (body 2.2x · damage taken x0.75 · slightly slower · all skills change)",
