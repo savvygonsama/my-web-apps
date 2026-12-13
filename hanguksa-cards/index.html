@@ -459,6 +459,56 @@ footer{color:var(--mute);font-size:12.5px;text-align:center;margin-top:18px}
 .eg b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .eg small{color:var(--mute);font-size:12px;align-self:center}
 .eg span{grid-column:1/-1;font-size:13px;font-weight:800;color:var(--c);filter:brightness(1.35)}
+.cphone{background:#1a1c24;border:1px solid #2c2f3a;border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.cphone.shaky{animation:shk .5s steps(2) infinite}
+@keyframes shk{50%{transform:translateX(1px) rotate(.15deg)}}
+.chd{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:#22252f;border-bottom:1px solid #2c2f3a}
+.chd b{font-size:16px}.chd span{color:var(--mute);margin-left:6px;font-size:14px}
+.cnow{font-weight:800;color:#ffd84a;font-size:14px}
+.cbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;font-size:12px;color:var(--mute);background:#1e2029}
+.cbar>span{display:flex;align-items:center;gap:6px}
+.cbar b{color:#fff;font-size:15px;font-variant-numeric:tabular-nums}
+.cgauge{display:flex;gap:3px}
+.cgauge i{width:12px;height:8px;border-radius:2px;background:#33364a}
+.cgauge i.on{background:#ff4d6a;box-shadow:0 0 6px #ff4d6a}
+.cbody{height:min(58vh,520px);overflow-y:auto;padding:14px 12px 8px;display:flex;flex-direction:column;gap:10px;background:linear-gradient(180deg,#1a1c24,#171920);scroll-behavior:smooth}
+.demo .cbody{height:auto}
+.cmsg{display:flex;gap:8px;align-items:flex-start;animation:pop .25s ease-out}
+@keyframes pop{from{transform:translateY(8px);opacity:0}}
+.cav{flex:none;width:36px;height:36px;border-radius:12px;background:var(--cc);display:grid;place-items:center;color:#fff;font-weight:900;font-size:14px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)}
+.cmsg>div{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px;max-width:82%}
+.cmsg small{font-size:12px;color:var(--mute)}
+.cb,.cmsg p{appearance:none;font-family:inherit;text-align:left;margin:0;background:#2a2d3a;color:var(--ink);border:0;border-radius:4px 14px 14px 14px;padding:9px 12px;font-size:15px;line-height:1.45;cursor:pointer}
+.cb:active:not(:disabled){transform:scale(.97);background:#3a2a34}
+.cb:disabled{cursor:default}
+.cmsg p.hl{outline:2px solid #ff4d6a}
+.cmsg.caught .cb{background:#4a1c28;color:#ffb3c0;text-decoration:line-through;text-decoration-color:#ff4d6a}
+.cmsg.missed .cb{background:#3a3020;color:#e8c98f}
+.cmsg.wrong .cb{background:#22303a;color:#9fc8e8}
+.tag{font-style:normal;font-size:11px;font-weight:800;padding:1px 6px;border-radius:3px;background:#ff4d6a;color:#fff}
+.missed .tag{background:#e08a2a}.wrong .tag{background:#4a8be8}
+.csys{align-self:center;text-align:center;font-size:12.5px;color:#c9c6dd;background:#262935;border-radius:12px;padding:5px 12px;max-width:92%;line-height:1.45;animation:pop .25s ease-out}
+.csys.date{background:#ffd84a;color:#2a2208;font-weight:900;font-size:14px}
+.csys.news{background:#2a3350;color:#cfe0ff}
+.csys.catch{background:#4a1c28;color:#ffc2cc;font-weight:700}
+.csys.warn{background:#3a3020;color:#ffd8a0}
+.csys.wrong{background:#22303a;color:#bfe0ff}
+.ctyping{display:flex;gap:4px;padding:6px 0 0 46px}
+.ctyping i{width:6px;height:6px;border-radius:50%;background:#555a70;animation:tw 1s steps(2) infinite}
+.ctyping i:nth-child(2){animation-delay:.2s}.ctyping i:nth-child(3){animation-delay:.4s}
+.chint{margin:0;padding:10px;text-align:center;font-size:12.5px;color:var(--mute);background:#1e2029}
+.cend{padding:16px;text-align:center;background:#1e2029}
+.cend>b{display:block;font-family:"Noto Serif KR",serif;font-size:28px;font-weight:900}
+.cend.win>b{color:#f2c14e}.cend.lose>b{color:#ff5a6a}
+.cend p{margin:6px 0;color:var(--mute);font-size:14px}
+.csel .q{margin:16px 0 8px}
+.crule{margin:0 0 14px;padding-left:18px;color:var(--mute);font-size:14px;line-height:1.6}
+.crg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.crg button{appearance:none;font-family:inherit;cursor:pointer;min-height:48px;border:2px solid #34305a;background:#1c1a33;color:#c9c6dd;font-weight:800;border-radius:4px;font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.crg button:first-child{grid-column:1/-1}
+.crg button[aria-pressed=true]{border-color:#ffd84a;color:#fff}
+.crg small{font-size:11px;color:#f2c14e;font-weight:700}
+@media(prefers-reduced-motion:reduce){.cphone.shaky,.cmsg,.csys{animation:none}}
 </style>
 </head>
 <body data-d="d1">
@@ -477,6 +527,7 @@ footer{color:var(--mute);font-size:12.5px;text-align:center;margin-top:18px}
 <button id="m-q" data-m="q">객관식</button>
 <button id="m-r" data-m="r">스토리</button>
 <button id="m-b" data-m="b">보스전</button>
+<button id="m-c" data-m="c">단톡방</button>
 <button id="m-f" data-m="f">흐름</button>
 <button id="m-t" data-m="t">연표</button>
 <button id="m-g" data-m="g">가이드</button>
@@ -775,7 +826,7 @@ const START=[
 ];
 const EXAM=['정확한 연도가 기억 안 나면 누가 대통령이었는지부터 떠올리면 보기가 반으로 줄어요.','순서 문제는 기준 사건(4·19, 5·16, 유신, 10·26, 6월 항쟁)을 먼저 찾고 앞뒤로 나눠요.','목표는 자주 나오는 것만 확실히, 나머지는 대통령 시기만 알기.'];
 const PD=load('hkc:plan',{});
-const TABN={e:'사건 카드',y:'연도 카드',q:'객관식',f:'흐름',t:'연표',g:'가이드',s:'상점',b:'보스전',r:'스토리'};
+const TABN={e:'사건 카드',y:'연도 카드',q:'객관식',f:'흐름',t:'연표',g:'가이드',s:'상점',b:'보스전',r:'스토리',c:'단톡방'};
 const DN={d1:'해방',d2:'이승만',d3:'박정희',d4:'전두환'};
 const ORD=['d2','d3','d4','d1'];
 const WD='일월화수목금토';
@@ -1036,7 +1087,7 @@ function render(){
  document.querySelectorAll('.fc').forEach(l=>l.style.display=S.mode==='e'||S.mode==='y'?'':'none');
  document.querySelectorAll('.qz').forEach(l=>l.style.display=S.mode==='q'?'':'none');$('#o-deep').checked=S.deep;$('#o-vis').checked=S.vis;$('#o-multi').checked=!!S.multi;$('#msel-n').textContent=S.multi?` · ${sels().length}개 선택`:'';
  document.querySelector('.hm').style.display=S.mode==='t'?'none':'';
- $('#opts').style.display=S.mode==='f'||S.mode==='g'||S.mode==='s'||S.mode==='b'||S.mode==='r'?'none':'';
+ $('#opts').style.display=S.mode==='f'||S.mode==='g'||S.mode==='s'||S.mode==='b'||S.mode==='r'||S.mode==='c'?'none':'';
  save('hkc:set',S);
  const v=$('#view'),d=deck();
  if(S.mode==='q'){renderQuiz(v);return}
@@ -1045,6 +1096,7 @@ function render(){
  if(S.mode==='s'){renderShop(v);return}
  if(S.mode==='b'){renderBoss(v);return}
  if(S.mode==='r'){renderStory(v);return}
+ if(S.mode==='c'){renderChat(v);return}
  if(S.mode==='t'){
   v.innerHTML=sels().map(d=>`${S.multi?`<h2 class="dh">${esc(d.name)}</h2>`:''}<div class="scroll"><table class="stack"><thead><tr><th>연도</th>${d.cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${years(d).map(y=>`<tr><td>${fy(y)}</td>${d.cols.map(c=>`<td>${at(d,y).filter(i=>i.c===c).map(i=>`<span class="${K[i.k]===1?'k':K[i.k]===0?'u':''}">${esc(i.t)}</span>`).join('')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`).join('');
   return;
@@ -1081,6 +1133,100 @@ function mark(ok){
  if(k.includes('|Y|')){const y=k.split('|')[2];K[k]=ok?1:0;if(ok)at(d,y).forEach(i=>K[i.k]=1)}else K[k]=ok?1:0;
  save('hkc:known',K);tally[pos]=[k,ok];pos++;combo=ok?combo+1:0;flip=false;if(ok)earn(2+(combo>=3?1:0));if(pos>=Q.length){finish('e');return}sfx(ok?(combo>=3?'combo':'ok'):'no');render();
 }
+// ---- 시대착오 단톡방 ----
+const CM=[['영숙','#e8a33a','영'],['김 기자','#4a8be8','김'],['대학생 민호','#5cc46a','민'],['복덕방 박씨','#b26bf0','박'],['순이 할머니','#e84a5f','순']];
+const CF=['밥들 먹었어?','오늘 왜 이렇게 춥냐','ㅋㅋㅋㅋㅋ','라디오에서 노래 좋은 거 나온다','숙제 다 했니?','시장에 쌀값 또 올랐더라','내일 비 온대','다들 잘 자~','우리 집 강아지 새끼 낳았어','버스 또 놓쳤다 ㅠㅠ','연탄 갈 시간이다','오늘 장사 공쳤네'];
+const CT={past:['{e} 벌써 {n}년 됐네','{e} 때 생각나? 그때 난리였잖아','우리 아버지는 아직도 {e} 얘기 하셔','{e} 이후로 세상 많이 바뀌었지'],now:['뉴스 봤어? {e}래','요즘 다들 {e} 얘기뿐이네','방금 라디오에서 {e} 소식 나왔어'],fut:['{e} 진짜 대박이었지 ㅋㅋ','{e} 때 나도 거기 있었잖아','어제 {e} 뉴스 보고 깜짝 놀람','{e} 이후로 세상 많이 바뀌었지','{e} 벌써 몇 년 됐더라?']};
+const ALLI=()=>DECKS.flatMap(d=>d.items);
+const ykI=i=>Yr(i)*100+Mo(i);
+const CH={st:'sel',rg:'all',stage:0,msgs:[],gauge:0,score:0,catch:0,miss:0,wrongs:0,combo:0,tok:0,now:null,best:load('hkc:chat',{})};
+const CMAX=5,CSTG=5;
+function chAnchors(){
+ const all=ALLI(),fut=i=>all.filter(x=>Yr(x)>Yr(i)).length>=5;
+ let pool=(CH.rg==='all'?all:DECKS.find(d=>d.id===CH.rg).items).filter(i=>Mo(i)&&fut(i));
+ if(pool.length<CSTG)pool=(CH.rg==='all'?all:DECKS.find(d=>d.id===CH.rg).items).filter(fut);
+ const ys=[...new Set(pool.map(Yr))].sort((a,b)=>a-b),pickY=[];
+ for(let k=0;k<CSTG;k++){const y=ys[Math.min(ys.length-1,Math.round(k*(ys.length-1)/(CSTG-1)))];pickY.push(y)}
+ return pickY.map(y=>pick(pool.filter(i=>Yr(i)===y))).sort((a,b)=>ykI(a)-ykI(b));
+}
+function chLine(kind,now){
+ const all=ALLI();let e,t;
+ if(kind==='t'){e=pick(all.filter(i=>Yr(i)>Yr(now)));t=pick(CT.fut)}
+ else if(kind==='l'){
+  const rec=all.filter(i=>Yr(i)===Yr(now)&&Mo(i)&&Mo(now)&&Mo(i)<=Mo(now)&&i!==now);
+  if(rec.length&&Math.random()<.35){e=pick(rec);t=pick(CT.now)}
+  else{const ps=all.filter(i=>Yr(i)<Yr(now));if(!ps.length){e=now;t=pick(CT.now)}else{e=pick(ps);t=pick(CT.past)}}
+ }else return {kind:'f',text:pick(CF)};
+ const n=Yr(now)-Yr(e);
+ return {kind,ev:e,text:t.replace('{e}',e.t).replace('{n}',n)};
+}
+function chPlan(now,k){
+ const nT=2+(k>=2?1:0)+(k>=4?1:0),nL=4,nF=3,arr=mix([...Array(nT).fill('t'),...Array(nL).fill('l'),...Array(nF).fill('f')]);
+ if(arr[0]==='t'){const j=arr.findIndex(x=>x!=='t');[arr[0],arr[j]]=[arr[j],arr[0]]}
+ let last=-1;return arr.map(kind=>{let w;do{w=Math.floor(Math.random()*CM.length)}while(w===last);last=w;return {...chLine(kind,now),who:w,st:''}});
+}
+function chStart(){
+ Object.assign(CH,{st:'play',stage:0,msgs:[],gauge:0,score:0,catch:0,miss:0,wrongs:0,combo:0,anc:chAnchors(),res:null});
+ CH.tok++;combo=0;sfx('combo');chStage();
+}
+function chSys(text,cls=''){CH.msgs.push({sys:1,text,cls})}
+function chStage(){
+ const tok=CH.tok,now=CH.anc[CH.stage];CH.now=now;
+ chSys(`${CH.stage?'⏩ 시간이 흘러… ':''}${fyl(gy(now.y))}`,'date');
+ chSys(`오늘의 뉴스: ${now.t}`,'news');
+ render();
+ const plan=chPlan(now,CH.stage),gap=Math.max(1250,2300-CH.stage*220);
+ plan.forEach((m,k)=>setTimeout(()=>{if(CH.tok!==tok||CH.st!=='play')return;if(S.mode!=='c'){CH.tok++;CH.st='sel';return}
+  m.at=Date.now();CH.msgs.push(m);chCheck();sfx('tick');render()},(k+1)*gap));
+ setTimeout(()=>{if(CH.tok!==tok||CH.st!=='play')return;chCheck(true);if(CH.st!=='play')return;CH.stage++;if(CH.stage>=CSTG)chEnd(true);else chStage()},(plan.length+1)*gap+1800);
+}
+function chCheck(force){
+ const lim=Math.max(5200,7000-CH.stage*350),t=Date.now();
+ CH.msgs.forEach(m=>{if(m.kind==='t'&&!m.st&&(force||t-m.at>lim)){m.st='missed';CH.gauge++;CH.miss++;CH.combo=0;sfx('no');chSys(`⚠️ ${CM[m.who][0]}의 말에 단톡방이 혼란… ${m.ev.t}은(는) ${fyl(gy(m.ev.y))}, 아직 오지 않은 미래예요`,'warn')}});
+ if(CH.gauge>=CMAX&&CH.st==='play')chEnd(false);
+}
+function chReport(i){
+ const m=CH.msgs[i];if(!m||m.sys||m.st||CH.st!=='play')return;
+ if(m.kind==='t'){m.st='caught';CH.catch++;CH.combo++;const pts=100+(CH.combo-1)*20+Math.max(0,Math.round((6000-(Date.now()-m.at))/60));CH.score+=pts;m.pts=pts;earn(15+(CH.combo>=3?5:0));sfx(CH.combo>=3?'combo':'right');
+  chSys(`🚨 시간 여행자 적발! ${m.ev.t}은(는) ${fyl(gy(m.ev.y))} 일이에요 (+${pts})`,'catch')}
+ else{m.st='wrong';CH.gauge++;CH.wrongs++;CH.combo=0;sfx('wrong');
+  chSys(m.kind==='f'?`😤 ${CM[m.who][0]}: 억울해요! 그냥 수다였는데요`:`😤 ${CM[m.who][0]}: 억울해요! ${m.ev.t}은(는) ${fyl(gy(m.ev.y))}, 이미 있었던 일이라고요`,'wrong')}
+ if(CH.gauge>=CMAX){render();chEnd(false);return}
+ render();
+}
+function chEnd(win){
+ CH.tok++;CH.st='end';const key=CH.rg,prev=CH.best[key]||0,best=CH.score>prev;if(best){CH.best[key]=CH.score;save('hkc:chat',CH.best)}
+ const bonus=win?50+CH.stage*10:CH.stage*10;RC=0;earn(bonus);CH.res={win,best,bonus};render();
+ if(win){sfx('perfect');confetti(160,2400)}else sfx('wrong');
+}
+function chFace(w){const [n,c,a]=CM[w];return `<span class="cav" style="--cc:${c}" aria-hidden="true">${a}</span>`}
+function renderChat(v){
+ if(CH.st==='sel'){
+  v.innerHTML=`<div class="csel"><div class="cphone demo"><div class="chd"><b>우리 동네 단톡방</b><span>5</span></div><div class="cbody">
+   <div class="cmsg"><span class="cav" style="--cc:#e8a33a">영</span><div><small>영숙</small><p>뉴스 봤어? 7·4 남북 공동 성명이래</p></div></div>
+   <div class="cmsg"><span class="cav" style="--cc:#4a8be8">김</span><div><small>김 기자</small><p class="hl">어제 서울 올림픽 개막 뉴스 보고 깜짝 놀람</p></div></div>
+   <div class="csys catch">🚨 1972년인데 1988년 얘기? 시간 여행자 적발!</div></div></div>
+  <p class="q">당신은 단톡방 방장이에요. 단톡방의 날짜는 계속 흘러가요. 그 날짜보다 <b>미래의 사건</b>을 아는 척하는 사람이 바로 시간 여행자예요. 그 말풍선을 눌러 신고하세요.</p>
+  <ul class="crule"><li>제때 못 잡거나, 죄 없는 사람을 신고하면 <b>혼란도</b>가 올라가요. 5칸이 차면 단톡방 폭파.</li><li>시대 5개를 버티면 승리. 빨리 잡을수록 점수가 높아요.</li><li>적발 1명당 15코인, 3연속부터 +5.</li></ul>
+  <div class="crg">${[['all','전체 1945–1988'],...DECKS.map(d=>[d.id,d.name])].map(([k,n])=>`<button data-crg="${k}" aria-pressed="${CH.rg===k}">${esc(n)}${CH.best[k]?`<small>최고 ${CH.best[k]}</small>`:''}</button>`).join('')}</div>
+  <button class="go-b" id="c-go">단톡방 입장</button></div>`;return}
+ const msgs=CH.msgs.map((m,i)=>m.sys?`<div class="csys ${m.cls}">${esc(m.text)}</div>`:`<div class="cmsg ${m.st}">${chFace(m.who)}<div><small>${esc(CM[m.who][0])}</small><button class="cb" data-ci="${i}" ${m.st||CH.st!=='play'?'disabled':''}>${esc(m.text)}</button>${m.st==='caught'?'<em class="tag">추방</em>':m.st==='missed'?'<em class="tag">놓침</em>':m.st==='wrong'?'<em class="tag">억울</em>':''}</div></div>`).join('');
+ const g=`<div class="cgauge" aria-label="혼란도 ${CH.gauge}/${CMAX}">${Array.from({length:CMAX},(_,k)=>`<i class="${k<CH.gauge?'on':''}"></i>`).join('')}</div>`;
+ const now=CH.now;
+ v.innerHTML=`<div class="cphone${CH.gauge>=3?' shaky':''}"><div class="chd"><div><b>우리 동네 단톡방</b><span>5</span></div><div class="cnow">📅 ${now?fyl(gy(now.y)):''}</div></div>
+ <div class="cbar"><span>시대 ${Math.min(CH.stage+1,CSTG)} / ${CSTG}</span><span>혼란도 ${g}</span><b>${CH.score}점</b></div>
+ <div class="cbody" id="cbody">${msgs}${CH.st==='play'?'<div class="ctyping"><i></i><i></i><i></i></div>':''}</div>
+ ${CH.st==='end'?`<div class="cend ${CH.res.win?'win':'lose'}"><b>${CH.res.win?'단톡방 평화 지킴!':'단톡방 폭파 💥'}</b><p>적발 ${CH.catch} · 놓침 ${CH.miss} · 억울한 신고 ${CH.wrongs} · ${CH.score}점${CH.res.best?' · 최고 기록!':''}</p><p class="coinl"><i></i>+${CH.res.bonus} 코인 보너스</p><div class="act"><button class="btn ok" id="c-go">다시 입장</button><button class="btn" id="c-out">나가기</button></div></div>`:`<p class="chint">미래 얘기를 하는 말풍선을 누르면 신고돼요</p>`}
+ </div>`;
+ const b=$('#cbody');if(b)b.scrollTop=b.scrollHeight;
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-ci],[data-crg],#c-go,#c-out');if(!b)return;
+ if(b.dataset.ci){chReport(+b.dataset.ci);return}
+ if(b.dataset.crg){sfx('tab');CH.rg=b.dataset.crg;render();return}
+ if(b.id==='c-go'){chStart();return}
+ if(b.id==='c-out'){sfx('tab');CH.st='sel';render()}
+});
 // ---- 스토리 모드 ----
 const STG=[];
 DECKS.forEach(d=>{const its=d.items,n=Math.ceil(its.length/6);for(let k=0;k<n;k++){const a=Math.round(k*its.length/n),b=Math.round((k+1)*its.length/n),part=its.slice(a,b);STG.push({id:d.id+'-'+k,d,items:part,no:k+1,span:Yr(part[0])===Yr(part[part.length-1])?Yr(part[0])+'':Yr(part[0])+'–'+Yr(part[part.length-1])})}STG.push({id:d.id+'-B',d,boss:true,span:d.span})});
