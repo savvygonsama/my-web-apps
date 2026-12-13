@@ -22,7 +22,7 @@
 local Config = {}
 
 Config.GAME_TITLE = "권왕"
-Config.VERSION = "3.102.2" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
+Config.VERSION = "3.102.3" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
 -- 스튜디오와 게임 주인은 테스트 계정 (기록 저장 안 함, 테스트 창).
 -- 공개판(public.project.json)으로 만들면 ReplicatedStorage.KwonBuild가 들어가 테스트가 모두 꺼진다
 local buildMod = script.Parent and script.Parent:FindFirstChild("KwonBuild")
@@ -43110,21 +43110,25 @@ local function bossArenas(_out: any)
 	for _, sp in ipairs(spots) do
 		local at, R, tier = sp[1], sp[2], sp[3] or 0
 		local c = Vector3.new(at.X, at.Y + 0.3, at.Z)
-		-- 마당 둘레가 바닥보다 떠 있으면 돌판을 두껍게 아래로 내려 받친다 (딛고 설 수 있게)
+		-- 3.102.3판: 받침 돌판을 뺐다 (움푹한 곳의 건물 · 사람을 묻었다). 땅이 고르지 않으면 큰 바닥판 · 문양 고리를 깔지 않고,
+		--   테두리 · 문양 · 빛줄기 조각을 하나하나 진짜 바닥에 놓는다 (뜨지도 묻지도 않게)
+		local uneven = false
 		if not sp[4] then
-			local low = 0
 			for k = 0, 11 do
 				local a = k / 12 * math.pi * 2
 				for _, fr in ipairs({ 0.5, 0.95 }) do
-					low = math.max(low, c.Y - floorY(at.X + math.cos(a) * R * fr, at.Z + math.sin(a) * R * fr, at.Y))
+					if math.abs(c.Y - 0.3 - floorY(at.X + math.cos(a) * R * fr, at.Z + math.sin(a) * R * fr, at.Y)) > 1 then
+						uneven = true
+					end
 				end
 			end
-			if low > 1 then
-				local th = math.min(low + 4, 40)
-				part({ Name = "BossPlinth", Shape = Enum.PartType.Cylinder, Size = Vector3.new(th, R * 2 + 2, R * 2 + 2), CFrame = CFrame.new(at.X, c.Y - 0.1 - th / 2, at.Z) * CFrame.Angles(0, 0, math.rad(90)), Color = Color3.fromRGB(70, 60, 64), Material = Enum.Material.Basalt, Parent = f })
-			end
 		end
-		-- 3.102판: 섬 끝을 넘는 마당은 아래에 돌판을 덧대 딛고 설 수 있게 (테두리 아래로 두꺼운 받침과 늘어진 돌뿌리)
+		local function onFloor(p: Vector3): Vector3
+			if not uneven then
+				return p
+			end
+			return Vector3.new(p.X, floorY(p.X, p.Z, at.Y) + (p.Y - at.Y), p.Z)
+		end
 		if sp[4] then
 			part({ Name = "BossDais", Shape = Enum.PartType.Cylinder, Size = Vector3.new(4, R * 2 + 6, R * 2 + 6), CFrame = CFrame.new(at.X, at.Y - 2.05, at.Z) * CFrame.Angles(0, 0, math.rad(90)), Color = Color3.fromRGB(62, 54, 58), Material = Enum.Material.Basalt, Parent = f })
 			part({ Name = "BossDaisUnder", Shape = Enum.PartType.Cylinder, Size = Vector3.new(10, R * 1.7, R * 1.7), CFrame = CFrame.new(at.X, at.Y - 9, at.Z) * CFrame.Angles(0, 0, math.rad(90)), Color = Color3.fromRGB(50, 44, 48), Material = Enum.Material.Basalt, CanCollide = false, Parent = f })
@@ -43136,21 +43140,21 @@ local function bossArenas(_out: any)
 			end
 		end
 		local floor = part({ Name = "BossFloor", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.3, R * 2, R * 2), CFrame = CFrame.new(c) * CFrame.Angles(0, 0, math.rad(90)), Color = Color3.fromRGB(46, 36, 40), Material = Enum.Material.Slate, CanCollide = false, Parent = f })
-		floor.Transparency = 0.12
+		floor.Transparency = uneven and 1 or 0.12
 		local rune = part({ Name = "BossRune", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.3, R * 1.1, R * 1.1), CFrame = CFrame.new(c + Vector3.new(0, 0.08, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = Color3.fromRGB(170, 40, 36), Material = Enum.Material.Neon, CanCollide = false, Parent = f })
-		rune.Transparency = 0.82
+		rune.Transparency = uneven and 1 or 0.82
 		local n = 16
 		for k = 0, n - 1 do
 			local a = k / n * math.pi * 2
-			local p = c + Vector3.new(math.cos(a) * R, 0.2, math.sin(a) * R)
+			local p = onFloor(c + Vector3.new(math.cos(a) * R, 0.2, math.sin(a) * R))
 			part({ Name = "BossRim", Size = Vector3.new(2 * math.pi * R / n + 0.4, 0.7, 1.6), CFrame = CFrame.lookAt(p, Vector3.new(c.X, p.Y, c.Z)), Color = Color3.fromRGB(120, 30, 30), Material = Enum.Material.Basalt, CanCollide = false, Parent = f })
 		end
 		-- 3.47판 보스전 마당: 기둥 넷 → 여덟 (높고 굵게, 받침 · 머리돌 · 불), 안쪽 문양 고리 한 겹 더, 테두리 안쪽에 낮게 깔린 붉은 빛
 		local rune2 = part({ Name = "BossRune2", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.3, R * 1.75, R * 1.75), CFrame = CFrame.new(c + Vector3.new(0, 0.04, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = Color3.fromRGB(140, 30, 30), Material = Enum.Material.Neon, CanCollide = false, Parent = f })
-		rune2.Transparency = 0.9
+		rune2.Transparency = uneven and 1 or 0.9
 		for k = 0, 11 do
 			local a = k / 12 * math.pi * 2
-			local p = c + Vector3.new(math.cos(a) * R * 0.55, 0.12, math.sin(a) * R * 0.55)
+			local p = onFloor(c + Vector3.new(math.cos(a) * R * 0.55, 0.12, math.sin(a) * R * 0.55))
 			local tile = part({ Name = "BossGlyph", Size = Vector3.new(2.2, 0.2, 2.2), CFrame = CFrame.new(p) * CFrame.Angles(0, -a + math.rad(45), 0), Color = Color3.fromRGB(220, 60, 40), Material = Enum.Material.Neon, CanCollide = false, Parent = f })
 			tile.Transparency = 0.55
 		end
@@ -43161,11 +43165,9 @@ local function bossArenas(_out: any)
 		for k = 0, np - 1 do
 			local a = k / np * math.pi * 2 + math.pi / np
 			local p = c + Vector3.new(math.cos(a) * (R + 3), 0, math.sin(a) * (R + 3))
-			local gy = floorY(p.X, p.Z, c.Y)
-			local sink = math.max(0, p.Y - gy)
-			if sink > 0.5 then
-				-- 떠 있으면 받침을 아래까지 내린다
-				part({ Name = "BossPillarFoot", Size = Vector3.new(pw + 2.2, sink + 1, pw + 2.2), Position = Vector3.new(p.X, gy + (sink + 1) / 2 - 1, p.Z), Color = Color3.fromRGB(44, 36, 42), Material = Enum.Material.Basalt, Parent = f })
+			-- 3.102.3판: 기둥은 그 자리의 진짜 바닥에 선다
+			if not sp[4] then
+				p = Vector3.new(p.X, floorY(p.X, p.Z, at.Y) + 0.3, p.Z)
 			end
 			part({ Name = "BossPillarBase", Size = Vector3.new(pw + 2.2, 1.6, pw + 2.2), Position = p + Vector3.new(0, 0.8, 0), Color = Color3.fromRGB(44, 36, 42), Material = Enum.Material.Basalt, Parent = f })
 			part({ Name = "BossPillar", Size = Vector3.new(pw, ph, pw), Position = p + Vector3.new(0, 1.6 + ph / 2, 0), Color = Color3.fromRGB(58, 48, 54), Material = Enum.Material.Granite, Parent = f })
@@ -43174,7 +43176,7 @@ local function bossArenas(_out: any)
 			light(flame, Color3.fromRGB(255, 110, 60), 34, 1.2)
 			-- 기둥 사이 바닥에 깔린 붉은 빛줄기 (마당의 경계)
 			local a2 = a + math.pi / np
-			local q = c + Vector3.new(math.cos(a2) * (R - 1.5), 0.15, math.sin(a2) * (R - 1.5))
+			local q = onFloor(c + Vector3.new(math.cos(a2) * (R - 1.5), 0.15, math.sin(a2) * (R - 1.5)))
 			local edge = part({ Name = "BossEdgeGlow", Size = Vector3.new(2 * math.pi * R / np * 0.9, 0.2, 1.2), CFrame = CFrame.lookAt(q, Vector3.new(c.X, q.Y, c.Z)), Color = Color3.fromRGB(255, 70, 50), Material = Enum.Material.Neon, CanCollide = false, Parent = f })
 			edge.Transparency = 0.5
 		end
@@ -65898,7 +65900,8 @@ do
 	local kicking = false
 	function CINE.fov(at: Vector3, kick: number, dur: number?)
 		local cam = workspace.CurrentCamera
-		if not cam or kicking or not camNear(at, 100) then
+		-- 3.102.3판: 컷씬 (카메라를 직접 잡은 동안) 에는 건드리지 않는다 (끝나고 시야각이 어긋난 채 남던 것)
+		if not cam or kicking or not camNear(at, 100) or cam.CameraType == Enum.CameraType.Scriptable then
 			return
 		end
 		kicking = true
@@ -65906,6 +65909,21 @@ do
 		local d = dur or 0.4
 		tween(cam, 0.06, { FieldOfView = math.min(110, base + kick) }, Enum.EasingStyle.Quad)
 		task.delay(0.06, function()
+			if cam.CameraType == Enum.CameraType.Scriptable then
+				-- 그 사이 컷씬이 시작됐다: 컷씬이 끝나면 (커진 시야각을 되돌려 놓으므로) 원래 시야각으로
+				task.spawn(function()
+					local t0 = os.clock()
+					while cam.CameraType == Enum.CameraType.Scriptable and os.clock() - t0 < 20 do
+						task.wait(0.2)
+					end
+					task.wait(0.1)
+					if math.abs(cam.FieldOfView - (base + kick)) < 1.5 or cam.FieldOfView > base + 0.5 and cam.FieldOfView <= math.min(110, base + kick) + 0.5 then
+						cam.FieldOfView = base
+					end
+					kicking = false
+				end)
+				return
+			end
 			tween(cam, d, { FieldOfView = base }, Enum.EasingStyle.Quint)
 			task.delay(d, function()
 				kicking = false

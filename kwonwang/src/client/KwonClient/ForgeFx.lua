@@ -6120,7 +6120,8 @@ do
 	local kicking = false
 	function CINE.fov(at: Vector3, kick: number, dur: number?)
 		local cam = workspace.CurrentCamera
-		if not cam or kicking or not camNear(at, 100) then
+		-- 3.102.3판: 컷씬 (카메라를 직접 잡은 동안) 에는 건드리지 않는다 (끝나고 시야각이 어긋난 채 남던 것)
+		if not cam or kicking or not camNear(at, 100) or cam.CameraType == Enum.CameraType.Scriptable then
 			return
 		end
 		kicking = true
@@ -6128,6 +6129,21 @@ do
 		local d = dur or 0.4
 		tween(cam, 0.06, { FieldOfView = math.min(110, base + kick) }, Enum.EasingStyle.Quad)
 		task.delay(0.06, function()
+			if cam.CameraType == Enum.CameraType.Scriptable then
+				-- 그 사이 컷씬이 시작됐다: 컷씬이 끝나면 (커진 시야각을 되돌려 놓으므로) 원래 시야각으로
+				task.spawn(function()
+					local t0 = os.clock()
+					while cam.CameraType == Enum.CameraType.Scriptable and os.clock() - t0 < 20 do
+						task.wait(0.2)
+					end
+					task.wait(0.1)
+					if math.abs(cam.FieldOfView - (base + kick)) < 1.5 or cam.FieldOfView > base + 0.5 and cam.FieldOfView <= math.min(110, base + kick) + 0.5 then
+						cam.FieldOfView = base
+					end
+					kicking = false
+				end)
+				return
+			end
 			tween(cam, d, { FieldOfView = base }, Enum.EasingStyle.Quint)
 			task.delay(d, function()
 				kicking = false
