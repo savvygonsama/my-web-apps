@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>무한 돌 강화</title>
-<meta name="claude:search" content="조약돌을 끝없이 강화하는 게임. 강화할수록 성공 확률은 떨어지고 실패하면 단계가 내려가거나 돌이 부서진다. 돌을 팔아 골드를 모으고, 파괴 방지권과 자동 강화를 쓴다. 값어치는 만, 억, 조, 경부터 무량대수와 그 제곱까지 커지고, 5단계마다 돌이 보석, 별, 블랙홀, 초월석으로 진화하며 도감에 모인다.">
+<meta name="claude:search" content="조약돌을 끝없이 강화하는 게임. 강화할수록 성공 확률은 떨어지고 실패하면 단계가 내려갈 수 있다(진화 단계 아래로는 안 떨어짐). 돌을 팔아 골드와 별가루를 모으고, 하락 방지권, 골드로 키우는 자동 강화, 별가루 유물, 돌 특성 뽑기, 업적, 황금 시간이 있다. 값어치는 만, 억, 조, 경부터 무량대수와 그 제곱까지 커지고, 5단계마다 돌이 보석, 별, 블랙홀, 초월석으로 진화하며 도감에 모인다.">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#0e0c14;--ink:#ecebe6;--mute:#8d8a9c;--line:#2c2840}
@@ -52,13 +52,6 @@ h1{margin:0 0 4px;font-size:26px;font-weight:800;letter-spacing:-.01em}
 .r-big::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,#fff8,transparent 60%);animation:fade .8s reverse forwards;pointer-events:none}
 .r-down .kst-w,.r-keep .kst-w{animation:kshk .35s steps(3)}
 @keyframes kshk{33%{transform:translateX(-5px)}66%{transform:translateX(5px)}}
-.ktoast{position:absolute;z-index:3;bottom:70px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#e8b923;color:#2a2208;font-weight:900;padding:5px 12px;border-radius:3px;box-shadow:0 3px 0 #7d5f0f;animation:kup .7s ease-out}
-.kgone{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding-bottom:50px}
-.kgone>b{font-size:40px;font-weight:900;color:#ff5a6a;text-shadow:0 3px 0 #000;animation:kup .5s ease-out}
-.kgone p{margin:4px 0 0;color:#e8e4f0;font-weight:700;font-size:14px}.kgone small{color:#f2c14e}
-.kshard{position:absolute;left:50%;top:42%}
-.kshard i{position:absolute;width:10px;height:10px;background:var(--sc);box-shadow:0 0 0 2px #17121f;animation:kfly .9s cubic-bezier(.2,.7,.3,1) forwards;opacity:0}
-@keyframes kfly{0%{opacity:1;transform:rotate(var(--a)) translate(0)}100%{opacity:0;transform:rotate(var(--a)) translate(calc(var(--d)*2)) rotate(200deg)}}
 .kval{text-align:center}
 .kval b{display:block;font-size:24px;font-weight:900;color:#f2c14e;line-height:1.25;word-break:keep-all}
 .kval span{font-size:13px;color:var(--mute)}
@@ -81,13 +74,48 @@ h1{margin:0 0 4px;font-size:26px;font-weight:800;letter-spacing:-.01em}
 .kdg small{font-size:10.5px;color:var(--mute)}
 .kstat{font-size:12.5px;color:var(--mute);margin:10px 0 0}
 @media(prefers-reduced-motion:reduce){.kstage.krays::before,.kst-w,.korb,.rainbow .kst-w svg{animation:none}}
+.ktabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;border-bottom:1px solid var(--line)}
+.ktabs button{appearance:none;font:inherit;font-size:14px;font-weight:700;background:none;border:0;border-bottom:3px solid transparent;color:var(--mute);padding:8px 2px;cursor:pointer;white-space:nowrap}
+.ktabs button[aria-pressed=true]{color:#fff;border-bottom-color:#e8b923}
+.ktabs small{font-size:11px;color:#f2c14e}
+.kbar b.ksd{color:#bfa8ff}
+.kgold{text-align:center;font-weight:900;color:#2a2208;background:linear-gradient(90deg,#e8b923,#fff3b0,#e8b923);background-size:200% 100%;animation:kgl 1.2s linear infinite;border-radius:3px;padding:6px;font-size:14px}
+@keyframes kgl{to{background-position:-200% 0}}
+.ktoasts{position:fixed;z-index:70;top:14px;left:50%;transform:translateX(-50%);display:grid;gap:6px;justify-items:center;pointer-events:none;width:max-content;max-width:92vw}
+.ktoast{background:#e8b923;color:#2a2208;font-weight:900;padding:6px 14px;border-radius:3px;box-shadow:0 3px 0 #7d5f0f;animation:kup2 .5s ease-out,fade 1s 2.4s reverse forwards;font-size:14px;text-align:center}
+@keyframes kup2{from{transform:translateY(-10px);opacity:0}}
+.ktr{position:absolute;z-index:2;top:12px;right:10px;display:inline-flex;gap:5px;align-items:center;font-size:12px;font-weight:800;color:#fff;background:#0009;border:1px solid var(--rc);border-radius:3px;padding:2px 8px}
+.ktr b{color:var(--rc);font-size:11px}
+.kup .ktr,.ktrl .ktr{position:static}
+.kstage .kres{top:44px}
+.ktrd{margin:-4px 0 0;text-align:center;font-size:13px;color:var(--mute)}
+.ksub .btn{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
+.ksub .btn small{font-size:11px;font-weight:600;opacity:.75}
+.kaup{appearance:none;font:inherit;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;background:#1a2230;border:2px solid #2f4a6a;border-radius:3px;color:#cfe0ff;padding:8px 12px;font-size:13.5px}
+.kaup>span b{color:#fff}.kaup>span small{color:#8fb0d8;margin-left:4px}.kaup>b{color:#f2c14e;white-space:nowrap;font-size:13px}
+.kaup:disabled{opacity:.5;cursor:default}.kaup:not(:disabled):active{transform:translateY(2px)}
+.auto .kst-w{animation-duration:.5s}
+.kexp{font-size:13px;color:var(--mute);margin:0}
+.kh{font-size:15px;margin:8px 0 0}.kh small{color:var(--mute);font-weight:400;font-size:12px;margin-left:6px}
+.kup{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#17141f;border:1px solid #2c2840;border-radius:3px;padding:10px 12px}
+.kup>div{min-width:0;display:grid;gap:2px}.kup>div>b{font-size:15px}.kup>div>b small{color:var(--mute);font-weight:400;font-size:12px}
+.kup>div>small{color:var(--mute);font-size:12.5px}.kup p{margin:0;font-size:13px;color:#cfe0ff}
+.kup .btn{flex:none;min-width:96px;min-height:42px;font-size:14px;font-weight:800;color:#bfa8ff;border-color:#4a3d7a}
+.kup #k-aup{color:#f2c14e;border-color:#6a5520;min-width:120px;font-size:13px}
+.kpips{display:flex;gap:2px;margin-top:3px}.kpips i{width:10px;height:5px;background:#2c2840;border-radius:1px}.kpips i.on{background:#bfa8ff}
+.ktrl{display:grid;gap:6px}.ktrl>div{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12.5px;color:var(--mute)}
+.kach{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.kach>div{background:#17141f;border:1px solid #2c2840;border-radius:3px;padding:8px 10px;display:grid;opacity:.55}
+.kach>div.on{opacity:1;border-color:#6a5520;background:#1f1a12}
+.kach b{font-size:13.5px}.kach small{font-size:12px;color:var(--mute)}.kach em{font-style:normal;font-size:12px;color:#bfa8ff;font-weight:700}
+.kdg span small:first-of-type{font-size:10px;color:#c9c6dd;text-align:center;line-height:1.2;word-break:keep-all}
 </style>
 </head>
 <body>
 <div class="w">
 <p class="top">© 2026 기획과 구성 by 곤사마</p>
 <h1>무한 돌 강화</h1>
-<p class="sub">조약돌 하나로 시작해서 끝없이 강화해요. 부서지기 전에 팔지, 더 올릴지는 당신 마음.</p>
+<p class="sub">조약돌 하나로 시작해서 끝없이 강화해요. 돌은 절대 부서지지 않아요. 팔아서 골드와 별가루를 모으고, 자동 강화를 키워서 끝까지 올려 보세요.</p>
 <div id="view"></div>
 <p class="credit">무한 돌 강화 · 기획과 구성 by 곤사마</p>
 </div>
@@ -121,6 +149,8 @@ function sfx(n){
   case'wrong':tone(400,.4,{to:70,w:'sawtooth'});tone(120,.5,{w:'sawtooth',v:.8});break;
   case'perfect':seq([523,659,784,1047,1319],.11,.09);[1047,1319,1568].forEach(f=>tone(f,.6,{at:.5,v:.6}));break;
   case'legend':seq([523,659,784,1047,1319,1568,2093],.12,.09);[1047,1319,1568,2093].forEach(f=>tone(f,1.3,{at:.7,v:.45}));break;
+  case'tick':tone(1400,.025,{v:.4});break;
+  case'equip':seq([880,1175],.06,.05,{v:.7});break;
   case'buy':seq([1319,1568,2093],.08,.06);tone(2637,.5,{at:.2,v:.6});break;
  }
 }
@@ -151,9 +181,8 @@ const ksci=lg=>lg<4?'':`10<sup>${Math.floor(lg).toLocaleString()}</sup>`;
 const lAdd=(a,b)=>a<-50?b:b<-50?a:Math.max(a,b)+Math.log10(1+10**(Math.min(a,b)-Math.max(a,b)));
 const lSub=(a,b)=>{if(b<-50)return a;const d=b-a;if(d>=-1e-9)return -99;if(d<-15)return a;return a+Math.log10(1-10**d)};
 const kv=L=>2+L*.8+.04*L*L;              // 돌 값어치(10의 몇 제곱)
-const kc=L=>1+L*.5+.02*L*L;              // 강화 비용
+const kc=L=>1+L*.4+.015*L*L;             // 강화 비용
 const kp=L=>L<3?1:Math.max(.05,.95-(L-3)*.035);
-const kd=L=>L<12?0:Math.min(.6,.15+(L-12)*.02);   // 실패했을 때 파괴될 확률
 const KT=[['조약돌',['#c9c3b8','#8e887d','#5f5a52'],'rock'],['자갈',['#d9b892','#9c7c5c','#6b523a'],'rock'],['화강암',['#ece2dc','#b09a94','#6e5c58'],'rock'],['대리석',['#ffffff','#d9dde3','#9aa3b0'],'rock'],['흑요석',['#8a7fb0','#2e2840','#151220'],'rock'],
  ['자수정',['#e9c8ff','#a65ee8','#5d2a96'],'gem'],['루비',['#ffb0bb','#e8243f','#8a0f22'],'gem'],['사파이어',['#b0d0ff','#2a6ae8','#163a8a'],'gem'],['에메랄드',['#b8ffd2','#1fbf66','#0b6b38'],'gem'],['다이아몬드',['#ffffff','#bff4ff','#6ac8e0'],'gem'],
  ['운석',['#ffb27a','#7a4a3a','#3a2420'],'rock'],['별조각',['#fff9c8','#ffd84a','#c08a10'],'star'],['태양석',['#fff3b0','#ff9a2a','#c8401a'],'orb'],['성운석',['#ffd0f4','#c05ae8','#3a2a8a'],'orb'],['은하석',['#dde8ff','#6a7af0','#1a1a5a'],'orb'],
@@ -184,68 +213,152 @@ function stoneSVG(t){
  return svgOf(O,'kst')}
 const KM=[[8,'억'],[12,'조'],[16,'경'],[20,'해'],[24,'자'],[28,'양'],[32,'구'],[36,'간'],[40,'정'],[44,'재'],[48,'극'],[52,'항하사'],[56,'아승기'],[60,'나유타'],[64,'불가사의'],[68,'무량대수'],[100,'구골'],[136,'무량대수²'],[204,'무량대수³'],[303,'센틸리언'],[500,'10의 500제곱'],[1000,'10의 1000제곱']];
 const kmAt=i=>i<KM.length?KM[i]:[1000*(i-KM.length+2),`10의 ${(1000*(i-KM.length+2)).toLocaleString()}제곱`];
-const E=Object.assign({lv:0,g:4,best:0,bestV:2,pt:0,ms:0,top:0,sold:0,brk:0,prot:false,n:0},load('stone-forge',{}));
-let KF={r:null,auto:false,tm:0,toast:null};
+// 돌 특성: 새 돌을 받을 때마다 뽑아요
+const RAR=['평범','희귀','영웅','전설','신화'],RC=['#9a96a8','#4fa3ff','#b06bff','#ffb020','#ff4d8a'];
+const TR={
+ none:{r:0,n:'평범한 돌',d:'특별한 힘은 없어요'},
+ hard:{r:1,n:'단단한 돌',d:'떨어질 확률 절반'},
+ shiny:{r:1,n:'반짝이는 돌',d:'판매가 ×100'},
+ thrift:{r:1,n:'검소한 돌',d:'강화 비용 ÷10'},
+ lucky:{r:2,n:'행운의 돌',d:'대성공 확률 ×2'},
+ grit:{r:2,n:'끈기의 돌',d:'실패할 때 기운 2배'},
+ gold:{r:2,n:'황금 돌',d:'성공할 때마다 판매가의 1%를 골드로'},
+ twin:{r:3,n:'쌍둥이 돌',d:'대성공하면 +1 더'},
+ iron:{r:3,n:'불굴의 돌',d:'절대 떨어지지 않음'},
+ rich:{r:3,n:'부자 돌',d:'판매가 ×10만'},
+ fate:{r:4,n:'운명의 돌',d:'대성공 ×3 · 대성공 +1 더 · 판매가 ×1억 · 안 떨어짐'}};
+// 유물: 별가루로 사는 영구 강화
+const UP=[
+ ['hand','단단한 손','떨어질 확률 -3.5%p',5,l=>3*2**l],
+ ['scale','장사꾼의 저울','판매가 ×10',30,l=>2*1.45**l],
+ ['ham','절약 망치','강화 비용 ÷10',30,l=>3*1.5**l],
+ ['charm','행운 부적','대성공 확률 +2%p',12,l=>4*1.7**l],
+ ['ring','끈기 반지','기운 쌓임 +25%',10,l=>3*1.6**l],
+ ['twin','쌍둥이 망치','대성공 칸 수 +1',3,l=>25*4**l],
+ ['bag','별가루 주머니','별가루 +50%',20,l=>5*1.6**l],
+ ['start','시작 지원','새 돌이 +2 높게 시작',15,l=>6*1.8**l],
+ ['eye','특성 감별사','좋은 특성이 더 잘 나와요',6,l=>5*2.2**l]];
+const ACH=[
+ ['n1','첫 망치질','처음 강화하기',E=>E.n>=1,1],['t10','+10','+10 달성',E=>E.top>=10,2],['t20','+20','+20 달성',E=>E.top>=20,4],['t30','+30','+30 달성',E=>E.top>=30,6],
+ ['t50','+50','+50 달성',E=>E.top>=50,10],['t75','+75','+75 달성',E=>E.top>=75,15],['t100','세 자릿수','+100 달성',E=>E.top>=100,25],['t150','+150','+150 달성',E=>E.top>=150,40],['t200','+200','+200 달성',E=>E.top>=200,60],
+ ['s1','첫 장사','돌 처음 팔기',E=>E.sold>=1,1],['s10','단골 상인','돌 10개 팔기',E=>E.sold>=10,5],['s50','돌 재벌','돌 50개 팔기',E=>E.sold>=50,15],
+ ['n100','손목 풀기','강화 100번',E=>E.n>=100,2],['n1k','망치 장인','강화 1,000번',E=>E.n>=1000,8],['n10k','기계가 된 손','강화 10,000번',E=>E.n>=1e4,30],['n100k','멈출 수 없어','강화 100,000번',E=>E.n>=1e5,80],
+ ['b1','대박!','대성공 1번',E=>E.big>=1,1],['b50','대박 체질','대성공 50번',E=>E.big>=50,10],
+ ['f7','불운의 아이콘','7번 연속 실패',E=>E.fsMax>=7,3],['f15','이게 맞아?','15번 연속 실패',E=>E.fsMax>=15,10],['w10','손이 뜨겁다','10번 연속 성공',E=>E.ssMax>=10,5],
+ ['d100','내려가도 괜찮아','100번 떨어지기',E=>E.drops>=100,5],
+ ['g8','억 부자','골드 1억',E=>E.g>=8,1],['g68','무량대수 부자','골드 1무량대수',E=>E.g>=68,8],['g100','구골 부자','골드 1구골',E=>E.g>=100,15],['g680','부자의 끝은?','골드 무량대수¹⁰',E=>E.g>=680,40],
+ ['a10','모터 소리','자동 강화 10단계',E=>E.auto>=10,5],['a30','초고속','자동 강화 30단계',E=>E.auto>=30,20],
+ ['r3','전설을 뽑다','전설 특성 돌 받기',E=>E.bestR>=3,5],['r4','운명','신화 특성 돌 받기',E=>E.bestR>=4,20],
+ ['gt','황금 시간','황금 시간 만나기',E=>E.gold>=1,3],['dex','도감 완성','「돌」 그 자체까지 키우기',E=>E.top>=110,30]];
+const DEF={mx:0,lv:0,g:5,top:0,bestV:2,pt:0,ms:0,n:0,sold:0,prot:false,sd:0,sdAll:0,up:{},ach:{},tr:'none',big:0,fs:0,fsMax:0,ss:0,ssMax:0,drops:0,auto:0,asell:false,bestR:0,gold:0,tab:'f'};
+const E=Object.assign({},DEF,load('stone-forge',{}));E.up=E.up||{};E.ach=E.ach||{};delete E.brk;
+let KF={r:null,auto:false,tm:0,toast:[],gt:0,gtTm:0,last:0};
 const kSave=()=>save('stone-forge',E);
-function kHit(){
- if(KF.r&&KF.r.k==='brk'){KF.r=null}
- const L=E.lv,cost=kc(L)+(E.prot&&kd(L)?1:0);
- if(E.g<cost-1e-9){KF.auto=false;KF.r={k:'poor'};sfx('no');renderForge();return false}
+const U=id=>E.up[id]||0,T=()=>TR[E.tr]||TR.none;
+const gNow=()=>KF.gt>Date.now();
+const sellLg=L=>kv(L)+U('scale')+({shiny:2,rich:5,fate:8}[E.tr]||0)+(gNow()?1:0);
+const costLg=L=>Math.max(0,kc(L)-U('ham')-(E.tr==='thrift'?1:0))+(E.prot&&dropP(L)?.48:0);
+const dropP=L=>L<5||L%5===0||E.tr==='iron'||E.tr==='fate'?0:Math.max(0,.2-.035*U('hand'))*(E.tr==='hard'?.5:1);
+const bigP=L=>L<3?0:Math.min(.9,(.06+.02*U('charm'))*(E.tr==='lucky'?2:E.tr==='fate'?3:1)*(gNow()?3:1));
+const bigN=()=>2+U('twin')+(E.tr==='twin'||E.tr==='fate'?1:0);
+const starOf=L=>L<10?0:Math.floor(((L-5)**1.5/10)*(1+.5*U('bag')));
+// 자동 강화: 골드로 업그레이드, 끝없이
+const aGap=a=>Math.max(20,Math.round(250*.85**a));
+const aHits=a=>{const base=Math.ceil(Math.log(20/250)/Math.log(.85));return a<=base?1:1+Math.floor((a-base)/2)};
+const aCost=a=>4+a*1.6+.12*a*a;
+function rollTr(){const l=U('eye'),w=[Math.max(10,45-6*l),30+2*l,17+2*l,7+1.5*l,1+.5*l];let x=Math.random()*w.reduce((a,b)=>a+b),r=0;while(x>w[r]){x-=w[r];r++}
+ const ids=Object.keys(TR).filter(k=>TR[k].r===r);E.tr=ids[Math.floor(Math.random()*ids.length)];E.bestR=Math.max(E.bestR,r);return E.tr}
+function newStone(){E.lv=U('start')*2;E.mx=E.lv;E.pt=0;E.fs=0;rollTr()}
+function toast(s){let c=$('#ktoasts');if(!c){c=document.createElement('div');c.id='ktoasts';c.className='ktoasts';document.body.appendChild(c)}const d=document.createElement('div');d.className='ktoast';d.textContent=s;c.appendChild(d);while(c.children.length>3)c.firstChild.remove();setTimeout(()=>d.remove(),3400)}
+function chkAch(){ACH.forEach(([id,n,,f,s])=>{if(!E.ach[id]&&f(E)){E.ach[id]=1;E.sd+=s;E.sdAll+=s;toast(`🏆 ${n} · ✦${s}`)}})}
+function chkMs(){while(kv(E.lv)>=kmAt(E.ms)[0]){toast(`🎉 ${kmAt(E.ms)[1]} 돌파!`);E.ms++}}
+function kHit(quiet){
+ const L=E.lv,cost=costLg(L);
+ if(E.g<cost-1e-9){
+  if(KF.auto&&E.asell&&L>0){kSell(true);return true}
+  KF.auto=false;KF.r={k:'poor'};if(!quiet)sfx('no');return false}
  E.g=lSub(E.g,cost);E.n++;
- const p=Math.min(1,kp(L)+E.pt),tb=kt(L).i;let ok=Math.random()<p;
- if(ok){const big=L>=3&&Math.random()<.06;E.lv+=big?2:1;E.pt=0;KF.r={k:big?'big':'ok',d:E.lv-L};}
- else{E.pt+=Math.max(.01,kp(L)*.2);
-  if(kd(L)&&!E.prot&&Math.random()<kd(L)){const v=kv(L)-1.3;E.g=lAdd(E.g,v);E.brk++;KF.r={k:'brk',was:L,t:kt(L),v};E.lv=0;E.pt=0;KF.auto=false}
-  else if(L>=5&&Math.random()<.4){E.lv--;KF.r={k:'down'}}else KF.r={k:'keep'}}
- E.top=Math.max(E.top,E.lv);
- let msg='';while(kv(E.lv)>=kmAt(E.ms)[0]){const [,n]=kmAt(E.ms);E.ms++;msg=`🎉 ${n} 돌파!`}
- if(msg)KF.toast=msg;
- const tu=kt(E.lv).i>tb&&KF.r.k!=='brk';if(tu)KF.r.tier=kt(E.lv).n;
- kSave();
- if(KF.r.k==='brk'){sfx('wrong')}else if(tu||KF.r.k==='big'){sfx(tu&&E.lv>=50?'legend':'perfect');confetti(tu?140:70,tu?2200:1400,tu&&E.lv>=50)}else if(ok)sfx('right');else sfx('no');
- renderForge();return KF.r.k!=='brk'
-}
-function kSell(){if(!E.lv)return;const v=kv(E.lv);E.g=lAdd(E.g,v);E.sold++;if(v>E.bestV)E.bestV=v;E.lv=0;E.pt=0;KF.r={k:'sold',v};KF.auto=false;kSave();sfx('buy');renderForge()}
+ const p=Math.min(1,kp(L)+E.pt),tb=kt(L).i,ok=Math.random()<p;
+ if(ok){const big=Math.random()<bigP(L);E.lv+=big?bigN():1;if(E.lv>(E.mx||0)){E.pt=0;E.mx=E.lv};E.fs=0;E.ss++;E.ssMax=Math.max(E.ssMax,E.ss);if(big)E.big++;
+  if(E.tr==='gold')E.g=lAdd(E.g,sellLg(E.lv)-2);KF.r={k:big?'big':'ok',d:E.lv-L}}
+ else{E.pt+=Math.max(.01,kp(L)*.2)*(1+.25*U('ring'))*(E.tr==='grit'?2:1);E.ss=0;E.fs++;E.fsMax=Math.max(E.fsMax,E.fs);
+  if(!E.prot&&Math.random()<dropP(L)){E.lv--;E.drops++;KF.r={k:'down'}}else KF.r={k:'keep'}}
+ if(!gNow()&&E.n>20&&Math.random()<.004){KF.gt=Date.now()+20000;E.gold++;toast('✨ 황금 시간! 20초 동안 대성공 ×3, 판매가 ×10');sfx('legend');gTick()}
+ E.top=Math.max(E.top,E.lv);chkMs();
+ const tu=kt(E.lv).i>tb;if(tu)KF.r.tier=kt(E.lv).n;
+ if(!quiet){if(tu||KF.r.k==='big'){sfx(tu&&E.lv>=50?'legend':'perfect');if((!KF.auto||tu)&&Date.now()-KF.last>(KF.auto?3000:900)){KF.last=Date.now();confetti(tu?140:70,tu?2200:1400,tu&&E.lv>=50)}}else if(ok)sfx('right');else sfx('no')}
+ return true}
+function gTick(){clearTimeout(KF.gtTm);if(gNow()){KF.gtTm=setTimeout(()=>{if(!KF.auto)renderForge();gTick()},1000)}else if(!KF.auto)renderForge()}
+function kSell(fromAuto){if(!E.lv)return;const L=E.lv,v=sellLg(L),st=starOf(L);E.g=lAdd(E.g,v);E.sold++;E.sd+=st;E.sdAll+=st;if(v>E.bestV)E.bestV=v;
+ const was=T().n;newStone();KF.r={k:'sold',v,st,L,nt:E.tr};if(!fromAuto){KF.auto=false;sfx('buy')}
+ if(TR[E.tr].r>=3)toast(`${RAR[TR[E.tr].r]} 특성! ${TR[E.tr].n}`)}
+function act(fn){fn();chkAch();kSave();renderForge(E.tab!=='f')}
 function kAuto(){KF.auto=!KF.auto;sfx('tab');clearTimeout(KF.tm);renderForge();if(KF.auto)kStep()}
-function kStep(){if(!KF.auto)return;const go=kHit();if(go&&KF.auto)KF.tm=setTimeout(kStep,E.lv>=30?200:280)}
-function renderForge(){
+function kStep(){if(!KF.auto)return;const h=aHits(E.auto),q=aGap(E.auto)<120;let go=true;
+ for(let i=0;i<h&&go&&KF.auto;i++)go=kHit(q||i>0);
+ if(q&&go)sfx('tick');chkAch();kSave();renderForge(E.tab!=='f'&&Date.now()-(KF.full||0)>1500);if(go&&KF.auto)KF.tm=setTimeout(kStep,aGap(E.auto))}
+function tabs(){return `<div class="ktabs">${[['f','강화'],['u','업그레이드'],['a','업적'],['d','도감']].map(([k,n])=>`<button data-kt="${k}" aria-pressed="${E.tab===k}">${n}${k==='a'?` <small id="k-an">${Object.keys(E.ach).length}/${ACH.length}</small>`:''}</button>`).join('')}</div>`}
+const trBadge=id=>{const t=TR[id];return `<span class="ktr" style="--rc:${RC[t.r]}"><b>${RAR[t.r]}</b>${esc(t.n)}</span>`};
+function renderForge(force){
  const v=$('#view');
- const L=E.lv,t=kt(L),p=Math.min(1,kp(L)+E.pt),d=kd(L),cost=kc(L)+(E.prot&&d?1:0),r=KF.r||{},nx=kmAt(E.ms);
+ if(force||v.dataset.tab!==E.tab){
+  v.dataset.tab=E.tab;
+  const body=E.tab==='u'?upHTML():E.tab==='a'?achHTML():E.tab==='d'?dexHTML():`<div id="k-live"></div>
+ <div class="kbtns"><button class="go-b" id="k-hit"></button>
+ <div class="ksub"><button class="btn" id="k-auto"></button><button class="btn" id="k-sell">팔기</button></div>
+ <button class="kaup" id="k-aup"></button>
+ <label class="kprot"><input type="checkbox" id="k-asell"> 자동 판매 <small>자동 강화 중 골드가 모자라면 알아서 팔고 계속</small></label>
+ <label class="kprot"><input type="checkbox" id="k-prot"> 하락 방지권 <small>비용 3배, 실패해도 안 떨어져요</small></label></div>
+ <div class="knext" id="k-next"></div>`;
+  v.innerHTML=`<div class="forge"><div id="k-head"></div>${tabs()}${body}</div>`;KF.full=Date.now();
+ }
+ $('#k-head').innerHTML=`<div class="kbar"><div><small>보유 골드</small><b>${kn(E.g)}</b></div><div><small>별가루</small><b class="ksd">✦ ${E.sd.toLocaleString()}</b></div></div>${gNow()?`<div class="kgold">✨ 황금 시간 ${Math.ceil((KF.gt-Date.now())/1000)}초 · 대성공 ×3 · 판매가 ×10</div>`:''}`;
+ const an=$('#k-an');if(an)an.textContent=`${Object.keys(E.ach).length}/${ACH.length}`;
+ if(E.tab!=='f')return;
+ const L=E.lv,t=kt(L),p=Math.min(1,kp(L)+E.pt),dp=dropP(L),cost=costLg(L),r=KF.r||{},nx=kmAt(E.ms),poor=E.g<cost-1e-9;
  const aura=L>=30?' krays':'',orb=L>=50?`<span class="korb">${'<i></i>'.repeat(6)}</span>`:'',rb=L>=95?' rainbow':'';
- const res={ok:`+${r.d||1} 강화 성공!`,big:`대성공!! +${r.d}`,down:'실패… 한 단계 떨어짐',keep:'실패 (유지)',poor:'골드가 모자라요. 돌을 팔아 보세요',sold:`${kn(r.v)} 골드에 팔았어요`,brk:''}[r.k]||'';
- const shards=r.k==='brk'?`<span class="kshard" style="--sc:${kGlow(r.t)}">${Array.from({length:12},(_,k)=>`<i style="--a:${k*30}deg;--d:${50+(k%3)*22}px"></i>`).join('')}</span>`:'';
- v.innerHTML=`<div class="forge">
- <div class="kbar"><div><small>보유 골드</small><b>${kn(E.g)}</b></div><div><small>최고 강화</small><b>+${E.top}</b></div></div>
- <div class="kstage${aura}${rb} r-${r.k||'none'}" style="--sc:${kGlow(t)};--gl:${Math.min(40,6+L*.6)}px">
-  ${r.k==='brk'?`<div class="kgone">${shards}<b>콰직!</b><p>+${r.was} ${esc(r.t.n)}이(가) 부서졌어요<br><small>파편을 팔아 ${kn(r.v)} 골드</small></p></div>`:
-  `<div class="kst-w">${orb}${stoneSVG(t)}</div>`}
+ const res={ok:`+${r.d||1} 강화 성공!`,big:`대성공!! +${r.d}`,down:'실패… 한 단계 떨어짐',keep:'실패 (유지)',poor:'골드가 모자라요. 돌을 팔아 보세요',sold:`+${r.L} 돌을 ${kn(r.v)} 골드에 팔았어요${r.st?` · ✦${r.st}`:''}`}[r.k]||'';
+ $('#k-live').innerHTML=`<div class="kstage${aura}${rb} r-${r.k||'none'}${KF.auto?' auto':''}" style="--sc:${kGlow(t)};--gl:${Math.min(40,6+L*.6)}px">
+  <div class="kst-w">${orb}${stoneSVG(t)}</div>
+  ${trBadge(E.tr)}
   <div class="klv">+${L}</div><div class="kname">${esc(t.n)}</div>
-  ${res?`<div class="kres r-${r.k}">${res}${r.tier?`<br><em>✨ ${esc(r.tier)}(으)로 진화!</em>`:''}</div>`:''}
-  ${KF.toast?`<div class="ktoast">${esc(KF.toast)}</div>`:''}
+  ${res?`<div class="kres r-${r.k}">${res}${r.tier?`<br><em>✨ ${esc(r.tier)}(으)로 진화!</em>`:''}${r.k==='sold'?`<br><em>새 돌: ${esc(TR[r.nt].n)}</em>`:''}</div>`:''}
  </div>
- <div class="kval"><small>지금 팔면</small><b>${kn(kv(L))} 골드</b><span>${ksci(kv(L))}</span></div>
- <div class="kinfo"><span>성공 <b>${(p*100).toFixed(p<.1?1:0)}%</b>${E.pt>0?` <em>(기운 +${(E.pt*100).toFixed(0)}%)</em>`:''}</span><span>파괴 <b class="${d&&!E.prot?'bad':''}">${d?(E.prot?'방지 중':((1-p)*d*100).toFixed(1)+'%'):'없음'}</b></span><span>비용 <b>${kn(cost)}</b></span></div>
- <div class="kbtns"><button class="go-b" id="k-hit"${E.g<cost-1e-9?' disabled':''}>${E.g<cost-1e-9?'골드 부족 · 돌을 팔아서 모아요':'강화하기'}</button>
- <div class="ksub"><button class="btn" id="k-auto" aria-pressed="${KF.auto}">${KF.auto?'■ 자동 멈춤':'▶ 자동 강화'}</button><button class="btn" id="k-sell"${!L?' disabled':''}>팔기</button></div>
- <label class="kprot"><input type="checkbox" id="k-prot"${E.prot?' checked':''}> 파괴 방지권 쓰기 <small>비용 10배, 실패해도 안 부서져요</small></label></div>
- <div class="knext"><small>다음 목표</small> 돌 값어치 <b>${esc(nx[1])}</b> 돌파</div>
- <div class="kdex"><h3>돌 도감 <small>${Math.min(kt(E.top).i+1,KT.length)} / ${KT.length}${kt(E.top).i>=KT.length?` · 초월 ${kt(E.top).i-KT.length+1}단`:''}</small></h3><div class="kdg">${KT.map((x,i)=>i<=kt(E.top).i?`<span title="${esc(x[0])}" style="--sc:${x[2]==='hole'?x[1][0]:x[1][1]}">${stoneSVG(kt(i*5))}<small>+${i*5}</small></span>`:`<span class="klk"><b>?</b><small>+${i*5}</small></span>`).join('')}</div>
- <p class="kstat"><button class="kreset" id="k-reset">처음부터</button>강화 ${E.n.toLocaleString()}번 · 판 돌 ${E.sold} · 부서진 돌 ${E.brk} · 최고 판매 ${kn(E.bestV)}</p></div>
- </div>`;
- KF.toast=null;
+ <p class="ktrd">${esc(T().d)}<br><small>진화한 단계(+${Math.floor(L/5)*5}) 아래로는 안 떨어져요${E.pt>0&&L<(E.mx||0)?' · 복구 중이라 기운이 남아 있어요':''}</small></p>
+ <div class="kval"><small>지금 팔면</small><b>${kn(sellLg(L))} 골드</b><span>${ksci(sellLg(L))}${starOf(L)?` · ✦${starOf(L)} 별가루`:''}</span></div>
+ <div class="kinfo"><span>성공 <b>${(p*100).toFixed(p<.1?1:0)}%</b>${E.pt>0?` <em>(기운 +${(E.pt*100).toFixed(0)}%)</em>`:''}</span><span>하락 <b class="${dp&&!E.prot?'bad':''}">${dp?(E.prot?'방지 중':((1-p)*dp*100).toFixed(1)+'%'):'없음'}</b></span><span>비용 <b>${kn(cost)}</b></span></div>`;
+ const h=$('#k-hit');h.disabled=poor;h.textContent=poor?'골드 부족 · 돌을 팔아서 모아요':'강화하기';
+ const a=$('#k-auto');a.setAttribute('aria-pressed',KF.auto);a.innerHTML=`${KF.auto?'■ 자동 멈춤':'▶ 자동 강화'}<small>${(1000/aGap(E.auto)*aHits(E.auto)).toFixed(1)}번/초</small>`;
+ $('#k-sell').disabled=!L;
+ const u=$('#k-aup');u.disabled=E.g<aCost(E.auto);u.innerHTML=`<span>⚙ 자동 강화 속도 <b>${E.auto}단계</b> → ${E.auto+1}단계 <small>${(1000/aGap(E.auto+1)*aHits(E.auto+1)).toFixed(1)}번/초</small></span><b>${kn(aCost(E.auto))} 골드</b>`;
+ $('#k-asell').checked=E.asell;$('#k-prot').checked=E.prot;
+ $('#k-next').innerHTML=`<small>다음 목표</small> 돌 값어치 <b>${esc(nx[1])}</b> 돌파`;
 }
+function upHTML(){
+ const a=`<div class="kup"><div><b>⚙ 자동 강화 속도</b><small>골드로 사요 · 끝없이 올라가요</small><p>${E.auto}단계 · ${(1000/aGap(E.auto)*aHits(E.auto)).toFixed(1)}번/초 → ${(1000/aGap(E.auto+1)*aHits(E.auto+1)).toFixed(1)}번/초</p></div><button class="btn" id="k-aup"${E.g<aCost(E.auto)?' disabled':''}>${kn(aCost(E.auto))} 골드</button></div>`;
+ return `<p class="kexp">별가루는 +10 이상 돌을 팔거나 업적을 깨면 받아요. 유물은 영원히 남아요. 성공 확률은 바꾸지 않아요.</p>${a}<h3 class="kh">유물 <small>별가루로 사요</small></h3>${UP.map(([id,n,d,mx,cf])=>{const l=U(id),c=Math.ceil(cf(l)),max=l>=mx;
+  return `<div class="kup"><div><b>${esc(n)} <small>${l} / ${mx}</small></b><small>${esc(d)}</small><div class="kpips">${Array.from({length:Math.min(mx,15)},(_,k)=>`<i class="${k<(mx>15?Math.round(l/mx*15):l)?'on':''}"></i>`).join('')}</div></div><button class="btn" data-up="${id}"${max||E.sd<c?' disabled':''}>${max?'최대':`✦ ${c.toLocaleString()}`}</button></div>`}).join('')}
+ <h3 class="kh">특성 다시 뽑기</h3><div class="kup"><div><b>${trBadge(E.tr)}</b><small>${esc(T().d)}</small></div><button class="btn" id="k-reroll"${E.lv>U('start')*2||E.sd<1?' disabled':''}>✦ 1</button></div><p class="kexp">새 돌일 때만 다시 뽑을 수 있어요.</p>
+ <h3 class="kh">특성 목록</h3><div class="ktrl">${Object.keys(TR).map(k=>`<div>${trBadge(k)}<small>${esc(TR[k].d)}</small></div>`).join('')}</div>`}
+function achHTML(){return `<div class="kach">${ACH.map(([id,n,d,,s])=>`<div class="${E.ach[id]?'on':''}"><b>${E.ach[id]?'🏆':'🔒'} ${esc(n)}</b><small>${esc(d)}</small><em>✦${s}</em></div>`).join('')}</div>
+ <p class="kstat">강화 ${E.n.toLocaleString()}번 · 대성공 ${E.big} · 판 돌 ${E.sold} · 최고 +${E.top} · 최고 판매 ${kn(E.bestV)} · 모은 별가루 ✦${E.sdAll}</p><p class="kstat"><button class="kreset" id="k-reset">처음부터</button></p>`}
+function dexHTML(){const ti=kt(E.top).i;return `<div class="kdex"><h3>돌 도감 <small>${Math.min(ti+1,KT.length)} / ${KT.length}${ti>=KT.length?` · 초월 ${ti-KT.length+1}단`:''}</small></h3><div class="kdg">${KT.map((x,i)=>i<=ti?`<span title="${esc(x[0])}" style="--sc:${x[2]==='hole'?x[1][0]:x[1][1]}">${stoneSVG(kt(i*5))}<small>${esc(x[0])}</small><small>+${i*5}</small></span>`:`<span class="klk"><b>?</b><small>???</small><small>+${i*5}</small></span>`).join('')}${ti>=KT.length?Array.from({length:Math.min(30,ti-KT.length+1)},(_,k)=>{const t=kt((KT.length+k)*5);return `<span style="--sc:${t.c[1]}">${stoneSVG(t)}<small>${esc(t.n)}</small><small>+${(KT.length+k)*5}</small></span>`}).join(''):''}</div></div>`}
 document.addEventListener('click',e=>{
- const b=e.target.closest('#k-hit,#k-auto,#k-sell');if(!b)return;
- if(b.id==='k-hit'){if(KF.auto){KF.auto=false;clearTimeout(KF.tm)}kHit()}
+ const b=e.target.closest('#k-hit,#k-auto,#k-sell,#k-aup,#k-reroll,[data-up],[data-kt]');if(!b||b.disabled)return;
+ if(b.dataset.kt){E.tab=b.dataset.kt;sfx('tab');kSave();renderForge(true);return}
+ if(b.dataset.up){const u=UP.find(x=>x[0]===b.dataset.up),l=U(u[0]),c=Math.ceil(u[4](l));if(l>=u[3]||E.sd<c)return;E.sd-=c;E.up[u[0]]=l+1;if(u[0]==='start'&&E.lv<E.up.start*2&&E.lv===(l)*2)E.lv=E.up.start*2;sfx('buy');act(()=>{});return}
+ if(b.id==='k-hit'){if(KF.auto){KF.auto=false;clearTimeout(KF.tm)}act(()=>kHit())}
  else if(b.id==='k-auto')kAuto();
- else kSell();
+ else if(b.id==='k-sell')act(()=>kSell());
+ else if(b.id==='k-aup'){const c=aCost(E.auto);if(E.g<c)return;E.g=lSub(E.g,c);E.auto++;sfx('buy');if(KF.auto){clearTimeout(KF.tm);KF.tm=setTimeout(kStep,aGap(E.auto))}act(()=>{})}
+ else if(b.id==='k-reroll'){if(E.sd<1||E.lv>U('start')*2)return;E.sd--;rollTr();sfx(TR[E.tr].r>=3?'perfect':'equip');if(TR[E.tr].r>=3)toast(`${RAR[TR[E.tr].r]} 특성! ${TR[E.tr].n}`);act(()=>{})}
 });
-document.addEventListener('change',e=>{if(e.target.id==='k-prot'){E.prot=e.target.checked;kSave();sfx('tab');renderForge()}});
-
+document.addEventListener('change',e=>{if(e.target.id==='k-prot'){E.prot=e.target.checked}else if(e.target.id==='k-asell'){E.asell=e.target.checked}else return;kSave();sfx('tab');renderForge()});
 let rArm=false;
 document.addEventListener('click',e=>{const b=e.target.closest('#k-reset');if(!b)return;
  if(!rArm){rArm=true;b.textContent='한 번 더 누르면 초기화';setTimeout(()=>{rArm=false;const x=$('#k-reset');if(x)x.textContent='처음부터'},3000);return}
- rArm=false;KF.auto=false;clearTimeout(KF.tm);localStorage.removeItem('stone-forge');Object.keys(E).forEach(k=>delete E[k]);Object.assign(E,{lv:0,g:4,best:0,bestV:2,pt:0,ms:0,top:0,sold:0,brk:0,prot:false,n:0});KF.r=null;sfx('tab');renderForge()});
+ rArm=false;KF.auto=false;clearTimeout(KF.tm);localStorage.removeItem('stone-forge');Object.keys(E).forEach(k=>delete E[k]);Object.assign(E,JSON.parse(JSON.stringify(DEF)));KF.r=null;sfx('tab');renderForge(true)});
+if(!load('stone-forge',null))rollTr();
 renderForge();
 }
 </script>
