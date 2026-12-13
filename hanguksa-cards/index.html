@@ -453,6 +453,12 @@ footer{color:var(--mute);font-size:12.5px;text-align:center;margin-top:18px}
 .era{padding-bottom:6px}
 .nl{position:relative;z-index:1;background:rgba(14,14,17,.88);padding:2px 7px;border-radius:5px;margin-top:7px}
 .sn{position:relative;z-index:1}
+.egs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 4px}
+.eg{appearance:none;font-family:inherit;cursor:pointer;text-align:left;display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:10px 12px;border-radius:4px;border:2px solid color-mix(in srgb,var(--c) 55%,#26262b);background:color-mix(in srgb,var(--c) 16%,#141417);color:var(--ink);box-shadow:0 3px 0 color-mix(in srgb,var(--c) 35%,#000)}
+.eg:active{transform:translateY(3px);box-shadow:none}
+.eg b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eg small{color:var(--mute);font-size:12px;align-self:center}
+.eg span{grid-column:1/-1;font-size:13px;font-weight:800;color:var(--c);filter:brightness(1.35)}
 </style>
 </head>
 <body data-d="d1">
@@ -1080,7 +1086,9 @@ const STG=[];
 DECKS.forEach(d=>{const its=d.items,n=Math.ceil(its.length/6);for(let k=0;k<n;k++){const a=Math.round(k*its.length/n),b=Math.round((k+1)*its.length/n),part=its.slice(a,b);STG.push({id:d.id+'-'+k,d,items:part,no:k+1,span:Yr(part[0])===Yr(part[part.length-1])?Yr(part[0])+'':Yr(part[0])+'–'+Yr(part[part.length-1])})}STG.push({id:d.id+'-B',d,boss:true,span:d.span})});
 let SP=load('hkc:story',{});
 const SG={v:'map',i:0,qs:[],q:0,p:null,hp:3,wrong:0,res:null};
-const stOpen=i=>i===0||!!SP[STG[i-1].id];
+const stOpen=i=>i===0||STG[i-1].d!==STG[i].d||!!SP[STG[i-1].id];
+const eraCur=d=>{const l=STG.map((s,i)=>[s,i]).filter(([s])=>s.d===d);const f=l.find(([s,i])=>stOpen(i)&&!SP[s.id]);return f?f[1]:-1};
+const eraGo=d=>{const c=eraCur(d);return c<0?STG.findIndex(s=>s.d===d):c};
 const stCur=()=>{const i=STG.findIndex((s,i)=>stOpen(i)&&!SP[s.id]);return i<0?STG.length-1:i};
 function stageQs(st){
  const d=st.d,dys=[...new Set(d.items.map(i=>gy(i.y)))],its=mix(st.items),sys=new Set(st.items.map(i=>gy(i.y)));
@@ -1095,7 +1103,7 @@ function stageQs(st){
   return {tag:'언제 일어났을까?',big:it.t,bev:1,c:it.c,opts:o.map(y=>({l:fyl(y),ok:y===a})),k:[it.k],exp:it.t+' → '+fyl(a)};
  });
 }
-function stGo(i){const st=STG[i];SG.i=i;combo=0;
+function stGo(i){const st=STG[i];SG.i=i;SG.lastD=st.d.id;combo=0;
  if(st.boss){Object.assign(BF,{rm:false,multi:false,d:st.d.id,ds:[st.d.id],lv:0,story:st.id});S.mode='b';bossStart();scrollTo(0,0);return}
  SG.v='pre';sfx('tab');render();scrollTo(0,0)}
 function stPlay(){Object.assign(SG,{v:'play',qs:stageQs(STG[SG.i]),q:0,p:null,hp:3,wrong:0,res:null});sfx('combo');render()}
@@ -1116,20 +1124,22 @@ function storyBossWin(win,left){const st=STG.find(s=>s.id===BF.story);if(!st)ret
 function heartsHTML(n){return `<span class="hearts">${[0,1,2].map(k=>`<i class="${k<n?'on':''}"></i>`).join('')}</span>`}
 function renderStory(v){
  if(SG.v==='map'){
-  const cur=stCur(),tot=STG.length,done=STG.filter(s=>SP[s.id]).length,stars=Object.values(SP).reduce((a,b)=>a+b,0);
+  const meD=SG.lastD||(DECKS.find(d=>eraCur(d)>=0)||DECKS[0]).id,tot=STG.length,done=STG.filter(s=>SP[s.id]).length,stars=Object.values(SP).reduce((a,b)=>a+b,0);
   let html=`<div class="sm"><div class="smh"><div><b>${done} / ${tot}</b> 스테이지</div><div class="smst"><i></i>${stars} / ${tot*3}</div></div><div class="smbar"><i style="width:${done/tot*100}%"></i></div>
-  <p class="q">1945년부터 1988년까지 길을 따라가요. 스테이지마다 사건 5~6개를 먼저 보고 문제를 풀어요. 하트 3개, 시간 제한 없어요. 시대 끝에는 보스가 기다려요.</p>`;
+  <p class="q">1945년부터 1988년까지 길을 따라가요. 단원마다 처음부터 바로 시작할 수 있어요. 스테이지마다 사건 5~6개를 먼저 보고 문제를 풀어요. 하트 3개, 시간 제한 없어요. 단원 끝에는 보스가 기다려요.</p>
+  <div class="egs">${DECKS.map(d=>{const l=STG.filter(s=>s.d===d),ok=l.filter(s=>SP[s.id]).length,c=eraCur(d);return `<button class="eg" data-eg="${d.id}" style="--c:${d.c}"><b>${esc(d.name)}</b><small>${ok} / ${l.length}</small><span>${c<0?'다시 하기':ok?'이어하기 ▶':'바로 시작 ▶'}</span></button>`}).join('')}</div>`;
   DECKS.forEach(d=>{
    const list=STG.map((s,i)=>[s,i]).filter(([s])=>s.d===d),ok=list.filter(([s])=>SP[s.id]).length;
    let y=0;const pts=list.map(([s,i],k)=>{const x=s.boss?50:[24,50,76,50][k%4],h=s.boss?150:96,c=y+(s.boss?54:34);const r={s,i,x,top:y,cy:c};y+=h;return r});
    const seg=pts.slice(1).map((b,k)=>{const a=pts[k],m=(a.cy+b.cy)/2;return `<path class="${SP[a.s.id]?'dn':''}" d="M${a.x} ${a.cy} C${a.x} ${m} ${b.x} ${m} ${b.x} ${b.cy}"/>`}).join('');
-   html+=`<section class="era" style="--c:${d.c}"><h3><span>${esc(d.span)}</span>${esc(d.name)}<em>${ok} / ${list.length}</em></h3><div class="path" style="height:${y}px"><svg class="road" viewBox="0 0 100 ${y}" preserveAspectRatio="none" aria-hidden="true">${seg}</svg>`;
-   pts.forEach(({s,i,x,top})=>{const open=stOpen(i),sc=SP[s.id]||0,here=i===cur;
-    html+=`<div class="nd${s.boss?' boss':''}" style="left:${x}%;top:${top}px">${here?`<span class="me">${avHTML(EQ)}</span>`:''}<button class="sn${open?'':' lock'}${sc?' clr':''}${here?' here':''}" data-sg="${i}" ${open?'':'disabled'} aria-label="${s.boss?BOSS[d.id].n+' 보스':s.span+'년 스테이지'}">${s.boss?`<span class="bart">${bossSVG(d.id)}</span>`:open?`<b>${s.no}</b>`:'<i class="lk"></i>'}</button><span class="nl">${s.boss?`<b>BOSS · ${esc(BOSS[d.id].n)}</b>`:`${s.span}`}${s.boss||sc?`<span class="ns">${'★'.repeat(sc)}<u>${'★'.repeat(3-sc)}</u></span>`:''}</span></div>`});
+   const cur=eraCur(d);
+   html+=`<section class="era" id="era-${d.id}" style="--c:${d.c}"><h3><span>${esc(d.span)}</span>${esc(d.name)}<em>${ok} / ${list.length}</em></h3><div class="path" style="height:${y}px"><svg class="road" viewBox="0 0 100 ${y}" preserveAspectRatio="none" aria-hidden="true">${seg}</svg>`;
+   pts.forEach(({s,i,x,top})=>{const open=stOpen(i),sc=SP[s.id]||0,here=i===cur;const me=here&&d.id===meD;
+    html+=`<div class="nd${s.boss?' boss':''}" style="left:${x}%;top:${top}px">${me?`<span class="me">${avHTML(EQ)}</span>`:''}<button class="sn${open?'':' lock'}${sc?' clr':''}${here?' here':''}" data-sg="${i}" ${open?'':'disabled'} aria-label="${s.boss?BOSS[d.id].n+' 보스':s.span+'년 스테이지'}">${s.boss?`<span class="bart">${bossSVG(d.id)}</span>`:open?`<b>${s.no}</b>`:'<i class="lk"></i>'}</button><span class="nl">${s.boss?`<b>BOSS · ${esc(BOSS[d.id].n)}</b>`:`${s.span}`}${s.boss||sc?`<span class="ns">${'★'.repeat(sc)}<u>${'★'.repeat(3-sc)}</u></span>`:''}</span></div>`});
    html+=`</div></section>`;
   });
   v.innerHTML=html+`</div>`;
-  const h=v.querySelector('.sn.here');if(h&&!SG.scrolled){SG.scrolled=1;setTimeout(()=>h.scrollIntoView({block:'center',behavior:'smooth'}),60)}
+  const h=v.querySelector('.me')?.parentNode.querySelector('.sn')||v.querySelector('.sn.here');if(h&&!SG.scrolled){SG.scrolled=1;setTimeout(()=>h.scrollIntoView({block:'center',behavior:'smooth'}),60)}
   return;
  }
  const st=STG[SG.i],top=`<div class="sth" style="--c:${st.d.c}"><button class="btn sm-b" id="sg-map">← 지도</button><b>${esc(st.d.name)} · ${st.no}스테이지</b><span>${st.span}</span></div>`;
@@ -1145,8 +1155,9 @@ function renderStory(v){
  ${a&&!q.opts[SG.p].ok?`<p class="exp">오답. ${esc(q.exp)}</p><div class="act"><button class="btn ok one" id="sg-nx">다음</button></div>`:''}`;
 }
 document.addEventListener('click',e=>{
- const b=e.target.closest('[data-sg],[data-so],#sg-go,#sg-map,#sg-map2,#sg-next,#sg-re,#sg-nx,#b-map');if(!b)return;
+ const b=e.target.closest('[data-sg],[data-eg],[data-so],#sg-go,#sg-map,#sg-map2,#sg-next,#sg-re,#sg-nx,#b-map');if(!b)return;
  if(b.dataset.sg){stGo(+b.dataset.sg);return}
+ if(b.dataset.eg){stGo(eraGo(DECKS.find(d=>d.id===b.dataset.eg)));return}
  if(b.dataset.so){stAnswer(+b.dataset.so);return}
  switch(b.id){
   case'sg-go':stPlay();break;
