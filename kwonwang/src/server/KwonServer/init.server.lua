@@ -4565,9 +4565,11 @@ function Geuk.trigger(f: any, st: any)
 					Push:FireAllClients("skillfx", { kind = "forgeStep", vfx = "chainFormHit", m = f.model, at = o.root.Position, from = at, style = st.id })
 					task.delay(CHm.delay, function()
 						if not o.dead and not f.dead and o.root.Parent then
-							o.slowUntil = os.clock() + 1.0
-							o.slowMul = CHm.slow
-							Combat.applyHit(f, o, CHm.hit, { chain = true, isSkill = true, unblockable = true, move = { name = "천쇄화" } })
+							-- 3.102.18판: 사람에게는 경직 없이 둔화만 짧게 (1.4초마다 막을 수 없는 경직이 들어가 PvP 에서 계속 묶였다)
+							local pl = o.player ~= nil
+							o.slowUntil = os.clock() + (pl and 0.6 or 1.0)
+							o.slowMul = pl and 0.7 or CHm.slow
+							Combat.applyHit(f, o, pl and CHm.pvpHit or CHm.hit, { chain = true, isSkill = true, unblockable = true, move = { name = "천쇄화" } })
 						end
 					end)
 				end

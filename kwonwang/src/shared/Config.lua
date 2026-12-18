@@ -2,7 +2,7 @@
 local Config = {}
 
 Config.GAME_TITLE = "권왕"
-Config.VERSION = "3.102.17" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
+Config.VERSION = "3.102.18" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
 -- 스튜디오와 게임 주인은 테스트 계정 (기록 저장 안 함, 테스트 창).
 -- 공개판(public.project.json)으로 만들면 ReplicatedStorage.KwonBuild가 들어가 테스트가 모두 꺼진다
 local buildMod = script.Parent and script.Parent:FindFirstChild("KwonBuild")
@@ -9242,11 +9242,12 @@ do
 		hidden = true,
 		unlockHint = "로벅스 상점의 게임패스로 얻는다",
 		desc = "하늘의 고리에서 금 사슬을 꺼내 쓰는 주먹. 사슬은 적을 꿰어 끌어오고, 묶고, 무거운 추로 내리친다. 극에 이르면 등 뒤에 하늘의 고리가 열려 사슬이 스스로 적을 사냥한다.",
-		gimmick = "천쇄: 네 번 맞힐 때마다 땅에서 사슬이 솟아 상대를 묶는다 (둘레 9칸 · 잠깐 묶임). 극 패시브 · 천쇄화: 극 (100) 을 채우면 40초 동안 등 뒤에 금 고리가 열려, 둘레 40칸의 적 셋을 1.4초마다 사슬로 꿰어 묶는다 (막을 수 없다 · 묶인 적은 굼뜨다 · 기술이 모두 바뀐다)",
+		gimmick = "천쇄: 네 번 맞힐 때마다 땅에서 사슬이 솟아 상대를 묶는다 (둘레 9칸 · 잠깐 묶임). 극 패시브 · 천쇄화: 극 (100) 을 채우면 40초 동안 등 뒤에 금 고리가 열려, 둘레 40칸의 적 셋을 1.4초마다 사슬로 꿰어 묶는다 (막을 수 없다 · 묶인 적은 굼뜨다 · 사람은 경직 없이 둔화만 · 기술이 모두 바뀐다)",
 		deflect = 0.25, postureMult = 1.4, speed = 1.05, stance = "stance_base",
-		pulse = { every = 4, kind = "chainBind", radius = 9, delay = 0.15, name = "천쇄", dmg = 64, posture = 56, stun = 0.8, kb = 0, up = 0 },
+		pulse = { every = 4, kind = "chainBind", radius = 9, delay = 0.15, name = "천쇄", dmg = 64, posture = 56, stun = 0.6, kb = 0, up = 0 },
 		geukGauge = { max = 100, hit = 2, skillHit = 1, hurt = 4, cut = 1.0, dur = 40 },
-		chainForm = { walk = 1.12, every = 1.4, n = 3, range = 40, delay = 0.25, slow = 0.45, hit = { dmg = 70, posture = 60, stun = 0.5, kb = 0, up = 0 } },
+		chainForm = { walk = 1.12, every = 1.4, n = 3, range = 40, delay = 0.25, slow = 0.45, hit = { dmg = 70, posture = 60, stun = 0.5, kb = 0, up = 0 },
+			pvpHit = { dmg = 45, posture = 20, stun = 0, kb = 0, up = 0 } },
 		combo = {
 			{ id = "ch1", name = "쇄권", pose = "punch_r_heavy", dur = 0.34, lunge = 3, hits = { hit(0.14, 8, 6, 32, 26, 0.35, 12) } },
 			{ id = "ch2", name = "쇄장", pose = "push_palm", dur = 0.36, lunge = 3, hits = { hit(0.16, 8, 6, 34, 28, 0.4, 14) } },
@@ -9285,7 +9286,7 @@ do
 		},
 	}
 	CH.twilight = { name = "천쇄화", color = Color3.fromRGB(30, 26, 22), color2 = Color3.fromRGB(232, 190, 104), dmg = 1.3,
-		pulse = { every = 3, kind = "chainBind", radius = 11, delay = 0.12, name = "천쇄 · 천쇄화", dmg = 76, posture = 64, stun = 0.9, kb = 0, up = 0 },
+		pulse = { every = 3, kind = "chainBind", radius = 11, delay = 0.12, name = "천쇄 · 천쇄화", dmg = 76, posture = 64, stun = 0.7, kb = 0, up = 0 },
 		skills = {
 			E = { id = "chTE", name = "쇄박", desc = "천쇄화의 기술. 가장 가까운 적 넷을 고리의 사슬로 꿰고, 잠시 뒤 사슬째로 땅에 메다꽂는다", pose = "ghost_flash", dur = 0.9, cd = 6, chi = 20,
 				mech = seq({
