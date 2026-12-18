@@ -2,7 +2,7 @@
 
 - 콘티: `episodes.md`의 「풀코스」 v3. 제목은 사용자가 「부하 풀코스」로 정함(2026-12-18).
 - 사실: steel-facts 25(부하·빈부하), 26(외판 광폭재가 부하를 많이 먹는 까닭: RH·LF, 4면 전면 스카핑, 3열연·4냉연, CAL 대기, RCL 전장 검사).
-- 확인 대기: 2컷 "소수점 넷째 자리"(외판용 극저탄소강 탄소 0.00xx%), 4컷 라인 번호(「1열연」「2열연」「3열연」, 대사 「4냉연」)를 그대로 쓸지. 사용자가 준 표현이라 일단 그대로 넣었다.
+- 2026-12-18 사용자 정정: 제품은 **심가공 외판 광폭**. 2컷은 "소수점 넷째 자리(탄소)" 대신 **티타늄**("RH·LF는 탄소보다 티타늄 같은 걸 제어", 웹 검색으로 확인 → steel-facts 26). 확인 대기: 4컷 라인 번호(「1열연」「2열연」「3열연」, 대사 「4냉연」)를 그대로 쓸지. 사용자가 준 표현이라 일단 그대로 넣었다.
 - 부하는 자석이 아니라 **부하 게이지**(다섯 칸 가로 막대, 초록·초록·노랑·주황·빨강, 꽉 차면 빨간 경고등)로 그린다. 사무실 상황판에 일곱 개, 공정 컷마다 입구 위에 하나.
 - 스카핑은 실제로 산소 불꽃으로 깎지만 불꽃 없이 '얇게 말려 깎여 나가는 층'으로 그린다. 정련장 래들은 뚜껑을 닫아 쇳물을 보이지 않는다.
 - 첨부: `assets/kit/REF_BOARD_EP_BUHA.jpg`(위: 화풍 기준판, 아래: 씨알·포오 시트) + `assets/kit/LOCK_BOARD.jpg`.
@@ -20,7 +20,7 @@ THIS EPISODE ONLY
 - Each bubble's tail points straight at its own speaker (R14). The first speaker's bubble is HIGHER.
 - LOAD GAUGE (the key prop, identical every time it appears): a horizontal bar of FIVE square cells in a thin dark frame, filling from left to right: green, green, yellow, orange, red. A small round lamp sits on top of the frame; it glows red only when all five cells are full. A short Korean label sits to the left of the bar. Flat simple shapes, no numbers, no glow effects.
 - STATUS BOARD (scenes 1 and 7): a big white board on the office wall with SEVEN LOAD GAUGES stacked in rows, labeled from top to bottom exactly: "제강", "스카핑", "열연", "산세", "냉연", "CAL", "RCL". Under the board, a slot with a small sign reading exactly "주문 투입", and a small wire basket with a sign reading exactly "대기".
-- ORDER SHEETS: PO's order sheet is a plain white paper with a small red corner; SSIAL's order sheet is a plain white paper with a blue corner and the words exactly "외판 · 광폭".
+- ORDER SHEETS: PO's order sheet is a plain white paper with a small red corner; SSIAL's order sheet is a plain white paper with a blue corner and the words exactly "심가공 외판 · 광폭".
 - In scenes 2 to 6, ONE LOAD GAUGE hangs above the entrance of that place, with all five cells full and the lamp red.
 - No fire, no flames, no sparks, no smoke, no steam, no molten metal visible, no glowing steel. Nobody is hurt. No brand names or logos on anything.
 
@@ -36,13 +36,13 @@ SHOWROOM (scenes 8, 9): a clean pale room with one large curved silver steel pan
 SCENES
 
 Scene 1 of 9. SET: OFFICE, in front of the STATUS BOARD.
-PO (left) has just put its order sheet into the "주문 투입" slot; only three gauges ("제강", "열연", "산세") show ONE green cell each. SSIAL (right) is pushing its "외판 · 광폭" order sheet into the slot at this moment, and ALL SEVEN gauges have shot up to full red with every lamp glowing red. SSIAL stands with one mitten on its hip, chest out, proud. PO deadpan.
+PO (left) has just put its order sheet into the "주문 투입" slot; only three gauges ("제강", "열연", "산세") show ONE green cell each. SSIAL (right) is pushing its "심가공 외판 · 광폭" order sheet into the slot at this moment, and ALL SEVEN gauges have shot up to full red with every lamp glowing red. SSIAL stands with one mitten on its hip, chest out, proud. PO deadpan.
 Bubble from PO (higher, left, read first): "…난 한 칸이면 끝."
 Bubble from SSIAL (lower, right): "나는 일곱 개 다 빨강이야!"
 
 Scene 2 of 9. SET: REFINING HALL, by the closed ladle and the two signs. LOAD GAUGE labeled "제강" above the entrance.
 SSIAL (middle-left) holds a sheet of paper with tiny unreadable lines with both mittens, very serious, eyebrows set. PO (right) holds one empty plain silver soda can with no logo, deadpan.
-Bubble from SSIAL (higher, left): "가스 빼고! 탄소는 소수점 넷째 자리!"
+Bubble from SSIAL (higher, left): "가스 빼고! 티타늄은 딱 맞게!"
 Bubble from PO (lower, right): "…아까 사이다 마셨잖아."
 
 Scene 3 of 9. SET: SCARFING STATION. LOAD GAUGE labeled "스카핑" above it.
@@ -68,7 +68,7 @@ Bubble from PO (lower, right): "…아직 반도 안 왔어."
 Scene 7 of 9. SET: OFFICE, in front of the STATUS BOARD.
 All SEVEN gauges are full red, every lamp glowing red, and a small extra red sign on top of the board reads exactly "부하 초과". PO's order sheet (red corner) lies in the "대기" basket. PO (left) points at the basket, deadpan. SSIAL (right) points up at the board, explaining, eyebrows high.
 Bubble from PO (higher, left, read first): "…난 언제 들어가."
-Bubble from SSIAL (lower, right): "외판 광폭은 부하를 많이 먹어!"
+Bubble from SSIAL (lower, right): "심가공 외판 광폭은 부하를 많이 먹어!"
 
 Scene 8 of 9. SET: SHOWROOM.
 SSIAL (middle) stands beside the mirror-polished silver panel, both short arms opened toward it as if presenting it, very proud; SSIAL's own reflection shows clearly in the panel. PO stands at the right edge of the image, eyes squinting even narrower than usual.
