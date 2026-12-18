@@ -2,7 +2,7 @@
 local Config = {}
 
 Config.GAME_TITLE = "권왕"
-Config.VERSION = "3.102.9" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
+Config.VERSION = "3.102.10" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
 -- 스튜디오와 게임 주인은 테스트 계정 (기록 저장 안 함, 테스트 창).
 -- 공개판(public.project.json)으로 만들면 ReplicatedStorage.KwonBuild가 들어가 테스트가 모두 꺼진다
 local buildMod = script.Parent and script.Parent:FindFirstChild("KwonBuild")
@@ -9046,7 +9046,7 @@ do
 	table.insert(Config.Styles, GT)
 	GT.index = #Config.Styles
 	Config.STYLE_BY_ID[GT.id] = GT
-	-- 3.102.8판: 거신권은 게임 안에서만 얻는다 (로벅스 권법은 극 천뢰권)
+	-- 3.102.8판: 거신권은 게임 안에서만 얻는다 (로벅스 권법은 극 천쇄권)
 	-- 거신의 유적 보스: 염라대왕의 세기를 바탕으로 (지상이라 지옥 배율을 직접 곱한다)
 	local Y = Config.Bosses.yeomra
 	if Y then

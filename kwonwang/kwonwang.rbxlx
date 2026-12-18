@@ -22,7 +22,7 @@
 local Config = {}
 
 Config.GAME_TITLE = "권왕"
-Config.VERSION = "3.102.9" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
+Config.VERSION = "3.102.10" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
 -- 스튜디오와 게임 주인은 테스트 계정 (기록 저장 안 함, 테스트 창).
 -- 공개판(public.project.json)으로 만들면 ReplicatedStorage.KwonBuild가 들어가 테스트가 모두 꺼진다
 local buildMod = script.Parent and script.Parent:FindFirstChild("KwonBuild")
@@ -9066,7 +9066,7 @@ do
 	table.insert(Config.Styles, GT)
 	GT.index = #Config.Styles
 	Config.STYLE_BY_ID[GT.id] = GT
-	-- 3.102.8판: 거신권은 게임 안에서만 얻는다 (로벅스 권법은 극 천뢰권)
+	-- 3.102.8판: 거신권은 게임 안에서만 얻는다 (로벅스 권법은 극 천쇄권)
 	-- 거신의 유적 보스: 염라대왕의 세기를 바탕으로 (지상이라 지옥 배율을 직접 곱한다)
 	local Y = Config.Bosses.yeomra
 	if Y then
@@ -57155,7 +57155,14 @@ local function freezeG(gr: any, base: CFrame)
 	end
 end
 local function placeG(gr: any, cf: CFrame)
+	gr.home = cf
+	if gr.spin then
+		cf = cf * CFrame.Angles(0, 0, (os.clock() - gr.t0) * gr.spin)
+	end
 	gr.base = cf
+	if gr.sub then
+		placeG(gr.sub, gr.home)
+	end
 	for i, p in ipairs(gr.parts) do
 		if p.Parent and gr.rel[i] then
 			p.CFrame = cf * gr.rel[i]
@@ -57166,6 +57173,9 @@ local function aliveG(gr: any): boolean
 	return gr ~= nil and gr.parts[1] ~= nil and gr.parts[1].Parent ~= nil
 end
 local function fadeG(gr: any, t: number)
+	if gr.sub then
+		fadeG(gr.sub, t)
+	end
 	for _, p in ipairs(gr.parts) do
 		if p.Parent then
 			fadeOut(p, t)
@@ -57372,6 +57382,9 @@ local function shoot(from: any, to: any, s: number, grow: number, hold: number, 
 			k = 1
 			if not hitDone then
 				hitDone = true
+				if o.glint ~= false then
+					ChainFx.glint(ch, 0.22)
+				end
 				if o.hit then
 					pcall(o.hit, b)
 				end
@@ -57389,11 +57402,42 @@ local function shoot(from: any, to: any, s: number, grow: number, hold: number, 
 end
 ChainFx.shoot = shoot
 
--- 묶는다: 몸 둘레에 사슬 두 바퀴가 감겨 조인다
-local function bind(p: Vector3, r: number, s: number, life: number)
-	for h = 1, 2 do
-		local ch = makeChain(math.ceil(2 * math.pi * r * 1.6 / (s * 0.7)) + 2, s, 5)
-		local y = h == 1 and -0.7 or 0.9
+-- 사슬을 따라 금빛이 한 번 훑고 지나간다 (꿴 순간)
+function ChainFx.glint(ch: any, dur: number)
+	task.spawn(function()
+		local n = ch.n
+		local per = math.max(1, math.ceil(n / math.max(1, dur * 60)))
+		for i = 1, n do
+			local lk = ch.links[i]
+			if not lk or not lk[1].Parent then
+				break
+			end
+			if lk[1].LocalTransparencyModifier < 1 then
+				for _, q in ipairs(lk) do
+					local c0, m0 = q.Color, q.Material
+					q.Color = GLOW
+					q.Material = Enum.Material.Neon
+					task.delay(0.09, function()
+						if q.Parent then
+							q.Color = c0
+							q.Material = m0
+						end
+					end)
+				end
+			end
+			if i % per == 0 then
+				task.wait()
+			end
+		end
+	end)
+end
+
+-- 묶는다: 몸 둘레에 사슬이 감겨 조인다 (loops 바퀴)
+local function bind(p: Vector3, r: number, s: number, life: number, loops: number?)
+	local nl = loops or 2
+	for h = 1, nl do
+		local ch = makeChain(math.ceil(2 * math.pi * r * 1.25 / (s * 0.7)) + 2, s, 5)
+		local y = nl == 1 and 0.3 or (h == 1 and -0.7 or 0.9)
 		local tilt = math.random() * 6
 		local t0 = os.clock()
 		local conn
@@ -57404,7 +57448,7 @@ local function bind(p: Vector3, r: number, s: number, life: number)
 				killChain(ch, 0.15)
 				return
 			end
-			local rr = r * (1.6 - 0.75 * ease(t / 0.18))
+			local rr = r * (1.25 - 0.35 * ease(t / 0.18))
 			layPts(ch, circlePts(p + V(0, y, 0), rr, tilt + t * (h == 1 and 2 or -2), 14))
 		end)
 	end
@@ -57416,32 +57460,91 @@ ChainFx.bind = bind
 ------------------------------------------------------------------------
 -- 하늘의 금 고리 (문): 금테 · 안쪽의 가는 빛 고리 · 깊은 금빛 속. cf 의 앞이 고리가 보는 쪽
 ------------------------------------------------------------------------
-local function portal(cf: CFrame, R: number, life: number): any
-	local gr = newG()
-	local N = math.clamp(math.floor(R * 3), 12, 28)
+local spinning: { [any]: boolean } = {}
+local function rimRing(gr: any, cf: CFrame, R: number, w: number, N: number)
 	for i = 1, N do
 		local a1, a2 = i / N * math.pi * 2, (i + 1) / N * math.pi * 2
 		local q1 = V(math.cos(a1) * R, math.sin(a1) * R, 0)
 		local q2 = V(math.cos(a2) * R, math.sin(a2) * R, 0)
-		local w = math.max(0.25, R * 0.09)
-		addG(gr, solid(piece(V(w, w * 1.6, (q2 - q1).Magnitude + w * 0.4), cf * CFrame.lookAt((q1 + q2) / 2, q2), GOLD, 0), Enum.Material.Foil))
+		addG(gr, solid(piece(V(w * 1.6, w, (q2 - q1).Magnitude + w * 0.4), cf * CFrame.lookAt((q1 + q2) / 2, q2, Vector3.zAxis), GOLD, 0), Enum.Material.Foil))
 	end
-	local inner = addG(gr, lit(piece(V(0.05, R * 1.8, R * 1.8), cf * CFrame.Angles(0, math.pi / 2, 0), DEEP, 0.35, CYL)))
-	addG(gr, lit(piece(V(0.06, R * 1.55, R * 1.55), cf * CF(0, 0, -0.03) * CFrame.Angles(0, math.pi / 2, 0), GLOW, 0.55, CYL)))
-	addG(gr, lit(piece(V(0.07, R * 1.3, R * 1.3), cf * CF(0, 0, -0.06) * CFrame.Angles(0, math.pi / 2, 0), DEEP, 0.2, CYL)))
+end
+local function portal(cf: CFrame, R: number, life: number, hollow: boolean?): any
+	local gr = newG()
+	local w = math.max(0.25, R * 0.09)
+	-- 바깥 금테 + 금테에 박힌 글 판 (금판 속에 가는 빛 홈)
+	rimRing(gr, cf, R, w, math.clamp(math.floor(R * 3), 12, 26))
+	local nt = R >= 2.5 and 8 or (R >= 1.5 and 4 or 0)
+	for i = 1, nt do
+		local a = i / nt * math.pi * 2
+		local pos = V(math.cos(a) * (R + w * 1.3), math.sin(a) * (R + w * 1.3), 0)
+		local tcf = cf * CFrame.lookAt(pos, pos * 2, Vector3.zAxis)
+		addG(gr, solid(piece(V(w * 3, w * 0.5, w * 1.7), tcf, GOLD, 0), Enum.Material.Foil))
+		addG(gr, lit(piece(V(w * 1.9, w * 0.62, w * 0.35), tcf, GLOW, 0)))
+	end
+	local inner = addG(gr, lit(piece(V(0.05, R * 1.8, R * 1.8), cf * CFrame.Angles(0, math.pi / 2, 0), DEEP, hollow and 1 or 0.35, CYL)))
+	if not hollow then
+		addG(gr, lit(piece(V(0.06, R * 1.55, R * 1.55), cf * CF(0, 0, -0.03) * CFrame.Angles(0, math.pi / 2, 0), GLOW, 0.6, CYL)))
+		addG(gr, lit(piece(V(0.07, R * 1.3, R * 1.3), cf * CF(0, 0, -0.06) * CFrame.Angles(0, math.pi / 2, 0), DEEP, 0.2, CYL)))
+	end
 	local L = Instance.new("PointLight")
 	L.Color = GLOW
 	L.Range = math.min(50, R * 4)
 	L.Brightness = 2.5
 	L.Parent = inner
 	table.insert(gr.lights, L)
+	-- 속에서 금 티끌이 맴돈다
+	local e = Instance.new("ParticleEmitter")
+	e.Texture = TEX_SPARK
+	e.Color = ColorSequence.new(GLOW, GOLD)
+	e.LightEmission = 1
+	e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, math.clamp(R * 0.08, 0.12, 0.5)), NumberSequenceKeypoint.new(1, 0) })
+	e.Lifetime = NumberRange.new(0.5, 1)
+	e.Rate = math.clamp(R * 5, 6, 40)
+	e.Speed = NumberRange.new(0.3, 1.2)
+	e.SpreadAngle = Vector2.new(180, 180)
+	e.Shape = Enum.ParticleEmitterShape.Disc
+	e.Enabled = not hollow
+	e.Parent = inner
 	freezeG(gr, cf)
+	gr.spin = 0.5
+	gr.t0 = os.clock()
+	-- 안쪽 고리: 거꾸로 돈다 (가는 금테 · 바퀴살 여섯 · 가운데 작은 테)
+	if R >= 1.5 then
+		local sub = newG()
+		local w2 = w * 0.55
+		rimRing(sub, cf * CF(0, 0, 0.08), R * 0.72, w2, 14)
+		rimRing(sub, cf * CF(0, 0, 0.08), R * 0.3, w2, 8)
+		for i = 1, 6 do
+			local a = i / 6 * math.pi * 2
+			local q1 = V(math.cos(a) * R * 0.3, math.sin(a) * R * 0.3, 0.08)
+			local q2 = V(math.cos(a) * R * 0.72, math.sin(a) * R * 0.72, 0.08)
+			addG(sub, solid(piece(V(w2, w2, (q2 - q1).Magnitude), cf * CFrame.lookAt((q1 + q2) / 2, q2, Vector3.zAxis), GOLD, 0), Enum.Material.Foil))
+		end
+		freezeG(sub, cf)
+		sub.spin = -1.1
+		sub.t0 = os.clock()
+		gr.sub = sub
+	end
+	local all = {}
 	for _, p in ipairs(gr.parts) do
+		table.insert(all, p)
+	end
+	if gr.sub then
+		for _, p in ipairs(gr.sub.parts) do
+			table.insert(all, p)
+		end
+	end
+	for _, p in ipairs(all) do
 		local a = p.Transparency
 		p.Transparency = 1
 		tween(p, 0.25, { Transparency = a })
 	end
+	if cf.Position.Y > -1000 then
+		pcall(Fx.ring, cf.Position, GOLD, 0.5, R * 2.8, 0.35, cf.LookVector)
+	end
 	gr.R = R
+	spinning[gr] = true
 	if life > 0 then
 		task.delay(life, function()
 			if aliveG(gr) then
@@ -57451,6 +57554,15 @@ local function portal(cf: CFrame, R: number, life: number): any
 	end
 	return gr
 end
+RunService.Heartbeat:Connect(function()
+	for gr in pairs(spinning) do
+		if aliveG(gr) then
+			placeG(gr, gr.home)
+		else
+			spinning[gr] = nil
+		end
+	end
+end)
 local function groundPortal(g: Vector3, R: number, life: number): any
 	return portal(CFrame.lookAt(g + V(0, 0.15, 0), g + V(0, 5, 0), V(0, 0, 1)), R, life)
 end
@@ -57476,7 +57588,44 @@ local function darken(at: Vector3, life: number, k: number)
 		Debris:AddItem(cc, 0.55)
 	end)
 end
+local ROCK = Color3.fromRGB(96, 88, 80)
+local CRACK = Color3.fromRGB(26, 22, 20)
+local function cracks(g: Vector3, r: number, n: number)
+	for i = 1, n do
+		local a = i / n * math.pi * 2 + math.random() * 0.5
+		local dir = V(math.cos(a), 0, math.sin(a))
+		local len = r * (0.45 + math.random() * 0.5)
+		local p = g + dir * (len / 2) + V(0, 0.06, 0)
+		local c = solid(piece(V(0.3 + math.random() * 0.35, 0.08, len), CFrame.lookAt(p, p + dir), CRACK, 0), Enum.Material.Slate)
+		tween(c, 2.6, { Transparency = 1 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+		Debris:AddItem(c, 2.65)
+		local q = p + V(0, 0.04, 0)
+		local seam = lit(piece(V(0.1, 0.1, len * 0.9), CFrame.lookAt(q, q + dir), GLOW, 0.15))
+		fadeOut(seam, 0.7)
+	end
+end
+local function slabs(g: Vector3, r: number, n: number)
+	for i = 1, n do
+		local a = i / n * math.pi * 2 + math.random() * 0.4
+		local dir = V(math.cos(a), 0, math.sin(a))
+		local pos = ground(g + dir * r * (0.5 + math.random() * 0.15))
+		local sz = V(math.min(6, r * 0.3), 0.8, math.min(4.5, r * 0.22)) * (0.8 + math.random() * 0.4)
+		local cf = CFrame.lookAt(pos, pos + dir) * CFrame.Angles(math.rad(22 + math.random() * 18), 0, 0) * CF(0, sz.Y * 0.3, 0)
+		local sl = solid(piece(sz, cf * CF(0, -1.5, 0), ROCK:Lerp(CRACK, math.random() * 0.3), 0), Enum.Material.Slate)
+		tween(sl, 0.12, { CFrame = cf }, Enum.EasingStyle.Back)
+		task.delay(1.4 + math.random() * 0.4, function()
+			if sl.Parent then
+				tween(sl, 0.6, { CFrame = cf * CF(0, -1.6, 0), Transparency = 1 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+				Debris:AddItem(sl, 0.65)
+			end
+		end)
+	end
+end
 local function impact(g: Vector3, r: number, big: boolean?)
+	cracks(g, math.min(r, 30), big and 10 or 5)
+	if big then
+		slabs(g, math.min(r, 24), 8)
+	end
 	pcall(Fx.ring, g + V(0, 0.4, 0), GOLD, 1, r * 2, 0.35)
 	pcall(Fx.debris, g, big and 14 or 6, big and 36 or 22)
 	gEmit(g + V(0, 1, 0), TEX_SMOKE, DUST, DUST, big and 22 or 8, big and 3 or 1.8, big and 22 or 12, 0.9, 0)
@@ -57648,7 +57797,7 @@ VFX.chainTighten = function(d)
 	for _ = 1, d.big and 6 or 3 do
 		local a = math.random() * math.pi * 2
 		local rr = r * (0.3 + math.random() * 0.55)
-		bind(ground(c + V(math.cos(a) * rr, 0, math.sin(a) * rr)) + V(0, 2, 0), 1.8, 0.55, 0.5)
+		bind(ground(c + V(math.cos(a) * rr, 0, math.sin(a) * rr)) + V(0, 2, 0), 1.8, 0.7, 0.5, 1)
 	end
 	pcall(Fx.ring, c + V(0, 0.4, 0), GOLD, r * 2, 2, 0.35)
 	rattle(c)
@@ -57683,6 +57832,9 @@ VFX.chainSky = function(d)
 		end)
 	end
 	local mid = portal(CFrame.lookAt(c + V(0, H + 8, 0), c, V(0, 0, 1)), 7, life)
+	if not d.noTitle and camNear(c, 160) and K.domainTitle then
+		pcall(K.domainTitle, "천라지망", "하늘의 그물은 성기어도 놓치는 것이 없다", 2.2)
+	end
 	skyOf[d.m or "?"] = { list = list, mid = mid, c = c }
 	darken(c, life + 0.3, 1)
 	pcall(Fx.ring, c + V(0, 0.4, 0), GOLD, 4, R * 2.6, 0.8)
@@ -57714,7 +57866,7 @@ VFX.chainStrike = function(d)
 		portal(CFrame.lookAt(top, g, V(0, 0, 1)), 2, 0.6)
 	end
 	shoot(top, at + V(0, 0.4, 0), d.big and 1.1 or 0.85, 0.12, 0.35, { back = 0.22, hit = function(b: Vector3)
-		bind(b, 1.7, 0.55, 0.45)
+		bind(b, 1.7, 0.7, 0.45, 1)
 		sparks(b, 12, 18)
 	end })
 end
@@ -57818,7 +57970,8 @@ VFX.chainFormHit = function(d)
 		from = rootPos(d) + V(0, 4, 0)
 	end
 	shoot(from, at + V(0, 0.5, 0), 0.7, 0.2, 0.55, { back = 0.3, hit = function(b: Vector3)
-		bind(b, 1.7, 0.5, 0.6)
+		bind(b, 1.7, 0.6, 0.6)
+		groundPortal(ground(b), 2.4, 0.7)
 	end })
 	rattle(at)
 end
@@ -57837,6 +57990,23 @@ local function hammerG(R: number): any
 	end
 	-- 사슬 고리 (꼭지)
 	addG(gr, solid(piece(V(R * 0.3, R * 0.7, R * 0.7), CF(0, 0, R * 1.05) * CFrame.Angles(0, math.pi / 2, 0), GOLD, 0, CYL), Enum.Material.Foil))
+	-- 휘두를 때 뒤로 끌리는 금빛 자취
+	local ball = gr.parts[1]
+	local a0 = Instance.new("Attachment")
+	a0.Position = V(0, R * 0.95, 0)
+	a0.Parent = ball
+	local a1 = Instance.new("Attachment")
+	a1.Position = V(0, -R * 0.95, 0)
+	a1.Parent = ball
+	local tr = Instance.new("Trail")
+	tr.Attachment0 = a0
+	tr.Attachment1 = a1
+	tr.Lifetime = 0.25
+	tr.Color = ColorSequence.new(GLOW, GOLD)
+	tr.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.35), NumberSequenceKeypoint.new(1, 1) })
+	tr.LightEmission = 0.7
+	tr.FaceCamera = true
+	tr.Parent = ball
 	freezeG(gr, CF())
 	return gr
 end
@@ -57946,7 +58116,10 @@ local prisonOf: { [any]: any } = {}
 VFX.chainGod = function(d)
 	local c = ground(d.at :: Vector3)
 	local life = d.life or 3
-	VFX.chainSky({ at = d.at, m = d.m, life = life, radius = 50 })
+	VFX.chainSky({ at = d.at, m = d.m, life = life, radius = 50, noTitle = true })
+	if camNear(c, 160) and K.domainTitle then
+		pcall(K.domainTitle, "구천쇄옥", "아홉 하늘이 내려와 옥이 된다", 2.4)
+	end
 	darken(c, life + 0.3, 1.2)
 	local rings = {}
 	for i = 1, 9 do
@@ -57954,13 +58127,7 @@ VFX.chainGod = function(d)
 		local y = 3 + i * 4.2
 		local to = CFrame.lookAt(c + V(0, y, 0), c + V(0, y + 1, 0), V(0, 0, 1))
 		task.delay(i * 0.06, function()
-			local pg = portal(to + V(0, 50, 0), R, life + 0.2)
-			-- 큰 고리는 속을 비운다 (빛 판을 숨긴다)
-			for _, p in ipairs(pg.parts) do
-				if p.Material == Enum.Material.Neon then
-					p.Transparency = 1
-				end
-			end
+			local pg = portal(to + V(0, 50, 0), R, life + 0.2, true)
 			tweenG(pg, to + V(0, 50, 0), to, 0.55)
 			table.insert(rings, pg)
 		end)
@@ -57991,7 +58158,7 @@ VFX.chainEnd = function(d)
 		-- 고리가 한꺼번에 가운데로 내려앉는다
 		for _, pg in ipairs(rings) do
 			if aliveG(pg) then
-				local b = pg.base
+				local b = pg.home or pg.base
 				tweenG(pg, b, CFrame.lookAt(c + V(0, 1, 0), c + V(0, 2, 0), V(0, 0, 1)), 0.2)
 				task.delay(0.22, function()
 					fadeG(pg, 0.3)
@@ -58013,12 +58180,17 @@ local function wornBuild(): any
 	w.chains = {}
 	for i = 1, 4 do
 		w.chains[i] = makeChain(9, 0.55, 4)
+		w.tips = w.tips or {}
+		w.tips[i] = tipG(0.55)
 	end
 	w.t0 = os.clock()
 	return w
 end
 local function wornDrop(w: any)
 	fadeG(w.ring, 0.4)
+	for _, tp in ipairs(w.tips or {}) do
+		fadeG(tp, 0.3)
+	end
 	for _, ch in ipairs(w.chains) do
 		killChain(ch, 0.3)
 	end
@@ -58060,6 +58232,12 @@ RunService.Heartbeat:Connect(function()
 					table.insert(pts, start + out * u * 2.4 * sc + back * u * 1.2 * sc + V(0, -u * u * 3.6 * sc + sway, 0) + cf.RightVector * sway * 0.5)
 				end
 				layPts(ch, pts)
+				local tp = w.tips and w.tips[i]
+				if tp then
+					local e1, e0 = pts[#pts], pts[#pts - 1]
+					local dv = (e1 - e0).Magnitude > 0.01 and (e1 - e0).Unit or V(0, -1, 0)
+					placeG(tp, CFrame.lookAt(e1, e1 + dv, flatUp(dv)))
+				end
 			end
 		end
 	end
@@ -69884,7 +70062,7 @@ ForgeFx.idleAura = idleAura
 ForgeFx.kit = {
 	VFX = VFX, folder = folder, piece = piece, stone = stone, tween = tween, fadeOut = fadeOut, ground = ground, shake = shake,
 	gEmit = gEmit, bloom = bloom, flashL = flashL, afterimage = afterimage, rootOf = rootOf, lookOf = lookOf, camNear = camNear,
-	TEX_SPARK = TEX_SPARK, TEX_SMOKE = TEX_SMOKE, TEX_FIRE = TEX_FIRE,
+	TEX_SPARK = TEX_SPARK, TEX_SMOKE = TEX_SMOKE, TEX_FIRE = TEX_FIRE, domainTitle = domainTitle,
 }
 
 function ForgeFx.handles(data: any): boolean
@@ -80696,6 +80874,8 @@ return {
 	["로벅스로만 얻는 권법"] = "A style obtainable only with Robux",
 	["⛓ 천쇄화 · %s"] = "⛓ Chainbound Form · %s",
 	["등 뒤에 하늘의 금 고리가 열린다. 고리의 사슬이 둘레의 적을 꿰어 묶는다. 기술이 모두 바뀐다"] = "A golden ring of heaven opens at your back. Its chains pierce and bind nearby enemies. All skills change",
+	["하늘의 그물은 성기어도 놓치는 것이 없다"] = "The net of heaven is wide, yet nothing slips through",
+	["아홉 하늘이 내려와 옥이 된다"] = "The nine heavens descend and become a prison",
 	["여우구슬"] = "Fox Beads",
 	["푸른 여우구슬 둘을 던진다. 구슬은 불씨를 꼬리처럼 끌며 엇갈리는 활을 그려 날아가 지나는 적을 태우고 앞에서 만나 여우불 꽃으로 터진다"] = "Throw two blue fox beads. Trailing embers like tails, they fly in crossing arcs burning enemies they pass, then meet ahead and burst into a foxfire bloom",
 	["호혼도약"] = "Fox Spirit Leap",

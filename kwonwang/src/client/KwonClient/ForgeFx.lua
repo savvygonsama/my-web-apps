@@ -8945,7 +8945,7 @@ ForgeFx.idleAura = idleAura
 ForgeFx.kit = {
 	VFX = VFX, folder = folder, piece = piece, stone = stone, tween = tween, fadeOut = fadeOut, ground = ground, shake = shake,
 	gEmit = gEmit, bloom = bloom, flashL = flashL, afterimage = afterimage, rootOf = rootOf, lookOf = lookOf, camNear = camNear,
-	TEX_SPARK = TEX_SPARK, TEX_SMOKE = TEX_SMOKE, TEX_FIRE = TEX_FIRE,
+	TEX_SPARK = TEX_SPARK, TEX_SMOKE = TEX_SMOKE, TEX_FIRE = TEX_FIRE, domainTitle = domainTitle,
 }
 
 function ForgeFx.handles(data: any): boolean

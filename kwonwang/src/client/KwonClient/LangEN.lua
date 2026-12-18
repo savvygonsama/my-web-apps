@@ -4172,6 +4172,8 @@ return {
 	["로벅스로만 얻는 권법"] = "A style obtainable only with Robux",
 	["⛓ 천쇄화 · %s"] = "⛓ Chainbound Form · %s",
 	["등 뒤에 하늘의 금 고리가 열린다. 고리의 사슬이 둘레의 적을 꿰어 묶는다. 기술이 모두 바뀐다"] = "A golden ring of heaven opens at your back. Its chains pierce and bind nearby enemies. All skills change",
+	["하늘의 그물은 성기어도 놓치는 것이 없다"] = "The net of heaven is wide, yet nothing slips through",
+	["아홉 하늘이 내려와 옥이 된다"] = "The nine heavens descend and become a prison",
 	["여우구슬"] = "Fox Beads",
 	["푸른 여우구슬 둘을 던진다. 구슬은 불씨를 꼬리처럼 끌며 엇갈리는 활을 그려 날아가 지나는 적을 태우고 앞에서 만나 여우불 꽃으로 터진다"] = "Throw two blue fox beads. Trailing embers like tails, they fly in crossing arcs burning enemies they pass, then meet ahead and burst into a foxfire bloom",
 	["호혼도약"] = "Fox Spirit Leap",
