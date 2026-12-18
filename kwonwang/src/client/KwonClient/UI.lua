@@ -4443,6 +4443,22 @@ function UIB.goalTarget(s: any, g: any): Vector3?
 		end
 		return best
 	end
+	-- 3.102.27판: 그 등급 이상을 가르치는 가장 가까운 사부 (숨은 사부는 빼고)
+	if g.kind == "grade" then
+		local pos = myPos() or Vector3.zero
+		local want = Config.gradeIndex(g.grade or "전설")
+		local best, bestD = nil, math.huge
+		for id, m in pairs(Config.MASTERS) do
+			local st = Config.STYLE_BY_ID[id]
+			if st and not m.secret and Config.gradeIndex(st.grade) >= want and not table.find(s.styles or {}, id) then
+				local d = (m.at - pos).Magnitude
+				if d < bestD then
+					best, bestD = m.at, d
+				end
+			end
+		end
+		return best
+	end
 	if g.kind == "trial" or g.kind == "learn" then
 		local pos = myPos() or Vector3.zero
 		local best, bestD = nil, math.huge
@@ -4491,6 +4507,9 @@ function UIB.goalText(s: any, g: any): string
 		return string.format("보스 쓰러뜨리기 (%s)  %d / %d", table.concat(names, " · "), prog, #(g.ids or {}))
 	elseif k == "geuk" then
 		return string.format("극 권법 익히기 (숨은 사부)  %d / %d", prog, g.n or 1)
+	-- 3.102.27판
+	elseif k == "grade" then
+		return string.format("%s 등급 이상 권법 익히기 (메뉴 → 권법에서 얻는 법)  %d / %d", g.grade or "전설", prog, g.n or 1)
 	elseif k == "trial" then
 		return "사부 곁에서 T · 사부의 시험 통과하기"
 	elseif k == "learn" then

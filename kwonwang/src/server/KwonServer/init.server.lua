@@ -526,10 +526,10 @@ local function sanitize(data: any): Profile
 		end
 	end
 	-- 3.99.4판: 9판 기록 (줄기별 번호) 은 줄기마다 장 이름으로 새 번호를 찾는다
-	if data.storyVer == 9 then
+	if data.storyVer == 9 or data.storyVer == 10 then
 		for _, k in ipairs(Config.STORY_LINE_ORDER) do
 			local L = k == "ground" and p or p.lines[k]
-			local oldT = Config.STORY_LINE_TITLES_V9[k]
+			local oldT = (data.storyVer == 9 and Config.STORY_LINE_TITLES_V9 or Config.STORY_LINE_TITLES_V10)[k]
 			local list = Config.StoryLines[k]
 			if L and oldT and list then
 				local wasAcc = L.accepted == L.story
@@ -1814,6 +1814,18 @@ function Story.done(p: Profile, g: any, L: any?): boolean
 		for id in pairs(p.styles) do
 			local st = Config.STYLE_BY_ID[id]
 			if st and st.geuk then
+				n += 1
+			end
+		end
+		LS.prog = n
+		return n >= (g.n or 1)
+	-- 3.102.27판: 그 등급 이상의 권법을 n개 익히기
+	elseif k == "grade" then
+		local want = Config.gradeIndex(g.grade or "전설")
+		local n = 0
+		for id in pairs(p.styles) do
+			local st = Config.STYLE_BY_ID[id]
+			if st and Config.gradeIndex(st.grade) >= want then
 				n += 1
 			end
 		end
@@ -3856,6 +3868,32 @@ function Actions.learn(player: Player, id: any)
 		Calc.mastery(p, style.id)
 		Push:FireClient(player, "learned", { style = style.id, first = count == 0 })
 		Story.check(player)
+		-- 3.102.27판: 더 센 권법이 남아 있다고 알려 준다 (익힌 것 가운데 가장 높은 등급보다 위인 권법 수)
+		do
+			local best = 0
+			for id in pairs(p.styles) do
+				local s2 = Config.STYLE_BY_ID[id]
+				if s2 then
+					best = math.max(best, Config.gradeIndex(s2.grade))
+				end
+			end
+			local left, higher = 0, 0
+			for _, s2 in ipairs(Config.Styles) do
+				if not p.styles[s2.id] and not s2.tester then
+					left += 1
+					if Config.gradeIndex(s2.grade) > best then
+						higher += 1
+					end
+				end
+			end
+			if higher > 0 then
+				task.delay(3, function()
+					if player.Parent then
+						toast(player, string.format("💡 강호에는 지금보다 높은 등급의 권법이 %d개 더 있다 (익히지 않은 권법 %d개 · 메뉴 → 권법에서 얻는 법을 본다)", higher, left))
+					end
+				end)
+			end
+		end
 	end
 	local f = Combat.fighterOfPlayer(player)
 	if f and f.combatUntil > os.clock() and p.style ~= "" and p.style ~= style.id and not st.tester then
