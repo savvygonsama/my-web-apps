@@ -13,7 +13,8 @@ local BLACK = Color3.fromRGB(14, 14, 18)
 local WHITE = Color3.fromRGB(240, 240, 245)
 local RED = Color3.fromRGB(230, 40, 60)
 local CYAN = Color3.fromRGB(60, 230, 240)
-local MAGENTA = Color3.fromRGB(255, 0, 220)
+-- 3.102.15판: 자홍 · 검정 바둑판 ("빠진 무늬") 은 싸 보였다 → 은빛으로. 검정 조각은 검은 유리 (번들거리는 빈 공간)
+local MAGENTA = Color3.fromRGB(196, 202, 218)
 local UP = CFrame.Angles(0, 0, math.rad(90))
 local player = Players.LocalPlayer
 
@@ -39,9 +40,14 @@ local function part(size: Vector3, color: Color3, material: Enum.Material?, alph
 	q.Size = size
 	q.Color = color
 	q.Material = material or Enum.Material.SmoothPlastic
+	if q.Material == Enum.Material.SmoothPlastic and (color == BLACK or color == MAGENTA) then
+		q.Material = color == BLACK and Enum.Material.Glass or Enum.Material.Metal
+		q.Reflectance = color == BLACK and 0.15 or 0
+	end
 	q.Transparency = alpha or 0
 	q.Parent = folder
-	Energy.apply(q)
+	-- 3.102.15판: 빛 선은 또렷하게 (Energy 의 반짝이 가루를 붙이지 않는다: 격자선이 지저분해 보였다)
+	local _ = Energy
 	return q
 end
 local function tween(inst: Instance, time: number, goal: { [string]: any }, style: Enum.EasingStyle?, dir: Enum.EasingDirection?)
@@ -2600,6 +2606,45 @@ function Null.domain(data: any)
 		pixels(seedAt, 24, 1.2, 12)
 		shakeNear(at, 1.4, 220)
 	end)
+end
+
+-- 3.102.15판 모든 기술 뒤에 한 겹: 흰 철사 상자가 그 자리를 가두고, 한 박자 화면이 멎었다가 (프레임이 빠진 듯), 상자째 지워진다
+local function erasedFrame(at: Vector3, s: number)
+	local cf = CFrame.new(at) * CFrame.Angles(0, math.random() * math.pi, 0)
+	local outer = boxEdges(cf, Vector3.one * s, WHITE, math.max(0.06, s * 0.012))
+	local inner = boxEdges(cf * CFrame.Angles(math.rad(45), math.rad(45), 0), Vector3.one * s * 0.45, WHITE, math.max(0.05, s * 0.01))
+	for _, q in ipairs(outer) do
+		fadeOut(q, 0.4)
+	end
+	for _, q in ipairs(inner) do
+		q.Color = RED
+		fadeOut(q, 0.25)
+	end
+	local core = part(Vector3.one * s * 0.3, BLACK, Enum.Material.Glass, 0)
+	core.CFrame = cf * CFrame.Angles(math.rad(45), math.rad(45), 0)
+	fadeOut(core, 0.3, { Size = Vector3.one * 0.05 })
+	if near(at, 70) then
+		local cc = Instance.new("ColorCorrectionEffect")
+		cc.Saturation = -1
+		cc.Contrast = 0.45
+		cc.Parent = Lighting
+		task.delay(0.06, function()
+			cc:Destroy()
+		end)
+	end
+end
+for name, fn in pairs(HANDLERS) do
+	HANDLERS[name] = function(data: any)
+		fn(data)
+		local at = typeof(data.at) == "Vector3" and data.at or nil
+		if not at then
+			local r = rootOf(data.m)
+			at = r and r.Position or nil
+		end
+		if at then
+			pcall(erasedFrame, at + Vector3.new(0, 1.5, 0), math.clamp((data.radius or 8) * 0.6, 4, 18))
+		end
+	end
 end
 
 function Null.handles(data: any): boolean

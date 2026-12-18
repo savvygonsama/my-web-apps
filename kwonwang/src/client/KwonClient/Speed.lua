@@ -51,7 +51,11 @@ local function part(size: Vector3, color: Color3, material: Enum.Material?, alph
 	q.Material = material or Enum.Material.Neon
 	q.Transparency = alpha or 0
 	q.Parent = folder
-	Energy.apply(q)
+	-- 3.102.15판: 빛은 또렷하게 (Energy 의 반짝이 가루를 붙이지 않는다: 빛줄기가 거칠게 보였다). 굵은 빛은 조금 비치게
+	local _ = Energy
+	if q.Material == Enum.Material.Neon and math.min(size.X, size.Y, size.Z) >= 1.5 then
+		q.Transparency = math.max(q.Transparency, 0.25)
+	end
 	return q
 end
 local function fadeOut(p: BasePart, time: number, goal: { [string]: any }?)
@@ -661,6 +665,66 @@ function H.sonicx(d: any)
 		Fx.breakSound("boom", 0.8, 1.2, at)
 		shakeNear(at, 0.6, 120)
 	end)
+end
+
+-- 3.102.15판 모든 기술 뒤에 한 겹: 지나간 방향으로 가는 빛 결 여러 줄이 스치고, 닿은 자리에 빛의 물결 고리가 퍼진다
+local function photonStreaks(a: Vector3, b: Vector3)
+	local d = b - a
+	local L = d.Magnitude
+	if L < 2 then
+		return
+	end
+	local dir = d.Unit
+	local right = dir:Cross(UP)
+	right = right.Magnitude > 0.01 and right.Unit or Vector3.new(1, 0, 0)
+	local up = right:Cross(dir).Unit
+	for k = 1, 10 do
+		local off = right * (math.random() - 0.5) * 7 + up * (math.random() - 0.3) * 5
+		local len = math.min(L, 8 + math.random() * 18)
+		local s0 = a + dir * (math.random() * math.max(0, L - len)) + off
+		local q = beamTo(s0, s0 + dir * len, 0.07 + math.random() * 0.06, k % 3 == 0 and GOLD or (k % 2 == 0 and ICE or WHITE), 0)
+		local slide = dir * (6 + math.random() * 10)
+		task.delay(k * 0.012, function()
+			if q.Parent then
+				fadeOut(q, 0.22 + math.random() * 0.12, { CFrame = q.CFrame + slide, Size = Vector3.new(q.Size.X * 1.4, 0.02, 0.02) })
+			end
+		end)
+	end
+	local ring = part(Vector3.new(0.15, 2, 2), ICE, Enum.Material.Neon, 0.2, "cyl")
+	ring.CFrame = safeLook(b, b + dir) * CFrame.Angles(0, math.rad(90), 0)
+	fadeOut(ring, 0.35, { Size = Vector3.new(0.05, 16, 16) })
+	local glow = part(Vector3.new(0.2, 0.2, 0.2), WHITE, Enum.Material.Neon, 1)
+	glow.Position = b
+	local L0 = Instance.new("PointLight")
+	L0.Color = ICE
+	L0.Range = 26
+	L0.Brightness = 5
+	L0.Parent = glow
+	tween(L0, 0.3, { Brightness = 0 })
+	task.delay(0.35, function()
+		glow:Destroy()
+	end)
+end
+for name, fn in pairs(H) do
+	if name ~= "sonic" and name ~= "sonicx" then
+		H[name] = function(d: any)
+			fn(d)
+			local a = typeof(d.from) == "Vector3" and d.from or nil
+			local b = typeof(d.to) == "Vector3" and d.to or nil
+			if not a then
+				local r = rootOf(d.m)
+				a = r and r.Position or (typeof(d.at) == "Vector3" and d.at or nil)
+			end
+			if a and not b then
+				local r = rootOf(d.m)
+				local lk = r and flat(r.CFrame.LookVector) or Vector3.new(0, 0, -1)
+				b = (typeof(d.at) == "Vector3" and (d.at - a).Magnitude > 3) and d.at or a + lk * 20
+			end
+			if a and b and near(a, 250) then
+				pcall(photonStreaks, a + Vector3.new(0, 1.2, 0), b + Vector3.new(0, 1.2, 0))
+			end
+		end
+	end
 end
 
 local PULSE: { [string]: string } = { sonic = "sonic", sonicx = "sonicx" }
