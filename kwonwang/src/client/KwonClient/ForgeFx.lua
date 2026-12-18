@@ -2049,7 +2049,7 @@ function ForgeFx.sashin(data: any): boolean
 	return true
 end
 -- 연출을 이 모듈이 그리는 패시브 (pulse fx 이름)
-local OWN_PULSE = { inkKnot = true, venomCloud = true, swordQi = true, blackFlame = true, starFall = true, timeEcho = true, titanQuake = true, slayCut = true }
+local OWN_PULSE = { inkKnot = true, venomCloud = true, swordQi = true, blackFlame = true, starFall = true, timeEcho = true, titanQuake = true, slayCut = true, stormBolt = true }
 
 -- 3.99.38판 손맛: 혼돈개천권은 맞힐 때마다 먹이 튄다 (강타 · 기술은 크게)
 function ForgeFx.hit(styleId: string, pos: Vector3, heavy: boolean, skill: boolean)
@@ -8941,6 +8941,12 @@ end
 ForgeFx.attendHit = attendHit
 
 ForgeFx.idleAura = idleAura
+-- 3.102.8판: 다른 연출 파일 (StormFx) 이 같은 연출 표와 도구를 쓴다
+ForgeFx.kit = {
+	VFX = VFX, folder = folder, piece = piece, stone = stone, tween = tween, fadeOut = fadeOut, ground = ground, shake = shake,
+	gEmit = gEmit, bloom = bloom, flashL = flashL, afterimage = afterimage, rootOf = rootOf, lookOf = lookOf, camNear = camNear,
+	TEX_SPARK = TEX_SPARK, TEX_SMOKE = TEX_SMOKE, TEX_FIRE = TEX_FIRE,
+}
 
 function ForgeFx.handles(data: any): boolean
 	return data.kind == "forgeStart" or data.kind == "forgeStep" or (data.kind == "pulse" and OWN_PULSE[data.fx or ""] == true)

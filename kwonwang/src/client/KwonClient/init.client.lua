@@ -59,6 +59,7 @@ local BossFx = require(script:WaitForChild("BossFx"))
 local Ambience = require(script:WaitForChild("Ambience"))
 local Sin = require(script:WaitForChild("Sin"))
 local ForgeFx = require(script:WaitForChild("ForgeFx")) -- 3.99.23판 권법 제작소 권법의 연출
+local StormFx = require(script:WaitForChild("StormFx")) -- 3.102.8판 극 천뢰권의 연출 (ForgeFx 의 연출 표에 더한다)
 local Gourd = require(script:WaitForChild("Gourd"))
 local Polish = require(script:WaitForChild("Polish"))
 local SkillFx = require(script:WaitForChild("SkillFx"))
@@ -2230,6 +2231,9 @@ function handlers.hit(data: any)
 			if type(data.style) == "string" and (string.sub(data.style, 1, 9) == "chilseong" or string.sub(data.style, 1, 8) == "gwangeum") then
 				pcall((ForgeFx :: any).attendHit, data.style, pos, data.heavy == true or data.skill == true)
 			end
+			if data.style == "geukstorm" then
+				pcall(StormFx.hit, pos, data.heavy == true or data.skill == true)
+			end
 			if data.style == "gumiho" or data.style == "heukyeom" then
 				pcall(PassArts.hit, data.style, pos, data.heavy == true, data.skill == true, dir, a and tonumber(a:GetAttribute("Enh")) or 0)
 			end
@@ -3167,6 +3171,8 @@ function handlers.geukCustom(data: any)
 		UI.banner(string.format("🗡 만검귀종 · %s", data.name or ""), "머리 위에 검의 고리가 서고 둘레에 검이 비처럼 내린다. 기술이 모두 바뀐다", Color3.fromRGB(190, 225, 255))
 	elseif data.style == "geukphoenix" then
 		UI.banner(string.format("🐦 불사조 화신 · %s", data.name or ""), "등에 검은 불꽃 날개가 돋는다. 걸음이 빨라지고 지나는 자리가 타오른다. 기술이 모두 바뀐다", Color3.fromRGB(255, 180, 90))
+	elseif data.style == "geukstorm" then
+		UI.banner(string.format("⚡ 뇌신화 · %s", data.name or ""), "등 뒤에 천둥 북이 둘러서고 머리 위 먹구름이 둘레에 벼락을 내린다. 기술이 모두 바뀐다", Color3.fromRGB(190, 205, 255))
 	end
 	shake(0.8)
 end

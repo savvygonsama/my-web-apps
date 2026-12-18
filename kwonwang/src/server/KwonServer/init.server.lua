@@ -4536,6 +4536,55 @@ function Geuk.trigger(f: any, st: any)
 		end)
 		return
 	end
+	-- 3.102.8판 극 천뢰권 · 뇌신화: 머리 위에 먹구름이 서서 every 초마다 둘레의 적 n 에게 벼락을 내린다 (막을 수 없다 · 걸음 조금 빠름)
+	local STm = st.stormForm
+	if STm then
+		Push:FireAllClients("geukCustom", { m = f.model, name = name, style = st.id })
+		Push:FireAllClients("skillfx", { kind = "forgeStep", vfx = "stormRise", m = f.model, at = f.root.Position, radius = 20, life = G.cut + G.dur, style = st.id })
+		f.stormFormUntil = token
+		f.hasteMul = STm.walk
+		f.model:SetAttribute("StormForm", true)
+		task.spawn(function()
+			task.wait(G.cut)
+			while f.twilightUntil == token and os.clock() < token and f.model.Parent and not f.dead do
+				local at = f.root.Position
+				local list = {}
+				for _, o in pairs(Combat.fighters) do
+					if o ~= f and not o.dead and Combat.hostile(f, o) and o.root.Parent then
+						local dd = (o.root.Position - at).Magnitude
+						if dd <= STm.range then
+							table.insert(list, { o = o, d = dd })
+						end
+					end
+				end
+				table.sort(list, function(a, b)
+					return a.d < b.d
+				end)
+				for i = 1, math.min(STm.n, #list) do
+					local o = list[i].o
+					Push:FireAllClients("skillfx", { kind = "forgeStep", vfx = "stormFormBolt", m = f.model, at = o.root.Position, from = at, style = st.id })
+					task.delay(STm.delay, function()
+						if not o.dead and not f.dead and o.root.Parent then
+							Combat.applyHit(f, o, STm.hit, { chain = true, isSkill = true, unblockable = true, move = { name = "뇌신화" } })
+						end
+					end)
+				end
+				task.wait(STm.every)
+			end
+		end)
+		task.delay(G.cut + G.dur + 0.05, function()
+			if f.stormFormUntil == token then
+				f.stormFormUntil = 0
+				if f.hasteMul == STm.walk then
+					f.hasteMul = nil
+				end
+				if f.model.Parent then
+					f.model:SetAttribute("StormForm", nil)
+				end
+			end
+		end)
+		return
+	end
 	-- 3.101판 극 멸신권 · 멸신화: 검은 그림자가 된다 (모든 공격을 막을 수 없다 · 보스 피해 더 · 걸음 조금 빠름)
 	local SFm = st.slayForm
 	if SFm then
