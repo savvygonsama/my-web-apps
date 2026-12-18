@@ -332,7 +332,9 @@ function Lang.start()
 	local ok, loc = pcall(function()
 		return LocalizationService.RobloxLocaleId
 	end)
-	Lang.en = not (ok and type(loc) == "string" and loc:sub(1, 2) == "ko")
+	-- 3.102.17판: 영어 번역을 없앴다. 늘 한국어
+	local _ = ok and loc
+	Lang.en = false
 	local UIS = game:GetService("UserInputService")
 	Lang.touch = UIS.TouchEnabled and not (UIS.KeyboardEnabled and UIS.MouseEnabled)
 	local pg = Players.LocalPlayer:WaitForChild("PlayerGui")
