@@ -4543,11 +4543,15 @@ function Geuk.trigger(f: any, st: any)
 		Push:FireAllClients("skillfx", { kind = "forgeStep", vfx = "slayRise", m = f.model, at = f.root.Position, radius = 20, life = G.cut + G.dur, style = st.id })
 		f.slayFormUntil = token
 		f.hasteMul = SFm.walk
+		f.model:SetAttribute("SlayForm", true)
 		task.delay(G.cut + G.dur + 0.05, function()
 			if f.slayFormUntil == token then
 				f.slayFormUntil = 0
 				if f.hasteMul == SFm.walk then
 					f.hasteMul = nil
+				end
+				if f.model.Parent then
+					f.model:SetAttribute("SlayForm", nil)
 				end
 			end
 		end)

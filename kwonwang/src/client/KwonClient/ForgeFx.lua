@@ -7786,7 +7786,7 @@ end)()
 		for s = -1, 1, 2 do
 			local a, b = from + dir * 2 + right * s * 3, from + dir * len + right * s * 3
 			local p = piece(V(0.6, 3, (b - a).Magnitude), CFrame.lookAt((a + b) / 2, b), SL_K, 0.2)
-			p.Material = Enum.Material.SmoothPlastic
+			stone(p, Enum.Material.SmoothPlastic)
 			tween(p, 0.12, { CFrame = CFrame.lookAt((a + b) / 2 - right * s * 3, b - right * s * 3) }, Enum.EasingStyle.Quint, Enum.EasingDirection.In)
 			task.delay(0.12, function()
 				fadeOut(p, 0.2)
@@ -7892,6 +7892,7 @@ end)()
 		local g = ground(at)
 		local from = at + V((math.random() - 0.5) * 12, 44, (math.random() - 0.5) * 12)
 		local sh = piece(V(1.2, 1.2, 8), CFrame.lookAt(from, g), SL_W, 0)
+		stone(sh, Enum.Material.Glass)
 		tween(sh, 0.2, { CFrame = CFrame.lookAt(g + (from - g).Unit * 3, g) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
 		task.delay(0.2, function()
 			fadeOut(sh, 0.3)
@@ -8110,6 +8111,536 @@ end)()
 		pcall(Fx.sound, "heavy", 1, 0.3, g)
 		shake(2.2)
 	end
+	--------------------------------------------------------------------
+	-- 3.102.6판 멸신권 기술 새로: 손에 잡히는 것들로 (거신권처럼)
+	--   부서진 신의 고리 (대리석 판 · 바랜 금 테 · 가시 빛살, 군데군데 이가 빠진) · 얼굴 없는 대리석 신상 (베이면 벤 자리를 따라 미끄러져 갈라진다)
+	--   뼈빛 초승달 칼날 · 하늘 틈에서 떨어지는 신전 조각
+	--------------------------------------------------------------------
+	;(function()
+		local MARBLE = { Color3.fromRGB(236, 232, 224), Color3.fromRGB(222, 216, 206), Color3.fromRGB(242, 238, 232), Color3.fromRGB(208, 202, 192) }
+		local GOLD = Color3.fromRGB(196, 168, 112)
+		local function mc(): Color3
+			return MARBLE[math.random(#MARBLE)]
+		end
+		local function newG(): any
+			return { parts = {}, offs = {}, cf = CF() }
+		end
+		local function addP(gr: any, p: BasePart, off: CFrame)
+			table.insert(gr.parts, p)
+			table.insert(gr.offs, off)
+			p.CFrame = gr.cf * off
+		end
+		local function blk(gr: any, size: Vector3, off: CFrame, color: Color3?, mat: Enum.Material?): BasePart
+			local p = piece(size, CF(), color or mc(), 0)
+			stone(p, mat or Enum.Material.Marble)
+			addP(gr, p, off)
+			return p
+		end
+		local function ball(gr: any, size: Vector3, off: CFrame, color: Color3?, mat: Enum.Material?): BasePart
+			local p = piece(size, CF(), color or mc(), 0, Enum.PartType.Ball)
+			stone(p, mat or Enum.Material.Marble)
+			addP(gr, p, off)
+			return p
+		end
+		local function glow(gr: any, size: Vector3, off: CFrame, color: Color3, alpha: number): BasePart
+			local p = piece(size, CF(), color, alpha)
+			if p.Material == Enum.Material.ForceField then
+				p.Material = Enum.Material.Neon
+			end
+			local e = p:FindFirstChild("EnergyDust")
+			if e then
+				e:Destroy()
+			end
+			addP(gr, p, off)
+			return p
+		end
+		local function setG(gr: any, cf: CFrame)
+			gr.cf = cf
+			for i, p in ipairs(gr.parts) do
+				p.CFrame = cf * gr.offs[i]
+			end
+		end
+		local function alive(gr: any): boolean
+			return gr.parts[1] ~= nil and gr.parts[1].Parent ~= nil
+		end
+		local function moveG(gr: any, to: CFrame, time: number, ease: (number) -> number, done: (() -> ())?)
+			local from = gr.cf
+			local t0 = os.clock()
+			local conn
+			conn = RunService.RenderStepped:Connect(function()
+				if not alive(gr) or gr.frozen then
+					conn:Disconnect()
+					return
+				end
+				local k = math.min(1, (os.clock() - t0) / time)
+				setG(gr, from:Lerp(to, ease(k)))
+				if k >= 1 then
+					conn:Disconnect()
+					if done then
+						done()
+					end
+				end
+			end)
+		end
+		local function eOut(k: number): number
+			return 1 - (1 - k) ^ 3
+		end
+		local function eIn(k: number): number
+			return k * k * k
+		end
+		local function expire(gr: any, t: number)
+			for _, p in ipairs(gr.parts) do
+				Debris:AddItem(p, t)
+			end
+		end
+		-- 산산이: 조각마다 바깥으로 튀며 돌아 떨어지고 사라진다
+		local function burst(gr: any, power: number, life: number)
+			gr.frozen = true
+			local c = gr.cf.Position
+			for _, p in ipairs(gr.parts) do
+				if p.Parent then
+					local out = p.Position - c
+					out = out.Magnitude > 0.1 and out.Unit or V(0, 1, 0)
+					local fly = out * power * (0.5 + math.random() * 0.8) - V(0, power * (0.6 + math.random() * 0.8), 0)
+					tween(p, life, { CFrame = (p.CFrame * CFrame.Angles(math.random() * 4, math.random() * 4, 0)) + fly, Transparency = 1 }, Enum.EasingStyle.Quad)
+					Debris:AddItem(p, life + 0.05)
+				end
+			end
+		end
+		-- 무너짐: 조각이 차례로 미끄러져 가라앉는다
+		local function collapse(gr: any, life: number)
+			gr.frozen = true
+			local c = gr.cf.Position
+			for _, p in ipairs(gr.parts) do
+				if p.Parent then
+					local h = math.max(0, p.Position.Y - c.Y)
+					task.delay(math.random() * 0.25 + (1 - math.min(1, h / 80)) * 0.15, function()
+						if p.Parent then
+							local out = p.Position - c
+							out = V(out.X, 0, out.Z)
+							out = out.Magnitude > 0.1 and out.Unit or V(0, 0, 0)
+							tween(p, life, { CFrame = (p.CFrame * CFrame.Angles(math.random() * 1.5, math.random() * 1.5, 0)) + out * (2 + math.random() * 5) - V(0, h * 0.7 + 6, 0), Transparency = 1 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+							Debris:AddItem(p, life + 0.05)
+						end
+					end)
+				end
+			end
+		end
+		-- 벤다: 평면 (origin, n) 한쪽의 조각이 벤 결을 따라 미끄러진다. 벤 자리에 흰 금 · 붉은 실
+		local function slice(gr: any, origin: Vector3, n: Vector3, along: Vector3, dist: number, span: number)
+			gr.frozen = true
+			for _, p in ipairs(gr.parts) do
+				if p.Parent and (p.Position - origin):Dot(n) > 0 then
+					tween(p, 0.4, { CFrame = p.CFrame + along * dist + n * dist * 0.25 }, Enum.EasingStyle.Quint)
+				end
+			end
+			for _, q in ipairs(gr.reds or {}) do
+				if q.Parent then
+					tween(q, 0.15, { Transparency = 0 })
+				end
+			end
+			local t = n:Cross(along)
+			t = t.Magnitude > 0.01 and t.Unit or V(1, 0, 0)
+			seam(origin - t * span, origin + t * span, 2.6, 0.5)
+			erase(origin, span * 0.5, 0.7)
+			bloom(0.7, 0.35)
+			pcall(Fx.sound, "slash", 1, 0.55, origin)
+			shake(0.7)
+		end
+
+		------------------------------------------------------------------
+		-- 신의 고리: XY 판 위 (Z 를 본다). 대리석 판 고리 · 안쪽 바랜 금 테 · 바깥 가시 빛살 · 이 빠진 곳 둘
+		------------------------------------------------------------------
+		local function haloG(R: number, t: number): any
+			local gr = newG()
+			local n = math.clamp(math.floor(R * 4), 14, 44)
+			local gap1, gap2 = math.random(n), math.random(n)
+			for k = 1, n do
+				if k ~= gap1 and k ~= gap1 % n + 1 and k ~= gap2 then
+					local a = k / n * math.pi * 2
+					local pos = V(math.cos(a) * R, math.sin(a) * R, 0)
+					blk(gr, V(2 * math.pi * R / n * 0.9, t * 1.7, t), CF(pos) * CFrame.Angles(0, 0, a + math.pi / 2) * CFrame.Angles(0, 0, (math.random() - 0.5) * 0.08))
+				end
+			end
+			local ni = math.max(10, math.floor(n * 0.8))
+			for k = 1, ni do
+				local a = k / ni * math.pi * 2
+				local pos = V(math.cos(a) * R * 0.8, math.sin(a) * R * 0.8, 0)
+				blk(gr, V(2 * math.pi * R * 0.8 / ni * 0.95, t * 0.5, t * 0.6), CF(pos) * CFrame.Angles(0, 0, a + math.pi / 2), GOLD, Enum.Material.Foil)
+			end
+			for k = 1, 12 do
+				local a = k / 12 * math.pi * 2 + math.pi / 12
+				local L = R * ((k % 2 == 0) and 0.5 or 0.3)
+				local pos = V(math.cos(a), math.sin(a), 0) * (R * 1.06 + L / 2)
+				blk(gr, V(t * 0.5, L, t * 0.45), CF(pos) * CFrame.Angles(0, 0, a - math.pi / 2), (k % 2 == 0) and mc() or GOLD, (k % 2 == 0) and Enum.Material.Marble or Enum.Material.Foil)
+			end
+			gr.reds = {}
+			for _ = 1, 3 do
+				local a = math.random() * math.pi * 2
+				local q = glow(gr, V(t * 0.25, t * 1.8, t * 1.05), CF(math.cos(a) * R, math.sin(a) * R, 0) * CFrame.Angles(0, 0, a), SL_R, 0)
+				table.insert(gr.reds, q)
+			end
+			return gr
+		end
+
+		------------------------------------------------------------------
+		-- 얼굴 없는 대리석 신상: 긴 옷 · 모은 두 손 · 고개 숙인 머리 · 머리 뒤 고리. 앞이 -Z
+		------------------------------------------------------------------
+		local function godG(s: number, bust: boolean): any
+			local gr = newG()
+			local y0 = bust and -18 * s or 0
+			if not bust then
+				for i = 0, 2 do
+					blk(gr, V((13 - i * 1.6) * s, 6.4 * s, (8.5 - i * 1.2) * s), CF(0, (3.2 + i * 6) * s, 0) * CFrame.Angles(0, (math.random() - 0.5) * 0.08, 0))
+				end
+				for k = 1, 7 do
+					local a = math.pi * (0.15 + k / 8 * 0.7)
+					blk(gr, V(1.3 * s, 18 * s, 1.3 * s), CF(math.cos(a) * 5.8 * s, 9 * s, -math.sin(a) * 3.8 * s) * CFrame.Angles(0, 0, (math.random() - 0.5) * 0.06))
+				end
+			end
+			blk(gr, V(9 * s, 10 * s, 6 * s), CF(0, y0 + 24 * s, 0))
+			blk(gr, V(10 * s, 3 * s, 6.4 * s), CF(0, y0 + 19.5 * s, 0))
+			blk(gr, V(13.5 * s, 3 * s, 6.6 * s), CF(0, y0 + 29.6 * s, 0))
+			for sx = -1, 1, 2 do
+				ball(gr, V(4.2 * s, 4 * s, 4.6 * s), CF(sx * 6.6 * s, y0 + 29.4 * s, 0))
+				local sh = V(sx * 7 * s, y0 + 28 * s, 0)
+				local el = V(sx * 6.4 * s, y0 + 21.5 * s, -1.2 * s)
+				local hd = V(sx * 0.8 * s, y0 + 25.5 * s, -4.4 * s)
+				blk(gr, V(2.8 * s, 2.8 * s, (sh - el).Magnitude + 1 * s), CFrame.lookAt((sh + el) / 2, el))
+				blk(gr, V(2.5 * s, 2.5 * s, (el - hd).Magnitude + 0.8 * s), CFrame.lookAt((el + hd) / 2, hd))
+				blk(gr, V(1.5 * s, 4 * s, 2.6 * s), CF(hd + V(-sx * 0.15 * s, 1 * s, -0.3 * s)) * CFrame.Angles(0.15, 0, sx * 0.12))
+				-- 흘러내린 소매
+				blk(gr, V(3.6 * s, 7 * s, 3.4 * s), CF(sx * 7.2 * s, y0 + 21 * s, 0.6 * s) * CFrame.Angles(0, 0, sx * 0.12))
+			end
+			blk(gr, V(2.6 * s, 2.6 * s, 2.6 * s), CF(0, y0 + 32 * s, 0))
+			ball(gr, V(5.8 * s, 7 * s, 6 * s), CF(0, y0 + 35.6 * s, 0.5 * s) * CFrame.Angles(0.18, 0, 0), MARBLE[4])
+			ball(gr, V(4.8 * s, 6 * s, 5 * s), CF(0, y0 + 35.4 * s, -0.4 * s) * CFrame.Angles(0.18, 0, 0), MARBLE[3])
+			-- 머리 뒤의 고리
+			local halo = haloG(6.2 * s, 0.7 * s)
+			for i, p in ipairs(halo.parts) do
+				addP(gr, p, CF(0, y0 + 36 * s, 3.8 * s) * halo.offs[i])
+			end
+			-- 몸의 붉은 금 (처음엔 안 보이고 베일 때 드러난다)
+			gr.reds = {}
+			for k = 1, 7 do
+				local q = glow(gr, V(0.3 * s, (5 + math.random() * 6) * s, 0.3 * s), CF((math.random() - 0.5) * 7 * s, y0 + (16 + math.random() * 18) * s, -3.3 * s) * CFrame.Angles(0, 0, (math.random() - 0.5) * 1.6), SL_R, 1)
+				table.insert(gr.reds, q)
+			end
+			for _, q in ipairs(halo.reds) do
+				table.insert(gr.reds, q)
+			end
+			gr.H = (y0 + 42 * s)
+			return gr
+		end
+
+		------------------------------------------------------------------
+		-- 뼈빛 초승달 칼날: 가로로 쓸고 지나가며 흰 금을 남긴다
+		------------------------------------------------------------------
+		local function crescent(c: Vector3, look: Vector3, R: number, sweep: number, life: number, tilt: number?)
+			local n = 18
+			local base = CFrame.lookAt(c, c + look) * CFrame.Angles(0, 0, tilt or 0)
+			for k = 0, n - 1 do
+				task.delay(k / n * sweep, function()
+					local a = math.rad(-70 + k / (n - 1) * 140)
+					local w = math.sin((k + 0.5) / n * math.pi)
+					local pos = base * CF(math.sin(a) * R, 0, -math.cos(a) * R)
+					local cf = CFrame.lookAt(pos.Position, base.Position) * CFrame.Angles(0, math.pi / 2, 0)
+					local q = piece(V(2 * math.pi * R / 50 * 1.3, 0.3 + w * 1.4, 0.5 + w * 2.2), cf, SL_W, 0)
+					stone(q, Enum.Material.Marble)
+					local r = piece(V(2 * math.pi * R / 50 * 1.3, 0.2, 0.25), cf * CF(0, 0, 0.6 + w * 1.1), SL_R, 0)
+					tween(q, life, { Transparency = 1, Size = V(q.Size.X, 0.05, q.Size.Z * 0.4) }, Enum.EasingStyle.Quad)
+					tween(r, life * 1.6, { Transparency = 1 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+					Debris:AddItem(q, life + 0.05)
+					Debris:AddItem(r, life * 1.6 + 0.05)
+				end)
+			end
+			pcall(Fx.sound, "slash", 1, 0.9, c)
+		end
+		local function marbleRain(at: Vector3, n: number, spread: number, h: number)
+			for _ = 1, n do
+				local gr = newG()
+				local kind = math.random(3)
+				if kind == 1 then
+					local q = piece(V(3, 4, 4), CF(), mc(), 0, Enum.PartType.Cylinder)
+					stone(q, Enum.Material.Marble)
+					addP(gr, q, CF())
+					blk(gr, V(0.4, 4.2, 0.4), CF(0, 0, -2))
+				elseif kind == 2 then
+					blk(gr, V(5, 1.6, 5))
+					blk(gr, V(4, 1.2, 4), CF(0, 1.2, 0))
+				else
+					blk(gr, V(4, 0.6, 1.6), CF(), GOLD, Enum.Material.Foil)
+					blk(gr, V(3, 0.7, 1.8), CF(2.4, 0, 0) * CFrame.Angles(0, 0, 0.3))
+				end
+				expire(gr, 2.6)
+				local p = at + V((math.random() - 0.5) * spread, h + math.random() * 20, (math.random() - 0.5) * spread)
+				local g = ground(V(p.X, at.Y, p.Z))
+				setG(gr, CF(p) * CFrame.Angles(math.random() * 6, math.random() * 6, 0))
+				local delay = math.random() * 0.5
+				task.delay(delay, function()
+					moveG(gr, CF(g + V(0, 1, 0)) * CFrame.Angles(math.random() * 6, math.random() * 6, 0), 0.45 + math.random() * 0.2, eIn, function()
+						ash(g + V(0, 1, 0), 4, 0.4, 0.5)
+						burst(gr, 6, 0.6)
+					end)
+				end)
+			end
+		end
+
+		-- E 단신참: 초승달 칼날로 앞 30칸을 가른다
+		local seam0 = VFX.slaySeam
+		VFX.slaySeam = function(d)
+			seam0(d)
+			local from = (d.from :: Vector3) + V(0, 2.4, 0)
+			local look = lookOf(d)
+			crescent(from + look * 6, look, 9, 0.1, 0.45, (math.random() - 0.5) * 0.5)
+		end
+		-- R 신단일섬: 지나는 길에 칼날 두 장
+		local flash0 = VFX.slayFlash
+		VFX.slayFlash = function(d)
+			flash0(d)
+			local from = (d.from :: Vector3) + V(0, 2.4, 0)
+			local look = lookOf(d)
+			local len = d.length or 24
+			crescent(from + look * len * 0.5, look, len * 0.45, 0.12, 0.5, d.big and 0.5 or -0.5)
+		end
+		-- G 낙신: 띄운 상대 위로 부서진 고리가 내려앉고, 내리꽂힐 때 함께 땅에 박혀 깨진다
+		local liftHalo: { [any]: any } = {}
+		local lift0 = VFX.slayLift
+		VFX.slayLift = function(d)
+			lift0(d)
+			local g = ground(d.at)
+			local gr = haloG(5.5, 0.7)
+			expire(gr, 3)
+			local top = g + V(0, 22, 0)
+			setG(gr, CF(top + V(0, 30, 0)) * CFrame.Angles(math.pi / 2, 0, 0))
+			moveG(gr, CF(top) * CFrame.Angles(math.pi / 2, 0, 0), 0.4, eOut, function()
+				local t0 = os.clock()
+				local conn
+				conn = RunService.RenderStepped:Connect(function()
+					if not alive(gr) or gr.frozen or gr.dropping then
+						conn:Disconnect()
+						return
+					end
+					setG(gr, CF(top) * CFrame.Angles(math.pi / 2, 0, (os.clock() - t0) * 0.6))
+				end)
+			end)
+			if d.m then
+				liftHalo[d.m] = gr
+			end
+		end
+		local drop0 = VFX.slayDrop
+		VFX.slayDrop = function(d)
+			drop0(d)
+			local g = ground(d.at)
+			local gr = d.m and liftHalo[d.m]
+			if gr and alive(gr) then
+				liftHalo[d.m] = nil
+				gr.dropping = true
+				moveG(gr, CF(g + V(0, 1, 0)) * CFrame.Angles(math.pi / 2, 0, 0.4), 0.08, eIn, function()
+					burst(gr, 14, 0.8)
+				end)
+			end
+		end
+		-- X 멸신: 얼굴 없는 신상이 땅에서 솟고, 세 번 베여 미끄러져 갈라지고, 마지막에 무너진다
+		local gods: { [any]: any } = {}
+		VFX.slayHalo = function(d)
+			local g = ground(d.at)
+			local life = d.life or 3
+			if camNear(g, 170) then
+				domainTitle("滅神", "멸신 · 신을 끊는다", 2)
+			end
+			local look = lookOf(d)
+			local base = ground(g + look * 34)
+			local gr = godG(1.5, false)
+			expire(gr, life + 3)
+			local face = CFrame.lookAt(base, base - look)
+			setG(gr, face - V(0, gr.H + 4, 0))
+			moveG(gr, face, 0.8, eOut)
+			gr.center = base + V(0, gr.H * 0.5, 0)
+			gr.look = look
+			gr.waves = 0
+			if d.m then
+				gods[d.m] = gr
+			end
+			shatterGround(base, 26, 1.4)
+			ash(base + V(0, 2, 0), 30, 0.6, 1.4)
+			pcall(Fx.sound, "heavy", 1, 0.25, base)
+			shake(1)
+		end
+		local shard0 = VFX.slayShard
+		VFX.slayShard = function(d)
+			shard0(d)
+			local gr = d.m and gods[d.m]
+			if gr and alive(gr) and os.clock() - (gr.lastCut or 0) > 0.35 then
+				gr.lastCut = os.clock()
+				gr.waves += 1
+				local w = gr.waves
+				local look = gr.look :: Vector3
+				local side = V(-look.Z, 0, look.X)
+				local h = gr.H * (0.75 - w * 0.17)
+				local origin = (gr.center :: Vector3) - V(0, gr.H * 0.5, 0) + V(0, h, 0)
+				local tilt = (w % 2 == 0) and 0.45 or -0.45
+				local n = (V(0, 1, 0) * math.cos(tilt) + side * math.sin(tilt)).Unit
+				local along = n:Cross(look).Unit * ((w % 2 == 0) and 1 or -1)
+				slice(gr, origin, n, along, 2.2 + w * 0.6, 18)
+			end
+		end
+		local void0 = VFX.slayVoid
+		VFX.slayVoid = function(d)
+			void0(d)
+			local gr = d.m and gods[d.m]
+			if gr and alive(gr) then
+				gods[d.m] = nil
+				collapse(gr, 1.2)
+				ash((gr.center :: Vector3), 40, 0.8, 1.5)
+				pcall(Fx.breakSound, "rock", 1.2, 0.6, gr.center)
+			end
+		end
+		-- 무신: 상대 머리 위에 작은 부서진 고리가 돈다. 지울 때 고리가 끊겨 흩어진다
+		local marks: { any } = {}
+		local mark0 = VFX.slayMark
+		VFX.slayMark = function(d)
+			mark0(d)
+			local at = d.at :: Vector3
+			local gr = haloG(2.4, 0.32)
+			expire(gr, 2)
+			local top = at + V(0, 6.5, 0)
+			setG(gr, CF(top + V(0, 3, 0)) * CFrame.Angles(math.pi / 2, 0, 0))
+			local t0 = os.clock()
+			local conn
+			conn = RunService.RenderStepped:Connect(function()
+				if not alive(gr) or gr.frozen then
+					conn:Disconnect()
+					return
+				end
+				local k = math.min(1, (os.clock() - t0) / 0.25)
+				setG(gr, CF(top + V(0, 3 * (1 - eOut(k)), 0)) * CFrame.Angles(math.pi / 2 + 0.25, 0, (os.clock() - t0) * 2))
+			end)
+			table.insert(marks, { gr = gr, at = at, t = os.clock() })
+		end
+		local burst0 = VFX.slayMarkBurst
+		VFX.slayMarkBurst = function(d)
+			burst0(d)
+			local at = d.at :: Vector3
+			for i, mk in ipairs(marks) do
+				if os.clock() - mk.t < 2 and V(mk.at.X - at.X, 0, mk.at.Z - at.Z).Magnitude < 14 and alive(mk.gr) then
+					table.remove(marks, i)
+					burst(mk.gr, 8, 0.6)
+					break
+				end
+			end
+			for i = #marks, 1, -1 do
+				if os.clock() - marks[i].t > 2 then
+					table.remove(marks, i)
+				end
+			end
+		end
+		-- 천개 가르기: 갈라진 하늘 틈에서 신전의 조각 (기둥 마디 · 머리돌 · 금 장식) 이 쏟아진다
+		local split0 = VFX.slaySkySplit
+		VFX.slaySkySplit = function(d)
+			split0(d)
+			local from = d.from :: Vector3
+			local look = lookOf(d)
+			local mid = ground(from + look * ((d.length or 40) / 2))
+			marbleRain(mid, 10, 16, 50)
+		end
+		local close0 = VFX.slaySkyClose
+		VFX.slaySkyClose = function(d)
+			close0(d)
+			local from = d.from :: Vector3
+			local look = lookOf(d)
+			local mid = ground(from + look * ((d.length or 40) / 2))
+			marbleRain(mid, 8, 30, 30)
+		end
+		-- 신살: 어둠 속에서 하늘에 닿는 신의 상반신이 내려다보고, 세 번 베여 갈라지고, 끝에 산산이 부서진다
+		local busts: { [any]: any } = {}
+		local dark0 = VFX.slayDark
+		VFX.slayDark = function(d)
+			dark0(d)
+			local g = ground(d.at)
+			local look = lookOf(d)
+			local base = g + look * 46 + V(0, 6, 0)
+			local gr = godG(2.4, true)
+			expire(gr, (d.life or 3) + 3)
+			local face = CFrame.lookAt(base, base - look) * CFrame.Angles(-0.25, 0, 0)
+			setG(gr, face + V(0, 120, 0))
+			moveG(gr, face, 1, eOut)
+			gr.center = base + V(0, gr.H * 0.5, 0)
+			gr.look = look
+			gr.waves = 0
+			if d.m then
+				busts[d.m] = gr
+			end
+		end
+		local cut0 = VFX.slayCutOne
+		VFX.slayCutOne = function(d)
+			cut0(d)
+			local gr = d.m and busts[d.m]
+			if gr and alive(gr) and os.clock() - (gr.lastCut or 0) > 0.35 then
+				gr.lastCut = os.clock()
+				gr.waves += 1
+				local w = gr.waves
+				local look = gr.look :: Vector3
+				local side = V(-look.Z, 0, look.X)
+				local tilt = ({ 0.9, -0.7, 0.1 })[math.min(3, w)]
+				local n = (V(0, 1, 0) * math.cos(tilt) + side * math.sin(tilt)).Unit
+				local along = n:Cross(look).Unit * ((w % 2 == 0) and 1 or -1)
+				slice(gr, (gr.center :: Vector3) + V(0, (2 - w) * 6, 0), n, along, 3 + w, 40)
+			end
+		end
+		local end0 = VFX.slayEnd
+		VFX.slayEnd = function(d)
+			end0(d)
+			local gr = d.m and busts[d.m]
+			if gr and alive(gr) then
+				busts[d.m] = nil
+				burst(gr, 40, 1.6)
+				marbleRain(ground(d.at), 12, 60, 40)
+			end
+		end
+
+		------------------------------------------------------------------
+		-- 멸신화 동안: 머리 뒤에 검게 그을린 부서진 고리가 떠서 천천히 돈다 (붉은 금이 숨쉬듯 밝아졌다 어두워진다)
+		------------------------------------------------------------------
+		local worn: { [Model]: any } = {}
+		RunService.Heartbeat:Connect(function()
+			for _, pl in ipairs(Players:GetPlayers()) do
+				local m = pl.Character
+				if m then
+					local on = m:GetAttribute("SlayForm") == true
+					if on and not worn[m] then
+						local gr = haloG(2.3, 0.3)
+						for _, p in ipairs(gr.parts) do
+							if p.Material ~= Enum.Material.Neon then
+								p.Color = p.Color:Lerp(Color3.fromRGB(20, 18, 22), 0.82)
+							end
+						end
+						gr.t0 = os.clock()
+						worn[m] = gr
+					elseif not on and worn[m] then
+						burst(worn[m], 6, 0.6)
+						worn[m] = nil
+					end
+				end
+			end
+			for m, gr in pairs(worn) do
+				local head = m.Parent and m:FindFirstChild("Head") :: BasePart?
+				if not head or not alive(gr) then
+					if alive(gr) then
+						burst(gr, 6, 0.5)
+					end
+					worn[m] = nil
+				else
+					local t = os.clock() - gr.t0
+					setG(gr, head.CFrame * CF(0, 0.6 * head.Size.Y, 1.3 * head.Size.Z) * CFrame.Angles(0, 0, t * 0.5))
+					local pulse = 0.5 + 0.5 * math.sin(t * 3)
+					for _, q in ipairs(gr.reds) do
+						q.Transparency = 0.6 - pulse * 0.6
+					end
+				end
+			end
+		end)
+	end)()
 	-- 3.101.3판 무게: 큰 한 방마다 공통으로 덧그리는 층
 	--   한순간 세상이 멎는다 (대비가 확 올랐다 풀린다) · 흰 빛 · 바닥에 퍼지는 붉은 실 고리 · 검은 연기 기둥 · 흰 재
 	local function heavy(g: Vector3, r: number)
