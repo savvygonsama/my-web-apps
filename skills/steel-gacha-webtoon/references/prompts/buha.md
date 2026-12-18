@@ -8,6 +8,7 @@
 - 첨부: `assets/kit/REF_BOARD_EP_BUHA.jpg`(위: 화풍 기준판, 아래: 씨알·포오 시트) + `assets/kit/LOCK_BOARD.jpg`.
 - 3컷 대사 정정(2026-12-18 사용자: "'…깎인 거야'가 와닿지 않아"): 피부과 '점 빼기' 말장난 + 점 세 개에 깎인 더미가 한가득(부하·손실 대비).
 - 3·6컷 정정(2026-12-18 사용자): 스카핑은 씨알 몸이 아니라 씨알 꼬리표 붙은 **슬래브**를 깎는다("4면 깎는 건 좋은데 뭔가 이상해" → 캐릭터 몸이 깎이는 그림은 신체 절단처럼 보이고 실제와도 다름). RCL은 긴 검사대가 아니라 **검사실에서 스트립을 수직·수평 구간으로 보며 검사**(사용자 고증). 마라톤 개그 → 눈 안 깜빡이는 개그.
+- 8·9컷 정정(2026-12-18 사용자: "외판재에 함부로 손 닿는 건 이상해, 그렇게 관리하면 안 돼", "'…눈부셔서'가 와닿지 않아"): 손자국 펀치를 버리고, 씨알이 흰 장갑을 끼고 외판을 지키며 다가오는 포오에게 장갑·모자·앞치마·덧신을 다 채우는 결말로. 아무도 외판을 맨손으로 만지지 않는다.
 - 썸네일 후보: 4컷(문틀에 끼인 씨알). 말풍선 없는 컷이 없어 가장 그림이 센 컷으로.
 
 ```
@@ -33,7 +34,7 @@ SCARFING STATION (scene 3): a roller table in a clean hall carrying one huge lon
 HOT STRIP ENTRANCE (scene 4): a corridor wall with three doorways side by side: two NARROW doors labeled exactly "1열연" and "2열연", and one WIDE door labeled exactly "3열연".
 CAL WAITING AREA (scene 5): a bench, a small number display on the wall, a large round observation window into a furnace (the inside just a soft orange-beige wall, no flames), and a small sign beside the window reading exactly "외판 준비 중".
 RCL INSPECTION ROOM (scene 6): a small, clean inspection room with two big glass windows side by side and bright white lights outside them. Through the LEFT window a shiny steel strip runs straight UP (vertical pass); through the RIGHT window the same strip runs FLAT from left to right (horizontal pass). The strip only moves past the windows; it is not long inside the room.
-SHOWROOM (scenes 8, 9): a clean pale room with one large curved silver steel panel standing on a stand, polished like a mirror.
+SHOWROOM (scenes 8, 9): a clean pale room with one large curved silver steel panel standing on a stand, polished like a mirror, with a low rope barrier on two short posts in front of it; a small table by the wall with a box of white cotton gloves.
 
 SCENES
 
@@ -73,10 +74,11 @@ Bubble from PO (higher, left, read first): "…난 언제 들어가."
 Bubble from SSIAL (lower, right): "심가공 외판 광폭은 부하를 많이 먹어!"
 
 Scene 8 of 9. SET: SHOWROOM.
-SSIAL (middle) stands beside the mirror-polished silver panel, both short arms opened toward it as if presenting it, very proud; SSIAL's own reflection shows clearly in the panel. PO stands at the right edge of the image, eyes squinting even narrower than usual.
+SSIAL (middle), wearing white cotton gloves over its mittens, stands beside the mirror-polished panel behind the rope barrier, both short arms opened toward it as if presenting it, very proud; SSIAL's own reflection shows clearly in the panel. PO (right) steps up to the rope with bare mittens and lifts one mitten toward the panel out of curiosity; the mitten is still far from the panel, not touching it.
 Bubble from SSIAL: "부하 먹은 만큼 반짝여!"
 
-Scene 9 of 9. SET: SHOWROOM, same place, a little closer.
-PO, dazzled, has stumbled and pressed one mitten flat on the mirror panel; a big round grey mitten print smudge is left on the shiny surface. SSIAL (left) is frozen, eyes wide, face plate gone pale, both mittens up. PO (right) keeps its squinting deadpan face.
-Bubble from PO: "…눈부셔서."
+Scene 9 of 9. SET: SHOWROOM, same place.
+Punch. PO now stands stiffly in full clean gear that SSIAL has put on it: white cotton gloves on both mittens, a white cloth cap, a white apron over its red vest, white shoe covers. PO's deadpan face is unchanged. Nobody touches the panel. SSIAL (left), still in white gloves, holds the box of gloves, firm and satisfied, eyebrows set.
+Bubble from SSIAL (higher, left): "외판 앞에선 장갑부터!"
+Bubble from PO (lower, right): "…보기만 하려 했어."
 ```
