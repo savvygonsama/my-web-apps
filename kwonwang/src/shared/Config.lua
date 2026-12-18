@@ -2,7 +2,7 @@
 local Config = {}
 
 Config.GAME_TITLE = "권왕"
-Config.VERSION = "3.102.19" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
+Config.VERSION = "3.102.20" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
 -- 스튜디오와 게임 주인은 테스트 계정 (기록 저장 안 함, 테스트 창).
 -- 공개판(public.project.json)으로 만들면 ReplicatedStorage.KwonBuild가 들어가 테스트가 모두 꺼진다
 local buildMod = script.Parent and script.Parent:FindFirstChild("KwonBuild")
@@ -487,12 +487,12 @@ Config.Styles = {
 		deflect = 0.32,
 		stance = "stance_taeheo",
 		combo = {
-			{ id = "th1", name = "유수장", pose = "palm_r", dur = 0.36, lunge = 2, hits = { hit(0.14, 5, 3.5, 7, 8, 0.35, 6) } },
-			{ id = "th2", name = "회수장", pose = "palm_l", dur = 0.36, lunge = 2, hits = { hit(0.14, 5, 3.5, 7, 8, 0.35, 6) } },
-			{ id = "th3", name = "운수", pose = "circle_palm", dur = 0.42, lunge = 1, hits = { hit(0.2, 5, 4.5, 8, 10, 0.4, 8) } },
-			{ id = "th4", name = "쌍장추", pose = "double_palm", dur = 0.55, lunge = 3, hits = { hit(0.24, 6, 4, 11, 16, 0.5, 30) } },
+			{ id = "th1", name = "유수장", pose = "palm_r", dur = 0.36, lunge = 2, hits = { hit(0.14, 5, 3.5, 8, 8, 0.35, 6) } },
+			{ id = "th2", name = "회수장", pose = "palm_l", dur = 0.36, lunge = 2, hits = { hit(0.14, 5, 3.5, 8, 8, 0.35, 6) } },
+			{ id = "th3", name = "운수", pose = "circle_palm", dur = 0.42, lunge = 1, hits = { hit(0.2, 5, 4.5, 9, 10, 0.4, 8) } },
+			{ id = "th4", name = "쌍장추", pose = "double_palm", dur = 0.55, lunge = 3, hits = { hit(0.24, 6, 4, 12, 16, 0.5, 30) } },
 		},
-		heavy = { id = "thH", name = "반탄장", pose = "tide_push", dur = 0.6, lunge = 2, hits = { hit(0.28, 6, 4.5, 14, 26, 0.6, 45) }, stackDmg = 0.6 },
+		heavy = { id = "thH", name = "반탄장", pose = "tide_push", dur = 0.6, lunge = 2, hits = { hit(0.28, 6, 4.5, 15, 26, 0.6, 45) }, stackDmg = 0.6 },
 		skills = {
 			E = { id = "thE", name = "유수회선", desc = "0.8초 동안 받아넘기기 자세. 맞으면 저절로 흘리고 되받아친다", pose = "flow_stance", dur = 0.8, cd = 7, chi = 15, counter = 0.8,
 				counterHit = { pose = "push_palm", hit = hit(0, 7, 5, 18, 30, 0.8, 40) } },
@@ -545,12 +545,12 @@ Config.Styles = {
 		speed = 1.15,
 		stance = "stance_maehwa",
 		combo = {
-			{ id = "mh1", name = "매화일지", pose = "plum_finger_l", dur = 0.26, lunge = 2, hits = { hit(0.1, 5, 3.2, 5, 5, 0.3, 4) } },
-			{ id = "mh2", name = "매화이지", pose = "plum_finger_r", dur = 0.26, lunge = 2, hits = { hit(0.1, 5, 3.2, 5, 5, 0.3, 4) } },
-			{ id = "mh3", name = "낙화권", pose = "petal_spin", dur = 0.34, lunge = 2, hits = { hit(0.16, 5, 4, 6, 6, 0.35, 6) } },
-			{ id = "mh4", name = "매화선퇴", pose = "crescent_kick", dur = 0.42, lunge = 2, hits = { hit(0.2, 6, 4.5, 8, 10, 0.45, 22) } },
+			{ id = "mh1", name = "매화일지", pose = "plum_finger_l", dur = 0.26, lunge = 2, hits = { hit(0.1, 5, 3.2, 6, 5, 0.3, 4) } },
+			{ id = "mh2", name = "매화이지", pose = "plum_finger_r", dur = 0.26, lunge = 2, hits = { hit(0.1, 5, 3.2, 6, 5, 0.3, 4) } },
+			{ id = "mh3", name = "낙화권", pose = "petal_spin", dur = 0.34, lunge = 2, hits = { hit(0.16, 5, 4, 7, 6, 0.35, 6) } },
+			{ id = "mh4", name = "매화선퇴", pose = "crescent_kick", dur = 0.42, lunge = 2, hits = { hit(0.2, 6, 4.5, 9, 10, 0.45, 22) } },
 		},
-		heavy = { id = "mhH", name = "매화일섬", pose = "plum_flash", dur = 0.5, lunge = 14, iframes = 0.2, hits = { hit(0.2, 7, 4, 12, 14, 0.5, 16) }, bloom = { radius = 12, dmg = 30, posture = 40 } },
+		heavy = { id = "mhH", name = "매화일섬", pose = "plum_flash", dur = 0.5, lunge = 14, iframes = 0.2, hits = { hit(0.2, 7, 4, 13, 14, 0.5, 16) }, bloom = { radius = 12, dmg = 30, posture = 40 } },
 		skills = {
 			E = { id = "mhE", name = "낙화연격", desc = "눈에 보이지 않는 여덟 번의 연타", pose = "petal_flurry", dur = 1.0, cd = 8, chi = 20, lunge = 2,
 				hits = { hit(0.12, 5, 4, 3, 4, 0.3, 1), hit(0.22, 5, 4, 3, 4, 0.3, 1), hit(0.32, 5, 4, 3, 4, 0.3, 1), hit(0.42, 5, 4, 3, 4, 0.3, 1),
@@ -611,12 +611,12 @@ Config.Styles = {
 		dashCharges = 2,
 		stance = "stance_muyeong",
 		combo = {
-			{ id = "my1", name = "귀각", pose = "side_kick", dur = 0.34, lunge = 2, hits = { hit(0.14, 6, 3.5, 6, 6, 0.3, 6) } },
-			{ id = "my2", name = "선풍각", pose = "roundhouse", dur = 0.38, lunge = 2, hits = { hit(0.17, 6, 4.5, 7, 7, 0.35, 8) } },
-			{ id = "my3", name = "후려차기", pose = "back_spin_kick", dur = 0.44, lunge = 2, hits = { hit(0.24, 6, 4.5, 8, 9, 0.4, 10) } },
-			{ id = "my4", name = "낙영각", pose = "axe_kick", dur = 0.5, lunge = 2, hits = { hit(0.28, 6, 4, 11, 16, 0.5, 6, 20) } },
+			{ id = "my1", name = "귀각", pose = "side_kick", dur = 0.34, lunge = 2, hits = { hit(0.14, 6, 3.5, 7, 6, 0.3, 6) } },
+			{ id = "my2", name = "선풍각", pose = "roundhouse", dur = 0.38, lunge = 2, hits = { hit(0.17, 6, 4.5, 8, 7, 0.35, 8) } },
+			{ id = "my3", name = "후려차기", pose = "back_spin_kick", dur = 0.44, lunge = 2, hits = { hit(0.24, 6, 4.5, 9, 9, 0.4, 10) } },
+			{ id = "my4", name = "낙영각", pose = "axe_kick", dur = 0.5, lunge = 2, hits = { hit(0.28, 6, 4, 12, 16, 0.5, 6, 20) } },
 		},
-		heavy = { id = "myH", name = "귀영낙각", pose = "flying_kick", dur = 0.55, lunge = 12, hits = { hit(0.25, 6, 4.5, 14, 18, 0.6, 30) } },
+		heavy = { id = "myH", name = "귀영낙각", pose = "flying_kick", dur = 0.55, lunge = 12, hits = { hit(0.25, 6, 4.5, 15, 18, 0.6, 30) } },
 		skills = {
 			E = { id = "myE", name = "그림자 걸음", desc = "가장 가까운 적의 등 뒤로 순간이동해 찬다 (치명타)", pose = "shadow_heel", dur = 0.5, cd = 7, chi = 15, teleport = 26,
 				hits = { hit(0.2, 6, 4.5, 12, 14, 0.6, 20) } },
@@ -671,12 +671,12 @@ Config.Styles = {
 		weakBlock = 1.8,
 		stance = "stance_chwi",
 		combo = {
-			{ id = "cw1", name = "취권", pose = "drunk_swing_r", dur = 0.38, lunge = 3, hits = { hit(0.18, 5, 4, 7, 7, 0.35, 8) } },
-			{ id = "cw2", name = "도선", pose = "drunk_swing_l", dur = 0.4, lunge = 2, hits = { hit(0.2, 5, 4, 7, 7, 0.35, 8) } },
-			{ id = "cw3", name = "철괴리", pose = "drunk_low", dur = 0.42, lunge = 3, hits = { hit(0.22, 5, 4.5, 8, 9, 0.4, 10) } },
-			{ id = "cw4", name = "여동빈", pose = "drunk_flop", dur = 0.6, lunge = 4, hits = { hit(0.32, 5, 5, 13, 16, 0.6, 30, 12) } },
+			{ id = "cw1", name = "취권", pose = "drunk_swing_r", dur = 0.38, lunge = 3, hits = { hit(0.18, 5, 4, 8, 7, 0.35, 8) } },
+			{ id = "cw2", name = "도선", pose = "drunk_swing_l", dur = 0.4, lunge = 2, hits = { hit(0.2, 5, 4, 8, 7, 0.35, 8) } },
+			{ id = "cw3", name = "철괴리", pose = "drunk_low", dur = 0.42, lunge = 3, hits = { hit(0.22, 5, 4.5, 9, 9, 0.4, 10) } },
+			{ id = "cw4", name = "여동빈", pose = "drunk_flop", dur = 0.6, lunge = 4, hits = { hit(0.32, 5, 5, 14, 16, 0.6, 30, 12) } },
 		},
-		heavy = { id = "cwH", name = "취선도", pose = "headbutt", dur = 0.6, lunge = 9, hits = { hit(0.3, 5, 4.5, 15, 22, 0.7, 35) } },
+		heavy = { id = "cwH", name = "취선도", pose = "headbutt", dur = 0.6, lunge = 9, hits = { hit(0.3, 5, 4.5, 16, 22, 0.7, 35) } },
 		skills = {
 			E = { id = "cwE", name = "취보", desc = "3초 동안 크게 비틀거려 공격을 60% 피하고 피할 때마다 되받아친다", pose = "drunk_sway", dur = 0.5, cd = 12, chi = 20, buff = { kind = "sway", dur = 3 } },
 			R = { id = "cwR", name = "팔선과해", desc = "앞으로 데굴데굴 구르며 지나가는 적을 모두 차 올린다", pose = "drunk_roll", dur = 0.9, cd = 10, chi = 25, lunge = 16, iframes = 0.35,
@@ -923,12 +923,12 @@ table.insert(Config.Styles, {
 	pulse = { every = 3, kind = "eclipse", radius = 12, delay = 0.3, name = "일월", dmg = 40, posture = 40, stun = 0.6, kb = 20, up = 8 },
 	stance = "stance_sunmoon",
 	combo = {
-		{ id = "iw1", name = "일출장", pose = "sun_palm_r", dur = 0.28, lunge = 3, hits = { hit(0.11, 6, 4.5, 19, 15, 0.35, 8) } },
-		{ id = "iw2", name = "월하장", pose = "moon_palm_l", dur = 0.28, lunge = 3, hits = { hit(0.11, 6, 4.5, 19, 15, 0.35, 8) } },
-		{ id = "iw3", name = "일륜각", pose = "sun_wheel", dur = 0.42, lunge = 2, hits = { hit(0.22, 6, 6, 23, 22, 0.45, 18, 6) } },
-		{ id = "iw4", name = "월인권", pose = "moon_seal", dur = 0.48, lunge = 3, hits = { hit(0.24, 9, 5.5, 30, 34, 0.6, 34) } },
+		{ id = "iw1", name = "일출장", pose = "sun_palm_r", dur = 0.28, lunge = 3, hits = { hit(0.11, 6, 4.5, 18, 15, 0.35, 8) } },
+		{ id = "iw2", name = "월하장", pose = "moon_palm_l", dur = 0.28, lunge = 3, hits = { hit(0.11, 6, 4.5, 18, 15, 0.35, 8) } },
+		{ id = "iw3", name = "일륜각", pose = "sun_wheel", dur = 0.42, lunge = 2, hits = { hit(0.22, 6, 6, 22, 22, 0.45, 18, 6) } },
+		{ id = "iw4", name = "월인권", pose = "moon_seal", dur = 0.48, lunge = 3, hits = { hit(0.24, 9, 5.5, 28, 34, 0.6, 34) } },
 	},
-	heavy = { id = "iwH", name = "일월합벽", pose = "eclipse_push", dur = 0.75, lunge = 4, hits = { hit(0.42, 14, 7, 60, 90, 1.0, 60, 10, true) } },
+	heavy = { id = "iwH", name = "일월합벽", pose = "eclipse_push", dur = 0.75, lunge = 4, hits = { hit(0.42, 14, 7, 57, 90, 1.0, 60, 10, true) } },
 	skills = {
 		E = { id = "iwE", name = "만월참", desc = "보름달만 한 빛의 초승달을 던진다. 앞의 모든 적을 꿰뚫고 벤다", pose = "moon_throw", dur = 0.6, cd = 6, chi = 20,
 			proj = { speed = 110, life = 0.55, radius = 7, dmg = 40, posture = 40, stun = 0.5, kb = 26, size = 6, pierce = true }, hits = {} },
@@ -997,12 +997,12 @@ table.insert(Config.Styles, {
 	pulse = { every = 5, kind = "time", radius = 12, delay = 0.35, name = "시간 정지", dmg = 44, posture = 44, stun = 1.4, kb = 0, up = 0 },
 	stance = "stance_time",
 	combo = {
-		{ id = "yg1", name = "찰나장", pose = "time_palm_r", dur = 0.27, lunge = 3, hits = { hit(0.11, 6, 4.5, 19, 15, 0.35, 8) } },
-		{ id = "yg2", name = "순간장", pose = "time_palm_l", dur = 0.27, lunge = 3, hits = { hit(0.11, 6, 4.5, 19, 15, 0.35, 8) } },
-		{ id = "yg3", name = "회귀각", pose = "rewind_kick", dur = 0.4, lunge = 2, hits = { hit(0.2, 6, 6, 23, 22, 0.45, 16) } },
-		{ id = "yg4", name = "정시권", pose = "hour_punch", dur = 0.46, lunge = 3, hits = { hit(0.22, 9, 5.5, 31, 34, 0.6, 32) } },
+		{ id = "yg1", name = "찰나장", pose = "time_palm_r", dur = 0.27, lunge = 3, hits = { hit(0.11, 6, 4.5, 17, 15, 0.35, 8) } },
+		{ id = "yg2", name = "순간장", pose = "time_palm_l", dur = 0.27, lunge = 3, hits = { hit(0.11, 6, 4.5, 17, 15, 0.35, 8) } },
+		{ id = "yg3", name = "회귀각", pose = "rewind_kick", dur = 0.4, lunge = 2, hits = { hit(0.2, 6, 6, 21, 22, 0.45, 16) } },
+		{ id = "yg4", name = "정시권", pose = "hour_punch", dur = 0.46, lunge = 3, hits = { hit(0.22, 9, 5.5, 28, 34, 0.6, 32) } },
 	},
-	heavy = { id = "ygH", name = "영겁일격", pose = "hour_strike", dur = 0.75, lunge = 4, hits = { hit(0.4, 14, 7, 62, 92, 1.1, 60, 8, true) } },
+	heavy = { id = "ygH", name = "영겁일격", pose = "hour_strike", dur = 0.75, lunge = 4, hits = { hit(0.4, 14, 7, 56, 92, 1.1, 60, 8, true) } },
 	skills = {
 		E = { id = "ygE", name = "역행보", desc = "앞으로 꿰뚫고 지나간 뒤 (무적), 0.6초 뒤 시간이 거꾸로 돌아 제자리로 되돌아오며 지나온 길의 적을 다시 벤다", pose = "rewind_step", dur = 0.5, cd = 6, chi = 20, lunge = 24, iframes = 0.45,
 			hits = { hit(0.15, 6, 4.5, 26, 24, 0.5, 10) },
@@ -1133,12 +1133,12 @@ table.insert(Config.Styles, {
 	kbMult = 1.4,
 	stance = "stance_cloud",
 	combo = {
-		{ id = "ur1", name = "운수장", pose = "palm_r", dur = 0.3, lunge = 3, hits = { hit(0.12, 6, 4.5, 9, 10, 0.35, 10) } },
-		{ id = "ur2", name = "류수장", pose = "palm_l", dur = 0.3, lunge = 3, hits = { hit(0.12, 6, 4.5, 9, 10, 0.35, 10) } },
-		{ id = "ur3", name = "회운장", pose = "circle_palm", dur = 0.42, lunge = 2, hits = { hit(0.22, 6, 5.5, 12, 14, 0.45, 18) } },
-		{ id = "ur4", name = "추운장", pose = "push_palm", dur = 0.46, lunge = 3, hits = { hit(0.24, 7, 5, 16, 20, 0.55, 32) } },
+		{ id = "ur1", name = "운수장", pose = "palm_r", dur = 0.3, lunge = 3, hits = { hit(0.12, 6, 4.5, 8, 10, 0.35, 10) } },
+		{ id = "ur2", name = "류수장", pose = "palm_l", dur = 0.3, lunge = 3, hits = { hit(0.12, 6, 4.5, 8, 10, 0.35, 10) } },
+		{ id = "ur3", name = "회운장", pose = "circle_palm", dur = 0.42, lunge = 2, hits = { hit(0.22, 6, 5.5, 11, 14, 0.45, 18) } },
+		{ id = "ur4", name = "추운장", pose = "push_palm", dur = 0.46, lunge = 3, hits = { hit(0.24, 7, 5, 14, 20, 0.55, 32) } },
 	},
-	heavy = { id = "urH", name = "쌍운장", pose = "double_palm", dur = 0.6, lunge = 4, hits = { hit(0.28, 7.5, 5.5, 24, 34, 0.7, 50) } },
+	heavy = { id = "urH", name = "쌍운장", pose = "double_palm", dur = 0.6, lunge = 4, hits = { hit(0.28, 7.5, 5.5, 21, 34, 0.7, 50) } },
 	skills = {
 		E = { id = "urE", name = "운보", desc = "구름을 밟듯 앞으로 미끄러지며 지나가는 적을 친다 (무적)", pose = "dash_strike", dur = 0.45, cd = 6, chi = 15, lunge = 18, iframes = 0.35,
 			hits = { hit(0.14, 6, 5, 14, 14, 0.45, 26) } },
@@ -2846,15 +2846,15 @@ table.insert(Config.Styles, {
 	desc = "흐름을 거스르는 주먹. 먼저 치지 않는다. 받아칠 자세를 잡고 기다렸다가, 상대가 들어오는 순간 그 힘을 그대로 되돌려 준다.",
 	gimmick = "역류: 흘리기 판정이 넓고 (0.34초), 흘리기에 성공하면 저절로 되받아친다. 받아칠 자세 (E·G) 동안 맞으면 피해 없이 되받아친다",
 	deflect = 0.34,
-	deflectCounter = { pose = "yr_deflect", hit = hit(0, 6, 5, 14, 20, 0.5, 26) },
+	deflectCounter = { pose = "yr_deflect", hit = hit(0, 6, 5, 13, 20, 0.5, 26) },
 	stance = "stance_counter",
 	combo = {
-		{ id = "yr1", name = "역수", pose = "yr_redirect", dur = 0.3, lunge = 3, hits = { hit(0.12, 6, 4.5, 9, 9, 0.35, 8) } },
-		{ id = "yr2", name = "류수", pose = "yr_sweep", dur = 0.3, lunge = 3, hits = { hit(0.12, 6, 4.5, 9, 9, 0.35, 8) } },
-		{ id = "yr3", name = "회선장", pose = "yr_whirl", dur = 0.42, lunge = 2, hits = { hit(0.22, 6, 5, 12, 14, 0.45, 14) } },
-		{ id = "yr4", name = "역류장", pose = "yr_tide", dur = 0.46, lunge = 3, hits = { hit(0.24, 7, 5, 16, 20, 0.55, 32) } },
+		{ id = "yr1", name = "역수", pose = "yr_redirect", dur = 0.3, lunge = 3, hits = { hit(0.12, 6, 4.5, 8, 9, 0.35, 8) } },
+		{ id = "yr2", name = "류수", pose = "yr_sweep", dur = 0.3, lunge = 3, hits = { hit(0.12, 6, 4.5, 8, 9, 0.35, 8) } },
+		{ id = "yr3", name = "회선장", pose = "yr_whirl", dur = 0.42, lunge = 2, hits = { hit(0.22, 6, 5, 11, 14, 0.45, 14) } },
+		{ id = "yr4", name = "역류장", pose = "yr_tide", dur = 0.46, lunge = 3, hits = { hit(0.24, 7, 5, 15, 20, 0.55, 32) } },
 	},
-	heavy = { id = "yrH", name = "반탄장", pose = "yr_rebound", dur = 0.55, lunge = 3, hits = { hit(0.26, 7, 5.5, 22, 32, 0.7, 42) } },
+	heavy = { id = "yrH", name = "반탄장", pose = "yr_rebound", dur = 0.55, lunge = 3, hits = { hit(0.26, 7, 5.5, 20, 32, 0.7, 42) } },
 	skills = {
 		E = { id = "yrE", name = "역류세", desc = "0.9초 동안 받아칠 자세. 그 사이 맞으면 피해 없이 상대 앞으로 미끄러져 크게 되받아친다", pose = "yr_wait", dur = 0.9, cd = 7, chi = 15, counter = 0.9,
 			counterHit = { pose = "yr_counter", tp = true, hit = hit(0, 7, 5, 30, 40, 0.9, 40) } },
@@ -3024,12 +3024,12 @@ table.insert(Config.Styles, {
 	pulse = { every = 5, kind = "bell", radius = 14, delay = 0.2, name = "종소리", dmg = 46, posture = 60, stun = 0.8, kb = 30, up = 8 },
 	stance = "stance_bell",
 	combo = {
-		{ id = "cj1", name = "종타", pose = "cj_ram", dur = 0.32, lunge = 3, hits = { hit(0.13, 6, 5, 20, 26, 0.35, 10) } },
-		{ id = "cj2", name = "명타", pose = "cj_toll", dur = 0.32, lunge = 3, hits = { hit(0.13, 6, 5, 20, 26, 0.35, 10) } },
-		{ id = "cj3", name = "범종장", pose = "cj_gong", dur = 0.42, lunge = 2, hits = { hit(0.2, 6, 6, 26, 36, 0.45, 16) } },
-		{ id = "cj4", name = "대종권", pose = "cj_swing", dur = 0.5, lunge = 3, hits = { hit(0.24, 7, 7, 36, 50, 0.6, 32, nil, true) } },
+		{ id = "cj1", name = "종타", pose = "cj_ram", dur = 0.32, lunge = 3, hits = { hit(0.13, 6, 5, 18, 26, 0.35, 10) } },
+		{ id = "cj2", name = "명타", pose = "cj_toll", dur = 0.32, lunge = 3, hits = { hit(0.13, 6, 5, 18, 26, 0.35, 10) } },
+		{ id = "cj3", name = "범종장", pose = "cj_gong", dur = 0.42, lunge = 2, hits = { hit(0.2, 6, 6, 23, 36, 0.45, 16) } },
+		{ id = "cj4", name = "대종권", pose = "cj_swing", dur = 0.5, lunge = 3, hits = { hit(0.24, 7, 7, 32, 50, 0.6, 32, nil, true) } },
 	},
-	heavy = { id = "cjH", name = "천종일격", pose = "cj_bellram", dur = 0.6, lunge = 4, hits = { hit(0.28, 7.5, 6, 50, 80, 0.8, 54) } },
+	heavy = { id = "cjH", name = "천종일격", pose = "cj_bellram", dur = 0.6, lunge = 4, hits = { hit(0.28, 7.5, 6, 44, 80, 0.8, 54) } },
 	skills = {
 		E = { id = "cjE", name = "종명파", desc = "앞으로 종소리를 내질러 부채꼴 안의 적을 모두 흔들고 막기를 깨뜨린다", pose = "cj_shout", dur = 0.6, cd = 7, chi = 20,
 			mech = { kind = "cone", range = 20, angle = 80, delay = 0.15, dur = 0.45, every = 0.15, hit = hit(0, 0, 0, 20, 40, 0.5, 26), guardBreak = true, fx = "bell" } },
