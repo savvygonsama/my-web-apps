@@ -22,7 +22,7 @@
 local Config = {}
 
 Config.GAME_TITLE = "권왕"
-Config.VERSION = "3.102.22" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
+Config.VERSION = "3.102.23" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
 -- 스튜디오와 게임 주인은 테스트 계정 (기록 저장 안 함, 테스트 창).
 -- 공개판(public.project.json)으로 만들면 ReplicatedStorage.KwonBuild가 들어가 테스트가 모두 꺼진다
 local buildMod = script.Parent and script.Parent:FindFirstChild("KwonBuild")
@@ -332,6 +332,11 @@ Config.BOSS_COIN = {
 	bingma = 1.7, seokwang = 1.3, gyunwang = 1.3, dason = 1.4, hwangsa = 1.2,
 	bingje = 1.6, pokryong = 1.6, seonhak = 1.6, jukwang = 1.55, geumgang = 1.5, sinsunwang = 1.15, bisangwang = 1.15,
 	yeomra = 1.3, dokssawang = 1.3, balseolwang = 1.2, cheolhwanwang = 1.8,
+}
+-- 3.102.23판: 보스 경험치 (숙련) 손질 [보스 id] = 배율. 세상 끝 땅 보스가 이웃보다 3~4배 주고, 지옥 첫 보스가 천상 끝보다 덜 줬다
+Config.BOSS_XP = {
+	hwangsa = 0.25, seoyeoksawang = 0.4, dongguckgun = 0.42, mumyeong = 0.7, bukmyeongje = 2.2,
+	talui = 1.4, dokssawang = 1.2,
 }
 Config.KILL_STAT_MULT = 0.7 -- 3.99.1판: 적을 쓰러뜨려 얻는 능력치 ×0.7 (싸움이 수련보다 너무 많이 주었다)
 Config.BOSS_STAT_MOBS = 3 -- 3.99판: 후반이 아닌 보스 한 마리의 능력치 몫 (그 땅 졸병 세 마리. 보스는 은자 · 두루마리 쪽)
@@ -5623,6 +5628,24 @@ Config.AWAKEN_MASTER = { name = "각성선인", at = Vector3.new(330, 0, -395), 
 -- 천정 (天晶): 천상계에서만 나오는 빛나는 돌. 천상 상점에서 쓴다
 -- 3.12판: 은자는 운 (뽑기·소모품), 천정은 확정 (골라서 올리기·천상 꾸미기). 은자로는 살 수 없는 것만 판다
 Config.SKY_GEMS = { enemy = 2, elite = 4, boss = 80, meteor = 60 }
+-- 3.102.23판: 천상 보스의 천정을 섬 순서대로 늘린다 (첫 보스 80 → 한 섬마다 +8%, 마지막 비상왕은 약 190). 전엔 모두 80
+local skyBossOrder: { [string]: number }? = nil
+function Config.skyBossGems(id: string?): number
+	local G = Config.SKY_GEMS
+	if not skyBossOrder then
+		local t = {}
+		local k = 0
+		for _, isl in ipairs(Config.SKY.islands) do
+			if isl.boss and isl.boss.id then
+				k += 1
+				t[isl.boss.id] = k
+			end
+		end
+		skyBossOrder = t
+	end
+	local k = (id and skyBossOrder and skyBossOrder[id]) or 1
+	return math.floor(G.boss * (1 + 0.08 * (k - 1)))
+end
 Config.SKY_SHOP = {
 	{ id = "skytint", name = "천상 빛깔", icon = "🌌", cost = 500, desc = "지금 쓰는 권법의 시그니처 장신구를 별빛 도는 천상 빛깔로 (권법마다 한 번, 메뉴로 켜고 끈다)" },
 	{ id = "skyaura", name = "천상 오라", icon = "💫", cost = 1500, desc = "몸 둘레에 천정 조각 셋이 맴돌고 발밑에 별빛이 인다 (한 번 사면 늘)" },
@@ -15260,13 +15283,13 @@ Combat.init(PushNear, {
 				local vip = Premium.owns(killer, "vip")
 				local fortune = ((states[killer] :: any).shopCoinUntil or 0) > os.clock() and Config.SHOP_BUFF.coin or 1
 				local coins = math.floor(f.npc.coins * (f.rewardMult or 1) * ((f :: any).coinTune or 1) * ((f :: any).areaCoin or 1) * fortune * Calc.perk(p, "coin") * (Premium.owns(killer, "coin2x") and 2 or 1) * (vip and PS.vipCoins or 1))
-				local xp = math.floor(f.npc.xp * (f.rewardMult or 1))
+				local xp = math.floor(f.npc.xp * (f.rewardMult or 1) * ((isBoss and Config.BOSS_XP[(f :: any).typeId or ""]) or 1))
 				p.coins += coins
 				-- 천상계의 적은 천정을 떨어뜨린다
 				local gems = 0
 				if f.root.Position.Y > Config.SKY.y - 300 then
 					local G = Config.SKY_GEMS
-					gems = f.meteor and G.meteor or (isBoss and G.boss or (f.npc.elite and G.elite or G.enemy))
+					gems = f.meteor and G.meteor or (isBoss and Config.skyBossGems((f :: any).typeId) or (f.npc.elite and G.elite or G.enemy))
 					if lucky then
 						gems = math.floor(gems * PS.luckGems)
 					end

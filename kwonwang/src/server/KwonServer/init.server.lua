@@ -2749,13 +2749,13 @@ Combat.init(PushNear, {
 				local vip = Premium.owns(killer, "vip")
 				local fortune = ((states[killer] :: any).shopCoinUntil or 0) > os.clock() and Config.SHOP_BUFF.coin or 1
 				local coins = math.floor(f.npc.coins * (f.rewardMult or 1) * ((f :: any).coinTune or 1) * ((f :: any).areaCoin or 1) * fortune * Calc.perk(p, "coin") * (Premium.owns(killer, "coin2x") and 2 or 1) * (vip and PS.vipCoins or 1))
-				local xp = math.floor(f.npc.xp * (f.rewardMult or 1))
+				local xp = math.floor(f.npc.xp * (f.rewardMult or 1) * ((isBoss and Config.BOSS_XP[(f :: any).typeId or ""]) or 1))
 				p.coins += coins
 				-- 천상계의 적은 천정을 떨어뜨린다
 				local gems = 0
 				if f.root.Position.Y > Config.SKY.y - 300 then
 					local G = Config.SKY_GEMS
-					gems = f.meteor and G.meteor or (isBoss and G.boss or (f.npc.elite and G.elite or G.enemy))
+					gems = f.meteor and G.meteor or (isBoss and Config.skyBossGems((f :: any).typeId) or (f.npc.elite and G.elite or G.enemy))
 					if lucky then
 						gems = math.floor(gems * PS.luckGems)
 					end
