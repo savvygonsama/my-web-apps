@@ -1508,7 +1508,7 @@ local function gainMult(p: Profile): number
 			end
 		end
 	end
-	return Config.rebirthGain(p.rebirth or 0) * Calc.perk(p, "gain") * early
+	return Config.rebirthGain(p.rebirth or 0) * Calc.perk(p, "gain") * early * Config.lateGain(Calc.realm(p))
 end
 
 local function refreshFighter(player: Player)
