@@ -22,7 +22,7 @@
 local Config = {}
 
 Config.GAME_TITLE = "권왕"
-Config.VERSION = "3.102.24" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
+Config.VERSION = "3.102.25" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
 -- 스튜디오와 게임 주인은 테스트 계정 (기록 저장 안 함, 테스트 창).
 -- 공개판(public.project.json)으로 만들면 ReplicatedStorage.KwonBuild가 들어가 테스트가 모두 꺼진다
 local buildMod = script.Parent and script.Parent:FindFirstChild("KwonBuild")
@@ -4785,8 +4785,12 @@ Config.Shop = {
 -- 3.96판: 복전부 +25% → +30% · 값 300 → 250 (10분 사냥 몫보다 값이 거의 같아 살 까닭이 없었다). 내공단 1분에 한 번 · 소환단은 만물상에서 한 시간까지
 Config.SHOP_BUFF = { dmg = 1.15, def = 0.85, coin = 1.3, dur = 600, max = 3600, chiCd = 60, elixirMax = 3600 }
 -- 3.44판 은자의 잣대: 그 경지에서 졸병을 사냥해 버는 은자가 이만큼씩 커진다 (삼류 1 → 허무경 약 744). 경지에 맞춰 오르는 값은 모두 이것으로
+-- 3.102.25판: 화경 (11) 부터는 1.37배씩이 실제 사냥 은자보다 훨씬 빨리 올라, 생사경 ~ 허무경에선 금창약 하나에 졸병 일곱 마리가 들었다.
+-- 실제 졸병 은자 (그 경지 땅 한 마리 ÷ 42, 붉은 황야 · 북방 설산 무렵과 같은 몫) 에 맞춘 표로 바꾼다. 무극 (10) 까지는 그대로
+local COIN_SCALE_LATE = { [11] = 18, [12] = 22, [13] = 25, [14] = 28, [15] = 36, [16] = 46, [17] = 70, [18] = 80, [19] = 90, [20] = 110, [21] = 135, [22] = 165 }
 function Config.coinScale(realmIdx: number): number
-	return 1.37 ^ (math.clamp(math.floor(realmIdx or 1), 1, 22) - 1)
+	local r = math.clamp(math.floor(realmIdx or 1), 1, 22)
+	return COIN_SCALE_LATE[r] or 1.37 ^ (r - 1)
 end
 function Config.shopCost(item: any, realmIdx: number): number
 	return item.scale and math.floor(item.cost * Config.coinScale(realmIdx)) or item.cost
@@ -5397,7 +5401,8 @@ end
 -- 은자 상품 한 몫: 경지가 오를수록 커진다 (1경지 2만 → 22경지 약 490만)
 function Config.productCoins(realmIdx: number): number
 	-- 3.44판: 은자 잣대에 맞춘다 (한 몫 ≈ 그 경지에서 졸병 사냥 약 13분)
-	return math.floor(1500 * Config.coinScale(realmIdx))
+	-- 3.102.25판: 로벅스로 사는 몫은 줄이지 않는다 (예전 잣대 1.37배씩 그대로)
+	return math.floor(1500 * 1.37 ^ (math.clamp(math.floor(realmIdx or 1), 1, 22) - 1))
 end
 -- 상품 설명 한 줄 (상점 카드)
 function Config.productLine(it: any, realmIdx: number): string
