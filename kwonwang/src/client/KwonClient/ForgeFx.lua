@@ -6908,9 +6908,12 @@ end
 		local function moveG(gr: any, to: CFrame, time: number, ease: (number) -> number, done: (() -> ())?)
 			local from = gr.cf
 			local t0 = os.clock()
+			-- 3.102.11판: 새 움직임이 오면 앞의 움직임은 멈춘다 (들던 움직임이 내리치는 움직임을 덮어 산이 머리 위에 남던 것)
+			gr.mv = (gr.mv or 0) + 1
+			local tok = gr.mv
 			local conn
 			conn = RunService.RenderStepped:Connect(function()
-				if not alive(gr) then
+				if not alive(gr) or gr.mv ~= tok then
 					conn:Disconnect()
 					return
 				end
@@ -7071,7 +7074,22 @@ end
 			shake(1.1)
 			moveG(gr, CF(front + V(0, 12 * s, 0)) * yaw * CFrame.Angles(0.05, 0, -0.04), 0.5, eOut, function()
 				local p0 = r0.Parent and r0.Position or front
-				moveG(gr, CF(p0 + V(0, 17 * s, 0)) * yaw * CFrame.Angles(0.08, 0, 0.05), 0.35, eIO)
+				moveG(gr, CF(p0 + V(0, 17 * s, 0)) * yaw * CFrame.Angles(0.08, 0, 0.05), 0.35, eIO, function()
+					-- 내리칠 때까지 머리 위에 든 채로 따라온다 (조금 흔들리며)
+					gr.mv = (gr.mv or 0) + 1
+					local tok = gr.mv
+					local t0 = os.clock()
+					local conn
+					conn = RunService.RenderStepped:Connect(function()
+						if not alive(gr) or gr.mv ~= tok then
+							conn:Disconnect()
+							return
+						end
+						local t = os.clock() - t0
+						local p1 = r0.Parent and r0.Position or p0
+						setG(gr, CF(p1 + V(0, 17 * s + math.sin(t * 5) * 0.4 * s, 0)) * yaw * CFrame.Angles(0.08 + math.sin(t * 3) * 0.02, 0, 0.05))
+					end)
+				end)
 			end)
 			if d.m then
 				lifted[d.m] = gr
