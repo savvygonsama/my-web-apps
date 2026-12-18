@@ -2,7 +2,7 @@
 local Config = {}
 
 Config.GAME_TITLE = "권왕"
-Config.VERSION = "3.102.31" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
+Config.VERSION = "3.102.32" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
 -- 스튜디오와 게임 주인은 테스트 계정 (기록 저장 안 함, 테스트 창).
 -- 공개판(public.project.json)으로 만들면 ReplicatedStorage.KwonBuild가 들어가 테스트가 모두 꺼진다
 local buildMod = script.Parent and script.Parent:FindFirstChild("KwonBuild")
@@ -7638,6 +7638,21 @@ do
 	table.insert(lines.hell, { title = "저승의 끝", text = "지옥의 왕들이 모두 고개를 숙였다. 살아서 이 강을 다시 건너는 자는 드물다.", goal = { kind = "done" }, reward = {}, line = "hell" })
 	Config.StoryLines = lines
 	Config.Story = lines.ground
+	-- 3.102.32판: 보스 장 능력치는 그 줄기에서 바로 앞 졸병 장의 1.5배는 된다 (뇌제 · 천존 장이 앞뒤 졸병 장보다 적었다)
+	for _, list in pairs(lines) do
+		local prev = 0
+		for _, ch in ipairs(list) do
+			local r = ch.reward
+			local k = ch.goal and ch.goal.kind
+			if r and r.stats and r.stats > 0 then
+				if k == "boss" or k == "bosses" or k == "raid" then
+					r.stats = math.max(r.stats, math.floor(prev * 1.5))
+				elseif k == "kill" then
+					prev = r.stats
+				end
+			end
+		end
+	end
 	-- 3.99.4판: 9판의 줄기별 장 이름 (batch 10 장이 끼기 전). 3.102.27판: 10판 (batch 11 장이 끼기 전)
 	local function titlesBefore(batch: number): { [string]: { string } }
 		local out = {}
