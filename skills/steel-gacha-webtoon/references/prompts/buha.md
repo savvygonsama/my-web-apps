@@ -7,6 +7,7 @@
 - 스카핑은 실제로 산소 불꽃으로 깎지만 불꽃 없이 '얇게 말려 깎여 나가는 층'으로 그린다. 정련장 래들은 뚜껑을 닫아 쇳물을 보이지 않는다.
 - 첨부: `assets/kit/REF_BOARD_EP_BUHA.jpg`(위: 화풍 기준판, 아래: 씨알·포오 시트) + `assets/kit/LOCK_BOARD.jpg`.
 - 3컷 대사 정정(2026-12-18 사용자: "'…깎인 거야'가 와닿지 않아"): 피부과 '점 빼기' 말장난 + 점 세 개에 깎인 더미가 한가득(부하·손실 대비).
+- 3·6컷 정정(2026-12-18 사용자): 스카핑은 씨알 몸이 아니라 씨알 꼬리표 붙은 **슬래브**를 깎는다("4면 깎는 건 좋은데 뭔가 이상해" → 캐릭터 몸이 깎이는 그림은 신체 절단처럼 보이고 실제와도 다름). RCL은 긴 검사대가 아니라 **검사실에서 스트립을 수직·수평 구간으로 보며 검사**(사용자 고증). 마라톤 개그 → 눈 안 깜빡이는 개그.
 - 썸네일 후보: 4컷(문틀에 끼인 씨알). 말풍선 없는 컷이 없어 가장 그림이 센 컷으로.
 
 ```
@@ -28,10 +29,10 @@ THIS EPISODE ONLY
 SETS
 OFFICE (scenes 1, 7): production planning office, light grey wall, the STATUS BOARD on the wall, a desk with a monitor, light grey floor.
 REFINING HALL (scene 2): a large clean steel mill hall in light grey and pale blue; a huge closed steel ladle with its lid on; two signs on the wall reading exactly "RH 진공 탈가스" and "LF".
-SCARFING STATION (scene 3): a short roller conveyor in a clean hall; four simple machine arms with flat nozzles around the conveyor (above, below, left, right); a small bin labeled exactly "개재물".
+SCARFING STATION (scene 3): a roller table in a clean hall carrying one huge long grey steel SLAB (a thick rectangular block, much longer and taller than the characters); four simple machine arms with flat nozzles around the slab (above, below, left, right); a small bin labeled exactly "개재물".
 HOT STRIP ENTRANCE (scene 4): a corridor wall with three doorways side by side: two NARROW doors labeled exactly "1열연" and "2열연", and one WIDE door labeled exactly "3열연".
 CAL WAITING AREA (scene 5): a bench, a small number display on the wall, a large round observation window into a furnace (the inside just a soft orange-beige wall, no flames), and a small sign beside the window reading exactly "외판 준비 중".
-RCL INSPECTION LINE (scene 6): a long flat inspection table in a bright hall; a steel strip unrolled from a coil runs along it far into the distance.
+RCL INSPECTION ROOM (scene 6): a small, clean inspection room with two big glass windows side by side and bright white lights outside them. Through the LEFT window a shiny steel strip runs straight UP (vertical pass); through the RIGHT window the same strip runs FLAT from left to right (horizontal pass). The strip only moves past the windows; it is not long inside the room.
 SHOWROOM (scenes 8, 9): a clean pale room with one large curved silver steel panel standing on a stand, polished like a mirror.
 
 SCENES
@@ -47,7 +48,7 @@ Bubble from SSIAL (higher, left): "가스 빼고! 티타늄은 딱 맞게!"
 Bubble from PO (lower, right): "…아까 사이다 마셨잖아."
 
 Scene 3 of 9. SET: SCARFING STATION. LOAD GAUGE labeled "스카핑" above it.
-SSIAL stands on the conveyor between the four nozzle arms; thin pale grey layers curl away from all four sides like wood shavings. Only THREE tiny black dots have dropped into the small "개재물" bin, while a BIG pile of curled grey shavings lies on the floor beside the conveyor. SSIAL looks into a small hand mirror, very pleased. PO (right, off the conveyor) points at the big pile of shavings, deadpan.
+SSIAL does NOT go into the machine: SSIAL stands on the floor beside the roller table. On the table, the huge SLAB carries a small paper tag with a blue corner reading exactly "심가공 외판 · 광폭". The four nozzle arms shave a thin grey layer off all four sides of the SLAB; the layers curl away like wood shavings. Only THREE tiny black dots have dropped into the small "개재물" bin, while a BIG pile of curled grey shavings lies on the floor below the table. SSIAL points at the slab with one mitten and holds a small hand mirror in the other, very pleased. PO (right) points at the big pile of shavings, deadpan.
 Bubble from SSIAL (higher, left): "네 면 다 점 빼기!"
 Bubble from PO (lower, right): "…점 세 개 빼려고 이만큼?"
 
@@ -61,10 +62,10 @@ SSIAL (left) holds a small paper number ticket in one mitten and, standing on ti
 Bubble from SSIAL (higher, left): "빨리 깨끗해져!"
 Bubble from PO (lower, right): "…안쪽이 깨끗해야 돼."
 
-Scene 6 of 9. SET: RCL INSPECTION LINE. LOAD GAUGE labeled "RCL" above the start of the table.
-The unrolled steel strip runs from the coil in the foreground far into the distance until it disappears. SSIAL (left) runs along the strip like a marathon runner, holding a magnifying glass down toward the strip, serious. PO (right, by the table) holds out a water bottle like a marathon supporter, deadpan.
-Bubble from SSIAL (higher, left): "처음부터 끝까지, 전장 검사!"
-Bubble from PO (lower, right): "…아직 반도 안 왔어."
+Scene 6 of 9. SET: RCL INSPECTION ROOM. LOAD GAUGE labeled "RCL" above the room's door.
+SSIAL (left) stands between the two windows, eyes wide open and fixed, staring hard at the moving strip, never blinking; its head is turned toward the vertical window and one mitten points at the horizontal window. PO (right) holds out a small plain eye-drop bottle with no label, deadpan.
+Bubble from SSIAL (higher, left): "전장 검사! 위로도, 옆으로도!"
+Bubble from PO (lower, right): "…눈 좀 깜빡여."
 
 Scene 7 of 9. SET: OFFICE, in front of the STATUS BOARD.
 All SEVEN gauges are full red, every lamp glowing red, and a small extra red sign on top of the board reads exactly "부하 초과". PO's order sheet (red corner) lies in the "대기" basket. PO (left) points at the basket, deadpan. SSIAL (right) points up at the board, explaining, eyebrows high.
