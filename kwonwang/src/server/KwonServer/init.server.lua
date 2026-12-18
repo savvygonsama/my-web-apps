@@ -526,10 +526,10 @@ local function sanitize(data: any): Profile
 		end
 	end
 	-- 3.99.4판: 9판 기록 (줄기별 번호) 은 줄기마다 장 이름으로 새 번호를 찾는다
-	if data.storyVer == 9 or data.storyVer == 10 or data.storyVer == 11 or data.storyVer == 12 then
+	if data.storyVer == 9 or data.storyVer == 10 or data.storyVer == 11 or data.storyVer == 12 or data.storyVer == 13 then
 		for _, k in ipairs(Config.STORY_LINE_ORDER) do
 			local L = k == "ground" and p or p.lines[k]
-			local oldT = (data.storyVer == 9 and Config.STORY_LINE_TITLES_V9 or data.storyVer == 10 and Config.STORY_LINE_TITLES_V10 or data.storyVer == 11 and Config.STORY_LINE_TITLES_V11 or Config.STORY_LINE_TITLES_V12)[k]
+			local oldT = (data.storyVer == 9 and Config.STORY_LINE_TITLES_V9 or data.storyVer == 10 and Config.STORY_LINE_TITLES_V10 or data.storyVer == 11 and Config.STORY_LINE_TITLES_V11 or data.storyVer == 12 and Config.STORY_LINE_TITLES_V12 or Config.STORY_LINE_TITLES_V13)[k]
 			local list = Config.StoryLines[k]
 			if L and oldT and list then
 				local wasAcc = L.accepted == L.story
