@@ -2,7 +2,7 @@
 local Config = {}
 
 Config.GAME_TITLE = "권왕"
-Config.VERSION = "3.102.25" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
+Config.VERSION = "3.102.26" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
 -- 스튜디오와 게임 주인은 테스트 계정 (기록 저장 안 함, 테스트 창).
 -- 공개판(public.project.json)으로 만들면 ReplicatedStorage.KwonBuild가 들어가 테스트가 모두 꺼진다
 local buildMod = script.Parent and script.Parent:FindFirstChild("KwonBuild")
@@ -5633,14 +5633,15 @@ function Config.skyBossGems(id: string?): number
 end
 Config.SKY_SHOP = {
 	{ id = "skytint", name = "천상 빛깔", icon = "🌌", cost = 500, desc = "지금 쓰는 권법의 시그니처 장신구를 별빛 도는 천상 빛깔로 (권법마다 한 번, 메뉴로 켜고 끈다)" },
-	{ id = "skyaura", name = "천상 오라", icon = "💫", cost = 1500, desc = "몸 둘레에 천정 조각 셋이 맴돌고 발밑에 별빛이 인다 (한 번 사면 늘)" },
+	{ id = "skyaura", name = "천상 오라", icon = "💫", cost = 2000, desc = "몸 둘레에 천정 조각 셋이 맴돌고 발밑에 별빛이 인다 (한 번 사면 늘)" },
 	{ id = "cloudmount", name = "날개구름 (탈것)", icon = "☁", cost = 600, desc = "가장 빠른 탈것. 천정으로만 얻는다" },
 	{ id = "skyelixir", name = "천상 영약", icon = "✨", cost = 30, desc = "10분 동안 주는 피해 +15%" },
 	{ id = "wine", name = "선로주", icon = "🍶", cost = 120, desc = "천상의 이슬로 빚은 술 (초·취팔선권의 재료)" },
-	{ id = "skyscroll10", name = "천상 두루마리 묶음", icon = "📚", cost = 360, desc = "심법 두루마리 열" },
+	{ id = "skyscroll10", name = "천상 두루마리 묶음", icon = "📚", cost = 480, desc = "심법 두루마리 열" },
 }
 -- 3.12판 심법 확정 강화 (천정): 가진 심법 하나를 골라 등급을 한 칸 올린다 (천상까지). [지금 등급] = 드는 천정
-Config.SKY_REFINE = { 80, 200, 500, 1400, 3600 }
+-- 3.102.26판: 뒤 섬 보스가 천정을 더 주게 되어 (80 → 188) 후반에 사는 것만 올렸다. 천상에 갓 올라온 사람이 사는 것 (영약 · 선로주 · 빛깔 · 날개구름 · 앞 세 칸 강화) 은 그대로
+Config.SKY_REFINE = { 80, 200, 500, 1800, 4800 }
 -- 시그니처 장신구가 있는 권법인가 (천상 빛깔을 입힐 수 있는가)
 function Config.hasGear(st: any): boolean
 	return st ~= nil and (st.fans or st.soju or st.scythe or st.gauntlets or st.pearls or st.staff or st.ashHalo or st.dreamMoon or st.nullCubes or st.wheel or st.chains or st.wisps or st.crown or st.sunMoonOrbs) == true
