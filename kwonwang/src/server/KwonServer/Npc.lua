@@ -428,6 +428,9 @@ function Npc.spawn(typeId: string, isBoss: boolean, at: Vector3, region: string)
 		end
 		;(f :: any).coinTune = isBoss and (tune.bossCoin or 1) or (tune.coin or 1)
 	end
+	if isBoss and Config.BOSS_COIN and Config.BOSS_COIN[typeId] then
+		(f :: any).coinTune = ((f :: any).coinTune or 1) * Config.BOSS_COIN[typeId]
+	end
 	-- 초반 적은 흘리기 판정이 좁다 (막아도 잘 흘리지 못한다)
 	if not isBoss and not def.elite and not def.duel and lv <= 4 then
 		(f :: any).deflectMul = 0.45

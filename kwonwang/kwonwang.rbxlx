@@ -22,7 +22,7 @@
 local Config = {}
 
 Config.GAME_TITLE = "권왕"
-Config.VERSION = "3.102.21" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
+Config.VERSION = "3.102.22" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
 -- 스튜디오와 게임 주인은 테스트 계정 (기록 저장 안 함, 테스트 창).
 -- 공개판(public.project.json)으로 만들면 ReplicatedStorage.KwonBuild가 들어가 테스트가 모두 꺼진다
 local buildMod = script.Parent and script.Parent:FindFirstChild("KwonBuild")
@@ -326,6 +326,12 @@ Config.BOSS_TUNE = { -- 3.99판: [보스 id] = { 체력 배율, 피해 배율 }.
 	cheonroeok = { 0.38, 0.35 }, unryongwang = { 0.40, 0.35 }, sinsunwang = { 0.38, 0.41 }, bisangwang = { 0.36, 0.37 }, talui = { 0.51, 0.38 },
 	hwatang = { 0.39, 0.35 }, dosan = { 0.45, 0.35 }, agwiwang = { 0.35, 0.35 }, yeomra = { 0.73, 0.35 }, dokssawang = { 0.73, 0.35 },
 	balseolwang = { 0.61, 0.35 }, mugunwang = { 0.46, 0.35 }, hyeolwang = { 0.46, 0.35 }, hanbingwang = { 0.39, 0.35 }, cheolhwanwang = { 0.35, 0.35 },
+}
+-- 3.102.22판: 보스 은자 손질 [보스 id] = 배율. 뒤 보스가 앞 보스보다 은자를 적게 주던 곳을 메웠다 (체력이 클수록 더 주게)
+Config.BOSS_COIN = {
+	bingma = 1.7, seokwang = 1.3, gyunwang = 1.3, dason = 1.4, hwangsa = 1.2,
+	bingje = 1.6, pokryong = 1.6, seonhak = 1.6, jukwang = 1.55, geumgang = 1.5, sinsunwang = 1.15, bisangwang = 1.15,
+	yeomra = 1.3, dokssawang = 1.3, balseolwang = 1.2, cheolhwanwang = 1.8,
 }
 Config.KILL_STAT_MULT = 0.7 -- 3.99.1판: 적을 쓰러뜨려 얻는 능력치 ×0.7 (싸움이 수련보다 너무 많이 주었다)
 Config.BOSS_STAT_MOBS = 3 -- 3.99판: 후반이 아닌 보스 한 마리의 능력치 몫 (그 땅 졸병 세 마리. 보스는 은자 · 두루마리 쪽)
@@ -27889,6 +27895,9 @@ function Npc.spawn(typeId: string, isBoss: boolean, at: Vector3, region: string)
 			f.dmgMult *= tune.dmg or 1
 		end
 		;(f :: any).coinTune = isBoss and (tune.bossCoin or 1) or (tune.coin or 1)
+	end
+	if isBoss and Config.BOSS_COIN and Config.BOSS_COIN[typeId] then
+		(f :: any).coinTune = ((f :: any).coinTune or 1) * Config.BOSS_COIN[typeId]
 	end
 	-- 초반 적은 흘리기 판정이 좁다 (막아도 잘 흘리지 못한다)
 	if not isBoss and not def.elite and not def.duel and lv <= 4 then
