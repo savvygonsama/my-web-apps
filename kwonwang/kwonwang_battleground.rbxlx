@@ -22,7 +22,7 @@
 local Config = {}
 
 Config.GAME_TITLE = "권왕"
-Config.VERSION = "3.102.32" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
+Config.VERSION = "3.102.33" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
 -- 스튜디오와 게임 주인은 테스트 계정 (기록 저장 안 함, 테스트 창).
 -- 공개판(public.project.json)으로 만들면 ReplicatedStorage.KwonBuild가 들어가 테스트가 모두 꺼진다
 local buildMod = script.Parent and script.Parent:FindFirstChild("KwonBuild")
@@ -19304,7 +19304,9 @@ Request.OnServerEvent:Connect(function(player: Player, action: any, a1: any, a2:
 		Actions.dash(player, a1)
 	elseif action == "emote" then
 		local f = Combat.fighterOfPlayer(player)
-		if f and not f.dead and not Combat.busy(f) and type(a1) == "string" and #a1 < 20 then
+		-- 3.102.33판: 감정 표현은 1초에 한 번 (모두에게 보내므로, 연타하면 다른 사람 화면이 효과로 덮였다)
+		if f and not f.dead and not Combat.busy(f) and type(a1) == "string" and #a1 < 20 and t - ((st :: any).emoteAt or 0) >= 1 then
+			(st :: any).emoteAt = t
 			Push:FireAllClients("emote", f.model, a1)
 		end
 	elseif action == "sprint" then
@@ -19315,7 +19317,8 @@ Request.OnServerEvent:Connect(function(player: Player, action: any, a1: any, a2:
 		end
 	elseif action == "djump" then
 		local f = Combat.fighterOfPlayer(player)
-		if f then
+		if f and t - ((st :: any).djumpAt or 0) >= 0.25 then
+			(st :: any).djumpAt = t
 			Push:FireAllClients("djump", f.model)
 		end
 	elseif action == "potion" then
