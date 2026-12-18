@@ -133,23 +133,61 @@ local function galpha(g: Group, k: number)
 	end
 end
 
--- 해: 흰 심, 주홍 몸, 둘레의 금빛 빛살 열둘, 바깥의 흐린 빛
+-- 3.102.7판: 해와 달을 손에 잡힐 듯이. 빛 덩어리를 겹치는 대신
+--   해: 하얗게 타는 심 · 끓는 표면 (갈라진 용암 결) · 얇은 빛의 껍질 · 길고 짧은 빛살 스물넷 · 가장자리에서 솟는 불기둥 고리 셋 · 둘레를 실제로 밝히는 빛
+--   달: 창백한 돌 초승달 (곰보 자국) · 바깥 가장자리만 가늘게 빛난다
+local function solid(p: BasePart, mat: Enum.Material?)
+	if mat then
+		p.Material = mat
+	elseif p.Material == Enum.Material.ForceField then
+		p.Material = Enum.Material.Neon
+	end
+	local e = p:FindFirstChild("EnergyDust")
+	if e then
+		e:Destroy()
+	end
+end
 local function sunGroup(R: number, color: Color3?): Group
 	local g = group()
 	local c = color or SUN
-	gpart(g, Vector3.new(R * 1.2, R * 1.2, R * 1.2), SUN_CORE, Enum.Material.Neon, 0, "ball", CFrame.new())
-	gpart(g, Vector3.new(R * 2, R * 2, R * 2), c, Enum.Material.Neon, 0.15, "ball", CFrame.new())
-	gpart(g, Vector3.new(R * 3, R * 3, R * 3), c, Enum.Material.Neon, 0.75, "ball", CFrame.new())
-	for k = 0, 11 do
-		local a = k / 12 * math.pi * 2
-		gpart(g, Vector3.new(R * 0.18, R * (k % 2 == 0 and 1.4 or 0.9), R * 0.18), c:Lerp(WHITE, 0.3), Enum.Material.Neon, 0.1, nil, CFrame.Angles(0, 0, a) * CFrame.new(0, R * 1.3, 0))
+	local core = gpart(g, Vector3.new(R * 1.3, R * 1.3, R * 1.3), SUN_CORE, Enum.Material.Neon, 0, "ball", CFrame.new())
+	solid(core)
+	local body = gpart(g, Vector3.new(R * 2, R * 2, R * 2), c:Lerp(Color3.new(1, 1, 1), 0.15), Enum.Material.Neon, 0, "ball", CFrame.new())
+	solid(body, Enum.Material.CrackedLava)
+	local skin = gpart(g, Vector3.new(R * 2.12, R * 2.12, R * 2.12), c, Enum.Material.Neon, 0.55, "ball", CFrame.new())
+	solid(skin)
+	local glow = gpart(g, Vector3.new(R * 3, R * 3, R * 3), c, Enum.Material.Neon, 0.86, "ball", CFrame.new())
+	solid(glow)
+	for k = 0, 23 do
+		local a = k / 24 * math.pi * 2
+		local L = R * ((k % 3 == 0) and 1.5 or ((k % 3 == 1) and 0.8 or 1.1))
+		local ray = gpart(g, Vector3.new(R * 0.1, L, R * 0.1), c:Lerp(WHITE, 0.35), Enum.Material.Neon, 0.25, nil, CFrame.Angles(0, 0, a) * CFrame.new(0, R * 1.05 + L / 2, 0))
+		solid(ray)
+		local base = gpart(g, Vector3.new(R * 0.2, L * 0.35, R * 0.2), c, Enum.Material.Neon, 0.35, nil, CFrame.Angles(0, 0, a) * CFrame.new(0, R * 1.05 + L * 0.17, 0))
+		solid(base)
 	end
+	for k = 1, 3 do
+		local a0 = k / 3 * math.pi * 2 + 0.6
+		for i = 0, 5 do
+			local t = i / 5 * math.pi
+			local rr = R * (1.02 + math.sin(t) * 0.38)
+			local aa = a0 + (t / math.pi - 0.5) * 0.35
+			local seg = gpart(g, Vector3.new(R * 0.12, R * 0.22, R * 0.12), c:Lerp(SUN_CORE, 0.4), Enum.Material.Neon, 0.1, "ball", CFrame.Angles(0, 0, aa) * CFrame.new(0, rr, 0))
+			solid(seg)
+		end
+	end
+	local L = Instance.new("PointLight")
+	L.Color = c
+	L.Range = math.min(60, R * 5)
+	L.Brightness = 3
+	L.Parent = core
 	return g
 end
 -- 달: 초승달 (가운데가 두껍고 끝이 가는 호), 덩이의 XY 면, 오목한 쪽이 +X
 local function moonGroup(R: number, color: Color3?, thick: number?): Group
 	local g = group()
 	local c = color or MOON
+	local stoneC = c:Lerp(Color3.fromRGB(196, 200, 212), 0.6)
 	local n = 16
 	for i = 0, n - 1 do
 		local a0 = math.rad(-110 + 220 * i / n)
@@ -159,8 +197,19 @@ local function moonGroup(R: number, color: Color3?, thick: number?): Group
 		local u = (i + 0.5) / n
 		local w = (thick or R * 0.45) * math.sin(u * math.pi) + R * 0.05
 		local mid = (p0 + p1) / 2
-		gpart(g, Vector3.new(w, (p1 - p0).Magnitude * 1.12, w * 0.6), c:Lerp(WHITE, (1 - math.sin(u * math.pi)) * 0.4), Enum.Material.Neon, 0.05, nil,
-			CFrame.new(mid) * CFrame.Angles(0, 0, math.atan2(p1.Y - p0.Y, p1.X - p0.X) - math.pi / 2))
+		local rot = CFrame.new(mid) * CFrame.Angles(0, 0, math.atan2(p1.Y - p0.Y, p1.X - p0.X) - math.pi / 2)
+		local body = gpart(g, Vector3.new(w, (p1 - p0).Magnitude * 1.12, w * 0.6), stoneC:Lerp(WHITE, (1 - math.sin(u * math.pi)) * 0.25), Enum.Material.Neon, 0, nil, rot)
+		solid(body, Enum.Material.Slate)
+		-- 바깥 가장자리 빛
+		local rim = gpart(g, Vector3.new(math.max(0.12, w * 0.1), (p1 - p0).Magnitude * 1.14, w * 0.64), c:Lerp(WHITE, 0.3), Enum.Material.Neon, 0.1, nil, rot * CFrame.new(-w * 0.48, 0, 0))
+		solid(rim)
+		-- 곰보 자국
+		if w > R * 0.15 and i % 2 == 0 then
+			local cr = w * (0.22 + math.random() * 0.18)
+			local side = (i % 4 == 0) and 1 or -1
+			local crater = gpart(g, Vector3.new(cr, cr, cr * 0.5), stoneC:Lerp(Color3.fromRGB(90, 96, 112), 0.5), Enum.Material.Neon, 0, "ball", rot * CFrame.new((math.random() - 0.5) * w * 0.4, (math.random() - 0.5) * (p1 - p0).Magnitude * 0.5, side * w * 0.28))
+			solid(crater, Enum.Material.Slate)
+		end
 	end
 	return g
 end

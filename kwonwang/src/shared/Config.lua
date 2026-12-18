@@ -2,7 +2,7 @@
 local Config = {}
 
 Config.GAME_TITLE = "권왕"
-Config.VERSION = "3.102.6" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
+Config.VERSION = "3.102.7" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
 -- 스튜디오와 게임 주인은 테스트 계정 (기록 저장 안 함, 테스트 창).
 -- 공개판(public.project.json)으로 만들면 ReplicatedStorage.KwonBuild가 들어가 테스트가 모두 꺼진다
 local buildMod = script.Parent and script.Parent:FindFirstChild("KwonBuild")
@@ -8984,7 +8984,7 @@ do
 			{ id = "tg3", name = "땅울림 발", pose = "grav_stomp", dur = 0.5, lunge = 2, hits = { hit(0.26, 0, 10, 50, 50, 0.5, 18, 8, true) } },
 			{ id = "tg4", name = "거암권", pose = "king_uppercut", dur = 0.6, lunge = 5, hits = { hit(0.28, 10, 8, 70, 80, 0.8, 40, 10) } },
 		},
-		heavy = { id = "tgH", name = "산사태", pose = "grav_meteor", dur = 0.75, lunge = 6, hits = { hit(0.4, 12, 10, 110, 140, 1.1, 60, 12, true) } },
+		heavy = { id = "tgH", name = "산사태", pose = "grav_meteor", dur = 0.75, lunge = 6, hits = { hit(0.4, 12, 10, 96, 130, 1.1, 60, 12, true) } },
 		finisher = { id = "tgF", name = "거신승천", pose = "ch_lift", dur = 0.62, lunge = 4, launcher = true, hits = { hit(0.26, 6, 5, 11, 24, 0.7, 6, 62) } },
 		skills = {
 			E = { id = "tgE", name = "거암투", desc = "땅을 움켜쥐어 집채만 한 바위를 뜯어내 앞으로 32칸 던진다. 바위는 지나는 적을 치고 끝에서 터져 파편이 쏟아진다", pose = "ch_throw", dur = 0.8, cd = 7, chi = 20,
@@ -9116,7 +9116,7 @@ do
 			{ id = "sl3", name = "역천각", pose = "axe_kick", dur = 0.46, lunge = 3, hits = { hit(0.24, 9, 7, 48, 44, 0.5, 16, 6) } },
 			{ id = "sl4", name = "신단권", pose = "one_punch", dur = 0.56, lunge = 6, hits = { hit(0.26, 11, 7, 68, 76, 0.8, 42, 8) } },
 		},
-		heavy = { id = "slH", name = "추신", pose = "meteor_drop", dur = 0.72, lunge = 6, hits = { hit(0.38, 12, 10, 108, 130, 1.0, 50, 10, true) } },
+		heavy = { id = "slH", name = "추신", pose = "meteor_drop", dur = 0.72, lunge = 6, hits = { hit(0.38, 12, 10, 94, 120, 1.0, 50, 10, true) } },
 		finisher = { id = "slF", name = "역천", pose = "uppercut", dur = 0.6, lunge = 4, launcher = true, hits = { hit(0.24, 6, 5, 11, 24, 0.7, 6, 62) } },
 		skills = {
 			E = { id = "slE", name = "단신참", desc = "주먹을 그어 앞으로 30칸 흰 금을 낸다. 금은 지나는 적을 베고, 잠시 뒤 닫히며 한 번 더 끊는다", pose = "ult_sever", dur = 0.8, cd = 7, chi = 20,

@@ -41,6 +41,14 @@ local function piece(size: Vector3, cf: CFrame, color: Color3, alpha: number?, s
 	Energy.apply(p)
 	return p
 end
+-- 3.102.5판: 돌은 돌답게. piece 는 빛 (Neon) 으로 만들어져 Energy 가 반짝이 먼지를 붙이는데, 바위에 붙으면 싸구려 마법처럼 보였다
+local function stone(p: BasePart, mat: Enum.Material)
+	p.Material = mat
+	local e = p:FindFirstChild("EnergyDust")
+	if e then
+		e:Destroy()
+	end
+end
 local function tween(p: Instance, t: number, goal: { [string]: any }, style: Enum.EasingStyle?, dir: Enum.EasingDirection?)
 	TweenService:Create(p, TweenInfo.new(t, style or Enum.EasingStyle.Quad, dir or Enum.EasingDirection.Out), goal):Play()
 end
@@ -2968,20 +2976,45 @@ end
 ------------------------------------------------------------------------
 local SW_W, SW_B, SW_G = Color3.fromRGB(240, 248, 255), Color3.fromRGB(120, 200, 255), Color3.fromRGB(255, 226, 150)
 -- 빛의 검 한 자루 (칼날은 -Y 로, 칼끝이 cf 에서 len 아래). 돌려주는 것은 모든 조각과 움직일 기준 조각
+-- 3.102.7판: 빛 막대 대신 진짜 검 (강철 칼날 · 가운데 홈 · 뾰족한 끝 · 금빛 코등이 · 가죽 감은 손잡이 · 자루 끝 구슬). 날 가장자리에만 푸른 검기가 가늘게 돈다
+local SW_STEEL, SW_DARK, SW_GRIP = Color3.fromRGB(206, 214, 226), Color3.fromRGB(120, 128, 142), Color3.fromRGB(40, 44, 56)
 local function lightSword(cf: CFrame, len: number, k: number?): ({ BasePart }, BasePart)
 	local s = k or 1
 	local parts = {}
-	local blade = piece(V(0.12 * s, len, 0.7 * s), cf * CF(0, -len / 2, 0), SW_W, 0.05)
-	blade.Material = Enum.Material.Neon
+	local bl = len * 0.9
+	local w = 0.62 * s
+	local blade = piece(V(0.12 * s, bl, w), cf * CF(0, -bl / 2, 0), SW_STEEL, 0)
+	stone(blade, Enum.Material.Metal)
 	table.insert(parts, blade)
-	local edge = piece(V(0.06 * s, len * 0.96, 0.95 * s), cf * CF(0, -len / 2, 0), SW_B, 0.45)
-	edge.Material = Enum.Material.Neon
-	table.insert(parts, edge)
-	local guard = piece(V(0.35 * s, 0.3 * s, 2.4 * s), cf * CF(0, 0.15 * s, 0), SW_G, 0)
-	guard.Material = Enum.Material.Metal
+	local tip = piece(V(0.12 * s, w * 0.72, w * 0.72), cf * CF(0, -bl, 0) * CFrame.Angles(math.pi / 4, 0, 0), SW_STEEL, 0)
+	stone(tip, Enum.Material.Metal)
+	table.insert(parts, tip)
+	local fuller = piece(V(0.13 * s, bl * 0.72, w * 0.16), cf * CF(0, -bl * 0.4, 0), SW_DARK, 0)
+	stone(fuller, Enum.Material.Metal)
+	table.insert(parts, fuller)
+	for _, sz in ipairs({ -1, 1 }) do
+		local e = piece(V(0.05 * s, bl * 0.98, 0.06 * s), cf * CF(0, -bl / 2, sz * w * 0.5), SW_B, 0.3)
+		table.insert(parts, e)
+	end
+	local guard = piece(V(0.4 * s, 0.36 * s, 2.6 * s), cf * CF(0, 0.18 * s, 0), SW_G, 0)
+	stone(guard, Enum.Material.Foil)
 	table.insert(parts, guard)
-	local grip = piece(V(0.3 * s, 1.6 * s, 0.3 * s), cf * CF(0, 1.1 * s, 0), Color3.fromRGB(60, 70, 90), 0)
+	for _, sz in ipairs({ -1, 1 }) do
+		local b = piece(V(0.5 * s, 0.5 * s, 0.5 * s), cf * CF(0, 0.18 * s, sz * 1.35 * s), SW_G, 0, Enum.PartType.Ball)
+		stone(b, Enum.Material.Foil)
+		table.insert(parts, b)
+	end
+	local grip = piece(V(0.3 * s, 1.7 * s, 0.3 * s), cf * CF(0, 1.23 * s, 0), SW_GRIP, 0)
+	stone(grip, Enum.Material.Fabric)
 	table.insert(parts, grip)
+	for _, y in ipairs({ 0.62, 1.84 }) do
+		local band = piece(V(0.36 * s, 0.12 * s, 0.36 * s), cf * CF(0, y * s, 0), SW_G, 0)
+		stone(band, Enum.Material.Foil)
+		table.insert(parts, band)
+	end
+	local pommel = piece(V(0.58 * s, 0.58 * s, 0.58 * s), cf * CF(0, 2.35 * s, 0), SW_G, 0, Enum.PartType.Ball)
+	stone(pommel, Enum.Material.Foil)
+	table.insert(parts, pommel)
 	return parts, blade
 end
 local function moveParts(parts: { BasePart }, from: CFrame, to: CFrame, t: number, style: Enum.EasingStyle?)
@@ -3185,7 +3218,7 @@ VFX.swSky = function(d)
 			local pos = center + V(math.cos(a) * it.R, it.y + math.sin(t * 2 + it.a0) * 0.6, math.sin(a) * it.R)
 			-- 칼끝은 아래 (가운데 쪽으로 조금 기운다)
 			local cf = CFrame.lookAt(pos, pos + V(0, -1, 0), V(math.cos(a), 0, math.sin(a))) * CFrame.Angles(math.rad(90), 0, 0)
-			local base = it.parts[3].CFrame
+			local base = it.parts[6].CFrame -- 코등이 (3.102.7판 검 조각 순서)
 			for _, pt in ipairs(it.parts) do
 				local rel = base:ToObjectSpace(pt.CFrame)
 				pt.CFrame = cf * CF(0, 0.15, 0) * rel
@@ -3285,7 +3318,7 @@ VFX.swHalo = function(d)
 			local a = it.a0 + t * 0.9
 			local pos = c + V(math.cos(a) * 5.5, math.sin(t * 3 + it.a0) * 0.3, math.sin(a) * 5.5)
 			local cf = CFrame.lookAt(pos, pos + V(0, -1, 0), V(math.cos(a), 0, math.sin(a))) * CFrame.Angles(math.rad(90), 0, 0)
-			local base = it.parts[3].CFrame
+			local base = it.parts[6].CFrame -- 코등이 (3.102.7판 검 조각 순서)
 			for _, pt in ipairs(it.parts) do
 				local rel = base:ToObjectSpace(pt.CFrame)
 				pt.CFrame = cf * CF(0, 0.15, 0) * rel
@@ -3307,6 +3340,22 @@ end
 -- 3.99.68판 극 불사조권: 검은 불꽃과 금빛 재생. 불꽃은 검붉게 타고 끝이 금빛, 재는 잿빛으로 날린다
 ------------------------------------------------------------------------
 local PH_K, PH_R, PH_G, PH_ASH = Color3.fromRGB(26, 10, 18), Color3.fromRGB(220, 60, 30), Color3.fromRGB(255, 205, 110), Color3.fromRGB(110, 100, 104)
+-- 3.102.7판: 깃털 한 장 (깃대 · 검붉은 깃 · 안쪽 붉은 결 · 금빛 깃끝). cf 의 Z 가 깃 길이, Y 가 깃의 얇은 쪽
+local function featherParts(cf: CFrame, L: number, wd: number, colA: Color3, colB: Color3): { BasePart }
+	local out = {}
+	local vane = piece(V(wd, 0.12, L), cf * CF(0, 0, L * 0.5), colA, 0, Enum.PartType.Ball)
+	stone(vane, Enum.Material.Fabric)
+	table.insert(out, vane)
+	local inner = piece(V(wd * 0.55, 0.14, L * 0.8), cf * CF(wd * 0.12, 0.01, L * 0.45), colB, 0, Enum.PartType.Ball)
+	stone(inner, Enum.Material.Fabric)
+	table.insert(out, inner)
+	local quill = piece(V(0.08, 0.16, L * 0.95), cf * CF(0, 0.02, L * 0.47), PH_G, 0)
+	stone(quill, Enum.Material.Foil)
+	table.insert(out, quill)
+	local tipG = piece(V(wd * 0.7, 0.16, L * 0.18), cf * CF(0, 0.02, L * 0.9), PH_G, 0.15, Enum.PartType.Ball)
+	table.insert(out, tipG)
+	return out
+end
 local function blackFire(at: Vector3, n: number, size: number, speed: number, life: number?)
 	gEmit(at, TEX_FIRE, PH_K, PH_R, n, size, speed, life or 0.8, 0, V(0, speed * 0.8, 0))
 	gEmit(at, TEX_FIRE, PH_R, PH_G, math.floor(n * 0.6), size * 0.7, speed * 0.8, (life or 0.8) * 0.8, 0.6, V(0, speed, 0))
@@ -3331,12 +3380,37 @@ VFX.phFeathers = function(d)
 	local from = (d.from :: Vector3) + V(0, 2.6, 0)
 	local dir = d.dir or V(0, 0, -1)
 	local len = d.length or 30
+	-- 3.102.7판: 진짜 깃털 다섯 장이 칼날처럼 날아가 박히고 불붙는다 (가는 검은 꼬리만 남긴다)
 	for i = -2, 2 do
 		local a = math.rad(i * 12)
 		local dd = V(dir.X * math.cos(a) - dir.Z * math.sin(a), 0, dir.X * math.sin(a) + dir.Z * math.cos(a))
-		gStroke(from, from + dd * len + V(0, (math.random() - 0.5) * 3, 0), 0.18, 1.4, 1.2, PH_K, PH_G, true, 0.5)
-		task.delay(0.12, function()
-			blackFire(from + dd * len, 6, 1.6, 6, 0.5)
+		local to = from + dd * len + V(0, (math.random() - 0.5) * 3, 0)
+		gStroke(from, to, 0.06, 0.5, 0.6, PH_K, PH_R, true, 0.35)
+		local fp = featherParts(CF(), 3.4, 1.1, PH_K, PH_R)
+		local rel = {}
+		for k, q in ipairs(fp) do
+			rel[k] = q.CFrame
+		end
+		local t0 = os.clock()
+		local T = 0.22
+		local conn
+		conn = RunService.RenderStepped:Connect(function()
+			local k = math.min(1, (os.clock() - t0) / T)
+			local pos = from:Lerp(to, k)
+			local base = CFrame.lookAt(pos, pos + dd) * CFrame.Angles(0, math.pi, k * 9)
+			for qi, q in ipairs(fp) do
+				if q.Parent then
+					q.CFrame = base * rel[qi]
+				end
+			end
+			if k >= 1 then
+				conn:Disconnect()
+				blackFire(to, 6, 1.6, 6, 0.5)
+				for _, q in ipairs(fp) do
+					tween(q, 0.5, { Color = PH_ASH, Transparency = 1 })
+					Debris:AddItem(q, 0.55)
+				end
+			end
 		end)
 	end
 	pcall(Fx.sound, "fire", 0.8, 0.9, from)
@@ -3352,12 +3426,70 @@ VFX.phPop = function(d)
 	end)
 end
 -- 양옆으로 펼쳐지는 불꽃 날개 (빛 획 몇 줄기)
+-- 3.102.7판 날개: 빛 줄 대신 진짜 깃털 날개 (뼈대 세 마디 · 첫째 깃 · 둘째 깃 · 덮깃). 뿌리부터 끝으로 펼쳐지고, 끝나면 깃이 타들어 가며 재로 흩어진다
 local function flameWings(c: CFrame, span: number, life: number)
+	local sc = span / 22
 	for _, sx in ipairs({ -1, 1 }) do
-		for j = 0, 3 do
-			local root = c * CF(sx * 0.8, 1.6 - j * 0.4, 0.6)
-			local tip = c * CF(sx * span * (1 - j * 0.12), 1.6 + span * 0.35 - j * span * 0.15, 0.6 + j * 1.5)
-			gStroke(root.Position, tip.Position, 0.15, 1.6 - j * 0.25, 1.2, j == 0 and PH_G or PH_K, j == 0 and WHITE or PH_R, true, life)
+		local j0 = c * CF(sx * 0.8, 1.6, 0.6)
+		local j1 = c * CF(sx * span * 0.35, 1.6 + span * 0.2, 1.0)
+		local j2 = c * CF(sx * span * 0.68, 1.6 + span * 0.32, 1.3)
+		local j3 = c * CF(sx * span, 1.6 + span * 0.36, 2.2)
+		local joints = { j0.Position, j1.Position, j2.Position, j3.Position }
+		local all: { BasePart } = {}
+		for i = 1, 3 do
+			local a, b = joints[i], joints[i + 1]
+			local bone = piece(V(0.6 * sc + 0.3, 0.6 * sc + 0.3, (b - a).Magnitude + 0.4), CFrame.lookAt((a + b) / 2, b), PH_K, 0)
+			stone(bone, Enum.Material.Fabric)
+			table.insert(all, bone)
+		end
+		local back = c.LookVector * -1
+		local down = -c.UpVector
+		local outv = c.RightVector * sx
+		-- 줄마다: 깃 수 · 길이 · 바깥으로 기우는 정도 · 빛깔
+		local rows = {
+			{ n = 9, L = span * 0.55, wd = 1.5 * sc + 0.5, tilt = 0.55, ca = PH_K, cb = PH_R, from = 2, lift = 0 },
+			{ n = 8, L = span * 0.36, wd = 1.3 * sc + 0.45, tilt = 0.25, ca = PH_K:Lerp(PH_R, 0.35), cb = PH_R, from = 1, lift = 0.15 },
+			{ n = 7, L = span * 0.2, wd = 1.1 * sc + 0.4, tilt = 0.1, ca = PH_R:Lerp(PH_K, 0.3), cb = PH_G, from = 1, lift = 0.3 },
+		}
+		for ri, row in ipairs(rows) do
+			for k = 1, row.n do
+				local u = (k - 1) / (row.n - 1)
+				local seg = row.from == 2 and (2 + u) or (1 + u * 2)
+				local si = math.min(3, math.floor(seg))
+				local f = seg - si
+				local at = joints[si]:Lerp(joints[si + 1], f) + c.UpVector * row.lift
+				local dir = (back * 0.55 + down * (0.75 - u * 0.3) + outv * (row.tilt * (0.3 + u))).Unit
+				local boneDir = (joints[si + 1] - joints[si]).Unit
+				local nrm = boneDir:Cross(dir)
+				nrm = nrm.Magnitude > 0.01 and nrm.Unit or c.UpVector
+				local cf = CFrame.fromMatrix(at, nrm:Cross(dir).Unit, nrm, -dir)
+				local L = row.L * (row.from == 2 and (0.75 + u * 0.5) or (0.9 + math.sin(u * math.pi) * 0.2))
+				local fp = featherParts(cf, L, row.wd, row.ca, row.cb)
+				for _, q in ipairs(fp) do
+					local t0 = q.Transparency
+					q.Transparency = 1
+					task.delay((ri - 1) * 0.04 + u * 0.12, function()
+						if q.Parent then
+							tween(q, 0.12, { Transparency = t0 })
+						end
+					end)
+					table.insert(all, q)
+				end
+			end
+		end
+		-- 깃 끝을 따라 검붉은 불
+		gEmit(j3.Position, TEX_FIRE, PH_K, PH_R, 8, 1.6 * sc + 0.6, 4, life, 0.4, V(0, 4, 0))
+		gEmit(j2.Position, TEX_FIRE, PH_R, PH_G, 6, 1.2 * sc + 0.5, 3, life, 0.6, V(0, 4, 0))
+		task.delay(life * 0.55, function()
+			for _, q in ipairs(all) do
+				if q.Parent then
+					tween(q, life * 0.45, { Color = PH_ASH:Lerp(PH_K, 0.5), Transparency = 1, CFrame = q.CFrame - V(0, 1.5, 0) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+				end
+			end
+			gEmit(j2.Position, TEX_SMOKE, PH_ASH, PH_K, 6, 2 * sc + 0.6, 2, life, 0, V(0, 2, 0))
+		end)
+		for _, q in ipairs(all) do
+			Debris:AddItem(q, life + 0.1)
 		end
 	end
 end
@@ -3816,7 +3948,7 @@ local function idleAura(model: Model)
 		for _, it in ipairs(swords) do
 			local off = (it.i - 2) * 0.55
 			local cf = rootP.CFrame * CF(off * 3.2, 2.6 + math.abs(off) * -0.8 + math.sin(t * 2 + it.i) * 0.2, 2.2) * CFrame.Angles(0, 0, -off) * CFrame.Angles(math.rad(180), 0, 0)
-			local base = it.parts[3].CFrame
+			local base = it.parts[6].CFrame -- 코등이 (3.102.7판 검 조각 순서)
 			for _, pt in ipairs(it.parts) do
 				local rel = base:ToObjectSpace(pt.CFrame)
 				pt.CFrame = cf * CF(0, 0.15, 0) * rel
@@ -5359,14 +5491,19 @@ VFX.swSpinCut = function(d)
 	local r = d.radius or 26
 	-- 손의 거대한 검이 몸 둘레를 한 바퀴 돈다
 	local parts, _ = lightSword(CF(c), r * 0.9, 2.2)
+	-- 3.102.7판: 검이 여러 조각이라 조각마다 손잡이 기준 자리를 지킨다
+	local rels = {}
+	for i, pt in ipairs(parts) do
+		rels[i] = CF(c):ToObjectSpace(pt.CFrame)
+	end
 	local t0 = os.clock()
 	local conn
 	conn = RunService.RenderStepped:Connect(function()
 		local k = math.min(1, (os.clock() - t0) / 0.28)
 		local a = k * math.pi * 2
 		local cf = CF(c + V(0, 2.5, 0)) * CFrame.Angles(0, -a, 0) * CFrame.Angles(0, 0, math.rad(90))
-		for _, pt in ipairs(parts) do
-			pt.CFrame = cf * CF(0, -r * 0.45, 0)
+		for i, pt in ipairs(parts) do
+			pt.CFrame = cf * rels[i]
 		end
 		if k >= 1 then
 			conn:Disconnect()
@@ -6165,14 +6302,6 @@ do
 	end
 end
 ------------------------------------------------------------------------
--- 3.102.5판: 돌은 돌답게. piece 는 빛 (Neon) 으로 만들어져 Energy 가 반짝이 먼지를 붙이는데, 바위에 붙으면 싸구려 마법처럼 보였다
-local function stone(p: BasePart, mat: Enum.Material)
-	p.Material = mat
-	local e = p:FindFirstChild("EnergyDust")
-	if e then
-		e:Destroy()
-	end
-end
 -- 3.100판 🗿 극 거신권 연출: 바위 · 용암의 금 · 흙먼지. 거신화는 하늘에 닿는 거신의 그림자
 ------------------------------------------------------------------------
 ;(function()

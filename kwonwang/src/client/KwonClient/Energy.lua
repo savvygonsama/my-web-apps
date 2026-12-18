@@ -23,10 +23,11 @@ function Energy.apply(p: BasePart)
 		e.Texture = SPARK
 		e.Color = ColorSequence.new(p.Color:Lerp(WHITE, 0.5), p.Color)
 		e.LightEmission = 1
-		e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, math.clamp(big * 0.06, 0.4, 2.2)), NumberSequenceKeypoint.new(1, 0) })
+		-- 3.102.7판: 빛가루를 줄였다 (많고 크면 싸구려 반짝이처럼 보였다)
+		e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, math.clamp(big * 0.035, 0.25, 1.2)), NumberSequenceKeypoint.new(1, 0) })
 		e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.2), NumberSequenceKeypoint.new(1, 1) })
 		e.Lifetime = NumberRange.new(0.35, 0.7)
-		e.Rate = math.clamp(big * 3, 15, 90)
+		e.Rate = math.clamp(big * 1.2, 6, 30)
 		e.Speed = NumberRange.new(0.5, 2.5)
 		e.SpreadAngle = Vector2.new(180, 180)
 		e.Shape = Enum.ParticleEmitterShape.Box
