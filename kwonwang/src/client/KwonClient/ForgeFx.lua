@@ -7792,13 +7792,16 @@ end)()
 ------------------------------------------------------------------------
 ;(function()
 	local SL_W, SL_R, SL_K = Color3.fromRGB(246, 242, 234), Color3.fromRGB(200, 34, 44), Color3.fromRGB(18, 16, 20)
+	-- 3.102.12판: 연출이 너무 빨리 사라지고 작았다. 멸신권 연출 전체를 더 오래 (×1.7) · 더 크게 (×1.35)
+	local SL_T, SL_S = 1.7, 1.35
 	-- 흰 금 한 줄: 넓게 번쩍였다가 가늘어지며 사라진다. 가운데에 붉은 실선이 조금 더 남는다
 	local function seam(a: Vector3, b: Vector3, w: number, life: number?)
+		w = w * SL_S
 		local L = (b - a).Magnitude
 		if L < 0.2 then
 			return
 		end
-		local lf = life or 0.35
+		local lf = (life or 0.35) * SL_T
 		local cf = CFrame.lookAt((a + b) / 2, b)
 		local core = piece(V(w, 0.25, L), cf, SL_W, 0)
 		local red = piece(V(0.12, 0.3, L * 0.96), cf, SL_R, 0)
@@ -7812,6 +7815,7 @@ end)()
 	--   금 간 조각이 떨어져 나가면 그 뒤에 검은 틈이 드러났다가 닫힌다 (예전의 검은 공 대신)
 	-- 한 판 위에 금을 낸다: 가운데서 갈래 n 개가 뻗고, 갈래마다 꺾이며 잔가지를 친다. 고리 금이 갈래를 잇는다
 	local function cracks(c: Vector3, right: Vector3, up: Vector3, r: number, n: number, life: number, w: number?)
+		r, life = r * SL_S, life * SL_T
 		local ww = w or 0.5
 		local tips = {}
 		for i = 1, n do
@@ -7837,6 +7841,7 @@ end)()
 	end
 	-- 금 간 판이 깨져 나간다: 흰 조각이 튀고, 뒤에서 검은 틈이 열렸다 닫힌다
 	local function shatter(c: Vector3, normal: Vector3, r: number, life: number)
+		r, life = r * SL_S, life * SL_T
 		local n = normal.Magnitude > 0.01 and normal.Unit or V(0, 1, 0)
 		local right = math.abs(n.Y) > 0.9 and V(1, 0, 0) or n:Cross(V(0, 1, 0)).Unit
 		local up = right:Cross(n).Unit
@@ -7868,12 +7873,14 @@ end)()
 	end
 	-- 예전 이름은 남긴다 (모든 지움이 이제 깨짐으로 그려진다): 카메라 쪽을 보는 판
 	local function erase(at: Vector3, r: number, life: number)
+		r, life = r * SL_S, life * SL_T
 		local cam = workspace.CurrentCamera
 		local n = cam and (cam.CFrame.Position - at) or V(0, 0, 1)
 		shatter(at, n, r * 0.6, math.max(0.6, life))
 	end
 	-- 땅이 깨진다: 땅을 판으로
 	local function shatterGround(g: Vector3, r: number, life: number)
+		r, life = r * SL_S, life * SL_T
 		shatter(g + V(0, 0.3, 0), V(0, 1, 0), r, life)
 	end
 	-- 맞힐 때: 맞은 자리의 공간에 작은 금이 간다 (강타 · 기술은 깨져 나간다)
@@ -7890,6 +7897,7 @@ end)()
 	end
 	-- 재: 흰 재와 붉은 불티가 천천히 떠오르고, 검은 연기가 한 줄기 피어오른다
 	local function ash(at: Vector3, n: number, size: number, life: number)
+		size, life = size * SL_S, life * SL_T
 		gEmit(at, TEX_SPARK, SL_W, SL_R, n, size, 6, life * 2.2, 0.6, V(0, 1.2, 0))
 		gEmit(at, TEX_SMOKE, Color3.fromRGB(30, 28, 32), Color3.fromRGB(8, 8, 10), math.ceil(n * 0.4), size * 5, 2, life * 2.5, 0, V(0, 2.5, 0))
 	end
@@ -8336,12 +8344,14 @@ end)()
 			return k * k * k
 		end
 		local function expire(gr: any, t: number)
+			t = t * SL_T
 			for _, p in ipairs(gr.parts) do
 				Debris:AddItem(p, t)
 			end
 		end
 		-- 산산이: 조각마다 바깥으로 튀며 돌아 떨어지고 사라진다
 		local function burst(gr: any, power: number, life: number)
+			life = life * SL_T
 			gr.frozen = true
 			local c = gr.cf.Position
 			for _, p in ipairs(gr.parts) do
@@ -8356,6 +8366,7 @@ end)()
 		end
 		-- 무너짐: 조각이 차례로 미끄러져 가라앉는다
 		local function collapse(gr: any, life: number)
+			life = life * SL_T
 			gr.frozen = true
 			local c = gr.cf.Position
 			for _, p in ipairs(gr.parts) do
@@ -8399,6 +8410,7 @@ end)()
 		-- 신의 고리: XY 판 위 (Z 를 본다). 대리석 판 고리 · 안쪽 바랜 금 테 · 바깥 가시 빛살 · 이 빠진 곳 둘
 		------------------------------------------------------------------
 		local function haloG(R: number, t: number): any
+			R = R * SL_S
 			local gr = newG()
 			local n = math.clamp(math.floor(R * 4), 14, 44)
 			local gap1, gap2 = math.random(n), math.random(n)
@@ -8434,6 +8446,7 @@ end)()
 		-- 얼굴 없는 대리석 신상: 긴 옷 · 모은 두 손 · 고개 숙인 머리 · 머리 뒤 고리. 앞이 -Z
 		------------------------------------------------------------------
 		local function godG(s: number, bust: boolean): any
+			s = s * SL_S
 			local gr = newG()
 			local y0 = bust and -18 * s or 0
 			if not bust then
@@ -8484,6 +8497,7 @@ end)()
 		-- 뼈빛 초승달 칼날: 가로로 쓸고 지나가며 흰 금을 남긴다
 		------------------------------------------------------------------
 		local function crescent(c: Vector3, look: Vector3, R: number, sweep: number, life: number, tilt: number?)
+			R, life = R * SL_S, life * SL_T
 			local n = 18
 			local base = CFrame.lookAt(c, c + look) * CFrame.Angles(0, 0, tilt or 0)
 			for k = 0, n - 1 do
@@ -8756,7 +8770,7 @@ end)()
 				if m then
 					local on = m:GetAttribute("SlayForm") == true
 					if on and not worn[m] then
-						local gr = haloG(2.3, 0.3)
+						local gr = haloG(2.3 / SL_S, 0.3)
 						for _, p in ipairs(gr.parts) do
 							if p.Material ~= Enum.Material.Neon then
 								p.Color = p.Color:Lerp(Color3.fromRGB(20, 18, 22), 0.82)
@@ -8791,6 +8805,7 @@ end)()
 	-- 3.101.3판 무게: 큰 한 방마다 공통으로 덧그리는 층
 	--   한순간 세상이 멎는다 (대비가 확 올랐다 풀린다) · 흰 빛 · 바닥에 퍼지는 붉은 실 고리 · 검은 연기 기둥 · 흰 재
 	local function heavy(g: Vector3, r: number)
+		r = r * SL_S
 		if camNear(g, 90) then
 			local cc = Instance.new("ColorCorrectionEffect")
 			cc.Contrast = 0.6
@@ -8847,6 +8862,7 @@ end)()
 	end
 	-- 3.101.4판 영화 같은 순간: 큰 기술에 띠 · 시야 펀치 · 색 빠진 하늘. 신살은 하늘을 가로지르는 거대한 금이 갈라진다
 	local function skyRift(g: Vector3, life: number)
+		life = life * SL_T
 		local cam = workspace.CurrentCamera
 		local right = cam and V(cam.CFrame.RightVector.X, 0, cam.CFrame.RightVector.Z) or V(1, 0, 0)
 		right = right.Magnitude > 0.01 and right.Unit or V(1, 0, 0)

@@ -2,7 +2,7 @@
 local Config = {}
 
 Config.GAME_TITLE = "권왕"
-Config.VERSION = "3.102.11" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
+Config.VERSION = "3.102.12" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
 -- 스튜디오와 게임 주인은 테스트 계정 (기록 저장 안 함, 테스트 창).
 -- 공개판(public.project.json)으로 만들면 ReplicatedStorage.KwonBuild가 들어가 테스트가 모두 꺼진다
 local buildMod = script.Parent and script.Parent:FindFirstChild("KwonBuild")
@@ -5374,6 +5374,10 @@ function Config.geukForm(style: any): (string, string, string)
 		return "🗡 만검귀종", "극을 채우면 25초 동안 머리 위에 검의 고리가 서고 둘레의 적에게 검이 비처럼 내리며 기술이 모두 바뀐다", "극"
 	elseif style.giantForm then
 		return "🗿 거신화", "극을 채우면 40초 동안 산만 한 거신이 되어 받는 피해가 줄고 기술이 모두 바뀐다", "극"
+	elseif style.slayForm then
+		return "🌘 멸신화", "극을 채우면 40초 동안 검은 그림자가 되어 모든 공격을 막을 수 없고 기술이 모두 바뀐다", "극"
+	elseif style.chainForm then
+		return "⛓ 천쇄화", "극을 채우면 40초 동안 등 뒤에 금 고리가 열려 사슬이 둘레의 적을 꿰어 묶고 기술이 모두 바뀐다", "극"
 	elseif style.phoenixForm then
 		return "🐦 불사조 화신", "극을 채우면 25초 동안 등에 검은 불꽃 날개가 돋고 걸음이 빨라지며 지나는 자리를 태우고 기술이 모두 바뀐다", "극"
 	end
