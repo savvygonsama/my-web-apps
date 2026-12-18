@@ -48,7 +48,7 @@ Bubble from SSIAL (higher, left): "가스 빼고! 티타늄은 딱 맞게!"
 Bubble from PO (lower, right): "…아까 사이다 마셨잖아."
 
 Scene 3 of 9. SET: SCARFING STATION. LOAD GAUGE labeled "스카핑" above it.
-SSIAL does NOT go into the machine: SSIAL stands on the floor beside the roller table. On the table, the huge SLAB carries a small paper tag with a blue corner reading exactly "심가공 외판 · 광폭". The four nozzle arms shave a thin grey layer off all four sides of the SLAB; the layers curl away like wood shavings. Only THREE tiny black dots have dropped into the small "개재물" bin, while a BIG pile of curled grey shavings lies on the floor below the table. SSIAL points at the slab with one mitten and holds a small hand mirror in the other, very pleased. PO (right) points at the big pile of shavings, deadpan.
+SSIAL does NOT go into the machine: SSIAL stands on the floor beside the roller table. On the table, the huge SLAB carries a small paper tag with a blue corner reading exactly "심가공 외판 · 광폭". The four nozzle arms shave a thin grey layer off all four sides of the SLAB; the layers curl away like wood shavings. Only THREE tiny black dots have dropped into the small "개재물" bin, while a BIG pile of curled grey shavings lies on the floor below the table. SSIAL points proudly at the clean slab with one mitten, very pleased. PO (right) points at the big pile of shavings, deadpan.
 Bubble from SSIAL (higher, left): "네 면 다 점 빼기!"
 Bubble from PO (lower, right): "…점 세 개 빼려고 이만큼?"
 
