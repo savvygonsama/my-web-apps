@@ -22,7 +22,7 @@
 local Config = {}
 
 Config.GAME_TITLE = "권왕"
-Config.VERSION = "3.102.23" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
+Config.VERSION = "3.102.24" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
 -- 스튜디오와 게임 주인은 테스트 계정 (기록 저장 안 함, 테스트 창).
 -- 공개판(public.project.json)으로 만들면 ReplicatedStorage.KwonBuild가 들어가 테스트가 모두 꺼진다
 local buildMod = script.Parent and script.Parent:FindFirstChild("KwonBuild")
@@ -6975,6 +6975,40 @@ function Config.buildZoneTune()
 	for _, z in ipairs((Config.HELL and Config.HELL.zones) or {}) do
 		add(z.name, z)
 	end
+end
+-- 3.102.24판 졸병 보상 손질 [땅 이름] = { 은자 배율, 경험치 배율 }. 세기 순서대로 줄 세워 앞 땅보다 덜 주던 곳을 메웠다
+Config.MOB_REWARD = {
+	["붉은 황야"] = { 1.4, 1.3 }, ["서해 절벽"] = { 1.4, 1.3 },
+	["허공 균열"] = { 1.3, 1 }, ["화염산"] = { 1.6, 1.3 },
+	["황사 협곡"] = { 1.5, 1.3 }, ["거균림 (버섯 숲)"] = { 1.3, 1.2 }, ["동극 불길 평원"] = { 1.6, 1 }, ["서역 사구"] = { 1.2, 1 },
+	["운해 평원"] = { 1, 2 }, ["빙정궁"] = { 1, 1.4 }, ["청학봉"] = { 1.9, 1.8 }, ["선계 정원"] = { 1.25, 1 }, ["월광 호수"] = { 1.25, 1 },
+	["금운사"] = { 1.25, 1.2 }, ["운룡대"] = { 1.1, 1 }, ["비상문"] = { 1.1, 1.1 },
+	["아귀도"] = { 1.3, 1.2 }, ["독사지옥"] = { 1.3, 1.2 }, ["철환지옥"] = { 1, 1.35 },
+}
+local mobRewardByAt: { [string]: { number } }? = nil
+function Config.mobRewardAt(at: Vector3): { number }?
+	if not mobRewardByAt then
+		local t = {}
+		local function add(name: string?, zone: any)
+			local v = name and Config.MOB_REWARD[name]
+			if v then
+				for _, c in ipairs(zone.camps or {}) do
+					t[atKey(c.at)] = v
+				end
+			end
+		end
+		for _, r in ipairs(Config.Regions or {}) do
+			add(r.name, r)
+		end
+		for _, isl in ipairs((Config.SKY and Config.SKY.islands) or {}) do
+			add(isl.name or isl.id, isl)
+		end
+		for _, z in ipairs((Config.HELL and Config.HELL.zones) or {}) do
+			add(z.name, z)
+		end
+		mobRewardByAt = t
+	end
+	return (mobRewardByAt :: any)[atKey(at)]
 end
 local tuneBuilt = false
 function Config.tuneAt(at: Vector3): any
@@ -15283,7 +15317,7 @@ Combat.init(PushNear, {
 				local vip = Premium.owns(killer, "vip")
 				local fortune = ((states[killer] :: any).shopCoinUntil or 0) > os.clock() and Config.SHOP_BUFF.coin or 1
 				local coins = math.floor(f.npc.coins * (f.rewardMult or 1) * ((f :: any).coinTune or 1) * ((f :: any).areaCoin or 1) * fortune * Calc.perk(p, "coin") * (Premium.owns(killer, "coin2x") and 2 or 1) * (vip and PS.vipCoins or 1))
-				local xp = math.floor(f.npc.xp * (f.rewardMult or 1) * ((isBoss and Config.BOSS_XP[(f :: any).typeId or ""]) or 1))
+				local xp = math.floor(f.npc.xp * (f.rewardMult or 1) * ((isBoss and Config.BOSS_XP[(f :: any).typeId or ""]) or 1) * ((f :: any).xpTune or 1))
 				p.coins += coins
 				-- 천상계의 적은 천정을 떨어뜨린다
 				local gems = 0
@@ -27934,6 +27968,14 @@ function Npc.spawn(typeId: string, isBoss: boolean, at: Vector3, region: string)
 			f.dmgMult *= tune.dmg or 1
 		end
 		;(f :: any).coinTune = isBoss and (tune.bossCoin or 1) or (tune.coin or 1)
+	end
+	-- 3.102.24판: 졸병 보상 손질 (Config.MOB_REWARD)
+	if not isBoss and not def.dummy then
+		local mr = Config.mobRewardAt(at)
+		if mr then
+			(f :: any).coinTune = ((f :: any).coinTune or 1) * mr[1]
+			;(f :: any).xpTune = mr[2]
+		end
 	end
 	if isBoss and Config.BOSS_COIN and Config.BOSS_COIN[typeId] then
 		(f :: any).coinTune = ((f :: any).coinTune or 1) * Config.BOSS_COIN[typeId]

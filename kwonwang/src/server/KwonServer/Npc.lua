@@ -428,6 +428,14 @@ function Npc.spawn(typeId: string, isBoss: boolean, at: Vector3, region: string)
 		end
 		;(f :: any).coinTune = isBoss and (tune.bossCoin or 1) or (tune.coin or 1)
 	end
+	-- 3.102.24판: 졸병 보상 손질 (Config.MOB_REWARD)
+	if not isBoss and not def.dummy then
+		local mr = Config.mobRewardAt(at)
+		if mr then
+			(f :: any).coinTune = ((f :: any).coinTune or 1) * mr[1]
+			;(f :: any).xpTune = mr[2]
+		end
+	end
 	if isBoss and Config.BOSS_COIN and Config.BOSS_COIN[typeId] then
 		(f :: any).coinTune = ((f :: any).coinTune or 1) * Config.BOSS_COIN[typeId]
 	end
