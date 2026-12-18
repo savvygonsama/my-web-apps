@@ -4443,14 +4443,14 @@ function UIB.goalTarget(s: any, g: any): Vector3?
 		end
 		return best
 	end
-	-- 3.102.27판: 그 등급 이상을 가르치는 가장 가까운 사부 (숨은 사부는 빼고)
+	-- 3.102.27판: 그 등급 이상을 가르치는 가장 가까운 사부 (숨은 사부는 찾은 뒤에만)
 	if g.kind == "grade" then
 		local pos = myPos() or Vector3.zero
 		local want = Config.gradeIndex(g.grade or "전설")
 		local best, bestD = nil, math.huge
 		for id, m in pairs(Config.MASTERS) do
 			local st = Config.STYLE_BY_ID[id]
-			if st and not m.secret and Config.gradeIndex(st.grade) >= want and not table.find(s.styles or {}, id) then
+			if st and (not m.secret or (s.found and s.found[id])) and Config.gradeIndex(st.grade) >= want and not table.find(s.styles or {}, id) then
 				local d = (m.at - pos).Magnitude
 				if d < bestD then
 					best, bestD = m.at, d
