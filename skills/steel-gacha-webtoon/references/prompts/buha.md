@@ -6,6 +6,7 @@
 - 부하는 자석이 아니라 **부하 게이지**(다섯 칸 가로 막대, 초록·초록·노랑·주황·빨강, 꽉 차면 빨간 경고등)로 그린다. 사무실 상황판에 일곱 개, 공정 컷마다 입구 위에 하나.
 - 스카핑은 실제로 산소 불꽃으로 깎지만 불꽃 없이 '얇게 말려 깎여 나가는 층'으로 그린다. 정련장 래들은 뚜껑을 닫아 쇳물을 보이지 않는다.
 - 첨부: `assets/kit/REF_BOARD_EP_BUHA.jpg`(위: 화풍 기준판, 아래: 씨알·포오 시트) + `assets/kit/LOCK_BOARD.jpg`.
+- 3컷 대사 정정(2026-12-18 사용자: "'…깎인 거야'가 와닿지 않아"): 피부과 '점 빼기' 말장난 + 점 세 개에 깎인 더미가 한가득(부하·손실 대비).
 - 썸네일 후보: 4컷(문틀에 끼인 씨알). 말풍선 없는 컷이 없어 가장 그림이 센 컷으로.
 
 ```
@@ -46,9 +47,9 @@ Bubble from SSIAL (higher, left): "가스 빼고! 티타늄은 딱 맞게!"
 Bubble from PO (lower, right): "…아까 사이다 마셨잖아."
 
 Scene 3 of 9. SET: SCARFING STATION. LOAD GAUGE labeled "스카핑" above it.
-SSIAL stands on the conveyor between the four nozzle arms; thin pale grey layers curl away from all four sides like wood shavings, and a few small black dots drop into the "개재물" bin. SSIAL looks into a small hand mirror, pleased. PO (right, off the conveyor) watches, deadpan.
-Bubble from SSIAL (higher, left): "네 면 다 깎으니 날씬해졌어!"
-Bubble from PO (lower, right): "…깎인 거야."
+SSIAL stands on the conveyor between the four nozzle arms; thin pale grey layers curl away from all four sides like wood shavings. Only THREE tiny black dots have dropped into the small "개재물" bin, while a BIG pile of curled grey shavings lies on the floor beside the conveyor. SSIAL looks into a small hand mirror, very pleased. PO (right, off the conveyor) points at the big pile of shavings, deadpan.
+Bubble from SSIAL (higher, left): "네 면 다 점 빼기!"
+Bubble from PO (lower, right): "…점 세 개 빼려고 이만큼?"
 
 Scene 4 of 9. SET: HOT STRIP ENTRANCE. LOAD GAUGE labeled "열연" above the wide "3열연" door.
 SSIAL (left) carries a plain silver steel sheet held sideways, much wider than SSIAL, and is STUCK in the narrow "1열연" doorway: the sheet's two ends hit the door frame, SSIAL's face pressed against the sheet's edge, eyebrows strained. PO (right) stands next to the wide "3열연" door and points at it with one mitten, deadpan.
