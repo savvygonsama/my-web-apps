@@ -2561,7 +2561,7 @@ function handlers.learned(data: any)
 			Fx.sound("ping", 1, 0.6)
 			if s.grade == "신" then
 				UI.flash(Color3.new(1, 1, 1), 0.6)
-				UI.banner("🌅 신 등급", "극을 넘어선 궁극. 하늘과 땅과 사람이 하나로 모였다", Config.GRADE_COLOR["신"])
+				UI.banner("🌅 신 등급", "하늘과 땅과 사람이 한 주먹에 모였다", Config.GRADE_COLOR["신"])
 				shake(2)
 				local ch = myChar()
 				local rr = ch and ch:FindFirstChild("HumanoidRootPart")

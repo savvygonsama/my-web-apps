@@ -22,7 +22,7 @@
 local Config = {}
 
 Config.GAME_TITLE = "권왕"
-Config.VERSION = "3.102.15" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
+Config.VERSION = "3.102.16" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
 -- 스튜디오와 게임 주인은 테스트 계정 (기록 저장 안 함, 테스트 창).
 -- 공개판(public.project.json)으로 만들면 ReplicatedStorage.KwonBuild가 들어가 테스트가 모두 꺼진다
 local buildMod = script.Parent and script.Parent:FindFirstChild("KwonBuild")
@@ -1359,7 +1359,7 @@ table.insert(Config.Styles, {
 	color = Color3.fromRGB(255, 176, 40), color2 = Color3.fromRGB(255, 250, 225), fx = "gold",
 	awakenOf = "geumgang", hidden = true, -- 3.99.14판: 환생 조건을 뺐다 (이야기 「각성 권법」 이 환생 전에 나온다)
 	unlockHint = "불괴금강신권을 완전 각성하고 두 번 깨달은 뒤, 각성 시련에서 금빛 불상이 된 자기 그림자를 넘어라",
-	desc = "다시 태어난 몸에서 금강이 깨어났다. 이제 주먹이 아니라 몸 자체가 무기다. 맞을수록 단단해지고 쌓인 충격은 땅을 울리는 진동이 되어 되돌아간다.",
+	desc = "환생한 몸에 금강이 박혔다. 온몸이 무기다. 맞을수록 단단해지고 쌓인 충격은 땅을 울리며 되돌아간다.",
 	gimmick = "불괴: 받는 피해 30% 감소. 여덟 번 맞을 때마다 (막아도 센다) 몸에서 금강 진동이 저절로 터져 둘레를 날린다. 오의 만불조종: 하늘에서 거대한 금빛 손바닥이 내려와 땅을 누른다",
 	deflect = 0.2, speed = 0.92, hurtTaken = 0.7, armorWhileAttacking = 0.8,
 	hurtPulse = { every = 8, radius = 16, dmg = 38, posture = 60, stun = 0.8, kb = 40, up = 14, name = "불괴진동" },
@@ -1385,7 +1385,7 @@ table.insert(Config.Styles, {
 	color = Color3.fromRGB(110, 60, 220), color2 = Color3.fromRGB(215, 200, 255), fx = "shadow",
 	awakenOf = "muyeong", hidden = true, -- 3.99.14판: 환생 조건을 뺐다 (이야기 「각성 권법」 이 환생 전에 나온다)
 	unlockHint = "무영귀각을 완전 각성하고 두 번 깨달은 뒤, 각성 시련에서 그림자뿐인 자기 그림자를 넘어라",
-	desc = "다시 태어난 몸에서 그림자가 따로 걷기 시작했다. 내 발이 닿은 곳에 한 박자 늦게 그림자의 발이 또 닿는다. 상대는 두 번 맞고도 한 번 본다.",
+	desc = "환생하고 나니 그림자가 따로 걷는다. 내 발이 닿은 곳에 한 박자 늦게 그림자의 발이 또 닿는다. 상대는 두 번 맞고도 한 번 본다.",
 	gimmick = "영각: 연타·강타가 맞을 때마다 그림자가 한 박자 뒤 같은 자리를 한 번 더 찬다 (45%). 대시 세 번, 등 뒤를 차면 1.7배. 오의 백귀야행: 그림자 여덟이 둘레를 가로지르며 짓밟는다",
 	deflect = 0.2, speed = 1.12, backstab = 1.7, dashCharges = 3, shadowEcho = 0.45,
 	stance = "stance_muyeong",
@@ -1410,7 +1410,7 @@ table.insert(Config.Styles, {
 	color = Color3.fromRGB(50, 200, 255), color2 = Color3.fromRGB(225, 252, 255), fx = "water",
 	awakenOf = "taeheo", hidden = true, -- 3.99.14판: 환생 조건을 뺐다 (이야기 「각성 권법」 이 환생 전에 나온다)
 	unlockHint = "태허유수장을 완전 각성하고 두 번 깨달은 뒤, 각성 시련에서 물이 된 자기 그림자를 넘어라",
-	desc = "다시 태어난 몸이 물이 되었다. 흘려 낸 힘은 사라지지 않고 물결이 되어 둘레를 덮친다. 물은 다투지 않는다. 다만 모든 것을 덮을 뿐.",
+	desc = "몸이 물이 되었다. 흘려 낸 힘이 그대로 물결이 되어 둘레를 덮친다.",
 	gimmick = "역류: 흘리기 틈이 넓고 (0.3초), 흘려 낼 때마다 물결이 둘레로 터져 적을 밀어낸다. 오의 천하수류: 물의 용 셋이 나를 감아 돌며 둘레를 휩쓸고 마지막에 한데 모여 앞으로 덮친다",
 	deflect = 0.3, speed = 1.05, deflectWave = { radius = 14, dmg = 26, posture = 40, stun = 0.6, kb = 36, up = 8 },
 	stance = "stance_taeheo",
@@ -1439,7 +1439,7 @@ table.insert(Config.Styles, {
 	color = Color3.fromRGB(255, 70, 20), color2 = Color3.fromRGB(255, 235, 150), fx = "fire",
 	awakenOf = "yeolhwa", hidden = true, -- 3.99.14판: 환생 조건을 뺐다 (이야기 「각성 권법」 이 환생 전에 나온다)
 	unlockHint = "열화신권을 완전 각성하고 두 번 깨달은 뒤, 각성 사부를 찾아가 불이 된 자기 그림자를 넘어라",
-	desc = "다시 태어난 몸에서 꺼지지 않는 업화가 깨어났다. 불은 맞은 자를 태우는 것으로 끝나지 않는다. 쓰러지는 순간 터져 곁의 모두를 삼킨다.",
+	desc = "꺼지지 않는 업화. 불붙은 적은 계속 타다가 쓰러지는 순간 터져 곁에 있던 적까지 태운다.",
 	gimmick = "업화: 맞힌 적이 4초 동안 더 세게 불탄다. 불타는 적이 쓰러지면 그 자리에서 터져 둘레를 태운다. 오의 화룡천멸: 하늘을 돈 불의 용이 적들에게 내리꽂히고 떨어진 자리가 용암이 되어 터진다",
 	deflect = 0.2, speed = 1.05,
 	burn = { dur = 4, every = 0.5, dmg = 8 },
@@ -1467,7 +1467,7 @@ table.insert(Config.Styles, {
 	color = Color3.fromRGB(20, 90, 210), color2 = Color3.fromRGB(190, 240, 255), fx = "ocean",
 	awakenOf = "changhae", hidden = true, -- 3.99.14판: 환생 조건을 뺐다 (이야기 「각성 권법」 이 환생 전에 나온다)
 	unlockHint = "창해신권을 완전 각성하고 두 번 깨달은 뒤, 각성 사부를 찾아가 바다가 된 자기 그림자를 넘어라",
-	desc = "다시 태어난 몸에서 깊은 바다가 깨어났다. 파도는 더 자주, 더 깊이 밀려온다. 바다의 바닥은 아무도 본 적이 없다.",
+	desc = "한층 깊어진 바다. 파도가 더 자주, 더 깊이 밀려온다.",
 	gimmick = "심해: 세 번 맞힐 때마다 상대 자리에서 큰 물기둥이 솟는다 (더 넓고 세다). 밀어냄 1.4배. 오의 심해강림: 땅이 깊은 바다가 되어 적이 가라앉고 거대한 물기둥이 하늘로 쳐올린다",
 	deflect = 0.24, kbMult = 1.4,
 	pulse = { every = 3, kind = "tide", radius = 14, delay = 0.25, name = "심해 파도", dmg = 30, posture = 30, stun = 0.6, kb = 38, up = 18 },
@@ -1494,7 +1494,7 @@ table.insert(Config.Styles, {
 	color = Color3.fromRGB(90, 240, 190), color2 = Color3.fromRGB(235, 255, 248), fx = "wind",
 	awakenOf = "pungsin", hidden = true, -- 3.99.14판: 환생 조건을 뺐다 (이야기 「각성 권법」 이 환생 전에 나온다)
 	unlockHint = "풍신각을 완전 각성하고 두 번 깨달은 뒤, 각성 사부를 찾아가 바람이 된 자기 그림자를 넘어라",
-	desc = "다시 태어난 몸에서 바람의 칼이 깨어났다. 발끝이 지나간 자리마다 칼날이 남고 그 칼날이 모여 하늘까지 닿는 회오리가 된다.",
+	desc = "바람의 칼을 차는 다리. 발끝이 지나간 자리마다 칼날이 남고 그 칼날이 모여 하늘까지 닿는 회오리가 된다.",
 	gimmick = "칼바람: 대시 두 번, 대시 대기 0.4초, 밀어냄 1.5배, 더 빠르다. 오의 천풍만검: 바람의 칼날 열둘이 몸을 돌다가 사방으로 쏘아지고 거대한 회오리가 모두 들어 올린다",
 	deflect = 0.22, dashCd = 0.4, dashCharges = 2, speed = 1.15, kbMult = 1.5,
 	stance = "stance_gale",
@@ -1521,7 +1521,7 @@ table.insert(Config.Styles, {
 	color = Color3.fromRGB(30, 30, 38), color2 = Color3.fromRGB(255, 214, 120), fx = "void",
 	awakenOf = "mugeuk", hidden = true, -- 3.99.14판: 환생 조건을 뺐다 (이야기 「각성 권법」 이 환생 전에 나온다)
 	unlockHint = "무극신권을 완전 각성하고 두 번 깨달은 뒤, 각성 사부를 찾아가 먹으로 그린 자기 그림자를 넘어라",
-	desc = "다시 태어난 몸에서 무극이 붓을 들었다. 흑과 백을 넘어, 먹 한 방울에서 모든 것이 그려지고 지워진다. 손끝이 지나간 자리에 먹이 번지고 먹은 금빛으로 타오른다.",
+	desc = "붓을 든 무극. 손끝이 지나간 자리에 먹이 번지고 번진 먹이 금빛으로 탄다.",
 	gimmick = "먹 번짐: 네 번 맞힐 때마다 상대 발밑에 먹이 번졌다가 금빛으로 터진다. 모든 타격이 균형을 두 배로 깎는다. 오의 무극필: 하늘의 큰 붓이 땅에 먹의 꽃을 그리고 그림이 금빛으로 타오르며 터진다",
 	deflect = 0.32, postureMult = 2,
 	pulse = { every = 4, kind = "ink", radius = 10, delay = 0.45, name = "먹 번짐", dmg = 32, posture = 40, stun = 0.7, kb = 10, up = 10 },
@@ -1549,7 +1549,7 @@ awakened("maehwa", 1.5, {
 	color = Color3.fromRGB(215, 30, 60), color2 = Color3.fromRGB(240, 248, 255), fx = "petal",
 	petals = true, petalMax = 20, -- 3.99.14판: 환생 조건을 뺐다
 	unlockHint = "매화난무권을 완전 각성하고 두 번 깨달은 뒤, 각성 사부를 찾아가 눈 속에 핀 자기 그림자를 넘어라",
-	desc = "다시 태어난 몸에서 한겨울의 매화가 피었다. 눈이 쌓일수록 붉게 피는 설중매처럼, 손끝이 지나간 자리마다 매화 가지가 뻗고 눈 속에서 꽃이 터진다.",
+	desc = "한겨울 눈 속에 피는 매화의 권. 손끝이 지나간 자리마다 매화 가지가 뻗고 눈 속에서 꽃이 터진다.",
 	gimmick = "설중매: 다섯 번 맞힐 때마다 상대 발밑에 매화 가지가 뻗어 꽃이 피고 터진다 (눈에 덮여 잠깐 굼뜨다). 꽃잎이 차면 강타가 만개. 오의 설중매화: 둘레에 눈이 내리며 붉은 꽃잎이 휘몰아치고 하늘에 거대한 매화가 피어 꽃잎이 쏟아진다",
 	deflect = 0.24, speed = 1.2,
 	pulse = { every = 5, kind = "plum", radius = 10, delay = 0.35, name = "설중매", dmg = 31, posture = 28, stun = 0.6, kb = 8, up = 8 },
@@ -1568,7 +1568,7 @@ awakened("chwi", 1.5, {
 	color = Color3.fromRGB(200, 120, 255), color2 = Color3.fromRGB(255, 225, 150), fx = "drunk",
 	dodgeChance = 0.3, weakBlock = 1.4, -- 3.99.14판: 환생 조건을 뺐다
 	unlockHint = "취팔선권을 완전 각성하고 두 번 깨달은 뒤, 각성 사부를 찾아가 술에 취한 자기 그림자를 넘어라",
-	desc = "다시 태어난 몸에 여덟 신선이 함께 취했다. 호리병의 술이 강이 되어 흐르고 비틀거리는 걸음 하나하나가 신선의 걸음이 된다.",
+	desc = "여덟 신선이 함께 취한 권. 호리병의 술이 강이 되어 흐르고 비틀거리는 걸음 하나하나가 신선의 걸음이 된다.",
 	gimmick = "취선: 30% 확률로 공격을 저절로 피한다. 네 번 맞힐 때마다 상대 자리에서 술이 튀어 어지럽힌다. 오의 팔선강림: 여덟 신선의 그림자가 둘레에 나타나 차례로 덮치고 하늘에서 거대한 호리병이 내리꽂힌다",
 	deflect = 0.22,
 	pulse = { every = 4, kind = "wine", radius = 9, delay = 0.25, name = "술 튐", dmg = 22, posture = 26, stun = 0.8, kb = 10, up = 6 },
@@ -1885,7 +1885,7 @@ table.insert(Config.Styles, {
 	styleReq = "maehwa",
 	trialHp = 10,
 	unlockHint = "매화난무권을 익히고 천외천에 오른 자만이, 매화원 가장 깊은 벚꽃 언덕의 천앵선을 만난다",
-	desc = "매화난무권을 넘어선 권법. 두 손의 벚꽃 부채가 펼쳐질 때마다 꽃잎이 칼날이 되어 흩날린다. 꽃은 지는 순간이 가장 아름답다.",
+	desc = "매화난무권 다음 단계. 두 손의 벚꽃 부채가 펼쳐질 때마다 꽃잎이 칼날이 되어 흩날린다.",
 	gimmick = "벚꽃: 1.2초 안에 계속 맞히면 꽃잎이 쌓인다 (최대 30). 다 차면 Z가 천앵만개로 크게 터진다. 오의 위에 초 오의(X)가 있다",
 	deflect = 0.25,
 	speed = 1.25,
@@ -1933,7 +1933,7 @@ table.insert(Config.Styles, {
 	styleReq = "chwi",
 	trialHp = 10,
 	unlockHint = "취팔선권을 익히고 천외천에 오른 자만이, 취선 주막 남쪽 술독 마루의 만취선을 만난다",
-	desc = "취팔선권을 넘어선 권법. 술병 하나와 넥타이 하나로 천하를 비틀거린다. 넘어지는 것처럼 보이는 모든 몸짓이 공격이고 쓰러지는 순간이 가장 빠르다.",
+	desc = "취팔선권 다음 단계. 술병 하나와 넥타이 하나로 천하를 비틀거린다. 넘어지는 것처럼 보이는 몸짓이 모두 공격이다.",
 	gimmick = "만취: 막기가 되지 않는다 (막아도 그대로 맞는다). 대신 흘리기 틈이 넓고 움직이거나 기술을 쓰는 동안 30% 확률로 저절로 피한다. 오의 위에 초 오의(X)가 있다",
 	deflect = 0.32,
 	dodgeChance = 0.3,
@@ -1979,7 +1979,7 @@ table.insert(Config.Styles, {
 	styleReq = "hyeolma",
 	trialHp = 10,
 	unlockHint = "혈마신수를 익히고 천외천에 오른 자만이, 혈교 본산 성벽 너머 혈월 제단의 혈월선을 만난다",
-	desc = "혈마신수를 넘어선 권법. 손톱이 자라 낫이 되었다. 피처럼 붉은 큰 낫을 휘두를 때마다 핏빛 초승달이 하늘에 걸린다. 피를 흘릴수록 더 깊이 벤다.",
+	desc = "혈마신수 다음 단계. 손톱이 자라 낫이 되었다. 피처럼 붉은 큰 낫을 휘두를 때마다 핏빛 초승달이 하늘에 걸린다. 피를 흘릴수록 더 깊이 벤다.",
 	gimmick = "피의 계약: 체력이 깎일수록 주는 피해가 오른다 (체력이 바닥이면 최대 1.6배). 벤 피해의 3%를 되찾는다. 오의 위에 초 오의(X)가 있다",
 	deflect = 0.24,
 	lifesteal = 0.03,
@@ -2025,7 +2025,7 @@ table.insert(Config.Styles, {
 	styleReq = "byeokryeok",
 	trialHp = 10,
 	unlockHint = "벽력신권을 익히고 천외천에 오른 자만이, 뇌운 고원 동쪽 벼랑 끝 쇠기둥 봉우리의 뇌천선을 만난다",
-	desc = "벽력신권을 넘어선 권법. 두 팔에 두른 토시에 하늘의 번개가 깃들었다. 주먹은 소리보다 빠르고 세 번째 주먹마다 하늘이 대답한다.",
+	desc = "벽력신권 다음 단계. 두 팔에 두른 토시에 하늘의 번개가 깃들었다. 주먹은 소리보다 빠르고 세 번째 주먹마다 하늘에서 번개가 떨어진다.",
 	gimmick = "천뢰: 세 번 맞힐 때마다 둘레로 연쇄 천뢰가 튄다 (더 넓고 세다). 몸이 가볍다 (동작 ×1.25). 오의 위에 초 오의(X)가 있다",
 	deflect = 0.24,
 	chargeEvery = 3, chainDmg = 26, chainRange = 24,
@@ -2073,7 +2073,7 @@ table.insert(Config.Styles, {
 	styleReq = "changhae",
 	trialHp = 10,
 	unlockHint = "창해신권을 익히고 천외천에 오른 자만이, 서해 바닷가 고래 뼈 바위에 앉은 고경선을 만난다",
-	desc = "창해신권을 넘어선 권법. 손목의 진주가 바다의 숨결을 머금었다. 밀물처럼 다가와 썰물처럼 끌고 간다. 바다 가장 깊은 곳에는 아직 고래가 산다.",
+	desc = "창해신권 다음 단계. 손목의 진주가 바다의 숨결을 머금었다. 밀물처럼 다가와 썰물처럼 끌고 간다.",
 	gimmick = "조수: 세 번 맞힐 때마다 상대 자리에 소용돌이가 생겨 둘레를 끌어들였다가 물기둥으로 터진다. 밀어냄 1.4배, 물살을 타 빠르다 (동작 ×1.15). 오의 위에 초 오의(X)가 있다",
 	deflect = 0.24,
 	kbMult = 1.4,
@@ -2122,7 +2122,7 @@ table.insert(Config.Styles, {
 	styleReq = "seongha",
 	trialHp = 10,
 	unlockHint = "성하신권을 익히고 천외천에 오른 자만이, 천상계 성운원 남쪽 끝 관성대에서 별을 헤아리는 천성선을 만난다",
-	desc = "성하신권을 넘어선 권법. 주먹에 담던 별을 이제 지팡이 끝에 매달았다. 휘두를 때마다 마법진이 열리고 별이 쏟아지고 하늘에 별자리가 그려진다.",
+	desc = "성하신권 다음 단계. 주먹에 담던 별을 이제 지팡이 끝에 매달았다. 휘두를 때마다 마법진이 열리고 별이 쏟아지고 하늘에 별자리가 그려진다.",
 	gimmick = "별진: 맞힐 때마다 25% (네 번째는 반드시) 상대 둘레에 마법진이 열리고 별이 튀어나와 찌른다. 균형을 1.3배로 깎고 기술 대기 15% 짧다. 오의 위에 초 오의(X)가 있다",
 	deflect = 0.24,
 	postureMult = 1.3,
@@ -2319,7 +2319,7 @@ table.insert(Config.Styles, {
 	ashHalo = true, -- 머리 뒤의 이 빠진 은빛 후광과 떨어지는 재 (화면이 그린다)
 	hidden = true,
 	unlockHint = "세 번 환생한 몸으로 세 번째 윤회의 시련을 넘으면, 재가 된 그림자가 이 권을 남기고 간다",
-	desc = "세 번을 살고 나니 모든 것이 지나간다는 것을 알았다. 닿는 것마다 금이 가고 금 간 것은 재가 되어 흩어진다. 꽃은 지고 모래는 다 흐르고 촛불은 꺼진다.",
+	desc = "세 번을 살고 나니 모든 것이 지나간다는 것을 알았다. 닿는 것마다 금이 가고 금 간 것은 재가 되어 흩어진다.",
 	gimmick = "무상: 25% 확률로 공격이 몸을 비켜 간다. 네 번 맞힐 때마다 상대에게 사기 같은 금이 가고 잠시 뒤 산산이 깨져 재로 흩어진다. 빠르다 (동작 ×1.3)",
 	deflect = 0.26,
 	dodgeChance = 0.25,
@@ -2358,7 +2358,7 @@ table.insert(Config.Styles, {
 	crown = true, -- 머리 위의 금빛 관, 붉은 망토, 금빛 팔찌 (화면이 그린다)
 	hidden = true,
 	unlockHint = "네 번 환생한 몸으로 마지막 윤회의 시련을 넘으면, 네 삶의 그림자가 하나가 되어 이 권을 남기고 간다",
-	desc = "네 번의 삶을 모두 넘은 자의 권. 맨손의 강호에 왕은 하나다. 주먹을 들면 하늘에서 금빛 주먹이 함께 내려오고 마지막에는 금빛 왕이 일어선다.",
+	desc = "네 번의 삶을 모두 넘은 자의 권. 주먹을 들면 하늘에서 금빛 주먹이 함께 내려오고 마지막에는 금빛 왕이 일어선다.",
 	gimmick = "왕의 주먹: 네 번 맞힐 때마다 하늘에서 거대한 금빛 주먹이 상대를 내리찍는다. 앞의 세 권을 품었다: 공격의 10%를 비켜 가고 준 피해의 1.5%를 되찾는다",
 	deflect = 0.3,
 	dodgeChance = 0.1,
@@ -2499,7 +2499,7 @@ table.insert(Config.Styles, {
 	styleReq = "ilwol",
 	trialHp = 12,
 	unlockHint = "일월신권을 숙련 20까지 쌓고 세 번 환생한 자만이, 천상 윤회대의 황혼권존을 만난다",
-	desc = "일월신권의 끝. 해와 달을 쥐는 것을 넘어, 해와 달을 부린다. 싸움이 무르익으면 해와 달이 미친 듯이 번갈아 뜨다가 세상이 황혼에 멈추고 그 황혼 속에서 모든 수가 다른 것이 된다.",
+	desc = "일월신권의 끝. 해와 달을 쥐던 손이 이제 해와 달을 부린다. 싸움이 무르익으면 해와 달이 미친 듯이 번갈아 뜨다가 세상이 황혼에 멈추고 그 황혼 속에서 모든 수가 다른 것이 된다.",
 	gimmick = "극 패시브 · 일월극변: 맞히고 맞으며 극(100)을 채우면 서버 전체에 컷씬이 흐르고 40초 동안 세상이 황혼이 된다. 그동안 모든 기술이 황혼의 기술로 바뀌고 (더 세다), 연타·강타 피해 1.3배. 낮에는 주는 피해 +20%, 밤에는 받는 피해 -20%. 모든 기술 대기 30% 짧음. 초 오의(X)가 있다",
 	deflect = 0.34,
 	postureMult = 1.8,
@@ -2568,7 +2568,7 @@ table.insert(Config.Styles, {
 	styleReq = "gongbaek",
 	trialHp = 14,
 	unlockHint = "공백권을 숙련 20까지 쌓고 세 번 환생한 자만이, 세상 끝 너머 망각의 정원에서 격자지기를 만난다",
-	desc = "공백권의 끝. 지우는 것을 넘어, 비어 있는 곳에 좌표를 긋는다. 싸움이 무르익으면 그가 선 자리에서 흰 격자가 한 점에서부터 천천히 펼쳐져 공간이 되고 그 격자 안은 모두 그의 것이 된다.",
+	desc = "공백권의 끝. 지우던 손이 이제 빈 곳에 좌표를 긋는다. 싸움이 무르익으면 그가 선 자리에서 흰 격자가 한 점에서부터 천천히 펼쳐져 공간이 되고 그 격자 안은 모두 그의 것이 된다.",
 	gimmick = "극 패시브 · 격자 전개: 맞히고 맞으며 극(100)을 채우면 서버 전체에 알림이 뜨고 선 자리에서 흰 3차원 격자 공간이 한 점에서부터 천천히 펼쳐져 (4.5초) 30초 동안 머문다 (반지름 100칸, 높이 84칸. 둘레는 허공에서 끊긴다). 격자 안의 적은 굼뜨고 1초마다 격자에 베이며 그동안 모든 기술이 격자의 기술로 바뀌고 연타·강타 피해 1.3배. 빈칸: 세 번 맞힐 때마다 빈칸이 터진다. 끊김: 공격의 15%가 몸을 비켜 간다. 동작 ×1.3",
 	deflect = 0.26,
 	dodgeChance = 0.15,
@@ -2639,7 +2639,7 @@ table.insert(Config.Styles, {
 	styleReq = "pungsin2",
 	trialHp = 13,
 	unlockHint = "진 풍신각을 숙련 20까지 쌓고 세 번 환생한 자만이, 지옥 황천 나루에서 질주귀를 만난다",
-	desc = "진 풍신각의 끝. 바람을 앞지르는 것을 넘어, 소리를 앞지르고 마침내 빛을 앞지른다. 그의 주먹은 맞고 나서야 보이고 그가 지나간 자리엔 잔상만 남는다. 싸움이 무르익으면 세상이 느려 보일 만큼 빨라지고 그 속에서 그만 홀로 번개처럼 달린다.",
+	desc = "진 풍신각의 끝. 바람을 앞지르던 발이 소리를 앞지르고 끝내 빛까지 앞지른다. 그의 주먹은 맞고 나서야 보이고 그가 지나간 자리엔 잔상만 남는다. 싸움이 무르익으면 세상이 느려 보일 만큼 빨라지고 그 속에서 그만 홀로 번개처럼 달린다.",
 	gimmick = "극 패시브 · 초가속: 맞히고 맞으며 극(100)을 채우면 서버 전체에 컷씬이 흐르고 30초 동안 초가속에 든다. 둘레 90칸의 적은 굼뜨고 (이동 ×0.35), 내 걸음은 ×1.6, 모든 타격이 0.2초 뒤 잔상으로 절반만큼 한 번 더 친다. 그동안 기술이 모두 초가속의 기술로 바뀌고 (더 세다), 연타·강타 피해 1.3배. 가속: 맞힐 때마다 걸음이 5%씩 빨라진다 (최대 5단계, 3초 안 맞히면 풀리고 맞으면 반으로). 네 번 맞힐 때마다 음속 충격. 모든 기술 대기 28% 짧음. 초 오의(X)가 있다",
 	deflect = 0.3,
 	postureMult = 1.5,
@@ -2706,7 +2706,7 @@ table.insert(Config.Styles, {
 	hidden = true,
 	secret = true,
 	unlockHint = "환생 5번 + 극 권법 셋 (극 일월 · 극 공백 · 극 광속)을 얻고 세상 북서쪽 끝의 사람 모양 돌에게 은자 9,990,000을 바쳐 땅 밑 동굴의 제단에서 얻는다",
-	desc = "극을 넘어선 궁극의 권법. 새로운 것이 아니라, 처음의 주먹으로 돌아온 것이다. 하늘을 받치고 땅을 딛고 사람이 휘두른다. 팔이 몸 둘레를 돌 때마다 하늘과 땅과 사람이 하나로 모이고 땅을 한 번 찍으면 천지가 갈라진다.",
+	desc = "극 다음의 마지막 권법. 돌고 돌아 처음 배운 주먹으로 돌아왔다. 하늘을 받치고 땅을 딛고 사람이 휘두른다. 팔이 몸 둘레를 돌 때마다 하늘과 땅과 사람이 하나로 모이고 땅을 한 번 찍으면 천지가 갈라진다.",
 	gimmick = "신 채우기: 싸우며 신(100)을 채우면 신의 모습으로 바뀐다 (쓰러질 때까지). 몸이 떠올라 날아다니고 금빛 갑옷과 거대한 신의 잔상이 따르며 기술이 모두 바뀐다 (더 세다, 영역은 없다). 체술: 팔꿈치 · 쓸어차기 · 무릎 · 진각 · 메치기로 싸우는 몸의 권법. 붙잡아 휘돌리고 내리꽂는다. 삼재 진동: 연타·강타를 세 번 맞힐 때마다 발밑에서 땅이 울려 둘레를 흔든다. 막기와 흘리기가 가장 단단하고 (균형 ×1.5), 모든 기술 대기 25% 짧음. 초 오의(X)가 있다",
 	deflect = 0.38,
 	postureMult = 1.5,
@@ -5275,7 +5275,7 @@ Config.CUTSCENES = {
 	intro = { who = "청운 장로", lines = { "강호에 온 것을 환영하네. 맨손 하나로 이름을 떨치겠다는 젊은이가 또 왔구먼.", "먼저 내게 와서 말을 걸게. 노란 길잡이를 따라오면 되네." } },
 	gate_first = { who = "관문 수호자", lines = { "몸이 경지에 닿았다고 경지에 오르는 것은 아니다.", "나를 넘어라. 그래야 다음 경지다." } },
 	tower_first = { who = "천층탑", lines = { "천층탑. 한 층 오를 때마다 적이 강해진다.", "쓰러지거나 떨어지면 처음부터다. 열 층마다 주인이 기다린다." } },
-	pvp100 = { who = "강호", lines = { "배틀그라운드에서 백 명을 쓰러뜨렸다. 강호에 네 이름이 돌기 시작했다.", "무쌍신권. 사람을 꺾기 위해 다듬어진 주먹이 네 것이다." } },
+	pvp100 = { who = "강호", lines = { "배틀그라운드에서 백 명을 쓰러뜨렸다. 강호에 네 이름이 돌기 시작했다.", "무쌍신권. 이제 네 주먹이다." } },
 	boss_heukho = { who = "흑호", lines = { "내 산채에 발을 들인 놈은 살아서 나간 적이 없다." } },
 	boss_hyeolrang = { who = "혈랑", lines = { "피 냄새를 맡고 왔나. 잘못 찾아왔다." } },
 	boss_bingma = { who = "빙마", lines = { "이 설산은 내 집이다. 길을 잃었다면 지금 돌아가라." } },
@@ -5289,14 +5289,14 @@ Config.CUTSCENES = {
 	boss_seonggun = { who = "성군", lines = { "별을 헤아리는 데 방해가 되는군. 빨리 끝내자." } },
 	boss_cheonjon = { who = "천존", lines = { "땅에서 올라온 주먹이 어디까지 닿는지 보자." } },
 	boss_bingje = { who = "빙제", lines = { "이 궁에 들어온 자는 다들 발부터 얼었다. 너도 곧 그렇게 된다." } },
-	boss_yeombong = { who = "염봉", lines = { "봉황은 죽지 않는다. 타고 남은 재에서 다시 날 뿐." } },
+	boss_yeombong = { who = "염봉", lines = { "다 타 버려도 괜찮다. 재에서 다시 일어나면 된다." } },
 	boss_pungyeop = { who = "풍엽", lines = { "잎이 다 지기 전에 돌아가라. 그게 마지막 충고다." } },
 	boss_seokwang = { who = "석왕", lines = { "천 년을 서 있었다. 너 하나에 무너질 돌이 아니다." } },
 	boss_gyunwang = { who = "균왕", lines = { "이 숲에서는 숨을 아껴 쉬어라. 포자가 폐에 박힌다." } },
 	boss_dason = { who = "다선", lines = { "찻잎이 가라앉기 전에 끝내 주마." } },
 	boss_pokryong = { who = "비천", lines = { "하늘에서 떨어지는 물은 바위도 뚫는다." } },
 	boss_seonhak = { who = "선학", lines = { "학은 한 번 날개를 펴면 구름 위로만 난다." } },
-	boss_jukwang = { who = "죽왕", lines = { "대나무는 꺾이지 않는다. 휘었다가 너를 친다." } },
+	boss_jukwang = { who = "죽왕", lines = { "대나무를 꺾어 봐라. 휘었다가 돌아와 너를 친다." } },
 	boss_wolyeong = { who = "월영", lines = { "호수에 비친 달을 베어 본 적이 있느냐." } },
 	boss_geumgang = { who = "금강천왕", lines = { "이 절의 문을 지킨 지 오래다. 주먹이 버틸지 보자." } },
 	boss_talui = { who = "삼도귀모", lines = { "삼도천을 건너려면 이승의 것을 모두 내려놓아라. 네 죄의 무게는 이 나무가 잰다." } },
@@ -5347,7 +5347,7 @@ Config.Premium = {
 		lines = { "머리 위 이름 앞에 금빛 👑", "권법 숙련이 두 배로 빨리 오른다", "적·보스의 은자 +25% (은자 두 배와 겹친다)" } },
 	-- 3.38판 게임패스 (블록스피스의 '보관함 +1' 같은 것)
 	{ id = "slot4", gamepass = 2089295362, price = 349, icon = "📜", name = "심법 넷째 칸", tag = "영구", best = true,
-		lines = { "심법을 셋이 아니라 넷까지 끼운다", "체력·공격·흡혈·대기 시간 효과가 한 칸 더", "심법 화면에 넷째 칸이 열린다" } },
+		lines = { "심법을 넷까지 끼운다", "체력·공격·흡혈·대기 시간 효과가 한 칸 더", "심법 화면에 넷째 칸이 열린다" } },
 	-- 3.41판 게임패스 권법 둘 (강화로 키운다)
 	{ id = "gumiho", gamepass = 2087939314, price = 899, icon = "🦊", name = "구미호권", tag = "권법", style = "gumiho",
 		lines = { "전설 권법 · 푸른 여우불과 여우 꼬리 (빠르고 가볍다)", "강화 +15까지: 꼬리가 하나에서 아홉으로 늘어나며 세진다", "강화 재료는 보스의 비급 조각 · 은자 (게임 안에서 모은다)" } },
@@ -8241,7 +8241,7 @@ do
 		id = "gwangeum2", name = "진 광음신권", hanja = "眞光陰神拳", icon = "⌛", grade = "지존", fx = "void", attend = 60,
 		color = Color3.fromRGB(255, 200, 110), color2 = Color3.fromRGB(240, 252, 255),
 		palette = { Color3.fromRGB(255, 200, 110), Color3.fromRGB(240, 252, 255), Color3.fromRGB(16, 34, 44) },
-		desc = "세월을 한 번 더 깨친 광음신권. 조금 전의 나만이 아니라 어제의 나, 지난달의 나까지 불러낸다. 끝에는 하늘과 땅에 해시계가 하나씩 떠 만 년을 한순간에 몰아친다.",
+		desc = "세월을 한 번 더 깨친 광음신권. 조금 전의 나에 더해 어제의 나, 지난달의 나까지 불러낸다. 끝에는 하늘과 땅에 해시계가 하나씩 떠 만 년을 한순간에 몰아친다.",
 		gimmick = "잔상: 네 번 맞힐 때마다 조금 전의 내가 나타나 같은 자리를 한 번 더 친다. 은빛 시간. R 회귀참: 내달렸다가 되감겨 돌아오며 한 번 더 벤다",
 		unlockHint = "누적 출석 60일째 (두 달을 채운 자에게 세월이 한 번 더 내린다)",
 		deflect = 0.28, speed = 1.1, stance = "stance_mugeuk",
@@ -21930,7 +21930,7 @@ if W.sin and not BATTLE then
 			return
 		end
 		if p.styles.sinsamjae then
-			Push:FireClient(player, "dialog", { who = who, title = "이미 이룬 자", text = "...돌은 말이 없다. 이미 궁극을 이룬 사람에게 이 돌이 더 줄 것은 없다." })
+			Push:FireClient(player, "dialog", { who = who, title = "이미 이룬 자", text = "...돌은 말이 없다. 이 돌이 너에게 더 줄 것은 없다." })
 			return
 		end
 		if (p.rebirth or 0) < S.rebirth then
@@ -21971,7 +21971,7 @@ if W.sin and not BATTLE then
 				return
 			end
 			if p.styles.sinsamjae then
-				toast(player, "이미 궁극을 얻었어요")
+				toast(player, "이미 신 삼재권을 익혔어요")
 				return
 			end
 			local cur = p.style
@@ -47389,7 +47389,7 @@ function handlers.learned(data: any)
 			Fx.sound("ping", 1, 0.6)
 			if s.grade == "신" then
 				UI.flash(Color3.new(1, 1, 1), 0.6)
-				UI.banner("🌅 신 등급", "극을 넘어선 궁극. 하늘과 땅과 사람이 하나로 모였다", Config.GRADE_COLOR["신"])
+				UI.banner("🌅 신 등급", "하늘과 땅과 사람이 한 주먹에 모였다", Config.GRADE_COLOR["신"])
 				shake(2)
 				local ch = myChar()
 				local rr = ch and ch:FindFirstChild("HumanoidRootPart")
@@ -77201,7 +77201,7 @@ return {
 	["몸이 보랏빛 천뢰가 되어 적에서 적으로 열한 번 튄다. 닿을 때마다 벼락이 떨어지고 마지막에 하늘이 크게 갈라진다"] = "Your body becomes purple heavenly thunder and jumps between enemies eleven times. Lightning falls at each touch, and at the end the sky cracks open",
 	["진 금강불괴신공"] = "True Indestructible Diamond Art",
 	["불괴금강신권을 완전 각성하고 두 번 깨달은 뒤, 한 번 환생한 몸으로 각성 시련에서 금빛 불상이 된 자기 그림자를 넘어라"] = "Fully awaken the Diamond Fist and gain two insights, then, after one rebirth, beat your golden-Buddha shadow in the Awakening Trial",
-	["다시 태어난 몸에서 금강이 깨어났다. 이제 주먹이 아니라 몸 자체가 무기다. 맞을수록 단단해지고 쌓인 충격은 땅을 울리는 진동이 되어 되돌아간다."] = "Diamond has awakened in your reborn body. Your body itself is now the weapon. The more you're hit, the harder you get, and stored impact returns as ground-shaking tremors.",
+	["환생한 몸에 금강이 박혔다. 온몸이 무기다. 맞을수록 단단해지고 쌓인 충격은 땅을 울리며 되돌아간다."] = "Diamond has awakened in your reborn body. Your body itself is now the weapon. The more you're hit, the harder you get, and stored impact returns as ground-shaking tremors.",
 	["불괴: 받는 피해 30% 감소. 여덟 번 맞을 때마다 (막아도 센다) 몸에서 금강 진동이 저절로 터져 둘레를 날린다. 오의 만불조종: 하늘에서 거대한 금빛 손바닥이 내려와 땅을 누른다"] = "Indestructible: 30% less damage taken. Every eight hits taken (blocks count) a diamond tremor bursts from you and throws the area. Secret Art Ten Thousand Buddhas: a giant golden palm descends from the sky and presses the ground",
 	["불괴진동"] = "Indestructible Tremor",
 	["항마장"] = "Demon-Subduing Palm",
@@ -77216,7 +77216,7 @@ return {
 	["하늘이 갈라지며 산만 한 금빛 손바닥이 내려와 둘레의 땅을 누른다. 눌린 적은 오래 묶이고 땅이 세 번 울린다"] = "The sky splits and a huge golden palm presses down on the area. Pinned enemies are held long while the ground shakes three times",
 	["진 무영귀각"] = "True Shadowless Ghost Kick",
 	["무영귀각을 완전 각성하고 두 번 깨달은 뒤, 한 번 환생한 몸으로 각성 시련에서 그림자뿐인 자기 그림자를 넘어라"] = "Fully awaken the Ghost Kick and gain two insights, then, after one rebirth, beat your shadow-only shadow in the Awakening Trial",
-	["다시 태어난 몸에서 그림자가 따로 걷기 시작했다. 내 발이 닿은 곳에 한 박자 늦게 그림자의 발이 또 닿는다. 상대는 두 번 맞고도 한 번 본다."] = "In your reborn body, your shadow walks on its own. A beat after your foot lands, the shadow's foot lands there too. Foes get hit twice but see it once.",
+	["환생하고 나니 그림자가 따로 걷는다. 내 발이 닿은 곳에 한 박자 늦게 그림자의 발이 또 닿는다. 상대는 두 번 맞고도 한 번 본다."] = "In your reborn body, your shadow walks on its own. A beat after your foot lands, the shadow's foot lands there too. Foes get hit twice but see it once.",
 	["영각: 연타·강타가 맞을 때마다 그림자가 한 박자 뒤 같은 자리를 한 번 더 찬다 (45%). 대시 세 번, 등 뒤를 차면 1.7배. 오의 백귀야행: 그림자 여덟이 둘레를 가로지르며 짓밟는다"] = "Shadow Kick: when a light or heavy hit lands, your shadow kicks the same spot again a beat later (45%). Three dashes, 1.7x from behind. Secret Art Night Parade: eight shadows cross the area and trample",
 	["영각"] = "Shadow Kick",
 	["쌍영각"] = "Twin Shadow Kick",
@@ -77231,7 +77231,7 @@ return {
 	["세상이 어두워지고 그림자 여덟이 둘레의 땅에서 솟는다. 그림자들이 적들 사이를 엇갈려 가로지르며 열두 번 짓밟고 마지막에 모두 한가운데로 모여 하늘로 걷어찬다 (그동안 무적)"] = "The world darkens and eight shadows rise from the ground. They crisscross between enemies trampling twelve times, then gather at the center and kick everyone into the sky (invincible meanwhile)",
 	["진 태허유수장"] = "True Great Void Flowing Palm",
 	["태허유수장을 완전 각성하고 두 번 깨달은 뒤, 한 번 환생한 몸으로 각성 시련에서 물이 된 자기 그림자를 넘어라"] = "Fully awaken the Flowing Palm and gain two insights, then, after one rebirth, beat your water shadow in the Awakening Trial",
-	["다시 태어난 몸이 물이 되었다. 흘려 낸 힘은 사라지지 않고 물결이 되어 둘레를 덮친다. 물은 다투지 않는다. 다만 모든 것을 덮을 뿐."] = "Your reborn body has become water. Deflected force doesn't vanish; it turns into waves that sweep the area. Water doesn't fight. It just covers everything.",
+	["몸이 물이 되었다. 흘려 낸 힘이 그대로 물결이 되어 둘레를 덮친다."] = "Your reborn body has become water. Deflected force doesn't vanish; it turns into waves that sweep the area. Water doesn't fight. It just covers everything.",
 	["역류: 흘리기 틈이 넓고 (0.3초), 흘려 낼 때마다 물결이 둘레로 터져 적을 밀어낸다. 오의 천하수류: 물의 용 셋이 나를 감아 돌며 둘레를 휩쓸고 마지막에 한데 모여 앞으로 덮친다"] = "Backflow: wide deflect window (0.3s), and each deflect bursts a wave that pushes enemies away. Secret Art Flowing Under Heaven: three water dragons coil around you sweeping the area, then merge and crash forward",
 	["역수장"] = "Reverse Water Palm",
 	["회류"] = "Return Flow",
@@ -77245,7 +77245,7 @@ return {
 	["물의 용 셋이 몸을 감고 솟아올라 2.6초 동안 둘레를 휘감아 돌며 휩쓴다. 마지막에 셋이 하나로 엉겨 앞으로 거대한 물결이 되어 덮친다"] = "Three water dragons coil around you and rise, sweeping the area for 2.6s. At the end they merge into one giant wave and crash forward",
 	["진 열화신권"] = "True Blazing Fire Fist",
 	["열화신권을 완전 각성하고 두 번 깨달은 뒤, 한 번 환생한 몸으로 각성 사부를 찾아가 불이 된 자기 그림자를 넘어라"] = "Fully awaken the Blazing Fire Fist and gain two insights, then, after one rebirth, find the Awakening Master and beat your fire shadow",
-	["다시 태어난 몸에서 꺼지지 않는 업화가 깨어났다. 불은 맞은 자를 태우는 것으로 끝나지 않는다. 쓰러지는 순간 터져 곁의 모두를 삼킨다."] = "An undying karmic fire has awakened in your reborn body. The fire doesn't stop at burning its target. When they fall, it bursts and engulfs everyone nearby.",
+	["꺼지지 않는 업화. 불붙은 적은 계속 타다가 쓰러지는 순간 터져 곁에 있던 적까지 태운다."] = "An undying karmic fire has awakened in your reborn body. The fire doesn't stop at burning its target. When they fall, it bursts and engulfs everyone nearby.",
 	["업화: 맞힌 적이 4초 동안 더 세게 불탄다. 불타는 적이 쓰러지면 그 자리에서 터져 둘레를 태운다. 오의 화룡천멸: 하늘을 돈 불의 용이 적들에게 내리꽂히고 떨어진 자리가 용암이 되어 터진다"] = "Karmic Fire: enemies hit burn harder for 4s. When a burning enemy falls, it explodes and burns the area. Secret Art Fire Dragon Inferno: a fire dragon circles the sky and slams into enemies; where it lands turns to lava and bursts",
 	["업화장"] = "Karmic Fire Palm",
 	["화염쌍조"] = "Twin Flame Claws",
@@ -77260,7 +77260,7 @@ return {
 	["몸에서 불의 용이 솟아 하늘을 한 바퀴 돌고 적들에게 네 번 내리꽂힌다. 마지막에 떨어진 자리가 용암이 되어 세 번 터진다"] = "A fire dragon rises from you, circles the sky and slams into enemies four times. At the end the impact points turn to lava and burst three times",
 	["진 창해신권"] = "True Azure Sea Fist",
 	["창해신권을 완전 각성하고 두 번 깨달은 뒤, 한 번 환생한 몸으로 각성 사부를 찾아가 바다가 된 자기 그림자를 넘어라"] = "Fully awaken the Azure Sea Fist and gain two insights, then, after one rebirth, find the Awakening Master and beat your sea shadow",
-	["다시 태어난 몸에서 깊은 바다가 깨어났다. 파도는 더 자주, 더 깊이 밀려온다. 바다의 바닥은 아무도 본 적이 없다."] = "The deep sea has awakened in your reborn body. Waves come more often and deeper. No one has ever seen the bottom of the sea.",
+	["한층 깊어진 바다. 파도가 더 자주, 더 깊이 밀려온다."] = "The deep sea has awakened in your reborn body. Waves come more often and deeper. No one has ever seen the bottom of the sea.",
 	["심해: 세 번 맞힐 때마다 상대 자리에서 큰 물기둥이 솟는다 (더 넓고 세다). 밀어냄 1.4배. 오의 심해강림: 땅이 깊은 바다가 되어 적이 가라앉고 거대한 물기둥이 하늘로 쳐올린다"] = "Deep Sea: every three hits a big water pillar rises at the target (wider and stronger). Knockback x1.4. Secret Art Deep Sea Descends: the ground becomes deep sea, enemies sink, and a giant water pillar launches them skyward",
 	["심해 파도"] = "Deep Sea Wave",
 	["심해장"] = "Deep Sea Palm",
@@ -77276,7 +77276,7 @@ return {
 	["앞의 땅이 깊은 바다가 된다. 1.8초 동안 적이 가라앉아 움직이지 못하고 마지막에 한가운데서 거대한 물기둥이 솟아 모두 하늘로 쳐올린다"] = "The ground ahead becomes deep sea. Enemies sink and can't move for 1.8s, then a giant water pillar rises at the center and launches them all",
 	["진 풍신각"] = "True Wind God Kick",
 	["풍신각을 완전 각성하고 두 번 깨달은 뒤, 한 번 환생한 몸으로 각성 사부를 찾아가 바람이 된 자기 그림자를 넘어라"] = "Fully awaken the Wind God Kick and gain two insights, then, after one rebirth, find the Awakening Master and beat your wind shadow",
-	["다시 태어난 몸에서 바람의 칼이 깨어났다. 발끝이 지나간 자리마다 칼날이 남고 그 칼날이 모여 하늘까지 닿는 회오리가 된다."] = "Blades of wind have awakened in your reborn body. A blade lingers wherever your feet pass, and the blades gather into a tornado that reaches the sky.",
+	["바람의 칼을 차는 다리. 발끝이 지나간 자리마다 칼날이 남고 그 칼날이 모여 하늘까지 닿는 회오리가 된다."] = "Blades of wind have awakened in your reborn body. A blade lingers wherever your feet pass, and the blades gather into a tornado that reaches the sky.",
 	["칼바람: 대시 두 번, 대시 대기 0.4초, 밀어냄 1.5배, 더 빠르다. 오의 천풍만검: 바람의 칼날 열둘이 몸을 돌다가 사방으로 쏘아지고 거대한 회오리가 모두 들어 올린다"] = "Blade Wind: two dashes, dash cooldown 0.4s, knockback x1.5, faster. Secret Art Heavenly Wind Myriad Blades: twelve wind blades circle you, shoot out in all directions, then a giant tornado lifts everything",
 	["회선풍각"] = "Spinning Gale Kick",
 	["쌍풍비각"] = "Twin Gale Flying Kick",
@@ -77290,7 +77290,7 @@ return {
 	["바람의 칼날 열둘이 몸을 감아 돌며 둘레를 베고 사방으로 쏘아진다. 마지막에 앞에서 하늘까지 닿는 회오리가 모두 들어 올려 내던진다"] = "Twelve wind blades coil around you cutting the area, then shoot out in all directions. At the end a towering tornado ahead lifts and hurls everyone",
 	["진 무극신권"] = "True Limitless Fist",
 	["무극신권을 완전 각성하고 두 번 깨달은 뒤, 한 번 환생한 몸으로 각성 사부를 찾아가 먹으로 그린 자기 그림자를 넘어라"] = "Fully awaken the Limitless Fist and gain two insights, then, after one rebirth, find the Awakening Master and beat your ink-painted shadow",
-	["다시 태어난 몸에서 무극이 붓을 들었다. 흑과 백을 넘어, 먹 한 방울에서 모든 것이 그려지고 지워진다. 손끝이 지나간 자리에 먹이 번지고 먹은 금빛으로 타오른다."] = "In your reborn body, the Limitless has taken up the brush. Beyond black and white, everything is drawn and erased from a single drop of ink. Ink spreads where your fingers pass and burns gold.",
+	["붓을 든 무극. 손끝이 지나간 자리에 먹이 번지고 번진 먹이 금빛으로 탄다."] = "In your reborn body, the Limitless has taken up the brush. Beyond black and white, everything is drawn and erased from a single drop of ink. Ink spreads where your fingers pass and burns gold.",
 	["먹 번짐: 네 번 맞힐 때마다 상대 발밑에 먹이 번졌다가 금빛으로 터진다. 모든 타격이 균형을 두 배로 깎는다. 오의 무극필: 하늘의 큰 붓이 땅에 먹의 꽃을 그리고 그림이 금빛으로 타오르며 터진다"] = "Ink Bleed: every four hits ink spreads under the target and bursts gold. Every hit wears balance twice as fast. Secret Art Limitless Brush: a great brush in the sky paints an ink flower on the ground, and the painting burns gold and explodes",
 	["먹 번짐"] = "Ink Bleed",
 	["묵장"] = "Ink Palm",
@@ -77306,7 +77306,7 @@ return {
 	["하늘에 커다란 붓이 나타나 둘레의 땅에 먹의 꽃을 그린다. 소용돌이치는 획 여덟이 차례로 내리그어질 때마다 그 아래의 적을 베고 마지막에 둘레에 원을 둘러 그림 전체가 금빛으로 타오르며 터진다"] = "A great brush appears in the sky and paints an ink flower around you. Eight swirling strokes come down one by one, cutting enemies beneath, then a circle closes around it all and the painting burns gold and explodes",
 	["진 매화난무권"] = "True Plum Blossom Storm Fist",
 	["매화난무권을 완전 각성하고 두 번 깨달은 뒤, 한 번 환생한 몸으로 각성 사부를 찾아가 눈 속에 핀 자기 그림자를 넘어라"] = "Fully awaken the Plum Blossom Fist and gain two insights, then, after one rebirth, find the Awakening Master and beat your snow-bloom shadow",
-	["다시 태어난 몸에서 한겨울의 매화가 피었다. 눈이 쌓일수록 붉게 피는 설중매처럼, 손끝이 지나간 자리마다 매화 가지가 뻗고 눈 속에서 꽃이 터진다."] = "Midwinter plum has bloomed in your reborn body. Like plum that blooms redder as snow piles up, branches stretch wherever your fingers pass and flowers burst in the snow.",
+	["한겨울 눈 속에 피는 매화의 권. 손끝이 지나간 자리마다 매화 가지가 뻗고 눈 속에서 꽃이 터진다."] = "Midwinter plum has bloomed in your reborn body. Like plum that blooms redder as snow piles up, branches stretch wherever your fingers pass and flowers burst in the snow.",
 	["설중매: 다섯 번 맞힐 때마다 상대 발밑에 매화 가지가 뻗어 꽃이 피고 터진다 (눈에 덮여 잠깐 굼뜨다). 꽃잎이 차면 강타가 만개. 오의 설중매화: 둘레에 눈이 내리며 붉은 꽃잎이 휘몰아치고 하늘에 거대한 매화가 피어 꽃잎이 쏟아진다"] = "Snow Plum: every five hits a plum branch grows under the target, blooms and bursts (snow slows them briefly). Full petals make your heavy strike bloom. Secret Art Plum in Snow: snow falls as red petals swirl around you, then a giant plum blooms in the sky and petals pour down",
 	["설중매"] = "Snow Plum",
 	["앞으로 손을 뻗으면 땅을 따라 매화 가지가 24칸 뻗는다. 마디마다 차례로 꽃이 피며 베고 잠시 뒤 가지 전체의 꽃이 한꺼번에 터진다"] = "Reach out and a plum branch grows 24 studs along the ground. Flowers bloom at each joint, cutting, then all of them burst at once",
@@ -77316,7 +77316,7 @@ return {
 	["둘레에 2초 동안 함박눈이 내리며 붉은 꽃잎이 휘몰아쳐 계속 벤다. 마지막에 하늘에 거대한 매화가 피어 꽃잎이 비처럼 쏟아진다"] = "Heavy snow falls around you for 2s while red petals swirl and keep cutting. At the end a giant plum blooms in the sky and petals pour like rain",
 	["진 취팔선권"] = "True Drunken Eight Immortals Fist",
 	["취팔선권을 완전 각성하고 두 번 깨달은 뒤, 한 번 환생한 몸으로 각성 사부를 찾아가 술에 취한 자기 그림자를 넘어라"] = "Fully awaken the Drunken Fist and gain two insights, then, after one rebirth, find the Awakening Master and beat your drunken shadow",
-	["다시 태어난 몸에 여덟 신선이 함께 취했다. 호리병의 술이 강이 되어 흐르고 비틀거리는 걸음 하나하나가 신선의 걸음이 된다."] = "The eight immortals are drunk with you in your reborn body. Wine from the gourd flows like a river, and every stagger becomes an immortal's step.",
+	["여덟 신선이 함께 취한 권. 호리병의 술이 강이 되어 흐르고 비틀거리는 걸음 하나하나가 신선의 걸음이 된다."] = "The eight immortals are drunk with you in your reborn body. Wine from the gourd flows like a river, and every stagger becomes an immortal's step.",
 	["취선: 30% 확률로 공격을 저절로 피한다. 네 번 맞힐 때마다 상대 자리에서 술이 튀어 어지럽힌다. 오의 팔선강림: 여덟 신선의 그림자가 둘레에 나타나 차례로 덮치고 하늘에서 거대한 호리병이 내리꽂힌다"] = "Drunken Immortal: 30% chance to dodge attacks automatically. Every four hits wine splashes at the target and dizzies them. Secret Art Eight Immortals Descend: shadows of the eight immortals appear and pounce one by one, then a giant gourd slams down from the sky",
 	["술 튐"] = "Wine Splash",
 	["취월삼보"] = "Drunken Moon Three Steps",
@@ -77403,7 +77403,7 @@ return {
 	["2차 깨달음"] = "2nd Insight",
 	["초·매화난무권"] = "Ultimate Plum Blossom Storm Fist",
 	["매화난무권을 익히고 천외천에 오른 자만이, 매화원 가장 깊은 벚꽃 언덕의 천앵선을 만난다"] = "Only those who know the Plum Blossom Fist and reach Beyond Heaven meet the Cherry Fan Immortal on the cherry hill deep in the Plum Garden",
-	["매화난무권을 넘어선 권법. 두 손의 벚꽃 부채가 펼쳐질 때마다 꽃잎이 칼날이 되어 흩날린다. 꽃은 지는 순간이 가장 아름답다."] = "A style beyond Plum Blossom Storm. Each time the cherry fans in both hands open, petals scatter as blades. Flowers are most beautiful the moment they fall.",
+	["매화난무권 다음 단계. 두 손의 벚꽃 부채가 펼쳐질 때마다 꽃잎이 칼날이 되어 흩날린다."] = "A style beyond Plum Blossom Storm. Each time the cherry fans in both hands open, petals scatter as blades. Flowers are most beautiful the moment they fall.",
 	["벚꽃: 1.2초 안에 계속 맞히면 꽃잎이 쌓인다 (최대 30). 다 차면 Z가 천앵만개로 크게 터진다. 오의 위에 초 오의(X)가 있다"] = "Cherry Blossom: keep hitting within 1.2s to stack petals (max 30). At full, Z bursts into a huge Thousand Cherry Bloom. An Ultimate Art (X) above the Secret Art",
 	["앵선일섬"] = "Cherry Fan Flash I",
 	["앵선이섬"] = "Cherry Fan Flash II",
@@ -77420,7 +77420,7 @@ return {
 	["초 오의. 보이지 않게 둘레의 적 열을 베고 지나가며 하늘에 칼자국을 남긴다. 세상이 잿빛으로 멈춘 한 박자 뒤, 칼바람이 일어 적들을 휘감고 마지막에 터지며 화면까지 한칼에 두 동강 낸다 (그동안 무적)"] = "Ultimate Art. Cut through ten nearby enemies unseen, leaving sword marks in the sky. The world freezes gray for a beat, then a blade wind wraps the enemies and bursts, splitting even the screen in two (invincible meanwhile)",
 	["초·취팔선권"] = "Ultimate Drunken Eight Immortals Fist",
 	["취팔선권을 익히고 천외천에 오른 자만이, 취선 주막 남쪽 술독 마루의 만취선을 만난다"] = "Only those who know the Drunken Fist and reach Beyond Heaven meet the Dead-Drunk Immortal on the wine-jar porch south of the Drunken Inn",
-	["취팔선권을 넘어선 권법. 술병 하나와 넥타이 하나로 천하를 비틀거린다. 넘어지는 것처럼 보이는 모든 몸짓이 공격이고 쓰러지는 순간이 가장 빠르다."] = "A style beyond the Drunken Fist. Staggering across the world with one bottle and one necktie. Every move that looks like a fall is an attack, and the moment you collapse is your fastest.",
+	["취팔선권 다음 단계. 술병 하나와 넥타이 하나로 천하를 비틀거린다. 넘어지는 것처럼 보이는 몸짓이 모두 공격이다."] = "A style beyond the Drunken Fist. Staggering across the world with one bottle and one necktie. Every move that looks like a fall is an attack, and the moment you collapse is your fastest.",
 	["만취: 막기가 되지 않는다 (막아도 그대로 맞는다). 대신 흘리기 틈이 넓고 움직이거나 기술을 쓰는 동안 30% 확률로 저절로 피한다. 오의 위에 초 오의(X)가 있다"] = "Dead Drunk: you can't block (blocked hits still land). Instead the deflect window is wide, and you have a 30% chance to dodge while moving or using skills. An Ultimate Art (X) above the Secret Art",
 	["병나발 휘두르기"] = "Bottle Swing",
 	["비틀 팔꿈치"] = "Wobbly Elbow",
@@ -77437,7 +77437,7 @@ return {
 	["초 오의. 세상이 멈춘 듯한 한순간, 점점 빨라지는 앞구르기로 굴러 들어가 (그동안 무적) 적들에게 와다다다 수백 주먹을 퍼붓고 마지막에 술병을 깨뜨리며 터뜨린다"] = "Ultimate Art. In a moment where the world seems to stop, roll in with ever-faster forward rolls (invincible meanwhile), rain hundreds of punches on enemies, then smash the bottle to finish",
 	["초·혈마신수"] = "Ultimate Blood Demon Hand",
 	["혈마신수를 익히고 천외천에 오른 자만이, 혈교 본산 성벽 너머 혈월 제단의 혈월선을 만난다"] = "Only those who know the Blood Demon Hand and reach Beyond Heaven meet the Blood Moon Immortal at the blood-moon altar beyond the Blood Cult's walls",
-	["혈마신수를 넘어선 권법. 손톱이 자라 낫이 되었다. 피처럼 붉은 큰 낫을 휘두를 때마다 핏빛 초승달이 하늘에 걸린다. 피를 흘릴수록 더 깊이 벤다."] = "A style beyond the Blood Demon Hand. The nails have grown into a scythe. Each swing of the great blood-red scythe hangs a crimson crescent in the sky. The more you bleed, the deeper you cut.",
+	["혈마신수 다음 단계. 손톱이 자라 낫이 되었다. 피처럼 붉은 큰 낫을 휘두를 때마다 핏빛 초승달이 하늘에 걸린다. 피를 흘릴수록 더 깊이 벤다."] = "A style beyond the Blood Demon Hand. The nails have grown into a scythe. Each swing of the great blood-red scythe hangs a crimson crescent in the sky. The more you bleed, the deeper you cut.",
 	["피의 계약: 체력이 깎일수록 주는 피해가 오른다 (체력이 바닥이면 최대 1.6배). 벤 피해의 3%를 되찾는다. 오의 위에 초 오의(X)가 있다"] = "Blood Pact: the lower your HP, the more damage you deal (up to 1.6x near zero). Heal 3% of damage dealt. An Ultimate Art (X) above the Secret Art",
 	["혈겸 내려베기"] = "Blood Scythe Down Cut",
 	["역겸 올려베기"] = "Reverse Scythe Up Cut",
@@ -77454,7 +77454,7 @@ return {
 	["초 오의. 하늘이 핏빛으로 물들고 거대한 붉은 달이 뜬다 (그동안 무적). 달빛을 받은 낫이 수백 개의 핏빛 초승달이 되어 둘레에 쏟아지고 마지막에 달까지 닿는 한 줄기 낫질이 하늘과 땅을, 화면까지 가른다"] = "Ultimate Art. The sky turns crimson and a giant red moon rises (invincible meanwhile). The moonlit scythe becomes hundreds of crimson crescents raining on the area, and a final stroke reaching the moon splits sky, earth and the screen",
 	["초·벽력신권"] = "Ultimate Thunderclap Fist",
 	["벽력신권을 익히고 천외천에 오른 자만이, 뇌운 고원 동쪽 벼랑 끝 쇠기둥 봉우리의 뇌천선을 만난다"] = "Only those who know the Thunderclap Fist and reach Beyond Heaven meet the Thunder Heaven Immortal on the iron-pillar peak at the east cliff of the Storm Plateau",
-	["벽력신권을 넘어선 권법. 두 팔에 두른 토시에 하늘의 번개가 깃들었다. 주먹은 소리보다 빠르고 세 번째 주먹마다 하늘이 대답한다."] = "A style beyond the Thunderclap Fist. Heaven's lightning dwells in the bracers on both arms. Fists faster than sound, and every third punch the sky answers.",
+	["벽력신권 다음 단계. 두 팔에 두른 토시에 하늘의 번개가 깃들었다. 주먹은 소리보다 빠르고 세 번째 주먹마다 하늘에서 번개가 떨어진다."] = "A style beyond the Thunderclap Fist. Heaven's lightning dwells in the bracers on both arms. Fists faster than sound, and every third punch the sky answers.",
 	["천뢰: 세 번 맞힐 때마다 둘레로 연쇄 천뢰가 튄다 (더 넓고 세다). 몸이 가볍다 (동작 ×1.25). 오의 위에 초 오의(X)가 있다"] = "Heavenly Thunder: every three hits chain heavenly thunder jumps around (wider and stronger). Light body (speed x1.25). An Ultimate Art (X) above the Secret Art",
 	["뇌섬"] = "Thunder Flash",
 	["쌍뢰"] = "Twin Thunder",
@@ -77471,7 +77471,7 @@ return {
 	["초 오의. 하늘이 갈라지고 구름 사이로 거대한 천둥의 눈이 뜬다 (그동안 무적). 둘레에 벼락이 쏟아지고 마지막에 하늘에서 땅까지 닿는 벼락 기둥이 내리꽂힌다"] = "Ultimate Art. The sky splits and a giant eye of thunder opens between the clouds (invincible meanwhile). Lightning pours on the area, ending with a pillar of lightning from sky to ground",
 	["초·창해신권"] = "Ultimate Azure Sea Fist",
 	["창해신권을 익히고 천외천에 오른 자만이, 서해 바닷가 고래 뼈 바위에 앉은 고경선을 만난다"] = "Only those who know the Azure Sea Fist and reach Beyond Heaven meet the Ancient Whale Immortal on the whale-bone rock on the west sea shore",
-	["창해신권을 넘어선 권법. 손목의 진주가 바다의 숨결을 머금었다. 밀물처럼 다가와 썰물처럼 끌고 간다. 바다 가장 깊은 곳에는 아직 고래가 산다."] = "A style beyond the Azure Sea Fist. The pearls at the wrists hold the sea's breath. It comes like the flood tide and drags away like the ebb. Whales still live in the deepest sea.",
+	["창해신권 다음 단계. 손목의 진주가 바다의 숨결을 머금었다. 밀물처럼 다가와 썰물처럼 끌고 간다."] = "A style beyond the Azure Sea Fist. The pearls at the wrists hold the sea's breath. It comes like the flood tide and drags away like the ebb. Whales still live in the deepest sea.",
 	["조수: 세 번 맞힐 때마다 상대 자리에 소용돌이가 생겨 둘레를 끌어들였다가 물기둥으로 터진다. 밀어냄 1.4배, 물살을 타 빠르다 (동작 ×1.15). 오의 위에 초 오의(X)가 있다"] = "Tide: every three hits a whirlpool forms at the target, pulling in the area before bursting into a water pillar. Knockback x1.4, faster on the current (speed x1.15). An Ultimate Art (X) above the Secret Art",
 	["조수"] = "Tide",
 	["창랑장"] = "Azure Wave Palm",
@@ -77489,7 +77489,7 @@ return {
 	["초 오의. 하늘이 어두워지고 땅이 깊은 바다가 된다 (그동안 무적). 바다 밑에서 고대의 고래가 솟구쳐 머리 위를 지나 하늘 높이 뛰어오른다. 고래가 지나가는 그림자 아래의 적은 물살에 휩쓸려 떠오르고 고래가 앞의 바다로 떨어지며 거대한 해일이 둘레를 덮친다"] = "Ultimate Art. The sky darkens and the ground becomes deep sea (invincible meanwhile). An ancient whale bursts from below, passes overhead and leaps high. Enemies under its shadow are swept up by the current, and as it falls into the sea ahead a giant tsunami covers the area",
 	["초·성하신권"] = "Ultimate Starry River Fist",
 	["성하신권을 익히고 천외천에 오른 자만이, 천상계 성운원 남쪽 끝 관성대에서 별을 헤아리는 천성선을 만난다"] = "Only those who know the Starry River Fist and reach Beyond Heaven meet the Star Counting Immortal at the observatory on the south end of the Nebula Garden",
-	["성하신권을 넘어선 권법. 주먹에 담던 별을 이제 지팡이 끝에 매달았다. 휘두를 때마다 마법진이 열리고 별이 쏟아지고 하늘에 별자리가 그려진다."] = "A style beyond the Starry River Fist. The stars once held in the fist now hang from the staff tip. Every swing opens a magic circle, rains stars and draws constellations in the sky.",
+	["성하신권 다음 단계. 주먹에 담던 별을 이제 지팡이 끝에 매달았다. 휘두를 때마다 마법진이 열리고 별이 쏟아지고 하늘에 별자리가 그려진다."] = "A style beyond the Starry River Fist. The stars once held in the fist now hang from the staff tip. Every swing opens a magic circle, rains stars and draws constellations in the sky.",
 	["별진: 맞힐 때마다 25% (네 번째는 반드시) 상대 둘레에 마법진이 열리고 별이 튀어나와 찌른다. 균형을 1.3배로 깎고 기술 대기 15% 짧다. 오의 위에 초 오의(X)가 있다"] = "Star Circle: each hit has a 25% chance (guaranteed on the fourth) to open a magic circle around the target that shoots stars. Balance damage x1.3, skill cooldowns 15% shorter. An Ultimate Art (X) above the Secret Art",
 	["별진"] = "Star Circle",
 	["성장 휘두르기"] = "Star Staff Swing",
@@ -77566,7 +77566,7 @@ return {
 	["초 오의. 컷씬: 하늘이 핏빛이 되고 땅이 갈라지며 둘레에 검은 불기둥 여덟이 솟는다 (그동안 무적). 기둥이 하나씩 적에게 지옥불을 내리꽂고 땅에서 솟은 거대한 불의 두 손이 가운데를 맞잡아 짓누른다. 여덟 기둥이 머리 위로 모여 검은 해가 되고 땅을 내리치면 검은 해가 떨어져 둘레가 지옥불의 돔으로 터진다"] = "Ultimate Art. Cutscene: the sky turns crimson, the ground splits and eight black fire pillars rise around you (invincible meanwhile). Each pillar drives hellfire into an enemy, and two giant hands of fire rise from the ground to clasp and crush the center. The eight pillars gather overhead into a black sun, and when you strike the ground it falls and bursts into a dome of hellfire",
 	["무상권"] = "Impermanence Fist",
 	["세 번 환생한 몸으로 세 번째 윤회의 시련을 넘으면, 재가 된 그림자가 이 권을 남기고 간다"] = "After three rebirths, pass the third Rebirth Trial and a shadow turned to ash leaves this fist behind",
-	["세 번을 살고 나니 모든 것이 지나간다는 것을 알았다. 닿는 것마다 금이 가고 금 간 것은 재가 되어 흩어진다. 꽃은 지고 모래는 다 흐르고 촛불은 꺼진다."] = "After three lives, you learned that everything passes. Everything you touch cracks, and what cracks scatters as ash. Flowers fall, sand runs out, candles go out.",
+	["세 번을 살고 나니 모든 것이 지나간다는 것을 알았다. 닿는 것마다 금이 가고 금 간 것은 재가 되어 흩어진다."] = "After three lives, you learned that everything passes. Everything you touch cracks, and what cracks scatters as ash. Flowers fall, sand runs out, candles go out.",
 	["무상: 25% 확률로 공격이 몸을 비켜 간다. 네 번 맞힐 때마다 상대에게 사기 같은 금이 가고 잠시 뒤 산산이 깨져 재로 흩어진다. 빠르다 (동작 ×1.3)"] = "Impermanence: 25% chance for attacks to slip past you. Every four hits porcelain-like cracks spread on the target, and soon they shatter into ash. Fast (speed x1.3)",
 	["무상인"] = "Impermanence Seal",
 	["허장"] = "Empty Palm",
@@ -77584,7 +77584,7 @@ return {
 	["초 오의. 세상의 빛깔이 빠진다 (그동안 무적). 둘레 36칸에 사람 키 세 배의 거울 열둘이 솟아 원을 이룬다. 거울 속에서 유리로 된 나의 그림자가 튀어나와 적을 치고 다른 거울로 돌아가기를 거듭한다. 거울마다 금이 번지고 모든 거울이 한가운데로 산산이 깨져 쏟아지며 모든 것이 재가 된다"] = "Ultimate Art. The world loses its color (invincible meanwhile). Twelve mirrors three times a person's height rise in a 36-stud circle. Glass shadows of you leap from the mirrors to strike enemies and return to other mirrors again and again. Cracks spread across every mirror, they all shatter toward the center, and everything turns to ash",
 	["권왕신권"] = "Fist King Fist",
 	["네 번 환생한 몸으로 마지막 윤회의 시련을 넘으면, 네 삶의 그림자가 하나가 되어 이 권을 남기고 간다"] = "After four rebirths, pass the final Rebirth Trial and the shadows of four lives merge to leave this fist behind",
-	["네 번의 삶을 모두 넘은 자의 권. 맨손의 강호에 왕은 하나다. 주먹을 들면 하늘에서 금빛 주먹이 함께 내려오고 마지막에는 금빛 왕이 일어선다."] = "The fist of one who has passed all four lives. In the bare-handed martial world there is only one king. Raise your fist and a golden fist descends from the sky with it; at the end, a golden king rises.",
+	["네 번의 삶을 모두 넘은 자의 권. 주먹을 들면 하늘에서 금빛 주먹이 함께 내려오고 마지막에는 금빛 왕이 일어선다."] = "The fist of one who has passed all four lives. In the bare-handed martial world there is only one king. Raise your fist and a golden fist descends from the sky with it; at the end, a golden king rises.",
 	["왕의 주먹: 네 번 맞힐 때마다 하늘에서 거대한 금빛 주먹이 상대를 내리찍는다. 앞의 세 권을 품었다: 공격의 10%를 비켜 가고 준 피해의 1.5%를 되찾는다"] = "King's Fist: every four hits a giant golden fist from the sky slams the target. It holds the three fists before it: 10% of attacks miss you, and you heal 1.5% of damage dealt",
 	["왕의 주먹"] = "King's Fist",
 	["왕권직타"] = "King's Straight",
@@ -77636,7 +77636,7 @@ return {
 	["초 오의. 화면이 깨진다 (그동안 무적). 둘레 40칸에 검은 화면 균열이 미끄러지고 하늘에서 빈칸 상자들이 적에게 떨어진다. 모든 것이 멈추고 빛깔이 뒤집힌 뒤, 삑 소리 한 번에 둘레가 화소 조각으로 무너진다"] = "Ultimate Art. The screen breaks (invincible meanwhile). Black screen cracks slide across a 40-stud radius and blank boxes fall on enemies from the sky. Everything stops, colors invert, and with one beep the area collapses into pixel shards",
 	["극 일월신권"] = "Apex Sun-Moon Fist",
 	["일월신권을 숙련 20까지 쌓고 세 번 환생한 자만이, 천상 윤회대의 황혼권존을 만난다"] = "Only those who build Sun-Moon Fist mastery to 20 and are reborn three times meet the Twilight Fist Sovereign on the Heavenly Rebirth Terrace",
-	["일월신권의 끝. 해와 달을 쥐는 것을 넘어, 해와 달을 부린다. 싸움이 무르익으면 해와 달이 미친 듯이 번갈아 뜨다가 세상이 황혼에 멈추고 그 황혼 속에서 모든 수가 다른 것이 된다."] = "The end of the Sun-Moon Fist. Beyond holding the sun and moon, you command them. As the fight ripens they rise in turn ever faster until the world halts at twilight, and in that twilight every move becomes something else.",
+	["일월신권의 끝. 해와 달을 쥐던 손이 이제 해와 달을 부린다. 싸움이 무르익으면 해와 달이 미친 듯이 번갈아 뜨다가 세상이 황혼에 멈추고 그 황혼 속에서 모든 수가 다른 것이 된다."] = "The end of the Sun-Moon Fist. Beyond holding the sun and moon, you command them. As the fight ripens they rise in turn ever faster until the world halts at twilight, and in that twilight every move becomes something else.",
 	["극 패시브 · 일월극변: 맞히고 맞으며 극(100)을 채우면 서버 전체에 컷씬이 흐르고 40초 동안 세상이 황혼이 된다. 그동안 모든 기술이 황혼의 기술로 바뀌고 (더 세다), 연타·강타 피해 1.3배. 낮에는 주는 피해 +20%, 밤에는 받는 피해 -20%. 모든 기술 대기 30% 짧음. 초 오의(X)가 있다"] = "Apex Passive · Sun-Moon Apex Shift: fill Apex (100) by landing and taking hits and a cutscene plays server-wide as the world turns to twilight for 40s. Meanwhile all skills become twilight skills (stronger), light and heavy damage x1.3. By day damage dealt +20%, by night damage taken -20%. All skill cooldowns 30% shorter. Has an Ultimate Art (X)",
 	["극 일출장"] = "Apex Sunrise Palm",
 	["극 월하장"] = "Apex Moonlight Palm",
@@ -77663,7 +77663,7 @@ return {
 	["황혼의 초 오의. 컷씬: 하늘이 노을로 물들고 양쪽에서 거대한 석양과 달이 내려온다 (그동안 무적). 둘은 빨려 들며 작아져 두 손에 맺히고 손을 떠나 발밑 진의 테두리를 서로 반대로 내달려 불의 원을 그린다. 앞에서 만난 둘은 황혼의 구슬이 되어 머리 위로 떠올라 둘레를 빨아들이다가 한 점으로 줄어들고 세상이 노을빛으로 하얗게 터진다"] = "Twilight Ultimate Art. Cutscene: the sky turns to sunset and a giant setting sun and moon descend from both sides (invincible meanwhile). They shrink as they're drawn into your hands, then leave them and race around the edge of the circle underfoot in opposite directions, drawing a ring of fire. Meeting ahead, they become an orb of twilight that rises overhead, pulls in the area, shrinks to a point, and the world bursts white in sunset light",
 	["극 공백권"] = "Apex Null Fist",
 	["공백권을 숙련 20까지 쌓고 세 번 환생한 자만이, 세상 끝 너머 망각의 정원에서 격자지기를 만난다"] = "Only those who build Null Fist mastery to 20 and are reborn three times meet the Grid Keeper in the Garden of Oblivion beyond the end of the world",
-	["공백권의 끝. 지우는 것을 넘어, 비어 있는 곳에 좌표를 긋는다. 싸움이 무르익으면 그가 선 자리에서 흰 격자가 한 점에서부터 천천히 펼쳐져 공간이 되고 그 격자 안은 모두 그의 것이 된다."] = "The end of the Null Fist. Beyond erasing, you draw coordinates in emptiness. As the fight ripens, a white grid slowly unfolds from a single point where he stands, becoming a space, and everything inside that grid is his.",
+	["공백권의 끝. 지우던 손이 이제 빈 곳에 좌표를 긋는다. 싸움이 무르익으면 그가 선 자리에서 흰 격자가 한 점에서부터 천천히 펼쳐져 공간이 되고 그 격자 안은 모두 그의 것이 된다."] = "The end of the Null Fist. Beyond erasing, you draw coordinates in emptiness. As the fight ripens, a white grid slowly unfolds from a single point where he stands, becoming a space, and everything inside that grid is his.",
 	["극 패시브 · 격자 전개: 맞히고 맞으며 극(100)을 채우면 서버 전체에 알림이 뜨고 선 자리에서 흰 3차원 격자 공간이 한 점에서부터 천천히 펼쳐져 (4.5초) 30초 동안 머문다 (반지름 100칸, 높이 84칸. 둘레는 허공에서 끊긴다). 격자 안의 적은 굼뜨고 1초마다 격자에 베이며 그동안 모든 기술이 격자의 기술로 바뀌고 연타·강타 피해 1.3배. 빈칸: 세 번 맞힐 때마다 빈칸이 터진다. 끊김: 공격의 15%가 몸을 비켜 간다. 동작 ×1.3"] = "Apex Passive · Grid Deployment: fill Apex (100) by landing and taking hits and a server-wide alert appears as a white 3D grid space slowly unfolds from a point where you stand (4.5s) and stays for 30s (radius 100 studs, height 84 studs; the edges cut off into the void). Enemies inside are slowed and cut by the grid every 1s, all skills become grid skills, and light and heavy damage x1.3. Blank: a blank bursts every three hits. Glitch: 15% of attacks slip past you. Speed x1.3",
 	["극 빈칸"] = "Apex Blank",
 	["극 지직"] = "Apex Bzzt",
@@ -77691,7 +77691,7 @@ return {
 	["격자의 초 오의 (그동안 무적). 펼친 공간의 네 벽이 네 번에 걸쳐 안으로 접혀 들며 공간 안의 적을 짓누르고 위아래로 눌려 한 점이 된 뒤, 공간째 지워진다. 격자 공간은 여기서 끝난다"] = "Grid Ultimate Art (invincible meanwhile). The four walls of the space fold inward in four steps crushing enemies inside, press down from above and below into a single point, and the space is erased with them. The grid space ends here",
 	["극 광속권"] = "Apex Lightspeed Fist",
 	["진 풍신각을 숙련 20까지 쌓고 세 번 환생한 자만이, 지옥 황천 나루에서 질주귀를 만난다"] = "Only those who build True Wind God Kick mastery to 20 and are reborn three times meet the Racing Ghost at the Hwangcheon Ferry in the Underworld",
-	["진 풍신각의 끝. 바람을 앞지르는 것을 넘어, 소리를 앞지르고 마침내 빛을 앞지른다. 그의 주먹은 맞고 나서야 보이고 그가 지나간 자리엔 잔상만 남는다. 싸움이 무르익으면 세상이 느려 보일 만큼 빨라지고 그 속에서 그만 홀로 번개처럼 달린다."] = "The end of the True Wind God Kick. Beyond outrunning the wind, you outrun sound and finally light. His fist is seen only after it lands, and only afterimages remain where he passed. As the fight ripens he becomes so fast the world seems slow, and he alone runs through it like lightning.",
+	["진 풍신각의 끝. 바람을 앞지르던 발이 소리를 앞지르고 끝내 빛까지 앞지른다. 그의 주먹은 맞고 나서야 보이고 그가 지나간 자리엔 잔상만 남는다. 싸움이 무르익으면 세상이 느려 보일 만큼 빨라지고 그 속에서 그만 홀로 번개처럼 달린다."] = "The end of the True Wind God Kick. Beyond outrunning the wind, you outrun sound and finally light. His fist is seen only after it lands, and only afterimages remain where he passed. As the fight ripens he becomes so fast the world seems slow, and he alone runs through it like lightning.",
 	["극 패시브 · 초가속: 맞히고 맞으며 극(100)을 채우면 서버 전체에 컷씬이 흐르고 30초 동안 초가속에 든다. 둘레 90칸의 적은 굼뜨고 (이동 ×0.35), 내 걸음은 ×1.6, 모든 타격이 0.2초 뒤 잔상으로 절반만큼 한 번 더 친다. 그동안 기술이 모두 초가속의 기술로 바뀌고 (더 세다), 연타·강타 피해 1.3배. 가속: 맞힐 때마다 걸음이 5%씩 빨라진다 (최대 5단계, 3초 안 맞히면 풀리고 맞으면 반으로). 네 번 맞힐 때마다 음속 충격. 모든 기술 대기 28% 짧음. 초 오의(X)가 있다"] = "Apex Passive · Hyper Speed: fill Apex (100) by landing and taking hits and a cutscene plays server-wide as you enter hyper speed for 30s. Enemies within 90 studs are slowed (move x0.35), your stride x1.6, and every hit strikes again 0.2s later as an afterimage for half damage. All skills become hyper-speed skills (stronger), light and heavy damage x1.3. Acceleration: each hit speeds you up 5% (up to 5 stacks; resets if you don't hit for 3s, halves when you're hit). A sonic shock every four hits. All skill cooldowns 28% shorter. Has an Ultimate Art (X)",
 	["음속 충격"] = "Sonic Shock",
 	["극 광권"] = "Apex Light Fist",
@@ -77719,7 +77719,7 @@ return {
 	["초가속의 초 오의 (그동안 무적). 몸이 빛의 구슬이 되어 눈에 보이지 않는 속도로 적들 사이를 열 번 튕겨 다닌다. 지나간 자리마다 빛의 줄이 거미줄처럼 남고 마지막에 하늘로 솟았다가 혜성처럼 한가운데로 내리꽂힌다. 거미줄이 한꺼번에 번쩍인다"] = "Hyper Speed Ultimate Art (invincible meanwhile). Your body becomes an orb of light and bounces between enemies ten times at invisible speed. Lines of light remain like a web, and at the end you shoot into the sky and crash into the center like a comet as the whole web flashes",
 	["신 삼재권"] = "Divine Three Powers Fist",
 	["환생 5번 + 극 권법 셋 (극 일월 · 극 공백 · 극 광속)을 얻고 세상 북서쪽 끝의 사람 모양 돌에게 은자 9,990,000을 바쳐 땅 밑 동굴의 제단에서 얻는다"] = "After 5 rebirths and all three Apex styles (Apex Sun-Moon, Apex Null, Apex Lightspeed), offer 9,990,000 silver to the man-shaped stone at the far northwest, then claim it at the altar in the cave below",
-	["극을 넘어선 궁극의 권법. 새로운 것이 아니라, 처음의 주먹으로 돌아온 것이다. 하늘을 받치고 땅을 딛고 사람이 휘두른다. 팔이 몸 둘레를 돌 때마다 하늘과 땅과 사람이 하나로 모이고 땅을 한 번 찍으면 천지가 갈라진다."] = "The ultimate style beyond Apex. Not something new, but a return to the first fist. Heaven supports, earth grounds, man swings. Each time the arms circle the body, heaven, earth and man become one; one stomp and heaven and earth split.",
+	["극 다음의 마지막 권법. 돌고 돌아 처음 배운 주먹으로 돌아왔다. 하늘을 받치고 땅을 딛고 사람이 휘두른다. 팔이 몸 둘레를 돌 때마다 하늘과 땅과 사람이 하나로 모이고 땅을 한 번 찍으면 천지가 갈라진다."] = "The ultimate style beyond Apex. Not something new, but a return to the first fist. Heaven supports, earth grounds, man swings. Each time the arms circle the body, heaven, earth and man become one; one stomp and heaven and earth split.",
 	["신 채우기: 싸우며 신(100)을 채우면 신의 모습으로 바뀐다 (쓰러질 때까지). 몸이 떠올라 날아다니고 금빛 갑옷과 거대한 신의 잔상이 따르며 기술이 모두 바뀐다 (더 세다, 영역은 없다). 체술: 팔꿈치 · 쓸어차기 · 무릎 · 진각 · 메치기로 싸우는 몸의 권법. 붙잡아 휘돌리고 내리꽂는다. 삼재 진동: 연타·강타를 세 번 맞힐 때마다 발밑에서 땅이 울려 둘레를 흔든다. 막기와 흘리기가 가장 단단하고 (균형 ×1.5), 모든 기술 대기 25% 짧음. 초 오의(X)가 있다"] = "Divine Gauge: fill Divine (100) while fighting to take Divine Form (until you fall). You float and fly, golden armor and a giant divine afterimage follow you, and all skills change (stronger, no domain). Body Arts: a style that fights with elbows, sweeps, knees, stomps and throws. Grab, spin and slam. Three Powers Tremor: every three light or heavy hits the ground shakes underfoot. The sturdiest blocks and deflects (balance x1.5), all skill cooldowns 25% shorter. Has an Ultimate Art (X)",
 	["삼재 진동"] = "Three Powers Tremor",
 	["승천 팔꿈치"] = "Rising Elbow",
@@ -78463,7 +78463,7 @@ return {
 	["텅 빈 하늘의 경지, 태허경에 올라라. 네 번째 환생이 기다린다."] = "Reach Great Void, the realm of the empty sky. Your fourth rebirth awaits.",
 	["태허경에 올라 네 번째로 환생하라. 권왕의 자리가 가깝다. 그러나 환생은 아직 둘이 더 남았다."] = "Reach Great Void and be reborn a fourth time. The Fist King's seat is near. But two rebirths still remain.",
 	["윤회의 바퀴가 마지막 그림자를 내보낸다. 네 삶을 모두 넘어선 너만이 권왕의 자리에 앉는다."] = "The wheel of rebirth sends out the last shadow. Only you, having passed all four lives, can take the Fist King's seat.",
-	["네 삶을 넘었다. 권왕에 올라라. 맨손의 강호에 왕은 하나다. 그러나 왕의 자리 위에도 길은 이어진다."] = "You've passed four lives. Become the Fist King. In the bare-handed martial world there is only one king. But the road continues even beyond the throne.",
+	["네 삶을 넘었다. 권왕에 올라라. 그러나 왕의 자리 위에도 길은 이어진다."] = "You've passed four lives. Become the Fist King. In the bare-handed martial world there is only one king. But the road continues even beyond the throne.",
 	["이제 강호에 네 이름을 모르는 자가 없다. 남은 권법과 숨은 사부, 완전 각성과 승급. 그리고 너는 이제 권왕이다. 길은 끝이 없다."] = "Now there's no one in the martial world who doesn't know your name. Styles left to learn, hidden masters, full awakening and upgrades. And you are now the Fist King. The road never ends.",
 	["거신상"] = "Colossus",
 	["하늘 고리"] = "Sky Ring",
@@ -78612,7 +78612,7 @@ return {
 	["쓰러지거나 떨어지면 처음부터다. 열 층마다 주인이 기다린다."] = "Fall down or fall off and you start over. A master waits every ten floors.",
 	["강호"] = "Martial World",
 	["배틀그라운드에서 백 명을 쓰러뜨렸다. 강호에 네 이름이 돌기 시작했다."] = "You've defeated a hundred in the Battleground. Your name has started to spread across the martial world.",
-	["무쌍신권. 사람을 꺾기 위해 다듬어진 주먹이 네 것이다."] = "Peerless Fist. A fist honed to beat people is yours.",
+	["무쌍신권. 이제 네 주먹이다."] = "Peerless Fist. A fist honed to beat people is yours.",
 	["흑호"] = "Black Tiger",
 	["내 산채에 발을 들인 놈은 살아서 나간 적이 없다."] = "No one who's set foot in my fort has ever left alive.",
 	["혈랑"] = "Blood Wolf",
@@ -78638,7 +78638,7 @@ return {
 	["빙제"] = "Ice Emperor",
 	["이 궁에 들어온 자는 다들 발부터 얼었다. 너도 곧 그렇게 된다."] = "Everyone who entered this palace froze from the feet up. You'll be the same soon.",
 	["염봉"] = "Flame Phoenix",
-	["봉황은 죽지 않는다. 타고 남은 재에서 다시 날 뿐."] = "A phoenix doesn't die. It just rises again from its ashes.",
+	["다 타 버려도 괜찮다. 재에서 다시 일어나면 된다."] = "A phoenix doesn't die. It just rises again from its ashes.",
 	["풍엽"] = "Pungyeop",
 	["잎이 다 지기 전에 돌아가라. 그게 마지막 충고다."] = "Turn back before all the leaves fall. That's my last warning.",
 	["석왕"] = "Stone King",
@@ -78652,7 +78652,7 @@ return {
 	["선학"] = "Crane Sage",
 	["학은 한 번 날개를 펴면 구름 위로만 난다."] = "Once a crane spreads its wings, it flies only above the clouds.",
 	["죽왕"] = "Bamboo King",
-	["대나무는 꺾이지 않는다. 휘었다가 너를 친다."] = "Bamboo doesn't break. It bends, then strikes you.",
+	["대나무를 꺾어 봐라. 휘었다가 돌아와 너를 친다."] = "Bamboo doesn't break. It bends, then strikes you.",
 	["월영"] = "Wolyeong",
 	["호수에 비친 달을 베어 본 적이 있느냐."] = "Have you ever cut the moon reflected in a lake?",
 	["금강천왕"] = "Diamond Heaven King",
@@ -78707,7 +78707,7 @@ return {
 	["권법 숙련이 두 배로 빨리 오른다"] = "Style mastery rises twice as fast",
 	["적·보스의 은자 +25% (은자 두 배와 겹친다)"] = "Silver from enemies and bosses +25% (stacks with Double Silver)",
 	["심법 넷째 칸"] = "Fourth Manual Slot",
-	["심법을 셋이 아니라 넷까지 끼운다"] = "Equip four manuals instead of three",
+	["심법을 넷까지 끼운다"] = "Equip four manuals instead of three",
 	["체력·공격·흡혈·대기 시간 효과가 한 칸 더"] = "One more slot of HP, attack, lifesteal and cooldown effects",
 	["심법 화면에 넷째 칸이 열린다"] = "A fourth slot opens in the manual screen",
 	["흑룡 탈것"] = "Black Dragon Mount",
@@ -80031,7 +80031,7 @@ return {
 	["[권왕] 장로 만들기 오류:"] = "[Fist King] Elder creation error:",
 	["🗿 사람 모양 돌"] = "🗿 Man-Shaped Stone",
 	["이미 이룬 자"] = "Already Achieved",
-	["...돌은 말이 없다. 이미 궁극을 이룬 사람에게 이 돌이 더 줄 것은 없다."] = "...The stone is silent. It has nothing more to give one who has achieved the ultimate.",
+	["...돌은 말이 없다. 이 돌이 너에게 더 줄 것은 없다."] = "...The stone is silent. It has nothing more to give one who has achieved the ultimate.",
 	["아직 이르다"] = "Too Early",
 	["...돌은 말이 없다. 다만 손바닥을 대면 차가운 울림이 전해진다. 이 길은 환생을 %d번 거친 혼에게만 열린다 (지금 %d번)."] = "...The stone is silent. But when you lay your palm on it, a cold resonance comes through. This path opens only to a soul reborn %d times (now %d).",
 	["기운이 모자라다"] = "Not Enough Energy",
@@ -80041,7 +80041,7 @@ return {
 	["길이 열린다"] = "The Way Opens",
 	["💰 %s 은자를 바쳤다. 돌이 낮게 울리며 발밑이 꺼진다. 어두운 동굴 속 제단에서, 극 권법을 하나씩 장착해 세 대좌에 기운을 보내라."] = "You offered 💰 %s silver. The stone hums low and the ground gives way. At the altar in the dark cave, equip the Apex styles one at a time and send their energy to the three pedestals.",
 	["🗿 돌이 다시 길을 연다"] = "🗿 The stone opens the way again",
-	["이미 궁극을 얻었어요"] = "You've already gained the ultimate",
+	["이미 신 삼재권을 익혔어요"] = "You've already gained the ultimate",
 	["🌑 극 권법 (극 일월 · 극 공백 · 극 광속) 하나를 장착하고 오세요"] = "🌑 Equip an Apex style (Apex Sun-Moon · Apex Null · Apex Lightspeed) and come back",
 	[" · 지금: "] = "  · now: ",
 	["의 기운은 이미 보냈어요. 다른 극 권법을 장착하세요"] = "'s energy has already been sent. Equip another Apex style",
@@ -80107,7 +80107,7 @@ return {
 	["땅을 딛고"] = "Standing on earth",
 	["사람이 휘두른다"] = "Man swings",
 	["천지가 하나로"] = "Heaven and earth as one",
-	["극을 넘어선 궁극 · 최후의 권법"] = "The ultimate beyond Apex · the final style",
+	["극 다음 · 마지막 권법"] = "The ultimate beyond Apex · the final style",
 	["⭐ 신 화 ⭐"] = "⭐ M Y T H I C ⭐",
 	["· 전 설 ·"] = "· L E G E N D ·",
 	["캐릭터가 나오면 보여요"] = "Shown once your character appears",
@@ -80586,7 +80586,7 @@ return {
 	["%s%s의 %s에게 가서 T → %s을 넘고 → 은자를 바쳐 배운다%s%s"] = "%s%s: go to %s and press T → pass %s → offer silver to learn%s%s",
 	["시험"] = "the test",
 	[" (숨은 사부: 지도에 안 나온다)"] = "  (hidden master: not on the map)",
-	[" · 궁극의 시험 (1.5배)"] = "  · Ultimate test (1.5x)",
+	[" · 마지막 시험 (1.5배)"] = "  · Ultimate test (1.5x)",
 	["🔥 강화 수련 · "] = "🔥 Enhanced Training · ",
 	["  (화면 버튼)"] = "   (screen button)",
 	["  (Space 또는 클릭, 움직이면 끝)"] = "   (Space or click; moving ends it)",
@@ -80776,7 +80776,7 @@ return {
 	["+ 회복"] = "+ Heal",
 	["🔓 숨겨진 권법 "] = "🔓 Hidden style ",
 	["🌅 神 · 신 등급"] = "🌅 神 · Divine Grade",
-	["극을 넘어선 궁극. 하늘과 땅과 사람이 하나로 모였다"] = "The ultimate beyond Apex. Heaven, earth and man gathered as one",
+	["하늘과 땅과 사람이 한 주먹에 모였다"] = "The ultimate beyond Apex. Heaven, earth and man gathered as one",
 	[" 입문!"] = "  learned!",
 	["[%s] %s · 권법 창에서 바꿔 쓸 수 있다"] = "[%s] %s · switch to it in the Styles window",
 	["%s [%s] 피해가 ×%.2f로 올랐다"] = "%s [%s] damage raised to ×%.2f",
@@ -82198,7 +82198,7 @@ return {
 	["누적 출석 7일째 (이레를 채운 자에게 하늘이 내린다)"] = "Attendance day 7 in total (heaven grants it to those who reach seven days)",
 	["누적 출석 31일째 (한 달을 채운 자에게 세월이 내린다)"] = "Attendance day 31 in total (time grants it to those who reach a month)",
 	["진 광음신권"] = "True Fist of Passing Time",
-	["세월을 한 번 더 깨친 광음신권. 조금 전의 나만이 아니라 어제의 나, 지난달의 나까지 불러낸다. 끝에는 하늘과 땅에 해시계가 하나씩 떠 만 년을 한순간에 몰아친다."] = "The Fist of Passing Time, awakened once more. It calls forth not only your self from a moment ago, but yesterday's and last month's as well. In the end, a sundial rises in both sky and earth and unleashes ten thousand years in an instant.",
+	["세월을 한 번 더 깨친 광음신권. 조금 전의 나에 더해 어제의 나, 지난달의 나까지 불러낸다. 끝에는 하늘과 땅에 해시계가 하나씩 떠 만 년을 한순간에 몰아친다."] = "The Fist of Passing Time, awakened once more. It calls forth not only your self from a moment ago, but yesterday's and last month's as well. In the end, a sundial rises in both sky and earth and unleashes ten thousand years in an instant.",
 	["잔상: 네 번 맞힐 때마다 조금 전의 내가 나타나 같은 자리를 한 번 더 친다. 잔상이 더 세고, 기술마다 잔상이 더 많이 나온다"] = "Afterimage: every fourth hit, your self from a moment ago appears and strikes the same spot again. Afterimages hit harder and more of them appear with every skill",
 	["누적 출석 60일째 (두 달을 채운 자에게 세월이 한 번 더 내린다)"] = "Attendance day 60 in total (time grants it again to those who reach two months)",
 	["빛의 화살이 앞으로 32칸을 꿰뚫고, 그 길을 따라 지난날의 내 잔상 다섯이 늦게 뒤쫓아 가까운 적을 다시 친다"] = "An arrow of light pierces 32 studs ahead, and five afterimages of your past selves chase along its path a beat late to strike nearby foes again",
@@ -97521,7 +97521,7 @@ function Sin.rite(d: any)
 	sub.Size = UDim2.fromScale(0.5, 0.04)
 	sub.Font = Enum.Font.GothamBold
 	sub.TextScaled = true
-	sub.Text = "극을 넘어선 궁극 · 최후의 권법"
+	sub.Text = "극 다음 · 마지막 권법"
 	sub.TextColor3 = GOLD
 	sub.TextTransparency = 1
 	sub.Parent = gui
@@ -104476,7 +104476,7 @@ function UIB.buildTest()
 			local tk = Config.TRIAL_KINDS[(Config.trialNeed(st.id))]
 			line = string.format("%s%s의 %s에게 가서 T → %s을 넘고 → 은자를 바쳐 배운다%s%s",
 				#need > 0 and ("[" .. table.concat(need, ", ") .. "] ") or "", m.region, m.name, tk and (tk.icon .. " " .. tk.title) or "시험",
-				m.secret and " (숨은 사부: 지도에 안 나온다)" or "", st.trialHp and " · 궁극의 시험 (1.5배)" or "")
+				m.secret and " (숨은 사부: 지도에 안 나온다)" or "", st.trialHp and " · 마지막 시험 (1.5배)" or "")
 		else
 			line = st.unlockHint or "?"
 		end

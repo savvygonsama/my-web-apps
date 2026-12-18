@@ -889,7 +889,7 @@ function Sin.rite(d: any)
 	sub.Size = UDim2.fromScale(0.5, 0.04)
 	sub.Font = Enum.Font.GothamBold
 	sub.TextScaled = true
-	sub.Text = "극을 넘어선 궁극 · 최후의 권법"
+	sub.Text = "극 다음 · 마지막 권법"
 	sub.TextColor3 = GOLD
 	sub.TextTransparency = 1
 	sub.Parent = gui

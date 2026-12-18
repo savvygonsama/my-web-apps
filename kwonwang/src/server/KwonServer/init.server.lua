@@ -9426,7 +9426,7 @@ if W.sin and not BATTLE then
 			return
 		end
 		if p.styles.sinsamjae then
-			Push:FireClient(player, "dialog", { who = who, title = "이미 이룬 자", text = "...돌은 말이 없다. 이미 궁극을 이룬 사람에게 이 돌이 더 줄 것은 없다." })
+			Push:FireClient(player, "dialog", { who = who, title = "이미 이룬 자", text = "...돌은 말이 없다. 이 돌이 너에게 더 줄 것은 없다." })
 			return
 		end
 		if (p.rebirth or 0) < S.rebirth then
@@ -9467,7 +9467,7 @@ if W.sin and not BATTLE then
 				return
 			end
 			if p.styles.sinsamjae then
-				toast(player, "이미 궁극을 얻었어요")
+				toast(player, "이미 신 삼재권을 익혔어요")
 				return
 			end
 			local cur = p.style

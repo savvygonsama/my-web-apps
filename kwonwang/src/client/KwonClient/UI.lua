@@ -3384,7 +3384,7 @@ function UIB.buildTest()
 			local tk = Config.TRIAL_KINDS[(Config.trialNeed(st.id))]
 			line = string.format("%s%s의 %s에게 가서 T → %s을 넘고 → 은자를 바쳐 배운다%s%s",
 				#need > 0 and ("[" .. table.concat(need, ", ") .. "] ") or "", m.region, m.name, tk and (tk.icon .. " " .. tk.title) or "시험",
-				m.secret and " (숨은 사부: 지도에 안 나온다)" or "", st.trialHp and " · 궁극의 시험 (1.5배)" or "")
+				m.secret and " (숨은 사부: 지도에 안 나온다)" or "", st.trialHp and " · 마지막 시험 (1.5배)" or "")
 		else
 			line = st.unlockHint or "?"
 		end
