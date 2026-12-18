@@ -4536,14 +4536,14 @@ function Geuk.trigger(f: any, st: any)
 		end)
 		return
 	end
-	-- 3.102.8판 극 천뢰권 · 뇌신화: 머리 위에 먹구름이 서서 every 초마다 둘레의 적 n 에게 벼락을 내린다 (막을 수 없다 · 걸음 조금 빠름)
-	local STm = st.stormForm
-	if STm then
+	-- 3.102.8판 극 천쇄권 · 천쇄화: 등 뒤에 금 고리가 열려 every 초마다 둘레의 적 n 을 사슬로 꿰어 묶는다 (막을 수 없다 · 묶인 적은 굼뜨다)
+	local CHm = st.chainForm
+	if CHm then
 		Push:FireAllClients("geukCustom", { m = f.model, name = name, style = st.id })
-		Push:FireAllClients("skillfx", { kind = "forgeStep", vfx = "stormRise", m = f.model, at = f.root.Position, radius = 20, life = G.cut + G.dur, style = st.id })
-		f.stormFormUntil = token
-		f.hasteMul = STm.walk
-		f.model:SetAttribute("StormForm", true)
+		Push:FireAllClients("skillfx", { kind = "forgeStep", vfx = "chainRise", m = f.model, at = f.root.Position, radius = 20, life = G.cut + G.dur, style = st.id })
+		f.chainFormUntil = token
+		f.hasteMul = CHm.walk
+		f.model:SetAttribute("ChainForm", true)
 		task.spawn(function()
 			task.wait(G.cut)
 			while f.twilightUntil == token and os.clock() < token and f.model.Parent and not f.dead do
@@ -4552,7 +4552,7 @@ function Geuk.trigger(f: any, st: any)
 				for _, o in pairs(Combat.fighters) do
 					if o ~= f and not o.dead and Combat.hostile(f, o) and o.root.Parent then
 						local dd = (o.root.Position - at).Magnitude
-						if dd <= STm.range then
+						if dd <= CHm.range then
 							table.insert(list, { o = o, d = dd })
 						end
 					end
@@ -4560,26 +4560,28 @@ function Geuk.trigger(f: any, st: any)
 				table.sort(list, function(a, b)
 					return a.d < b.d
 				end)
-				for i = 1, math.min(STm.n, #list) do
+				for i = 1, math.min(CHm.n, #list) do
 					local o = list[i].o
-					Push:FireAllClients("skillfx", { kind = "forgeStep", vfx = "stormFormBolt", m = f.model, at = o.root.Position, from = at, style = st.id })
-					task.delay(STm.delay, function()
+					Push:FireAllClients("skillfx", { kind = "forgeStep", vfx = "chainFormHit", m = f.model, at = o.root.Position, from = at, style = st.id })
+					task.delay(CHm.delay, function()
 						if not o.dead and not f.dead and o.root.Parent then
-							Combat.applyHit(f, o, STm.hit, { chain = true, isSkill = true, unblockable = true, move = { name = "뇌신화" } })
+							o.slowUntil = os.clock() + 1.0
+							o.slowMul = CHm.slow
+							Combat.applyHit(f, o, CHm.hit, { chain = true, isSkill = true, unblockable = true, move = { name = "천쇄화" } })
 						end
 					end)
 				end
-				task.wait(STm.every)
+				task.wait(CHm.every)
 			end
 		end)
 		task.delay(G.cut + G.dur + 0.05, function()
-			if f.stormFormUntil == token then
-				f.stormFormUntil = 0
-				if f.hasteMul == STm.walk then
+			if f.chainFormUntil == token then
+				f.chainFormUntil = 0
+				if f.hasteMul == CHm.walk then
 					f.hasteMul = nil
 				end
 				if f.model.Parent then
-					f.model:SetAttribute("StormForm", nil)
+					f.model:SetAttribute("ChainForm", nil)
 				end
 			end
 		end)

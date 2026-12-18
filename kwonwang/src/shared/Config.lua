@@ -2,7 +2,7 @@
 local Config = {}
 
 Config.GAME_TITLE = "권왕"
-Config.VERSION = "3.102.8" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
+Config.VERSION = "3.102.9" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
 -- 스튜디오와 게임 주인은 테스트 계정 (기록 저장 안 함, 테스트 창).
 -- 공개판(public.project.json)으로 만들면 ReplicatedStorage.KwonBuild가 들어가 테스트가 모두 꺼진다
 local buildMod = script.Parent and script.Parent:FindFirstChild("KwonBuild")
@@ -9204,97 +9204,97 @@ do
 end
 
 ------------------------------------------------------------------------
--- 3.102.8판 ⚡ 극 천뢰권: 하늘의 북을 울려 벼락을 부르는 주먹 (로벅스 권법 · 게임패스로만 얻는다)
---   네 번 맞힐 때마다 상대 위로 벼락이 떨어진다. 극을 채우면 뇌신화 (40초): 머리 위에 먹구름이 서고 둘레의 적에게 벼락이 쉴 새 없이 떨어진다
+-- 3.102.8판 ⛓ 극 천쇄권: 하늘의 고리에서 금 사슬을 꺼내 적을 묶고 끌고 내리치는 주먹 (로벅스 권법 · 게임패스로만 얻는다)
+--   네 번 맞힐 때마다 땅에서 사슬이 솟아 상대를 묶는다. 극을 채우면 천쇄화 (40초): 등 뒤에 금 고리가 열려 사슬이 둘레의 적을 쉴 새 없이 꿰어 묶는다
 ------------------------------------------------------------------------
 do
 	local function seq(steps: { any }, iframes: boolean?): any
 		return { kind = "forgeSeq", iframes = iframes, steps = steps }
 	end
-	local ST: any = {
-		id = "geukstorm", name = "극 천뢰권", hanja = "極天雷拳", icon = "⚡", grade = "극", geuk = true, fx = "thunder",
-		color = Color3.fromRGB(214, 230, 255), color2 = Color3.fromRGB(130, 150, 255),
-		palette = { Color3.fromRGB(214, 230, 255), Color3.fromRGB(130, 150, 255), Color3.fromRGB(46, 50, 78) },
+	local CH: any = {
+		id = "geukchain", name = "극 천쇄권", hanja = "極天鎖拳", icon = "⛓", grade = "극", geuk = true, fx = "gold",
+		color = Color3.fromRGB(232, 190, 104), color2 = Color3.fromRGB(110, 112, 124),
+		palette = { Color3.fromRGB(232, 190, 104), Color3.fromRGB(110, 112, 124), Color3.fromRGB(30, 26, 22) },
 		hidden = true,
 		unlockHint = "로벅스 상점의 게임패스로 얻는다",
-		desc = "하늘의 북을 울려 벼락을 부르는 주먹. 주먹이 닿은 자리마다 먹구름이 몰려들고, 극에 이르면 등 뒤에 천둥 북이 둘러서고 머리 위 먹구름이 쉴 새 없이 벼락을 내린다.",
-		gimmick = "뇌전: 네 번 맞힐 때마다 상대 위로 벼락이 떨어진다 (둘레 9칸). 극 패시브 · 뇌신화: 극 (100) 을 채우면 40초 동안 머리 위에 먹구름이 서서 둘레 40칸의 적 셋에게 1.4초마다 벼락을 내린다 (막을 수 없다 · 걸음 조금 빠름 · 기술이 모두 바뀐다)",
-		deflect = 0.25, postureMult = 1.4, speed = 1.08, stance = "stance_base",
-		pulse = { every = 4, kind = "stormBolt", radius = 9, delay = 0.12, name = "뇌전", dmg = 64, posture = 50, stun = 0.5, kb = 4, up = 4 },
+		desc = "하늘의 고리에서 금 사슬을 꺼내 쓰는 주먹. 사슬은 적을 꿰어 끌어오고, 묶고, 무거운 추로 내리친다. 극에 이르면 등 뒤에 하늘의 고리가 열려 사슬이 스스로 적을 사냥한다.",
+		gimmick = "천쇄: 네 번 맞힐 때마다 땅에서 사슬이 솟아 상대를 묶는다 (둘레 9칸 · 잠깐 묶임). 극 패시브 · 천쇄화: 극 (100) 을 채우면 40초 동안 등 뒤에 금 고리가 열려, 둘레 40칸의 적 셋을 1.4초마다 사슬로 꿰어 묶는다 (막을 수 없다 · 묶인 적은 굼뜨다 · 기술이 모두 바뀐다)",
+		deflect = 0.25, postureMult = 1.4, speed = 1.05, stance = "stance_base",
+		pulse = { every = 4, kind = "chainBind", radius = 9, delay = 0.15, name = "천쇄", dmg = 64, posture = 56, stun = 0.8, kb = 0, up = 0 },
 		geukGauge = { max = 100, hit = 2, skillHit = 1, hurt = 4, cut = 1.0, dur = 40 },
-		stormForm = { walk = 1.15, every = 1.4, n = 3, range = 40, delay = 0.15, hit = { dmg = 70, posture = 60, stun = 0.4, kb = 4, up = 4 } },
+		chainForm = { walk = 1.12, every = 1.4, n = 3, range = 40, delay = 0.25, slow = 0.45, hit = { dmg = 70, posture = 60, stun = 0.5, kb = 0, up = 0 } },
 		combo = {
-			{ id = "st1", name = "뇌권", pose = "punch_r_heavy", dur = 0.33, lunge = 3, hits = { hit(0.14, 8, 6, 32, 26, 0.35, 12) } },
-			{ id = "st2", name = "전장", pose = "push_palm", dur = 0.35, lunge = 3, hits = { hit(0.16, 8, 6, 34, 28, 0.4, 14) } },
-			{ id = "st3", name = "뇌각", pose = "axe_kick", dur = 0.45, lunge = 3, hits = { hit(0.24, 9, 7, 47, 44, 0.5, 16, 6) } },
-			{ id = "st4", name = "천뢰권", pose = "one_punch", dur = 0.55, lunge = 6, hits = { hit(0.26, 11, 7, 66, 74, 0.8, 42, 8) } },
+			{ id = "ch1", name = "쇄권", pose = "punch_r_heavy", dur = 0.34, lunge = 3, hits = { hit(0.14, 8, 6, 32, 26, 0.35, 12) } },
+			{ id = "ch2", name = "쇄장", pose = "push_palm", dur = 0.36, lunge = 3, hits = { hit(0.16, 8, 6, 34, 28, 0.4, 14) } },
+			{ id = "ch3", name = "회쇄각", pose = "axe_kick", dur = 0.46, lunge = 3, hits = { hit(0.24, 9, 7, 48, 44, 0.5, 16, 6) } },
+			{ id = "ch4", name = "천쇄권", pose = "one_punch", dur = 0.56, lunge = 6, hits = { hit(0.26, 11, 7, 68, 76, 0.8, 42, 8) } },
 		},
-		heavy = { id = "stH", name = "낙뢰", pose = "meteor_drop", dur = 0.72, lunge = 6, hits = { hit(0.38, 12, 10, 92, 120, 1.0, 50, 10, true) } },
-		finisher = { id = "stF", name = "승뢰", pose = "uppercut", dur = 0.6, lunge = 4, launcher = true, hits = { hit(0.24, 6, 5, 11, 24, 0.7, 6, 62) } },
+		heavy = { id = "chH", name = "낙추", pose = "meteor_drop", dur = 0.72, lunge = 6, hits = { hit(0.38, 12, 10, 92, 120, 1.0, 50, 10, true) } },
+		finisher = { id = "chF", name = "승쇄", pose = "uppercut", dur = 0.6, lunge = 4, launcher = true, hits = { hit(0.24, 6, 5, 11, 24, 0.7, 6, 62) } },
 		skills = {
-			E = { id = "stE", name = "뇌격장", desc = "손바닥으로 앞으로 28칸 벼락 줄기를 쏜다. 줄기에 맞은 자리에서 번개가 가까운 적 셋에게 옮아간다", pose = "push_palm", dur = 0.8, cd = 7, chi = 20,
+			E = { id = "chE", name = "쇄창", desc = "금 촉이 달린 사슬을 앞으로 28칸 던져 꿰고, 꿰인 적을 끌어와 발 앞에 내리친다", pose = "push_palm", dur = 0.9, cd = 7, chi = 20,
 				mech = seq({
-					{ t = 0.2, shape = "line", at = "self", length = 28, width = 6, vfx = "stormLine", hit = hit(0, 0, 0, 64, 60, 0.5, 10) },
-					{ t = 0.5, at = "each", n = 3, range = 30, radius = 6, vfx = "stormChain", hit = hit(0, 0, 0, 44, 40, 0.4, 4, 4) },
+					{ t = 0.2, shape = "line", at = "self", length = 28, width = 6, pull = 24, vfx = "chainShot", hit = hit(0, 0, 0, 60, 60, 0.6, 0) },
+					{ t = 0.6, shape = "circle", at = "front", dist = 4, radius = 8, vfx = "chainSlam", hit = hit(0, 0, 0, 60, 60, 0.6, 10, 8) },
 				}) },
-			R = { id = "stR", name = "섬뢰보", desc = "벼락이 되어 앞으로 22칸을 꿰뚫고 지나간다 (그동안 무적). 멈춘 자리에서 둘레로 번개가 터진다", pose = "lightning_dash", dur = 0.75, cd = 9, chi = 24,
+			R = { id = "chR", name = "쇄보", desc = "앞으로 22칸 사슬을 걸어 몸을 당겨 날아간다 (그동안 무적). 지나간 자리에 사슬이 휘몰아치고, 멈춘 자리에서 사슬이 사방으로 튄다", pose = "lightning_dash", dur = 0.75, cd = 9, chi = 24,
 				mech = seq({
-					{ t = 0.1, shape = "line", at = "self", length = 22, width = 7, dash = 22, vfx = "stormDash", hit = hit(0, 0, 0, 50, 50, 0.5, 6) },
-					{ t = 0.3, shape = "line", at = "front", length = 22, width = 7, dist = -22, vfx = "stormLate", hit = hit(0, 0, 0, 40, 40, 0.4, 6, 6) },
-					{ t = 0.45, shape = "circle", at = "self", radius = 11, vfx = "stormBurst", hit = hit(0, 0, 0, 60, 60, 0.6, 18, 8) },
+					{ t = 0.1, shape = "line", at = "self", length = 22, width = 7, dash = 22, vfx = "chainDash", hit = hit(0, 0, 0, 50, 50, 0.5, 6) },
+					{ t = 0.3, shape = "line", at = "front", length = 22, width = 7, dist = -22, vfx = "chainLate", hit = hit(0, 0, 0, 40, 40, 0.4, 6, 6) },
+					{ t = 0.45, shape = "circle", at = "self", radius = 11, vfx = "chainBurst", hit = hit(0, 0, 0, 60, 60, 0.6, 18, 8) },
 				}, true) },
-			G = { id = "stG", name = "뇌고", desc = "둘레에 천둥 북 여덟이 솟고, 북이 세 번 울릴 때마다 둘레 22칸에 벼락이 떨어진다", pose = "thunder_hammer", dur = 1.8, cd = 26, chi = 100, armor = true,
+			G = { id = "chG", name = "천쇄진", desc = "둘레 땅에 금 고리 여덟이 열리고 사슬이 솟아 22칸 안의 적을 묶는다. 사슬이 세 번 조여 들고, 마지막에 가운데로 끌어당겨 짓누른다", pose = "thunder_hammer", dur = 1.8, cd = 26, chi = 100, armor = true,
 				mech = seq({
-					{ t = 0.1, shape = "circle", at = "self", radius = 22, life = 1.7, vfx = "stormDrums" },
-					{ t = 0.5, shape = "circle", at = "self", radius = 22, vfx = "stormBeat", hit = hit(0, 0, 0, 70, 70, 0.6, 10, 6) },
-					{ t = 0.95, shape = "circle", at = "self", radius = 22, vfx = "stormBeat", hit = hit(0, 0, 0, 70, 70, 0.6, 10, 6) },
-					{ t = 1.4, shape = "circle", at = "self", radius = 22, vfx = "stormBeat", big = true, hit = hit(0, 0, 0, 110, 120, 1.0, 30, 10) },
+					{ t = 0.1, shape = "circle", at = "self", radius = 22, life = 1.7, vfx = "chainCage" },
+					{ t = 0.5, shape = "circle", at = "self", radius = 22, vfx = "chainTighten", hit = hit(0, 0, 0, 70, 70, 0.6, 0, 0) },
+					{ t = 0.95, shape = "circle", at = "self", radius = 22, vfx = "chainTighten", hit = hit(0, 0, 0, 70, 70, 0.6, 0, 0) },
+					{ t = 1.4, shape = "circle", at = "self", radius = 22, pull = 30, vfx = "chainTighten", big = true, hit = hit(0, 0, 0, 110, 120, 1.0, 10, 10) },
 				}) },
-			X = { id = "stX", name = "천뢰", desc = "초 오의 (그동안 무적). 하늘에 먹구름이 소용돌이친다. 벼락이 세 번 쏟아져 적 여덟을 치고, 마지막에 하늘을 가르는 벼락 기둥이 둘레 40칸을 태운다", pose = "point_sky", dur = 3.4, cd = 50, chi = 150, armor = true,
+			X = { id = "chX", name = "천라지망", desc = "초 오의 (그동안 무적). 하늘에 금 고리가 줄지어 열린다. 사슬이 세 번 쏟아져 적 여덟을 꿰고, 마지막에 사슬의 그물이 둘레 40칸을 덮어 조인다", pose = "point_sky", dur = 3.4, cd = 50, chi = 150, armor = true,
 				mech = seq({
-					{ t = 0.1, shape = "circle", at = "self", radius = 40, life = 3.0, vfx = "stormSky" },
-					{ t = 0.9, at = "each", n = 8, range = 40, radius = 7, vfx = "stormStrike", hit = hit(0, 0, 0, 60, 70, 0.6, 6, 6) },
-					{ t = 1.5, at = "each", n = 8, range = 40, radius = 7, vfx = "stormStrike", hit = hit(0, 0, 0, 60, 70, 0.6, 6, 6) },
-					{ t = 2.1, at = "each", n = 8, range = 40, radius = 7, vfx = "stormStrike", hit = hit(0, 0, 0, 60, 70, 0.6, 6, 6) },
-					{ t = 2.8, shape = "circle", at = "self", radius = 40, vfx = "stormJudge", big = true, hit = hit(0, 0, 0, 300, 380, 1.8, 50, 20) },
+					{ t = 0.1, shape = "circle", at = "self", radius = 40, life = 3.0, vfx = "chainSky" },
+					{ t = 0.9, at = "each", n = 8, range = 40, radius = 7, vfx = "chainStrike", hit = hit(0, 0, 0, 60, 70, 0.6, 6, 6) },
+					{ t = 1.5, at = "each", n = 8, range = 40, radius = 7, vfx = "chainStrike", hit = hit(0, 0, 0, 60, 70, 0.6, 6, 6) },
+					{ t = 2.1, at = "each", n = 8, range = 40, radius = 7, vfx = "chainStrike", hit = hit(0, 0, 0, 60, 70, 0.6, 6, 6) },
+					{ t = 2.8, shape = "circle", at = "self", radius = 40, vfx = "chainNet", big = true, hit = hit(0, 0, 0, 300, 380, 1.8, 20, 20) },
 				}, true) },
 		},
 	}
-	ST.twilight = { name = "뇌신화", color = Color3.fromRGB(46, 50, 78), color2 = Color3.fromRGB(214, 230, 255), dmg = 1.3,
-		pulse = { every = 3, kind = "stormBolt", radius = 11, delay = 0.1, name = "뇌전 · 뇌신화", dmg = 76, posture = 64, stun = 0.5, kb = 6, up = 6 },
+	CH.twilight = { name = "천쇄화", color = Color3.fromRGB(30, 26, 22), color2 = Color3.fromRGB(232, 190, 104), dmg = 1.3,
+		pulse = { every = 3, kind = "chainBind", radius = 11, delay = 0.12, name = "천쇄 · 천쇄화", dmg = 76, posture = 64, stun = 0.9, kb = 0, up = 0 },
 		skills = {
-			E = { id = "stTE", name = "뇌쇄", desc = "뇌신화의 기술. 가장 가까운 적 넷을 번개 사슬로 잇고, 잠시 뒤 사슬째로 벼락을 내린다", pose = "ghost_flash", dur = 0.9, cd = 6, chi = 20,
+			E = { id = "chTE", name = "쇄박", desc = "천쇄화의 기술. 가장 가까운 적 넷을 고리의 사슬로 꿰고, 잠시 뒤 사슬째로 땅에 메다꽂는다", pose = "ghost_flash", dur = 0.9, cd = 6, chi = 20,
 				mech = seq({
-					{ t = 0.15, at = "each", n = 4, range = 32, radius = 6, vfx = "stormChain", hit = hit(0, 0, 0, 90, 90, 0.6, 0, 6) },
-					{ t = 0.6, at = "each", n = 4, range = 34, radius = 8, vfx = "stormStrike", hit = hit(0, 0, 0, 170, 150, 1.0, 20, 10) },
+					{ t = 0.15, at = "each", n = 4, range = 32, radius = 6, vfx = "chainStrike", hit = hit(0, 0, 0, 90, 90, 0.6, 0, 6) },
+					{ t = 0.6, at = "each", n = 4, range = 34, radius = 8, vfx = "chainSlam", big = true, hit = hit(0, 0, 0, 170, 150, 1.0, 20, -10) },
 				}) },
-			R = { id = "stTR", name = "뇌광일섬", desc = "뇌신화의 기술 (그동안 무적). 앞으로 24칸을 두 번 오가며 꿰뚫는다. 지나간 자리에 번개가 남는다", pose = "lightning_dash", dur = 1.0, cd = 8, chi = 22,
+			R = { id = "chTR", name = "쇄섬", desc = "천쇄화의 기술 (그동안 무적). 사슬을 걸어 앞으로 24칸을 두 번 오가며 꿰뚫는다", pose = "lightning_dash", dur = 1.0, cd = 8, chi = 22,
 				mech = seq({
-					{ t = 0.1, shape = "line", at = "self", length = 24, width = 8, dash = 24, vfx = "stormDash", hit = hit(0, 0, 0, 110, 110, 0.8, 6) },
-					{ t = 0.55, shape = "line", at = "self", length = 24, width = 8, dash = -24, vfx = "stormDash", big = true, hit = hit(0, 0, 0, 110, 120, 0.9, 10, 8) },
+					{ t = 0.1, shape = "line", at = "self", length = 24, width = 8, dash = 24, vfx = "chainDash", hit = hit(0, 0, 0, 110, 110, 0.8, 6) },
+					{ t = 0.55, shape = "line", at = "self", length = 24, width = 8, dash = -24, vfx = "chainDash", big = true, hit = hit(0, 0, 0, 110, 120, 0.9, 10, 8) },
 				}, true) },
-			G = { id = "stTG", name = "뇌창", desc = "뇌신화의 기술. 하늘에서 벼락을 잡아 거대한 창으로 벼려 앞쪽 44칸으로 던진다. 창이 꽂힌 줄을 따라 땅이 터진다", pose = "heaven_split", dur = 1.8, cd = 22, chi = 100, armor = true,
+			G = { id = "chTG", name = "유성추", desc = "천쇄화의 기술. 고리에서 집채만 한 쇠추를 꺼내 사슬로 머리 위에서 돌리다가, 앞쪽 44칸으로 내리친다. 추가 끌린 줄을 따라 땅이 갈라진다", pose = "heaven_split", dur = 1.8, cd = 22, chi = 100, armor = true,
 				mech = seq({
-					{ t = 0.1, shape = "line", at = "self", length = 44, width = 12, life = 0.9, vfx = "stormSpearCharge" },
-					{ t = 1.0, shape = "line", at = "self", length = 44, width = 12, vfx = "stormSpear", big = true, hit = hit(0, 0, 0, 380, 380, 1.6, 40, 10) },
+					{ t = 0.1, shape = "line", at = "self", length = 44, width = 12, life = 0.9, vfx = "chainHammerCharge" },
+					{ t = 1.0, shape = "line", at = "self", length = 44, width = 12, vfx = "chainHammer", big = true, hit = hit(0, 0, 0, 380, 380, 1.6, 40, 10) },
 				}) },
-			X = { id = "stTX", name = "뇌신강림", desc = "뇌신화의 초 오의 (그동안 무적). 하늘이 열리며 천둥 북의 고리가 내려온다. 북이 세 번 울려 적 넷씩을 치고, 마지막에 둘레 50칸으로 하늘의 벼락이 모두 떨어진다", pose = "point_sky", dur = 3.6, cd = 45, chi = 150, armor = true,
+			X = { id = "chTX", name = "구천쇄옥", desc = "천쇄화의 초 오의 (그동안 무적). 하늘에서 아홉 겹 금 고리가 내려와 옥을 짓는다. 사슬이 세 번 쏟아져 적 넷씩을 꿰고, 마지막에 모든 사슬이 한꺼번에 조여 둘레 50칸을 짓누른다", pose = "point_sky", dur = 3.6, cd = 45, chi = 150, armor = true,
 				mech = seq({
-					{ t = 0.1, shape = "circle", at = "self", radius = 50, life = 3.0, vfx = "stormGod" },
-					{ t = 0.9, at = "each", n = 4, range = 45, radius = 8, vfx = "stormStrike", hit = hit(0, 0, 0, 120, 120, 0.9, 10, 8) },
-					{ t = 1.6, at = "each", n = 4, range = 45, radius = 8, vfx = "stormStrike", hit = hit(0, 0, 0, 120, 120, 0.9, 10, 8) },
-					{ t = 2.3, at = "each", n = 4, range = 45, radius = 8, vfx = "stormStrike", hit = hit(0, 0, 0, 120, 120, 0.9, 10, 8) },
-					{ t = 3.0, shape = "circle", at = "self", radius = 50, vfx = "stormEnd", big = true, hit = hit(0, 0, 0, 540, 520, 1.8, 60, 24) },
+					{ t = 0.1, shape = "circle", at = "self", radius = 50, life = 3.0, vfx = "chainGod" },
+					{ t = 0.9, at = "each", n = 4, range = 45, radius = 8, vfx = "chainStrike", hit = hit(0, 0, 0, 120, 120, 0.9, 10, 8) },
+					{ t = 1.6, at = "each", n = 4, range = 45, radius = 8, vfx = "chainStrike", hit = hit(0, 0, 0, 120, 120, 0.9, 10, 8) },
+					{ t = 2.3, at = "each", n = 4, range = 45, radius = 8, vfx = "chainStrike", hit = hit(0, 0, 0, 120, 120, 0.9, 10, 8) },
+					{ t = 3.0, shape = "circle", at = "self", radius = 50, vfx = "chainEnd", big = true, hit = hit(0, 0, 0, 540, 520, 1.8, 30, 24) },
 				}, true) },
 		} }
-	ST.rank = OLD_RANK[ST.grade] or 1
-	ST.keepGrade = true
-	table.insert(Config.Styles, ST)
-	ST.index = #Config.Styles
-	Config.STYLE_BY_ID[ST.id] = ST
+	CH.rank = OLD_RANK[CH.grade] or 1
+	CH.keepGrade = true
+	table.insert(Config.Styles, CH)
+	CH.index = #Config.Styles
+	Config.STYLE_BY_ID[CH.id] = CH
 	-- 게임패스 (상점 · 권법): 번호는 로블록스 사이트에서 만든 뒤 넣는다 (0이면 '준비 중')
-	local pass = { id = "geukstorm", gamepass = 0, price = 3499, icon = "⚡", name = "극 천뢰권", tag = "권법", style = "geukstorm",
-		lines = { "극 권법 · 네 번 맞힐 때마다 상대 위로 벼락이 떨어진다", "극을 채우면 뇌신화: 먹구름이 따라다니며 둘레에 벼락을 내린다", "로벅스로만 얻는 권법" } }
+	local pass = { id = "geukchain", gamepass = 0, price = 3499, icon = "⛓", name = "극 천쇄권", tag = "권법", style = "geukchain",
+		lines = { "극 권법 · 네 번 맞힐 때마다 땅에서 사슬이 솟아 상대를 묶는다", "극을 채우면 천쇄화: 등 뒤 금 고리의 사슬이 둘레의 적을 꿰어 묶는다", "로벅스로만 얻는 권법" } }
 	table.insert(Config.Premium, pass)
 	Config.PREMIUM_BY_ID[pass.id] = pass
 end
