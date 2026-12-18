@@ -2,7 +2,7 @@
 local Config = {}
 
 Config.GAME_TITLE = "권왕"
-Config.VERSION = "3.102.33" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
+Config.VERSION = "3.102.34" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
 -- 스튜디오와 게임 주인은 테스트 계정 (기록 저장 안 함, 테스트 창).
 -- 공개판(public.project.json)으로 만들면 ReplicatedStorage.KwonBuild가 들어가 테스트가 모두 꺼진다
 local buildMod = script.Parent and script.Parent:FindFirstChild("KwonBuild")
@@ -9378,33 +9378,33 @@ do
 		chainForm = { walk = 1.12, every = 1.4, n = 3, range = 40, delay = 0.25, slow = 0.45, hit = { dmg = 55, posture = 60, stun = 0.5, kb = 0, up = 0 },
 			pvpHit = { dmg = 45, posture = 20, stun = 0, kb = 0, up = 0 } },
 		combo = {
-			{ id = "ch1", name = "쇄권", pose = "punch_r_heavy", dur = 0.34, lunge = 3, hits = { hit(0.14, 8, 6, 32, 26, 0.35, 12) } },
-			{ id = "ch2", name = "쇄장", pose = "push_palm", dur = 0.36, lunge = 3, hits = { hit(0.16, 8, 6, 34, 28, 0.4, 14) } },
-			{ id = "ch3", name = "회쇄각", pose = "axe_kick", dur = 0.46, lunge = 3, hits = { hit(0.24, 9, 7, 48, 44, 0.5, 16, 6) } },
-			{ id = "ch4", name = "천쇄권", pose = "one_punch", dur = 0.56, lunge = 6, hits = { hit(0.26, 11, 7, 68, 76, 0.8, 42, 8) } },
+			{ id = "kc1", name = "쇄권", pose = "punch_r_heavy", dur = 0.34, lunge = 3, hits = { hit(0.14, 8, 6, 32, 26, 0.35, 12) } },
+			{ id = "kc2", name = "쇄장", pose = "push_palm", dur = 0.36, lunge = 3, hits = { hit(0.16, 8, 6, 34, 28, 0.4, 14) } },
+			{ id = "kc3", name = "회쇄각", pose = "axe_kick", dur = 0.46, lunge = 3, hits = { hit(0.24, 9, 7, 48, 44, 0.5, 16, 6) } },
+			{ id = "kc4", name = "천쇄권", pose = "one_punch", dur = 0.56, lunge = 6, hits = { hit(0.26, 11, 7, 68, 76, 0.8, 42, 8) } },
 		},
-		heavy = { id = "chH", name = "낙추", pose = "meteor_drop", dur = 0.72, lunge = 6, hits = { hit(0.38, 12, 10, 92, 120, 1.0, 50, 10, true) } },
-		finisher = { id = "chF", name = "승쇄", pose = "uppercut", dur = 0.6, lunge = 4, launcher = true, hits = { hit(0.24, 6, 5, 11, 24, 0.7, 6, 62) } },
+		heavy = { id = "kcH", name = "낙추", pose = "meteor_drop", dur = 0.72, lunge = 6, hits = { hit(0.38, 12, 10, 92, 120, 1.0, 50, 10, true) } },
+		finisher = { id = "kcF", name = "승쇄", pose = "uppercut", dur = 0.6, lunge = 4, launcher = true, hits = { hit(0.24, 6, 5, 11, 24, 0.7, 6, 62) } },
 		skills = {
-			E = { id = "chE", name = "쇄창", desc = "금 촉이 달린 사슬을 앞으로 28칸 던져 꿰고, 꿰인 적을 끌어와 발 앞에 내리친다", pose = "push_palm", dur = 0.9, cd = 7, chi = 20,
+			E = { id = "kcE", name = "쇄창", desc = "금 촉이 달린 사슬을 앞으로 28칸 던져 꿰고, 꿰인 적을 끌어와 발 앞에 내리친다", pose = "push_palm", dur = 0.9, cd = 7, chi = 20,
 				mech = seq({
 					{ t = 0.2, shape = "line", at = "self", length = 28, width = 6, pull = 24, vfx = "chainShot", hit = hit(0, 0, 0, 60, 60, 0.6, 0) },
 					{ t = 0.6, shape = "circle", at = "front", dist = 4, radius = 8, vfx = "chainSlam", hit = hit(0, 0, 0, 60, 60, 0.6, 10, 8) },
 				}) },
-			R = { id = "chR", name = "쇄보", desc = "앞으로 22칸 사슬을 걸어 몸을 당겨 날아간다 (그동안 무적). 지나간 자리에 사슬이 휘몰아치고, 멈춘 자리에서 사슬이 사방으로 튄다", pose = "lightning_dash", dur = 0.75, cd = 9, chi = 24,
+			R = { id = "kcR", name = "쇄보", desc = "앞으로 22칸 사슬을 걸어 몸을 당겨 날아간다 (그동안 무적). 지나간 자리에 사슬이 휘몰아치고, 멈춘 자리에서 사슬이 사방으로 튄다", pose = "lightning_dash", dur = 0.75, cd = 9, chi = 24,
 				mech = seq({
 					{ t = 0.1, shape = "line", at = "self", length = 22, width = 7, dash = 22, vfx = "chainDash", hit = hit(0, 0, 0, 50, 50, 0.5, 6) },
 					{ t = 0.3, shape = "line", at = "front", length = 22, width = 7, dist = -22, vfx = "chainLate", hit = hit(0, 0, 0, 40, 40, 0.4, 6, 6) },
 					{ t = 0.45, shape = "circle", at = "self", radius = 11, vfx = "chainBurst", hit = hit(0, 0, 0, 60, 60, 0.6, 18, 8) },
 				}, true) },
-			G = { id = "chG", name = "천쇄진", desc = "둘레 땅에 금 고리 여덟이 열리고 사슬이 솟아 22칸 안의 적을 묶는다. 사슬이 세 번 조여 들고, 마지막에 가운데로 끌어당겨 짓누른다", pose = "thunder_hammer", dur = 1.8, cd = 26, chi = 100, armor = true,
+			G = { id = "kcG", name = "천쇄진", desc = "둘레 땅에 금 고리 여덟이 열리고 사슬이 솟아 22칸 안의 적을 묶는다. 사슬이 세 번 조여 들고, 마지막에 가운데로 끌어당겨 짓누른다", pose = "thunder_hammer", dur = 1.8, cd = 26, chi = 100, armor = true,
 				mech = seq({
 					{ t = 0.1, shape = "circle", at = "self", radius = 22, life = 1.7, vfx = "chainCage" },
 					{ t = 0.5, shape = "circle", at = "self", radius = 22, vfx = "chainTighten", hit = hit(0, 0, 0, 70, 70, 0.6, 0, 0) },
 					{ t = 0.95, shape = "circle", at = "self", radius = 22, vfx = "chainTighten", hit = hit(0, 0, 0, 70, 70, 0.6, 0, 0) },
 					{ t = 1.4, shape = "circle", at = "self", radius = 22, pull = 30, vfx = "chainTighten", big = true, hit = hit(0, 0, 0, 110, 120, 1.0, 10, 10) },
 				}) },
-			X = { id = "chX", name = "천라지망", desc = "초 오의 (그동안 무적). 하늘에 금 고리가 줄지어 열린다. 사슬이 세 번 쏟아져 적 여덟을 꿰고, 마지막에 사슬의 그물이 둘레 40칸을 덮어 조인다", pose = "point_sky", dur = 3.4, cd = 50, chi = 150, armor = true,
+			X = { id = "kcX", name = "천라지망", desc = "초 오의 (그동안 무적). 하늘에 금 고리가 줄지어 열린다. 사슬이 세 번 쏟아져 적 여덟을 꿰고, 마지막에 사슬의 그물이 둘레 40칸을 덮어 조인다", pose = "point_sky", dur = 3.4, cd = 50, chi = 150, armor = true,
 				mech = seq({
 					{ t = 0.1, shape = "circle", at = "self", radius = 40, life = 3.0, vfx = "chainSky" },
 					{ t = 0.9, at = "each", n = 8, range = 40, radius = 7, vfx = "chainStrike", hit = hit(0, 0, 0, 60, 70, 0.6, 6, 6) },
@@ -9417,22 +9417,22 @@ do
 	CH.twilight = { name = "천쇄화", color = Color3.fromRGB(30, 26, 22), color2 = Color3.fromRGB(232, 190, 104), dmg = 1.3,
 		pulse = { every = 3, kind = "chainBind", radius = 11, delay = 0.12, name = "천쇄 · 천쇄화", dmg = 76, posture = 64, stun = 0.7, kb = 0, up = 0 },
 		skills = {
-			E = { id = "chTE", name = "쇄박", desc = "천쇄화의 기술. 가장 가까운 적 넷을 고리의 사슬로 꿰고, 잠시 뒤 사슬째로 땅에 메다꽂는다", pose = "ghost_flash", dur = 0.9, cd = 6, chi = 20,
+			E = { id = "kcTE", name = "쇄박", desc = "천쇄화의 기술. 가장 가까운 적 넷을 고리의 사슬로 꿰고, 잠시 뒤 사슬째로 땅에 메다꽂는다", pose = "ghost_flash", dur = 0.9, cd = 6, chi = 20,
 				mech = seq({
 					{ t = 0.15, at = "each", n = 4, range = 32, radius = 6, vfx = "chainStrike", hit = hit(0, 0, 0, 90, 90, 0.6, 0, 6) },
 					{ t = 0.6, at = "each", n = 4, range = 34, radius = 8, vfx = "chainSlam", big = true, hit = hit(0, 0, 0, 170, 150, 1.0, 20, -10) },
 				}) },
-			R = { id = "chTR", name = "쇄섬", desc = "천쇄화의 기술 (그동안 무적). 사슬을 걸어 앞으로 24칸을 두 번 오가며 꿰뚫는다", pose = "lightning_dash", dur = 1.0, cd = 8, chi = 22,
+			R = { id = "kcTR", name = "쇄섬", desc = "천쇄화의 기술 (그동안 무적). 사슬을 걸어 앞으로 24칸을 두 번 오가며 꿰뚫는다", pose = "lightning_dash", dur = 1.0, cd = 8, chi = 22,
 				mech = seq({
 					{ t = 0.1, shape = "line", at = "self", length = 24, width = 8, dash = 24, vfx = "chainDash", hit = hit(0, 0, 0, 110, 110, 0.8, 6) },
 					{ t = 0.55, shape = "line", at = "self", length = 24, width = 8, dash = -24, vfx = "chainDash", big = true, hit = hit(0, 0, 0, 110, 120, 0.9, 10, 8) },
 				}, true) },
-			G = { id = "chTG", name = "유성추", desc = "천쇄화의 기술. 고리에서 집채만 한 쇠추를 꺼내 사슬로 머리 위에서 돌리다가, 앞쪽 44칸으로 내리친다. 추가 끌린 줄을 따라 땅이 갈라진다", pose = "heaven_split", dur = 1.8, cd = 22, chi = 100, armor = true,
+			G = { id = "kcTG", name = "유성추", desc = "천쇄화의 기술. 고리에서 집채만 한 쇠추를 꺼내 사슬로 머리 위에서 돌리다가, 앞쪽 44칸으로 내리친다. 추가 끌린 줄을 따라 땅이 갈라진다", pose = "heaven_split", dur = 1.8, cd = 22, chi = 100, armor = true,
 				mech = seq({
 					{ t = 0.1, shape = "line", at = "self", length = 44, width = 12, life = 0.9, vfx = "chainHammerCharge" },
 					{ t = 1.0, shape = "line", at = "self", length = 44, width = 12, vfx = "chainHammer", big = true, hit = hit(0, 0, 0, 380, 380, 1.6, 40, 10) },
 				}) },
-			X = { id = "chTX", name = "구천쇄옥", desc = "천쇄화의 초 오의 (그동안 무적). 하늘에서 아홉 겹 금 고리가 내려와 옥을 짓는다. 사슬이 세 번 쏟아져 적 넷씩을 꿰고, 마지막에 모든 사슬이 한꺼번에 조여 둘레 50칸을 짓누른다", pose = "point_sky", dur = 3.6, cd = 45, chi = 150, armor = true,
+			X = { id = "kcTX", name = "구천쇄옥", desc = "천쇄화의 초 오의 (그동안 무적). 하늘에서 아홉 겹 금 고리가 내려와 옥을 짓는다. 사슬이 세 번 쏟아져 적 넷씩을 꿰고, 마지막에 모든 사슬이 한꺼번에 조여 둘레 50칸을 짓누른다", pose = "point_sky", dur = 3.6, cd = 45, chi = 150, armor = true,
 				mech = seq({
 					{ t = 0.1, shape = "circle", at = "self", radius = 50, life = 3.0, vfx = "chainGod" },
 					{ t = 0.9, at = "each", n = 4, range = 45, radius = 8, vfx = "chainStrike", hit = hit(0, 0, 0, 120, 120, 0.9, 10, 8) },
