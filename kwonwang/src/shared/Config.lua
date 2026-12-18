@@ -2,7 +2,7 @@
 local Config = {}
 
 Config.GAME_TITLE = "권왕"
-Config.VERSION = "3.102.34" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
+Config.VERSION = "3.102.35" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
 -- 스튜디오와 게임 주인은 테스트 계정 (기록 저장 안 함, 테스트 창).
 -- 공개판(public.project.json)으로 만들면 ReplicatedStorage.KwonBuild가 들어가 테스트가 모두 꺼진다
 local buildMod = script.Parent and script.Parent:FindFirstChild("KwonBuild")
@@ -9451,6 +9451,40 @@ do
 		lines = { "극 권법 · 네 번 맞힐 때마다 땅에서 사슬이 솟아 상대를 묶는다", "극을 채우면 천쇄화: 등 뒤 금 고리의 사슬이 둘레의 적을 꿰어 묶는다", "로벅스로만 얻는 권법" } }
 	table.insert(Config.Premium, pass)
 	Config.PREMIUM_BY_ID[pass.id] = pass
+end
+
+-- 3.102.35판: 연타 · 강타 피해 손질 (기술은 그대로). 등급 순서 (태초 < 지존 < 윤회 < 초월 < 권왕) 와 어긋나던 것을 맞췄다.
+-- 태초 권법의 연타가 윤회 · 초월 · 권왕 대부분보다 셌고, 천룡파천장 줄은 전설인데 상급만큼 약했다 (원거리라 같은 등급보다 조금 약한 정도까지만)
+do
+	local TUNE = {
+		cheonryong = 1.55, cheonryong2 = 1.25, chocheonryong = 1.74, pungsin = 1.1,
+		mugan = 1.12, gwangeum2 = 0.93, cheonjong = 0.88, heukyeom = 1.6,
+		rinne = 1.25, myeonggyeong = 1.26, gwihwa = 1.22, musangkwon = 1.2, hojeop = 1.18, gongbaek = 1.15, eophwa = 1.13,
+		chochwi = 1.42, chomaehwa = 1.41, chohyeolma = 1.31, chosengha = 1.2, chobyeok = 1.18, chochanghae = 1.17, chilseong3 = 1.8,
+		taecho = 0.96, ilwol = 0.92, yeonggeop = 0.92,
+		cheonha = 1.42, sashin = 1.42, guryong = 1.4,
+	}
+	local function scale(mv: any, k: number)
+		if type(mv) ~= "table" then
+			return
+		end
+		for _, h in ipairs(mv.hits or {}) do
+			h.dmg = math.floor(h.dmg * k + 0.5)
+		end
+		if mv.proj and mv.proj.dmg then
+			mv.proj.dmg = math.floor(mv.proj.dmg * k + 0.5)
+		end
+	end
+	for _, st in ipairs(Config.Styles) do
+		local k = TUNE[st.id]
+		if k then
+			for _, mv in ipairs(st.combo or {}) do
+				scale(mv, k)
+			end
+			scale(st.heavy, k)
+			scale(st.finisher, k)
+		end
+	end
 end
 
 return Config

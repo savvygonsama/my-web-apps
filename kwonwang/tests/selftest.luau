@@ -291,6 +291,163 @@ do
 	check("코드가 부르는 Config 값", probs)
 end
 
+-- 8. 동작 (포즈) · 자세 · 무기: 없는 이름이면 그 동작이 아무 움직임 없이 지나간다
+local Poses = luau.load(fs.readFile(ROOT .. "/src/shared/Poses.lua"), { debugName = "Poses", environment = env })()
+do
+	local probs = {}
+	local function pose(where: string, name: any)
+		if type(name) == "string" and not Poses.anims[name] then
+			table.insert(probs, ("%s: 없는 동작 '%s'"):format(where, name))
+		end
+	end
+	local function moveList(where: string, list: any)
+		for key, mv in pairs(list or {}) do
+			if type(mv) == "table" then
+				pose(where .. " " .. tostring(mv.id or key), mv.pose)
+			end
+		end
+	end
+	for _, st in ipairs(C.Styles) do
+		moveList(st.id .. " 연타", st.combo)
+		if st.heavy then
+			pose(st.id .. " 강타", st.heavy.pose)
+		end
+		moveList(st.id .. " 기술", st.skills)
+		if st.twilight then
+			moveList(st.id .. " 황혼 기술", st.twilight.skills)
+			moveList(st.id .. " 황혼 연타", st.twilight.combo)
+		end
+		if st.stance and not Poses.stances[st.stance] then
+			table.insert(probs, ("%s: 없는 자세 '%s'"):format(st.id, st.stance))
+		end
+	end
+	for _, tbl in ipairs({ C.Enemies, C.Bosses }) do
+		for id, e in pairs(tbl) do
+			moveList("적 " .. id, e.moves)
+			if e.weapon and e.weapon ~= "none" and not C.Weapons[e.weapon] then
+				table.insert(probs, ("적 %s: 없는 무기 '%s'"):format(id, tostring(e.weapon)))
+			end
+		end
+	end
+	check("동작 · 자세 · 무기 이름", probs)
+end
+
+-- 9. 몹 · 보스 수치
+do
+	local probs = {}
+	local function bad(x: any): boolean
+		return type(x) ~= "number" or x ~= x or x < 0
+	end
+	for _, pair in ipairs({ { "적", C.Enemies }, { "보스", C.Bosses } }) do
+		for id, e in pairs(pair[2]) do
+			local where = pair[1] .. " " .. id
+			if id:find("dummy") then
+				continue -- 시험장 목인: 움직이지 않고 치지 않는다
+			end
+			if not ((e.hp or 0) > 0) then
+				table.insert(probs, where .. ": 체력 " .. tostring(e.hp))
+			end
+			if not ((e.speed or 1) > 0) then
+				table.insert(probs, where .. ": 빠르기 " .. tostring(e.speed))
+			end
+			if type(e.moves) ~= "table" or #e.moves == 0 then
+				table.insert(probs, where .. ": 공격이 없다")
+			end
+			for i, mv in ipairs(e.moves or {}) do
+				if (mv.windup or 0) > (mv.dur or math.huge) then
+					table.insert(probs, ("%s %s: 준비 %.2f 가 동작 %.2f 보다 길다"):format(where, tostring(mv.id or i), mv.windup, mv.dur))
+				end
+				for _, h in ipairs(mv.hits or {}) do
+					if bad(h.dmg) then
+						table.insert(probs, ("%s %s: 피해 %s"):format(where, tostring(mv.id or i), tostring(h.dmg)))
+					end
+				end
+			end
+			if bad(e.coins or 0) or bad(e.xp or 0) then
+				table.insert(probs, where .. ": 보상 이상")
+			end
+		end
+	end
+	check("몹 · 보스 수치", probs)
+end
+
+-- 10. 맵 배치: 졸병 무리 · 사부 · 보스가 제 땅 안에 있고, 땅끼리 크게 겹치지 않는가
+do
+	local probs = {}
+	local function inside(r: any, at: Vector3, pad: number): boolean
+		local c, sz = r.center, r.size
+		return math.abs(at.X - c.X) <= sz.X / 2 + pad and math.abs(at.Z - c.Z) <= sz.Z / 2 + pad
+	end
+	for _, r in ipairs(C.Regions) do
+		for i, cp in ipairs(r.camps or {}) do
+			if not C.Enemies[cp.enemy] then
+				table.insert(probs, ("%s 무리 %d: 없는 졸병 %s"):format(r.name, i, tostring(cp.enemy)))
+			elseif cp.at and r.size and r.size.X > 0 and not inside(r, cp.at, 20) then
+				table.insert(probs, ("%s 무리 %d (%s): 땅 밖 (%d, %d)"):format(r.name, i, cp.enemy, cp.at.X, cp.at.Z))
+			end
+		end
+		if r.master and not C.STYLE_BY_ID[r.master] then
+			table.insert(probs, r.name .. ": 없는 권법의 사부 " .. tostring(r.master))
+		end
+		if r.boss and r.boss.id and not C.Bosses[r.boss.id] then
+			table.insert(probs, r.name .. ": 없는 보스 " .. tostring(r.boss.id))
+		end
+	end
+	for i = 1, #C.Regions do
+		for j = i + 1, #C.Regions do
+			local a, b = C.Regions[i], C.Regions[j]
+			if a.center and b.center and a.size and b.size then
+				local ox = math.min(a.center.X + a.size.X / 2, b.center.X + b.size.X / 2) - math.max(a.center.X - a.size.X / 2, b.center.X - b.size.X / 2)
+				local oz = math.min(a.center.Z + a.size.Z / 2, b.center.Z + b.size.Z / 2) - math.max(a.center.Z - a.size.Z / 2, b.center.Z - b.size.Z / 2)
+				if ox > 40 and oz > 40 then
+					table.insert(probs, ("땅 겹침: %s · %s (%d × %d)"):format(a.name, b.name, ox, oz))
+				end
+			end
+		end
+	end
+	check("맵 배치", probs)
+end
+
+-- 11. 권법 연타 세기: 같은 등급 가운데값에서 크게 벗어난 권법 (경고만, 실패로 세지 않는다)
+do
+	local byGrade = {}
+	local rows = {}
+	for _, st in ipairs(C.Styles) do
+		local dmg, dur = 0, 0
+		for _, mv in ipairs(st.combo or {}) do
+			for _, h in ipairs(mv.hits or {}) do
+				dmg += h.dmg or 0
+			end
+			if mv.proj then
+				dmg += mv.proj.dmg or 0
+			end
+			dur += mv.dur or 0
+		end
+		if dur > 0 and not st.tester then
+			local dps = dmg / dur * (st.comboMult or 1)
+			byGrade[st.grade] = byGrade[st.grade] or {}
+			table.insert(byGrade[st.grade], dps)
+			table.insert(rows, { st = st, dps = dps })
+		end
+	end
+	local med = {}
+	for g, list in pairs(byGrade) do
+		table.sort(list)
+		med[g] = list[math.ceil(#list / 2)]
+	end
+	local warn = {}
+	for _, r in ipairs(rows) do
+		local m = med[r.st.grade]
+		if m and m > 0 and #byGrade[r.st.grade] >= 3 and (r.dps < m * 0.6 or r.dps > m * 1.6) then
+			table.insert(warn, ("%s (%s): 연타 %.0f/초, 등급 가운데값 %.0f"):format(r.st.name, r.st.grade, r.dps, m))
+		end
+	end
+	print((#warn == 0 and "✅ " or "⚠ ") .. "권법 연타 세기 (등급 가운데값 ±60%)" .. (#warn > 0 and (" · 살펴볼 것 " .. #warn) or ""))
+	for _, w in ipairs(warn) do
+		print("   - " .. w)
+	end
+end
+
 print(("\n통과 %d · 실패 %d  (판 %s)"):format(passes, fails, tostring(C.VERSION)))
 if fails > 0 then
 	process.exit(1)
