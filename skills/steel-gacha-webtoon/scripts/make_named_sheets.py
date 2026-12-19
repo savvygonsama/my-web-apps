@@ -20,9 +20,9 @@ GREY = (110, 110, 110)
 # (source, out name, english, korean, material, intro)
 SHEETS = [
     ("kit/03_sheet_PO.jpg", "1_PO", "PO", "포오", "산세강판",
-     "차 밑을 묵묵히 받치는 무심한 맏이. 퇴근이 낙."),
+     "차 밑을 묵묵히 받치는, 무심한 듯 따뜻한 성격. 피클을 좋아하고 퇴근이 낙."),
     ("kit/04_sheet_SSIAL.jpg", "2_SSIAL", "SSIAL", "씨알", "냉연강판",
-     "표면이 곧 성적인 대가족의 맏이. 말끝마다 숫자와 기준."),
+     "외판 표면과 숫자에 집착하는 깐깐이. 티끌 하나도 그냥 못 넘긴다."),
     ("kit/05_sheet_DOGEUM.jpg", "3_DOGEUM", "DOGEUM", "도금이", "합금화도금강판",
      "웬만한 건 먼저 맞아 주는 느긋한 보호자. 입버릇은 '~잖아~'."),
     ("kit/06_sheet_EG.jpg", "4_EG", "EG", "이지", "편면도금강판",
