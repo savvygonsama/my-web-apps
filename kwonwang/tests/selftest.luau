@@ -327,6 +327,24 @@ do
 	check("이야기 능력치가 경지 간격에 맞다", probs)
 end
 
+-- 7-3. 천층탑 · 악몽의 탑 졸병 · 보스 이름
+do
+	local probs = {}
+	for _, band in ipairs((C.TOWER and C.TOWER.bands) or {}) do
+		for _, id in ipairs(band[2] or {}) do
+			if not C.Enemies[id] then
+				table.insert(probs, ("천층탑 %d층~: 없는 졸병 %s"):format(band[1], id))
+			end
+		end
+	end
+	for _, id in ipairs((C.TOWER and C.TOWER.bosses) or {}) do
+		if not C.Bosses[id] then
+			table.insert(probs, "천층탑: 없는 보스 " .. id)
+		end
+	end
+	check("천층탑 졸병 · 보스", probs)
+end
+
 -- 8. 동작 (포즈) · 자세 · 무기: 없는 이름이면 그 동작이 아무 움직임 없이 지나간다
 local Poses = luau.load(fs.readFile(ROOT .. "/src/shared/Poses.lua"), { debugName = "Poses", environment = env })()
 do
