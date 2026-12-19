@@ -22,7 +22,7 @@
 local Config = {}
 
 Config.GAME_TITLE = "권왕"
-Config.VERSION = "3.102.35" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
+Config.VERSION = "3.102.36" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
 -- 스튜디오와 게임 주인은 테스트 계정 (기록 저장 안 함, 테스트 창).
 -- 공개판(public.project.json)으로 만들면 ReplicatedStorage.KwonBuild가 들어가 테스트가 모두 꺼진다
 local buildMod = script.Parent and script.Parent:FindFirstChild("KwonBuild")
@@ -14726,6 +14726,22 @@ function Story.talkLine(player: Player, ln: string)
 		Push:FireClient(player, "dialog", { who = Config.STORY_LINE_INFO[ln].icon .. " " .. who .. " · " .. tostring(L.story) .. "장", title = ch.title, text = ch.text, accept = true, line = ln })
 	else
 		Push:FireClient(player, "dialog", { who = who, title = ch.title, text = ch.text })
+		-- 3.102.36판: 이미 받은 '말 걸기' 장 (새로 시작하면 1장 '강호의 문'이 받은 채로 시작한다) 은 말을 거는 순간 마친다.
+		-- 3.30판에 받기를 만들며 이 처리가 빠져, 새 사람은 1장에서 영영 넘어가지 못했다
+		if ch.goal.kind == "talk" then
+			Story.advance(player, ln)
+			-- 장로 앞이니 다음 장을 바로 내민다 (첫 말을 읽을 틈을 두고)
+			task.delay(4, function()
+				local p2 = profiles[player]
+				if p2 and player.Parent then
+					local L2 = lineState(p2, ln)
+					if L2.accepted ~= L2.story then
+						Story.talkLine(player, ln)
+					end
+				end
+			end)
+			return
+		end
 	end
 	pushState(player)
 end

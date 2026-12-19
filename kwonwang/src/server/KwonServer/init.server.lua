@@ -2074,6 +2074,22 @@ function Story.talkLine(player: Player, ln: string)
 		Push:FireClient(player, "dialog", { who = Config.STORY_LINE_INFO[ln].icon .. " " .. who .. " · " .. tostring(L.story) .. "장", title = ch.title, text = ch.text, accept = true, line = ln })
 	else
 		Push:FireClient(player, "dialog", { who = who, title = ch.title, text = ch.text })
+		-- 3.102.36판: 이미 받은 '말 걸기' 장 (새로 시작하면 1장 '강호의 문'이 받은 채로 시작한다) 은 말을 거는 순간 마친다.
+		-- 3.30판에 받기를 만들며 이 처리가 빠져, 새 사람은 1장에서 영영 넘어가지 못했다
+		if ch.goal.kind == "talk" then
+			Story.advance(player, ln)
+			-- 장로 앞이니 다음 장을 바로 내민다 (첫 말을 읽을 틈을 두고)
+			task.delay(4, function()
+				local p2 = profiles[player]
+				if p2 and player.Parent then
+					local L2 = lineState(p2, ln)
+					if L2.accepted ~= L2.story then
+						Story.talkLine(player, ln)
+					end
+				end
+			end)
+			return
+		end
 	end
 	pushState(player)
 end

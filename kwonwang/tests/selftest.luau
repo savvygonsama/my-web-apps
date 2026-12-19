@@ -291,6 +291,24 @@ do
 	check("코드가 부르는 Config 값", probs)
 end
 
+-- 7-1. '말 걸기' 장: 이미 받은 채로 시작해도 말을 걸면 끝나야 한다 (3.102.36판 1장 멈춤)
+do
+	local probs = {}
+	local body = SERVER:match("function Story%.talkLine.-\nend\n") or ""
+	local hasTalk = false
+	for _, list in pairs(C.StoryLines) do
+		for _, ch in ipairs(list) do
+			if ch.goal and ch.goal.kind == "talk" then
+				hasTalk = true
+			end
+		end
+	end
+	if hasTalk and not body:find('goal.kind == "talk"', 1, true) then
+		table.insert(probs, "Story.talkLine 이 받은 '말 걸기' 장을 마치지 않는다 (새 사람이 1장에서 멈춘다)")
+	end
+	check("말 걸기 장 진행", probs)
+end
+
 -- 8. 동작 (포즈) · 자세 · 무기: 없는 이름이면 그 동작이 아무 움직임 없이 지나간다
 local Poses = luau.load(fs.readFile(ROOT .. "/src/shared/Poses.lua"), { debugName = "Poses", environment = env })()
 do
