@@ -309,6 +309,24 @@ do
 	check("말 걸기 장 진행", probs)
 end
 
+-- 7-2. 이야기 한 장의 능력치가 그 경지 문턱 간격의 절반을 넘지 않는가 (넘으면 장 몇 개로 경지가 훌쩍 오른다)
+do
+	local probs = {}
+	local realm = 1
+	for i, ch in ipairs(C.StoryLines.ground) do
+		local g = ch.goal
+		if g and g.kind == "realm" and type(g.n) == "number" then
+			realm = g.n
+		end
+		local cur, nxt = C.Realms[realm], C.Realms[realm + 1]
+		local st = ch.reward and ch.reward.stats or 0
+		if cur and nxt and nxt.need and cur.need and st > (nxt.need - cur.need) * 0.5 then
+			table.insert(probs, ("%d '%s' 능력치 %d > %s → %s 간격 %d 의 절반"):format(i, ch.title, st, cur.name, nxt.name, nxt.need - cur.need))
+		end
+	end
+	check("이야기 능력치가 경지 간격에 맞다", probs)
+end
+
 -- 8. 동작 (포즈) · 자세 · 무기: 없는 이름이면 그 동작이 아무 움직임 없이 지나간다
 local Poses = luau.load(fs.readFile(ROOT .. "/src/shared/Poses.lua"), { debugName = "Poses", environment = env })()
 do

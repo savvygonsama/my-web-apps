@@ -2,7 +2,7 @@
 local Config = {}
 
 Config.GAME_TITLE = "권왕"
-Config.VERSION = "3.102.36" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
+Config.VERSION = "3.102.37" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
 -- 스튜디오와 게임 주인은 테스트 계정 (기록 저장 안 함, 테스트 창).
 -- 공개판(public.project.json)으로 만들면 ReplicatedStorage.KwonBuild가 들어가 테스트가 모두 꺼진다
 local buildMod = script.Parent and script.Parent:FindFirstChild("KwonBuild")
@@ -7579,7 +7579,8 @@ do
 			r.coins = math.min(r.coins, math.max(cap, need))
 		end
 		-- 3.102.31판: 능력치는 그 경지 졸병 장 (rw k=2) 만큼은 준다. 경지 · 보스 장이 같은 무렵 졸병 장의 수백분의 일이던 것을 메운다
-		if r and r.stats and r.stats > 0 then
+		-- 3.102.37판: 생사경 (10) 부터만. 초반 장까지 메우니 첫 장마다 180씩 들어와 30초 만에 특급을 넘었다
+		if r and r.stats and r.stats > 0 and realm >= 10 then
 			r.stats = math.max(r.stats, math.floor(Config.killGain(Config.realmRefPower(realm)) * 6 * 2))
 		end
 	end
