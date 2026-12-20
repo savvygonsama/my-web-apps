@@ -2,7 +2,7 @@
 local Config = {}
 
 Config.GAME_TITLE = "권왕"
-Config.VERSION = "3.102.49" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
+Config.VERSION = "3.102.50" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
 -- 스튜디오와 게임 주인은 테스트 계정 (기록 저장 안 함, 테스트 창).
 -- 공개판(public.project.json)으로 만들면 ReplicatedStorage.KwonBuild가 들어가 테스트가 모두 꺼진다
 local buildMod = script.Parent and script.Parent:FindFirstChild("KwonBuild")
@@ -69,9 +69,10 @@ Config.DOUBLE_JUMP = 58 -- 공중에서 한 번 더 뛰는 힘
 Config.RESPAWN_TIME = 4
 Config.COMBAT_TAG = 6 -- 싸운 뒤 이 시간 동안은 '전투 중'
 -- 자연 회복: 마지막으로 맞고 이만큼 지나면 1초에 최대 체력의 몇 %씩 (마을·사부 자리 같은 안전 지대에선 더 빨리)
-Config.REGEN_DELAY = 6 -- 마지막으로 맞은 뒤 이만큼 지나야 체력이 차오른다
-Config.REGEN_RATE = 0.025
-Config.REGEN_SAFE_RATE = 0.08
+-- 3.102.50판: 내 체력이 너무 빨리 찼다. 싸우는 중 (때려도 · 맞아도 '전투 중' 6초) 에는 차지 않고, 그 뒤로도 천천히
+Config.REGEN_DELAY = 8 -- 마지막으로 맞은 뒤 이만큼 지나야 체력이 차오른다 (6 → 8)
+Config.REGEN_RATE = 0.015 -- 초당 최대 체력의 1.5% (2.5% → 1.5%: 다 차는 데 40초 → 67초)
+Config.REGEN_SAFE_RATE = 0.06 -- 마을 같은 안전한 곳 (8% → 6%)
 
 ------------------------------------------------------------------------
 -- 수련 능력치 4종. 효과는 로그로 완만하게 오른다 (수련 반, 실력 반)

@@ -1274,7 +1274,8 @@ function Combat.tick(dt: number)
 			-- 자연 회복 (맞은 지 오래면 체력이 조금씩 찬다. 적은 싸움을 멈추고 8초 뒤부터)
 			if not f.dead and f.hp < f.maxHp then
 				local delay = f.npc and 8 or Config.REGEN_DELAY
-				if t - f.lastHurtAt > delay and t > f.stunUntil then
+				-- 3.102.50판: 사람은 전투 중 (때리기만 해도) 에는 차지 않는다
+				if t - f.lastHurtAt > delay and t > f.stunUntil and (f.npc or t > (f.combatUntil or 0)) then
 					-- 3.102.46판: 보스는 천천히 찬다 (초당 4% → 2%: 잠깐 물러섰다 오면 다 차 있었다)
 					local rate = f.npc and (f.model:GetAttribute("Boss") == true and 0.02 or 0.04) or (inSafe(f.root.Position) and Config.REGEN_SAFE_RATE or Config.REGEN_RATE)
 					f.hp = math.min(f.maxHp, f.hp + f.maxHp * rate * dt)
