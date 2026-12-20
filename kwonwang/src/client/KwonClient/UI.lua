@@ -4360,9 +4360,11 @@ function UI.setGuide(styleId: string?)
 	if mapGuide then
 		mapGuide.Visible = false
 	end
+	UIB.navGuide = nil
 	local m = styleId and Config.MASTERS[styleId]
 	local style = styleId and Config.STYLE_BY_ID[styleId]
 	if not m or not style then
+		UIB.nav()
 		return
 	end
 	guideStyle = styleId
@@ -4380,6 +4382,8 @@ function UI.setGuide(styleId: string?)
 	guideLabel = text({ Size = UDim2.fromScale(1, 1), TextSize = 24, Font = Enum.Font.GothamBlack, TextColor3 = style.color, TextXAlignment = Enum.TextXAlignment.Center, TextStrokeTransparency = 0, Parent = bb })
 	guidePart = p
 	guideAt = m.at
+	UIB.navGuide = { at = m.at, color = style.color }
+	UIB.nav()
 	showMark(mapGuide, m.at)
 	UI.toast(string.format("📍 %s · %s에게 가세요 (하늘로 솟은 빛기둥)", m.region, m.name))
 end
@@ -4421,6 +4425,19 @@ local function nameOf(id: string?): string
 end
 
 -- 목표 자리: 정해진 곳이 없으면 (시험·배우기) 가장 가까운 알맞은 사부
+-- 3.102.44판 길잡이 선: 사부 길잡이를 켰으면 그쪽, 아니면 이야기 목표
+function UIB.nav()
+	UIB.Nav = UIB.Nav or require(script.Parent:WaitForChild("NavTrail"))
+	local g = UIB.navGuide
+	if g then
+		UIB.Nav.set(g.at, g.color)
+	elseif UIB.navStory then
+		UIB.Nav.set(UIB.navStory, Color3.fromRGB(255, 190, 90))
+	else
+		UIB.Nav.set(nil)
+	end
+end
+
 function UIB.goalTarget(s: any, g: any): Vector3?
 	if g.kind == "talk" then
 		return Config.ELDER_AT
@@ -4692,6 +4709,8 @@ local function refreshStory(s: any)
 	if not accepted then
 		clearStoryPart()
 		storyAt = nil
+		UIB.navStory = nil
+		UIB.nav()
 		return
 	end
 	if storyAcceptBtn then
@@ -4705,6 +4724,9 @@ local function refreshStory(s: any)
 		storyGoal.Text = "▶ 받으면 목표가 표시돼요"
 	end
 	-- 장로에게 말 걸기는 장로 이름표가 있으니 따로 띄우지 않는다
+	-- 3.102.44판 길잡이 선은 장로에게 말 걸기도 이끈다
+	UIB.navStory = (accepted and not storyHidden) and UIB.goalTarget(s, ch.goal) or nil
+	UIB.nav()
 	local at = (accepted and not storyHidden and ch.goal.kind ~= "talk") and UIB.goalTarget(s, ch.goal) or nil
 	if at ~= storyAt then
 		storyAt = at
@@ -5096,6 +5118,9 @@ function UIB.updateMap(dt: number)
 	end
 	if pos then
 		UIB.storyTick(pos)
+	end
+	if UIB.Nav then
+		UIB.Nav.tick(pos, dt)
 	end
 	mapAcc += dt
 	if mapAcc < 0.25 then

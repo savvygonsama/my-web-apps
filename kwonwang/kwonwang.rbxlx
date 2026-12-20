@@ -22,7 +22,7 @@
 local Config = {}
 
 Config.GAME_TITLE = "권왕"
-Config.VERSION = "3.102.43" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
+Config.VERSION = "3.102.44" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
 -- 스튜디오와 게임 주인은 테스트 계정 (기록 저장 안 함, 테스트 창).
 -- 공개판(public.project.json)으로 만들면 ReplicatedStorage.KwonBuild가 들어가 테스트가 모두 꺼진다
 local buildMod = script.Parent and script.Parent:FindFirstChild("KwonBuild")
@@ -79248,6 +79248,265 @@ return Music
         </Item>
         <Item class="ModuleScript" referent="49">
           <Properties>
+            <string name="Name">NavTrail</string>
+            <string name="Source"><![CDATA[-- 3.102.44판 길잡이 선: 지금 목표 (이야기 · 사부 길잡이) 까지
+--   · 발밑에서 목표 쪽으로 흐르는 빛 화살 (땅을 따라 깔린다)
+--   · 목표 자리에 하늘로 솟는 빛기둥과 바닥 고리
+--   · 목표가 화면 밖이면 화면 가장자리에 방향 화살표와 거리
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+
+local NavTrail = {}
+
+local COUNT = 12 -- 화살 수
+local GAP = 6 -- 화살 사이 칸
+local START = 5 -- 내 몸에서 첫 화살까지
+local SPEED = 9 -- 화살이 흐르는 빠르기 (칸 / 초)
+local NEAR = 14 -- 이만큼 가까우면 화살은 접는다
+local MAX_DY = 120 -- 높이 차가 이보다 크면 (하늘 · 지옥) 땅 화살은 접고 기둥과 가장자리 화살표만
+
+local target: Vector3? = nil
+local color = Color3.fromRGB(255, 190, 90)
+local folder: Folder? = nil
+local chevrons: { { a: BasePart, b: BasePart } } = {}
+local pillar: BasePart? = nil
+local ring: BasePart? = nil
+local _edgeGui: ScreenGui? = nil
+local edgeArrow: TextLabel? = nil
+local edgeDist: TextLabel? = nil
+local params = RaycastParams.new()
+params.FilterType = Enum.RaycastFilterType.Exclude
+params.IgnoreWater = false
+
+local function bar(parent: Instance): BasePart
+	local p = Instance.new("Part")
+	p.Anchored = true
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+	p.CastShadow = false
+	p.Material = Enum.Material.Neon
+	p.Size = Vector3.new(0.45, 0.12, 1.5)
+	p.Parent = parent
+	return p
+end
+
+local function build()
+	if folder and folder.Parent then
+		return
+	end
+	local f = Instance.new("Folder")
+	f.Name = "KwonNavTrail"
+	f.Parent = workspace
+	folder = f
+	chevrons = {}
+	for _ = 1, COUNT do
+		table.insert(chevrons, { a = bar(f), b = bar(f) })
+	end
+	local pl = Instance.new("Part")
+	pl.Name = "Pillar"
+	pl.Anchored = true
+	pl.CanCollide = false
+	pl.CanQuery = false
+	pl.CanTouch = false
+	pl.CastShadow = false
+	pl.Shape = Enum.PartType.Cylinder
+	pl.Material = Enum.Material.Neon
+	pl.Size = Vector3.new(140, 2.4, 2.4)
+	pl.Parent = f
+	pillar = pl
+	local rg = Instance.new("Part")
+	rg.Name = "Ring"
+	rg.Anchored = true
+	rg.CanCollide = false
+	rg.CanQuery = false
+	rg.CanTouch = false
+	rg.CastShadow = false
+	rg.Shape = Enum.PartType.Cylinder
+	rg.Material = Enum.Material.Neon
+	rg.Size = Vector3.new(0.15, 9, 9)
+	rg.Parent = f
+	ring = rg
+
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "KwonNavEdge"
+	gui.ResetOnSpawn = false
+	gui.IgnoreGuiInset = true
+	gui.DisplayOrder = 5
+	gui.Parent = player:WaitForChild("PlayerGui")
+	_edgeGui = gui
+	local arrow = Instance.new("TextLabel")
+	arrow.AnchorPoint = Vector2.new(0.5, 0.5)
+	arrow.Size = UDim2.fromOffset(44, 44)
+	arrow.BackgroundTransparency = 1
+	arrow.Font = Enum.Font.GothamBlack
+	arrow.Text = "▲"
+	arrow.TextSize = 38
+	arrow.TextStrokeTransparency = 0
+	arrow.Visible = false
+	arrow.Parent = gui
+	edgeArrow = arrow
+	local dl = Instance.new("TextLabel")
+	dl.AnchorPoint = Vector2.new(0.5, 0.5)
+	dl.Size = UDim2.fromOffset(90, 20)
+	dl.BackgroundTransparency = 1
+	dl.Font = Enum.Font.GothamBold
+	dl.TextSize = 15
+	dl.TextColor3 = Color3.new(1, 1, 1)
+	dl.TextStrokeTransparency = 0.2
+	dl.Visible = false
+	dl.Parent = gui
+	edgeDist = dl
+end
+
+local function hideAll()
+	for _, c in ipairs(chevrons) do
+		c.a.Transparency = 1
+		c.b.Transparency = 1
+	end
+	if pillar then
+		pillar.Transparency = 1
+	end
+	if ring then
+		ring.Transparency = 1
+	end
+	if edgeArrow then
+		edgeArrow.Visible = false
+	end
+	if edgeDist then
+		edgeDist.Visible = false
+	end
+end
+
+-- 목표를 바꾼다 (nil 이면 모두 숨긴다)
+function NavTrail.set(at: Vector3?, c: Color3?)
+	target = at
+	if c then
+		color = c
+	end
+	if not at then
+		hideAll()
+		return
+	end
+	build()
+	for _, ch in ipairs(chevrons) do
+		ch.a.Color = color
+		ch.b.Color = color
+	end
+	if pillar then
+		pillar.Color = color
+	end
+	if ring then
+		ring.Color = color
+	end
+end
+
+-- 땅 높이 (못 찾으면 기준 높이 그대로)
+local function ground(x: number, z: number, y: number): number
+	local hit = workspace:Raycast(Vector3.new(x, y + 12, z), Vector3.new(0, -40, 0), params)
+	return hit and hit.Position.Y or (y - 2.9)
+end
+
+local clock = 0
+function NavTrail.tick(pos: Vector3?, dt: number)
+	local at = target
+	if not at or not pos or not folder then
+		return
+	end
+	local me = pos :: Vector3
+	clock += dt
+	local char = player.Character
+	params.FilterDescendantsInstances = char and { char, folder } or { folder }
+	local flat = Vector3.new(at.X - me.X, 0, at.Z - me.Z)
+	local dist = flat.Magnitude
+	local dy = math.abs(at.Y - me.Y)
+
+	-- 빛기둥 · 바닥 고리 (깜빡이듯 숨쉰다)
+	local breathe = 0.5 + 0.5 * math.sin(clock * 3)
+	local near = dist < 10 and dy < 12
+	if pillar then
+		pillar.CFrame = CFrame.new(at + Vector3.new(0, 70, 0)) * CFrame.Angles(0, 0, math.rad(90))
+		pillar.Transparency = near and 1 or (0.45 + 0.2 * breathe)
+	end
+	if ring then
+		local s = 7 + 3 * breathe
+		ring.Size = Vector3.new(0.15, s, s)
+		ring.CFrame = CFrame.new(at + Vector3.new(0, 0.3, 0)) * CFrame.Angles(0, 0, math.rad(90))
+		ring.Transparency = near and 1 or (0.35 + 0.3 * breathe)
+	end
+
+	-- 발밑 화살
+	local showTrail = dist > NEAR and dy < MAX_DY
+	local dir = dist > 0.01 and flat.Unit or Vector3.new(0, 0, -1)
+	local side = Vector3.new(-dir.Z, 0, dir.X)
+	local len = math.min(dist - 6, START + GAP * COUNT)
+	local off = (clock * SPEED) % GAP
+	for i, ch in ipairs(chevrons) do
+		local d = START + (i - 1) * GAP + off
+		if not showTrail or d > len then
+			ch.a.Transparency = 1
+			ch.b.Transparency = 1
+		else
+			local p = me + dir * d
+			local y = ground(p.X, p.Z, me.Y) + 0.15
+			local tip = Vector3.new(p.X, y, p.Z)
+			-- V 모양: 끝이 목표 쪽을 가리킨다
+			local back = -dir * 1.0
+			local la = tip + back + side * 1.0
+			local lb = tip + back - side * 1.0
+			ch.a.CFrame = CFrame.lookAt((tip + la) / 2, tip)
+			ch.b.CFrame = CFrame.lookAt((tip + lb) / 2, tip)
+			-- 처음과 끝은 흐리게
+			local f = d / len
+			local tr = 0.15 + 0.7 * math.max(0, (f - 0.6) / 0.4) + 0.6 * math.max(0, 1 - (d - START) / GAP)
+			tr = math.clamp(tr, 0.15, 1)
+			ch.a.Transparency = tr
+			ch.b.Transparency = tr
+		end
+	end
+
+	-- 화면 가장자리 화살표 (목표가 화면 밖일 때)
+	local cam = workspace.CurrentCamera
+	local arrow, dl = edgeArrow, edgeDist
+	if cam and arrow and dl then
+		local vp = cam.ViewportSize
+		local sp, onScreen = cam:WorldToViewportPoint(at + Vector3.new(0, 6, 0))
+		local inside = onScreen and sp.X > 0 and sp.X < vp.X and sp.Y > 0 and sp.Y < vp.Y
+		if inside or near then
+			arrow.Visible = false
+			dl.Visible = false
+		else
+			local cx, cy = vp.X / 2, vp.Y / 2
+			local vx, vy = sp.X - cx, sp.Y - cy
+			if sp.Z < 0 then
+				vx, vy = -vx, -vy
+			end
+			if math.abs(vx) < 1 and math.abs(vy) < 1 then
+				vy = 1
+			end
+			local margin = 46
+			local sx = (cx - margin) / math.max(math.abs(vx), 1e-3)
+			local sy = (cy - margin) / math.max(math.abs(vy), 1e-3)
+			local k = math.min(sx, sy)
+			local ex, ey = cx + vx * k, cy + vy * k
+			arrow.Position = UDim2.fromOffset(ex, ey)
+			arrow.Rotation = math.deg(math.atan2(vx, -vy))
+			arrow.TextColor3 = color
+			arrow.TextTransparency = 0.1 * breathe
+			arrow.Visible = true
+			dl.Position = UDim2.fromOffset(ex - vx * 30 / math.max(math.sqrt(vx * vx + vy * vy), 1), ey - vy * 30 / math.max(math.sqrt(vx * vx + vy * vy), 1))
+			dl.Text = string.format("%d칸", math.floor((at - me).Magnitude))
+			dl.Visible = true
+		end
+	end
+end
+
+return NavTrail
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="50">
+          <Properties>
             <string name="Name">Null</string>
             <string name="Source"><![CDATA[-- 권왕 3.8판: 공백권 (화면). 지워진 것, 있어서는 안 되는 빈칸
 -- 빛깔은 검정·흰색, 가끔 번쩍이는 붉은빛과 '빠진 무늬' (자홍·검정 바둑판). 움직임은 부드럽지 않고 끊긴다 (지직)
@@ -81916,7 +82175,7 @@ return Null
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="50">
+        <Item class="ModuleScript" referent="51">
           <Properties>
             <string name="Name">PassArts</string>
             <string name="Source"><![CDATA[-- 권왕 3.43판: 게임패스 권법 둘의 화면 (모습 · 기술 연출 다시)
@@ -84225,7 +84484,7 @@ return PassArts
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="51">
+        <Item class="ModuleScript" referent="52">
           <Properties>
             <string name="Name">Perf</string>
             <string name="Source"><![CDATA[-- 3.18판: 가벼운 그래픽. 맵의 작은 장식 (풀 포기·들꽃·이끼·덤불·갈대·마른 가지·물웅덩이)을 내 화면에서만 걷는다
@@ -84284,7 +84543,7 @@ return Perf
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="52">
+        <Item class="ModuleScript" referent="53">
           <Properties>
             <string name="Name">Plum</string>
             <string name="Source"><![CDATA[-- 권왕 2.9판: 진 매화난무권 (설중매) 의 기술 (화면). 눈 속에 피는 붉은 매화
@@ -84691,7 +84950,7 @@ return Plum
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="53">
+        <Item class="ModuleScript" referent="54">
           <Properties>
             <string name="Name">Polish</string>
             <string name="Source"><![CDATA[-- 권왕 1.7: 모든 권법의 기술 연출 보완 (수치는 그대로, 보이는 것만)
@@ -85032,7 +85291,7 @@ return Polish
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="54">
+        <Item class="ModuleScript" referent="55">
           <Properties>
             <string name="Name">Reaper</string>
             <string name="Source"><![CDATA[-- 권왕 1.9판: 초월 권법 초·혈마신수의 화면
@@ -85984,7 +86243,7 @@ return Reaper
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="55">
+        <Item class="ModuleScript" referent="56">
           <Properties>
             <string name="Name">Royal</string>
             <string name="Source"><![CDATA[-- 권왕 3.10판: 권왕신권의 오의 · 초 오의 (화면)
@@ -86620,7 +86879,7 @@ return Royal
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="56">
+        <Item class="ModuleScript" referent="57">
           <Properties>
             <string name="Name">Sakura</string>
             <string name="Source"><![CDATA[-- 권왕: 초월 권법 초·매화난무권의 화면 (벚꽃 부채, 흩날리는 꽃잎, 천본앵, 초 오의 만앵참월)
@@ -87909,7 +88168,7 @@ return Sakura
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="57">
+        <Item class="ModuleScript" referent="58">
           <Properties>
             <string name="Name">Samsara</string>
             <string name="Source"><![CDATA[-- 권왕 3.0판: 환생 권법 넷 (윤회권 · 업화권 · 무상권 · 권왕신권) 의 몸에 두르는 것과 기술 (화면)
@@ -90941,7 +91200,7 @@ return Samsara
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="58">
+        <Item class="ModuleScript" referent="59">
           <Properties>
             <string name="Name">Showcase</string>
             <string name="Source"><![CDATA[-- 권왕 3.99.94판: 기술 전시관 (테스트 메뉴). 권법을 하나씩 들고 목인 앞에서 E · R · G · X 를 차례로 쓴다.
@@ -91173,7 +91432,7 @@ return Showcase
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="59">
+        <Item class="ModuleScript" referent="60">
           <Properties>
             <string name="Name">Sin</string>
             <string name="Source"><![CDATA[-- 권왕 3.27판: 신 삼재권을 얻는 컷씬.
@@ -92669,7 +92928,7 @@ return Sin
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="60">
+        <Item class="ModuleScript" referent="61">
           <Properties>
             <string name="Name">SkillFx</string>
             <string name="Source"><![CDATA[-- 권왕 1.8: 기술마다 다른 이펙트 (수치·연출은 그대로, 보이는 모양만)
@@ -93277,7 +93536,7 @@ return SkillFx
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="61">
+        <Item class="ModuleScript" referent="62">
           <Properties>
             <string name="Name">Speed</string>
             <string name="Source"><![CDATA[-- 권왕 3.22판: 극 광속권의 화면. 빛과 소리 (하늘색 · 흰색 · 금빛 줄)
@@ -94255,7 +94514,7 @@ return Speed
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="62">
+        <Item class="ModuleScript" referent="63">
           <Properties>
             <string name="Name">Star</string>
             <string name="Source"><![CDATA[-- 권왕 3.4판: 초·성하신권 (화면). 오른손의 별 지팡이, 마법진, 별, 은하수, 성천궁 (남색 돔과 별자리)
@@ -95398,7 +95657,7 @@ return Star
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="63">
+        <Item class="ModuleScript" referent="64">
           <Properties>
             <string name="Name">Titles</string>
             <string name="Source"><![CDATA[-- 권왕 3.13판: 머리 위 칭호 (업적). 업적 등급이 높을수록 화려하다
@@ -95633,7 +95892,7 @@ return Titles
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="64">
+        <Item class="ModuleScript" referent="65">
           <Properties>
             <string name="Name">UI</string>
             <string name="Source"><![CDATA[-- 권왕: 화면 (체력·균형·내공 막대, 기술 칸, 창, 수련 놀이, 알림)
@@ -99998,9 +100257,11 @@ function UI.setGuide(styleId: string?)
 	if mapGuide then
 		mapGuide.Visible = false
 	end
+	UIB.navGuide = nil
 	local m = styleId and Config.MASTERS[styleId]
 	local style = styleId and Config.STYLE_BY_ID[styleId]
 	if not m or not style then
+		UIB.nav()
 		return
 	end
 	guideStyle = styleId
@@ -100018,6 +100279,8 @@ function UI.setGuide(styleId: string?)
 	guideLabel = text({ Size = UDim2.fromScale(1, 1), TextSize = 24, Font = Enum.Font.GothamBlack, TextColor3 = style.color, TextXAlignment = Enum.TextXAlignment.Center, TextStrokeTransparency = 0, Parent = bb })
 	guidePart = p
 	guideAt = m.at
+	UIB.navGuide = { at = m.at, color = style.color }
+	UIB.nav()
 	showMark(mapGuide, m.at)
 	UI.toast(string.format("📍 %s · %s에게 가세요 (하늘로 솟은 빛기둥)", m.region, m.name))
 end
@@ -100059,6 +100322,19 @@ local function nameOf(id: string?): string
 end
 
 -- 목표 자리: 정해진 곳이 없으면 (시험·배우기) 가장 가까운 알맞은 사부
+-- 3.102.44판 길잡이 선: 사부 길잡이를 켰으면 그쪽, 아니면 이야기 목표
+function UIB.nav()
+	UIB.Nav = UIB.Nav or require(script.Parent:WaitForChild("NavTrail"))
+	local g = UIB.navGuide
+	if g then
+		UIB.Nav.set(g.at, g.color)
+	elseif UIB.navStory then
+		UIB.Nav.set(UIB.navStory, Color3.fromRGB(255, 190, 90))
+	else
+		UIB.Nav.set(nil)
+	end
+end
+
 function UIB.goalTarget(s: any, g: any): Vector3?
 	if g.kind == "talk" then
 		return Config.ELDER_AT
@@ -100330,6 +100606,8 @@ local function refreshStory(s: any)
 	if not accepted then
 		clearStoryPart()
 		storyAt = nil
+		UIB.navStory = nil
+		UIB.nav()
 		return
 	end
 	if storyAcceptBtn then
@@ -100343,6 +100621,9 @@ local function refreshStory(s: any)
 		storyGoal.Text = "▶ 받으면 목표가 표시돼요"
 	end
 	-- 장로에게 말 걸기는 장로 이름표가 있으니 따로 띄우지 않는다
+	-- 3.102.44판 길잡이 선은 장로에게 말 걸기도 이끈다
+	UIB.navStory = (accepted and not storyHidden) and UIB.goalTarget(s, ch.goal) or nil
+	UIB.nav()
 	local at = (accepted and not storyHidden and ch.goal.kind ~= "talk") and UIB.goalTarget(s, ch.goal) or nil
 	if at ~= storyAt then
 		storyAt = at
@@ -100734,6 +101015,9 @@ function UIB.updateMap(dt: number)
 	end
 	if pos then
 		UIB.storyTick(pos)
+	end
+	if UIB.Nav then
+		UIB.Nav.tick(pos, dt)
 	end
 	mapAcc += dt
 	if mapAcc < 0.25 then
@@ -101350,7 +101634,7 @@ return UI
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="65">
+        <Item class="ModuleScript" referent="66">
           <Properties>
             <string name="Name">Ult2</string>
             <string name="Source"><![CDATA[-- 권왕 2.0판: 새 오의들의 화면
@@ -102631,7 +102915,7 @@ return Ult2
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="66">
+        <Item class="ModuleScript" referent="67">
           <Properties>
             <string name="Name">Ults</string>
             <string name="Source"><![CDATA[-- 권왕: 오의 연출 (권법마다 전혀 다른 종류)
@@ -105316,7 +105600,7 @@ return Ults
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="67">
+        <Item class="ModuleScript" referent="68">
           <Properties>
             <string name="Name">Whale</string>
             <string name="Source"><![CDATA[-- 권왕 2.7판: 고대의 고래 (화면). 초·창해신권의 초 오의와 진 창해신권 고래강림이 함께 쓴다
@@ -106428,7 +106712,7 @@ return Whale
       </Item>
     </Item>
   </Item>
-  <Item class="Workspace" referent="68">
+  <Item class="Workspace" referent="69">
     <Properties>
       <string name="Name">Workspace</string>
       <float name="Gravity">196.2</float>
