@@ -22,7 +22,7 @@
 local Config = {}
 
 Config.GAME_TITLE = "권왕"
-Config.VERSION = "3.102.40" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
+Config.VERSION = "3.102.41" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
 -- 스튜디오와 게임 주인은 테스트 계정 (기록 저장 안 함, 테스트 창).
 -- 공개판(public.project.json)으로 만들면 ReplicatedStorage.KwonBuild가 들어가 테스트가 모두 꺼진다
 local buildMod = script.Parent and script.Parent:FindFirstChild("KwonBuild")
@@ -5389,7 +5389,7 @@ Config.Premium = {
 	{ id = "heukyeom", gamepass = 2088077217, price = 2199, icon = "🗡", name = "흑염마검장", tag = "권법", best = true, style = "heukyeom",
 		lines = { "지존 권법 · 검은 불꽃으로 손에 검을 빚어 벤다 (초 오의 X까지)", "강화 +15까지: 검이 둘로 늘고 불꽃이 보랏빛 · 핏빛으로 타오르며 세진다", "끝까지 강화하면 초월 권법만큼 (권왕 · 극 · 신 아래, 배틀그라운드는 전설과 같은 세기)" } },
 	{ id = "gems2x", gamepass = 2088641406, price = 249, icon = "💠", name = "천정 두 배", tag = "영구",
-		lines = { "천상계 적·보스에게서 얻는 천정 두 배", "천층탑 최고 층 천정도 두 배", "행운의 부적 (1.5배)과 겹친다" } },
+		lines = { "천상계 적·보스에게서 얻는 천정 두 배", "천층탑 최고 층 천정도 두 배", "로벅스 상점에서 영구" } },
 }
 -- 3.38판: 심법 칸 (넷째 칸 게임패스가 있으면 하나 더)
 function Config.manualSlots(hasSlot4: boolean?): number
