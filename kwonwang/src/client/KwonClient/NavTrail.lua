@@ -7,8 +7,8 @@ local player = Players.LocalPlayer
 
 local NavTrail = {}
 
-local COUNT = 12 -- 화살 수
-local GAP = 6 -- 화살 사이 칸
+local COUNT = 18 -- 빛 점 수
+local GAP = 4 -- 빛 점 사이 칸
 local START = 5 -- 내 몸에서 첫 화살까지
 local SPEED = 9 -- 화살이 흐르는 빠르기 (칸 / 초)
 local NEAR = 14 -- 이만큼 가까우면 화살은 접는다
@@ -27,15 +27,17 @@ local params = RaycastParams.new()
 params.FilterType = Enum.RaycastFilterType.Exclude
 params.IgnoreWater = false
 
-local function bar(parent: Instance): BasePart
+-- 3.102.48판: V 화살 (위에서 보면 ㄴ 자로 보여 어수선했다) 대신 땅에 깔린 빛 점. 가운데 점 + 흐린 테두리
+local function bar(parent: Instance, d: number): BasePart
 	local p = Instance.new("Part")
+	p.Shape = Enum.PartType.Cylinder
 	p.Anchored = true
 	p.CanCollide = false
 	p.CanQuery = false
 	p.CanTouch = false
 	p.CastShadow = false
 	p.Material = Enum.Material.Neon
-	p.Size = Vector3.new(0.75, 0.15, 2.6)
+	p.Size = Vector3.new(0.08, d, d)
 	p.Parent = parent
 	return p
 end
@@ -50,7 +52,7 @@ local function build()
 	folder = f
 	chevrons = {}
 	for _ = 1, COUNT do
-		table.insert(chevrons, { a = bar(f), b = bar(f) })
+		table.insert(chevrons, { a = bar(f, 0.9), b = bar(f, 1.9) })
 	end
 	local pl = Instance.new("Part")
 	pl.Name = "Pillar"
@@ -205,7 +207,6 @@ function NavTrail.tick(pos: Vector3?, dt: number)
 	-- 발밑 화살
 	local showTrail = dist > NEAR and dy < MAX_DY
 	local dir = dist > 0.01 and flat.Unit or Vector3.new(0, 0, -1)
-	local side = Vector3.new(-dir.Z, 0, dir.X)
 	local len = math.min(dist - 6, START + GAP * COUNT)
 	local off = (clock * SPEED) % GAP
 	for i, ch in ipairs(chevrons) do
@@ -216,19 +217,16 @@ function NavTrail.tick(pos: Vector3?, dt: number)
 		else
 			local p = me + dir * d
 			local y = ground(p.X, p.Z, me.Y) + 0.15
-			local tip = Vector3.new(p.X, y, p.Z)
-			-- V 모양: 끝이 목표 쪽을 가리킨다
-			local back = -dir * 1.8
-			local la = tip + back + side * 1.8
-			local lb = tip + back - side * 1.8
-			ch.a.CFrame = CFrame.lookAt((tip + la) / 2, tip)
-			ch.b.CFrame = CFrame.lookAt((tip + lb) / 2, tip)
+			-- 납작하게 눕힌 원판 (원기둥은 X 축이 길이라 Z 로 90° 돌린다)
+			local flatDisc = CFrame.new(p.X, y, p.Z) * CFrame.Angles(0, 0, math.rad(90))
+			ch.a.CFrame = flatDisc
+			ch.b.CFrame = flatDisc * CFrame.new(-0.02, 0, 0)
 			-- 처음과 끝은 흐리게
 			local f = d / len
 			local tr = 0.15 + 0.7 * math.max(0, (f - 0.6) / 0.4) + 0.6 * math.max(0, 1 - (d - START) / GAP)
 			tr = math.clamp(tr, 0.15, 1)
 			ch.a.Transparency = tr
-			ch.b.Transparency = tr
+			ch.b.Transparency = 0.55 + 0.45 * tr
 		end
 	end
 

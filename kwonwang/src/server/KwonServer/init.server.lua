@@ -1938,7 +1938,7 @@ function Story.advance(player: Player, line: string?)
 end
 
 -- 무슨 일이 일어났다 (적을 쓰러뜨림, 수련, 시험 통과 ...): 받은 줄기마다 센다
-function Story.event(player: Player, kind: string, id: string?, amount: number?)
+function Story.event(player: Player, kind: string, id: string?, amount: number?, pos: Vector3?)
 	if BATTLE then
 		return -- 배틀그라운드에는 이야기가 없다
 	end
@@ -1953,7 +1953,9 @@ function Story.event(player: Player, kind: string, id: string?, amount: number?)
 			-- 아직 받지 않은 이야기는 세지 않는다
 			if ch and L.accepted == L.story and ch.goal.kind ~= "done" then
 				local g = ch.goal
-				if g.kind == kind and (g.id == nil or g.id == id) then
+				-- 3.102.48판: 땅이 정해진 처치 장은 그 땅 안에서 쓰러뜨린 것만 센다
+				local inZone = not (g.zoneAt and pos) or Vector3.new(pos.X - g.zoneAt.X, 0, pos.Z - g.zoneAt.Z).Magnitude <= (g.zoneR or 600)
+				if g.kind == kind and (g.id == nil or g.id == id) and inZone then
 					L.prog += amount or 1
 					Push:FireClient(player, "storyProg", { prog = L.prog, line = ln })
 				end
@@ -2773,7 +2775,7 @@ Combat.init(PushNear, {
 						end
 					end
 				elseif f.typeId then
-					Story.event(killer, "kill", f.typeId)
+					Story.event(killer, "kill", f.typeId, nil, f.root and f.root.Position or nil)
 				end
 				-- 3.99.56판 업경의 업
 				if f.karmaOwner == killer then

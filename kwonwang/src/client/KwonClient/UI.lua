@@ -4520,6 +4520,9 @@ function UIB.goalText(s: any, g: any): string
 	if k == "talk" then
 		return V.device ~= "pc" and "청운 장로에게 말 걸기 (단추 누르기)" or "청운 장로에게 말 걸기 (T)"
 	elseif k == "kill" then
+		if g.zone then
+			return string.format("%s에서 %s 쓰러뜨리기  %d / %d", g.zone, nameOf(g.id), prog, g.n or 1)
+		end
 		return string.format("%s 쓰러뜨리기  %d / %d", nameOf(g.id), prog, g.n or 1)
 	elseif k == "train" then
 		return string.format("수련터에서 수련하기  %d / %d", prog, g.n or 1)

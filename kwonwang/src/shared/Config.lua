@@ -2,7 +2,7 @@
 local Config = {}
 
 Config.GAME_TITLE = "권왕"
-Config.VERSION = "3.102.47" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
+Config.VERSION = "3.102.48" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
 -- 스튜디오와 게임 주인은 테스트 계정 (기록 저장 안 함, 테스트 창).
 -- 공개판(public.project.json)으로 만들면 ReplicatedStorage.KwonBuild가 들어가 테스트가 모두 꺼진다
 local buildMod = script.Parent and script.Parent:FindFirstChild("KwonBuild")
@@ -6962,6 +6962,28 @@ local tuneByAt: { [string]: any } = {}
 local function atKey(v: Vector3): string
 	return string.format("%d:%d:%d", math.floor(v.X + 0.5), math.floor(v.Y + 0.5), math.floor(v.Z + 0.5))
 end
+-- 3.102.48판: 사냥터 세기를 경지 순서대로 고르게 (비어 있던 단계를 메웠다: 북방 설산 5 → 혈교 본산 8.5 → 허공 균열 11.3 처럼 한 번에 2~3경지씩 뛰었다).
+-- 졸병의 체력 · 피해를 같이 곱한다 (전투력이 그만큼). 은자는 f^0.25 만큼만
+do
+	local SMOOTH = {
+		["붉은 황야"] = 0.803,
+		["서해 절벽"] = 0.865,
+		["북방 설산"] = 1.32,
+		["혈교 본산"] = 0.796,
+		["허공 균열"] = 0.458,
+		["화염산"] = 0.552,
+		["사왕릉 (모래 왕릉)"] = 0.771,
+		["세상 끝 벼랑"] = 0.47,
+		["천외봉 운해"] = 0.775,
+	}
+	for name, f in pairs(SMOOTH) do
+		local t = Config.ZONE_TUNE[name] or { hp = 1, dmg = 1, coin = 1, bossCoin = 1 }
+		t.hp = (t.hp or 1) * f
+		t.dmg = (t.dmg or 1) * f
+		t.coin = (t.coin or 1) * f ^ 0.25 -- 은자는 덜 깎는다 (약해진 땅에서 빨리 잡으니 분당은 비슷하게)
+		Config.ZONE_TUNE[name] = t
+	end
+end
 function Config.buildZoneTune()
 	local function add(name: string?, zone: any)
 		local t = name and Config.ZONE_TUNE[name]
@@ -7464,7 +7486,7 @@ do
 		{ after = "신화경에 들다", title = "벼랑의 야차", id = "riftyaksha", n = 30, idx = 11, text = "세상 끝 벼랑에 균열 야차들이 진을 쳤다. 발밑이 낭떠러지다. 밀려나지 않게 버티며 서른을 쓰러뜨려라." },
 		{ after = "천인합일", title = "왕릉의 망령", id = "sandwraith", n = 30, idx = 12, text = "모래 왕릉의 망령들은 모래바람과 함께 흩어졌다 다시 모인다. 하나도 남기지 말고 서른을 흩어라." },
 		{ after = "무극에 오르다", title = "운해의 성검객", id = "starblade", n = 30, idx = 13, text = "천외봉 운해의 성검객들은 별빛을 칼에 싣는다. 무극의 눈으로 칼끝을 읽어라. 서른을 쓰러뜨려라." },
-		{ after = "깨어난 화염산", title = "불길 평원의 거한", id = "magmabrute", n = 30, idx = 13, text = "동극 불길 평원의 용암 거한은 한 대가 무겁다. 맞받지 말고 흘린 뒤 쳐라. 서른을 쓰러뜨려라." },
+		{ after = "깨어난 화염산", title = "불길 평원의 거한", id = "magmabrute", n = 30, idx = 13, text = "화염산 기슭의 용암 거한은 한 대가 무겁다. 맞받지 말고 흘린 뒤 쳐라. 서른을 쓰러뜨려라." },
 		{ after = "등선", title = "단풍산의 검객", id = "mapleblade", n = 40, idx = 15, text = "단풍산의 검객들은 떨어지는 잎보다 빠르다. 등선의 몸이라면 따라잡을 수 있다. 마흔을 쓰러뜨려라." },
 		{ after = "구름 위의 숲", title = "성운원의 성령", id = "starspirit", n = 40, idx = 16, text = "성운원의 성령들이 별자리를 흩뜨리고 있다. 하늘의 길이 어지러워지기 전에 마흔을 잠재워라." },
 		{ after = "하늘의 섬들", title = "봉황대의 무사", id = "phoenixguard", n = 40, idx = 16, text = "봉황대의 무사들은 쓰러져도 불씨가 남는다. 끝까지 지켜보며 마흔을 쓰러뜨려라." },
@@ -9527,6 +9549,35 @@ do
 			end
 			scale(st.heavy, k)
 			scale(st.finisher, k)
+		end
+	end
+end
+
+-- 3.102.48판: 같은 적이 여러 땅에 있으면 이야기가 맨 처음 땅 (훨씬 약한 초반 땅) 을 가리켰고, 거기서 잡아도 세어졌다.
+-- 장 이름이 말하는 그 땅을 가리키고, 그 땅 안에서 쓰러뜨린 것만 센다
+do
+	local ZONE_OF = { ["북명의 칼바람"] = "북명 빙원", ["황사 협곡의 창수"] = "황사 협곡", ["벼랑의 야차"] = "세상 끝 벼랑" }
+	local function regionByName(name: string): any
+		for _, r in ipairs(Config.Regions) do
+			if r.name == name then
+				return r
+			end
+		end
+		return nil
+	end
+	for _, ch in ipairs(Config.Story) do
+		local zn = ZONE_OF[ch.title]
+		local r = zn and regionByName(zn)
+		if r and ch.goal.kind == "kill" then
+			for _, c in ipairs(r.camps or {}) do
+				if c.enemy == ch.goal.id then
+					ch.goal.at = c.at
+					break
+				end
+			end
+			ch.goal.zone = zn
+			ch.goal.zoneAt = r.center
+			ch.goal.zoneR = math.max(r.size.X, r.size.Z) / 2 + 120
 		end
 	end
 end
