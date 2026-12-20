@@ -22,7 +22,7 @@
 local Config = {}
 
 Config.GAME_TITLE = "권왕"
-Config.VERSION = "3.102.46" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
+Config.VERSION = "3.102.47" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
 -- 스튜디오와 게임 주인은 테스트 계정 (기록 저장 안 함, 테스트 창).
 -- 공개판(public.project.json)으로 만들면 ReplicatedStorage.KwonBuild가 들어가 테스트가 모두 꺼진다
 local buildMod = script.Parent and script.Parent:FindFirstChild("KwonBuild")
@@ -24682,6 +24682,7 @@ function Combat.applyHit(att: Fighter, tgt: Fighter, hit: any, opt: any): string
 			d = raidShape(att, tgt, d / Config.BLOCK_DAMAGE, hit, opt.isSkill, gapMul) * Config.BLOCK_DAMAGE
 		end
 		tgt.hp -= d
+		tgt.lastHurtAt = now() -- 3.102.46판: 체력이 깎이면 회복을 멈춘다 (예전엔 균형 피해 때만 기록돼, 버티는 보스는 맞으면서 찼다)
 		local broke = (not steady) and addPosture(tgt, postureDmg * Config.BLOCK_POSTURE)
 		if not steady then
 			knock(tgt, -toAtt * math.min(20, (hit.kb or 0) * 0.4 + 4), 0)
@@ -24754,6 +24755,7 @@ function Combat.applyHit(att: Fighter, tgt: Fighter, hit: any, opt: any): string
 		d = raidShape(att, tgt, d, hit, opt.isSkill, gapMul)
 	end
 	tgt.hp -= d
+	tgt.lastHurtAt = now() -- 3.102.46판: 위와 같다
 	if tgt.player then
 		Combat.dismount(tgt)
 	end
@@ -25171,7 +25173,8 @@ function Combat.tick(dt: number)
 			if not f.dead and f.hp < f.maxHp then
 				local delay = f.npc and 8 or Config.REGEN_DELAY
 				if t - f.lastHurtAt > delay and t > f.stunUntil then
-					local rate = f.npc and 0.04 or (inSafe(f.root.Position) and Config.REGEN_SAFE_RATE or Config.REGEN_RATE)
+					-- 3.102.46판: 보스는 천천히 찬다 (초당 4% → 2%: 잠깐 물러섰다 오면 다 차 있었다)
+					local rate = f.npc and (f.model:GetAttribute("Boss") == true and 0.02 or 0.04) or (inSafe(f.root.Position) and Config.REGEN_SAFE_RATE or Config.REGEN_RATE)
 					f.hp = math.min(f.maxHp, f.hp + f.maxHp * rate * dt)
 					f.model:SetAttribute("Hp", math.floor(f.hp + 0.5))
 				end

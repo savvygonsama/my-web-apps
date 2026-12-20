@@ -784,6 +784,7 @@ function Combat.applyHit(att: Fighter, tgt: Fighter, hit: any, opt: any): string
 			d = raidShape(att, tgt, d / Config.BLOCK_DAMAGE, hit, opt.isSkill, gapMul) * Config.BLOCK_DAMAGE
 		end
 		tgt.hp -= d
+		tgt.lastHurtAt = now() -- 3.102.46판: 체력이 깎이면 회복을 멈춘다 (예전엔 균형 피해 때만 기록돼, 버티는 보스는 맞으면서 찼다)
 		local broke = (not steady) and addPosture(tgt, postureDmg * Config.BLOCK_POSTURE)
 		if not steady then
 			knock(tgt, -toAtt * math.min(20, (hit.kb or 0) * 0.4 + 4), 0)
@@ -856,6 +857,7 @@ function Combat.applyHit(att: Fighter, tgt: Fighter, hit: any, opt: any): string
 		d = raidShape(att, tgt, d, hit, opt.isSkill, gapMul)
 	end
 	tgt.hp -= d
+	tgt.lastHurtAt = now() -- 3.102.46판: 위와 같다
 	if tgt.player then
 		Combat.dismount(tgt)
 	end
@@ -1273,7 +1275,8 @@ function Combat.tick(dt: number)
 			if not f.dead and f.hp < f.maxHp then
 				local delay = f.npc and 8 or Config.REGEN_DELAY
 				if t - f.lastHurtAt > delay and t > f.stunUntil then
-					local rate = f.npc and 0.04 or (inSafe(f.root.Position) and Config.REGEN_SAFE_RATE or Config.REGEN_RATE)
+					-- 3.102.46판: 보스는 천천히 찬다 (초당 4% → 2%: 잠깐 물러섰다 오면 다 차 있었다)
+					local rate = f.npc and (f.model:GetAttribute("Boss") == true and 0.02 or 0.04) or (inSafe(f.root.Position) and Config.REGEN_SAFE_RATE or Config.REGEN_RATE)
 					f.hp = math.min(f.maxHp, f.hp + f.maxHp * rate * dt)
 					f.model:SetAttribute("Hp", math.floor(f.hp + 0.5))
 				end
