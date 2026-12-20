@@ -22,7 +22,7 @@
 local Config = {}
 
 Config.GAME_TITLE = "권왕"
-Config.VERSION = "3.102.48" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
+Config.VERSION = "3.102.49" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
 -- 스튜디오와 게임 주인은 테스트 계정 (기록 저장 안 함, 테스트 창).
 -- 공개판(public.project.json)으로 만들면 ReplicatedStorage.KwonBuild가 들어가 테스트가 모두 꺼진다
 local buildMod = script.Parent and script.Parent:FindFirstChild("KwonBuild")
@@ -9569,6 +9569,96 @@ do
 			end
 			scale(st.heavy, k)
 			scale(st.finisher, k)
+		end
+	end
+end
+
+-- 3.102.49판: 지상 사냥터마다 졸병 무리를 하나씩 더 (무리 하나 옆에 하나). 땅은 넓은데 무리가 3~4곳뿐이라 잡을 적을 찾아 헤맸다.
+-- 길 · 다른 무리 · 보스 · 사부 · 마을 (무리 없는 땅) 을 비켜 그 땅 안쪽에 놓는다. 이야기가 가리키는 첫 무리는 그대로
+do
+	local function onRoad(q: Vector3, m: number): boolean
+		for _, road in ipairs(Config.Roads or {}) do
+			for i = 1, #road - 1 do
+				local a, b = road[i], road[i + 1]
+				local ab = b - a
+				local len2 = ab:Dot(ab)
+				local t = len2 > 0 and math.clamp((q - a):Dot(ab) / len2, 0, 1) or 0
+				if (q - (a + ab * t)).Magnitude < m then
+					return true
+				end
+			end
+		end
+		return false
+	end
+	local allCamps: { Vector3 } = {}
+	for _, r in ipairs(Config.Regions) do
+		for _, c in ipairs(r.camps or {}) do
+			table.insert(allCamps, c.at)
+		end
+	end
+	local function ok(r: any, q: Vector3): boolean
+		local c, sz = r.center, r.size
+		if math.abs(q.X - c.X) > sz.X / 2 - 70 or math.abs(q.Z - c.Z) > sz.Z / 2 - 70 then
+			return false
+		end
+		if onRoad(q, 32) then
+			return false
+		end
+		for _, a in ipairs(allCamps) do
+			if (Vector3.new(a.X, 0, a.Z) - q).Magnitude < 110 then
+				return false
+			end
+		end
+		if r.boss and r.boss.at and (Vector3.new(r.boss.at.X, 0, r.boss.at.Z) - q).Magnitude < 160 then
+			return false
+		end
+		for _, m in pairs(Config.MASTERS) do
+			if m.at and m.at.Y < 500 and (Vector3.new(m.at.X, 0, m.at.Z) - q).Magnitude < 90 then
+				return false
+			end
+		end
+		for _, o in ipairs(Config.Regions) do
+			if o ~= r and o.size and o.size.X > 0 and #(o.camps or {}) == 0 then
+				if math.abs(q.X - o.center.X) < o.size.X / 2 + 40 and math.abs(q.Z - o.center.Z) < o.size.Z / 2 + 40 then
+					return false
+				end
+			end
+		end
+		return true
+	end
+	for _, r in ipairs(Config.Regions) do
+		local base = r.camps or {}
+		if r.size and r.size.X > 0 and #base > 0 then
+			local extra = {}
+			for _, cp in ipairs(base) do
+				local at = cp.at
+				local toC = Vector3.new(r.center.X - at.X, 0, r.center.Z - at.Z)
+				local a0 = toC.Magnitude > 1 and math.atan2(toC.Z, toC.X) or 0
+				local found: Vector3? = nil
+				for _, rad in ipairs({ 130, 180 }) do
+					for k = 0, 7 do
+						-- 땅 가운데 쪽부터 좌우로 번갈아
+						local step = (k % 2 == 0) and (k / 2) or -((k + 1) / 2)
+						local ang = a0 + step * math.rad(45)
+						local q = Vector3.new(at.X + math.cos(ang) * rad, 0, at.Z + math.sin(ang) * rad)
+						if ok(r, q) then
+							found = q
+							break
+						end
+					end
+					if found then
+						break
+					end
+				end
+				if found then
+					table.insert(allCamps, found)
+					table.insert(extra, { enemy = cp.enemy, count = math.max(2, cp.count - 1), at = Vector3.new(found.X, at.Y, found.Z), extra = true })
+				end
+			end
+			for _, e in ipairs(extra) do
+				table.insert(base, e)
+			end
+			r.camps = base
 		end
 	end
 end
