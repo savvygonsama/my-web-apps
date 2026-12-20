@@ -416,6 +416,40 @@ do
 	check("사부 부탁 단계 처리", probs)
 end
 
+-- 7-6. 로벅스: '게임패스로 얻는다' 고 적힌 권법은 실제 게임패스가 있는가 + 번호가 0 인 상품 (경고)
+do
+	local probs = {}
+	local passStyle = {}
+	for _, it in ipairs(C.Premium or {}) do
+		if it.style then
+			passStyle[it.style] = it
+		end
+	end
+	for _, st in ipairs(C.Styles) do
+		if type(st.unlockHint) == "string" and st.unlockHint:find("게임패스") and not passStyle[st.id] then
+			table.insert(probs, st.name .. ": 얻는 법에 게임패스라 적혔는데 그 게임패스가 없다")
+		end
+	end
+	check("권법 얻는 법의 게임패스", probs)
+	local zero = {}
+	for _, it in ipairs(C.Premium or {}) do
+		if (it.gamepass or 0) == 0 then
+			table.insert(zero, "게임패스 " .. it.name .. " (R$ " .. tostring(it.price) .. ")")
+		end
+	end
+	for _, list in ipairs({ C.PRODUCTS or {}, C.DONATIONS or {} }) do
+		for _, it in ipairs(list) do
+			if (it.productId or 0) == 0 then
+				table.insert(zero, "개발자 상품 " .. it.name .. " (R$ " .. tostring(it.price) .. ")")
+			end
+		end
+	end
+	print((#zero == 0 and "✅ " or "⚠ ") .. "로벅스 상품 번호" .. (#zero > 0 and (" · 아직 0 (준비 중으로 보인다) " .. #zero .. "개") or ""))
+	for _, z in ipairs(zero) do
+		print("   - " .. z)
+	end
+end
+
 -- 8. 동작 (포즈) · 자세 · 무기: 없는 이름이면 그 동작이 아무 움직임 없이 지나간다
 local Poses = luau.load(fs.readFile(ROOT .. "/src/shared/Poses.lua"), { debugName = "Poses", environment = env })()
 do
