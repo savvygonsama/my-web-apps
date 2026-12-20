@@ -345,6 +345,77 @@ do
 	check("천층탑 졸병 · 보스", probs)
 end
 
+-- 7-4. 이야기가 멈출 수 있는 곳 (끝낼 수 없는 장)
+do
+	local probs = {}
+	-- (1) 목표 종류마다 Story.done 이 판정하고, 횟수로 세는 종류는 서버 어딘가에서 Story.event 로 센다
+	local doneBody = SERVER:match("function Story%.done.-\nend\n") or ""
+	local handled = { talk = true, done = true }
+	for kind in doneBody:gmatch('k == "([a-z]+)"') do
+		handled[kind] = true
+	end
+	local fired = {}
+	for kind in SERVER:gmatch('Story%.event%([%w_%.]+, "([a-z]+)"') do
+		fired[kind] = true
+	end
+	local PROG = { kill = true, train = true, trial = true, boss = true, hit = true, heavy = true, skill = true }
+	-- (2) 그 장에 이를 때의 환생 수로 오를 수 있는 경지보다 높은 경지를 요구하면 영영 못 넘는다
+	for k, list in pairs(C.StoryLines) do
+		local rebirth = 0
+		for i, ch in ipairs(list) do
+			local g = ch.goal
+			local where = ("%s %d '%s'"):format(k, i, ch.title)
+			if g then
+				if not handled[g.kind] then
+					table.insert(probs, where .. ": Story.done 이 '" .. tostring(g.kind) .. "' 를 판정하지 않는다")
+				end
+				if PROG[g.kind] and not fired[g.kind] then
+					table.insert(probs, where .. ": '" .. g.kind .. "' 를 세는 Story.event 가 없다")
+				end
+				if g.kind == "rebirth" and type(g.n) == "number" then
+					if g.n > rebirth + 1 then
+						table.insert(probs, ("%s: 환생 %d 인데 앞 장까지 환생 %d"):format(where, g.n, rebirth))
+					end
+					rebirth = math.max(rebirth, g.n)
+				elseif g.kind == "realm" and type(g.n) == "number" and g.n > C.realmCap(rebirth) then
+					table.insert(probs, ("%s: 경지 %d 를 요구하는데 환생 %d 로는 %d 까지만 오른다"):format(where, g.n, rebirth, C.realmCap(rebirth)))
+				elseif g.kind == "samsara" and type(g.n) == "number" and g.n > rebirth then
+					table.insert(probs, ("%s: 윤회의 시련 %d 인데 환생 %d"):format(where, g.n, rebirth))
+				elseif g.kind == "grade" then
+					local ok = 0
+					for _, st in ipairs(C.Styles) do
+						if C.gradeIndex(st.grade) >= C.gradeIndex(g.grade) and not st.tester then
+							ok += 1
+						end
+					end
+					if ok < (g.n or 1) then
+						table.insert(probs, where .. ": " .. tostring(g.grade) .. " 이상 권법이 모자라다")
+					end
+				end
+			end
+		end
+	end
+	check("이야기가 멈출 곳 (끝낼 수 없는 장)", probs)
+end
+
+-- 7-5. 사부 부탁 (MINIQUEST) 단계 종류를 서버가 모두 처리하는가 (모르는 단계면 부탁이 거기서 멈춘다)
+do
+	local probs = {}
+	local MQ = fs.readFile(ROOT .. "/src/server/KwonServer/MiniQuest.lua")
+	local handled = {}
+	for kind in MQ:gmatch('kind == "([a-z]+)"') do
+		handled[kind] = true
+	end
+	for qid, q in pairs(C.MINIQUEST or {}) do
+		for i, st in ipairs(q.steps or {}) do
+			if not handled[st.kind] then
+				table.insert(probs, ("%s %d: MiniQuest 가 모르는 단계 '%s'"):format(qid, i, tostring(st.kind)))
+			end
+		end
+	end
+	check("사부 부탁 단계 처리", probs)
+end
+
 -- 8. 동작 (포즈) · 자세 · 무기: 없는 이름이면 그 동작이 아무 움직임 없이 지나간다
 local Poses = luau.load(fs.readFile(ROOT .. "/src/shared/Poses.lua"), { debugName = "Poses", environment = env })()
 do
