@@ -2057,6 +2057,11 @@ function Story.talkLine(player: Player, ln: string)
 	end
 	local who = Config.STORY_LINE_INFO[ln].who
 	local L, list = lineState(p, ln)
+	-- 3.102.39판: 받은 장의 목표를 이미 이뤘으면 말을 거는 순간 넘긴다
+	if L.accepted == L.story and list[L.story] and list[L.story].goal.kind ~= "talk" and list[L.story].goal.kind ~= "done" and Story.done(p, list[L.story].goal, L) then
+		Story.advance(player, ln)
+		L, list = lineState(p, ln)
+	end
 	local ch = list[L.story]
 	if not ch then
 		return
@@ -9212,6 +9217,12 @@ local function onPlayerAdded(player: Player)
 	end
 	pushState(player)
 	task.spawn(Premium.load, player)
+	-- 3.102.39판: 들어오자마자 이미 이룬 이야기 목표를 넘긴다 (기록을 옮겨 이미 숙련 5인데 '숙련 3 만들기' 에 멈춰 있었다. 싸워야만 다시 셌다)
+	task.delay(5, function()
+		if player.Parent and profiles[player] then
+			Story.check(player)
+		end
+	end)
 end
 
 local function onPlayerRemoving(player: Player)
