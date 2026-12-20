@@ -22,7 +22,7 @@
 local Config = {}
 
 Config.GAME_TITLE = "권왕"
-Config.VERSION = "3.102.41" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
+Config.VERSION = "3.102.42" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
 -- 스튜디오와 게임 주인은 테스트 계정 (기록 저장 안 함, 테스트 창).
 -- 공개판(public.project.json)으로 만들면 ReplicatedStorage.KwonBuild가 들어가 테스트가 모두 꺼진다
 local buildMod = script.Parent and script.Parent:FindFirstChild("KwonBuild")
@@ -5408,11 +5408,11 @@ Config.AUTO_TRAIN = {
 -- 3.40판 개발자 상품 (여러 번 살 수 있다). productId = 로블록스 사이트에서 만든 개발자 상품 번호 (0이면 아직 없음)
 -- give: coins = 은자 (내 경지에 맞춰 커진다: Config.productCoins × n) · elixir = 두 배 수련 초 · scrolls = 심법 두루마리
 Config.PRODUCTS = {
-	{ id = "coinS", productId = 0, price = 49, icon = "💰", name = "은자 주머니", give = { coins = 1 } },
-	{ id = "coinM", productId = 0, price = 199, icon = "💰", name = "은자 상자", give = { coins = 5 }, tag = "+25%" },
-	{ id = "coinL", productId = 0, price = 499, icon = "💰", name = "은자 궤짝", give = { coins = 15 }, tag = "+50%" },
-	{ id = "elixir1h", productId = 0, price = 99, icon = "🧪", name = "소환단 한 시간", give = { elixir = 3600 } },
-	{ id = "scroll10", productId = 0, price = 149, icon = "📜", name = "심법 두루마리 10장", give = { scrolls = 10 } },
+	{ id = "coinS", productId = 3748712228, price = 49, icon = "💰", name = "은자 주머니", give = { coins = 1 } },
+	{ id = "coinM", productId = 3748712391, price = 199, icon = "💰", name = "은자 상자", give = { coins = 5 }, tag = "+25%" },
+	{ id = "coinL", productId = 3748712493, price = 499, icon = "💰", name = "은자 궤짝", give = { coins = 15 }, tag = "+50%" },
+	{ id = "elixir1h", productId = 3748712592, price = 99, icon = "🧪", name = "소환단 한 시간", give = { elixir = 3600 } },
+	{ id = "scroll10", productId = 3748712697, price = 149, icon = "📜", name = "심법 두루마리 10장", give = { scrolls = 10 } },
 }
 Config.PRODUCT_BY_ID = {}
 for _, it in ipairs(Config.PRODUCTS) do
@@ -8896,11 +8896,11 @@ end
 
 -- 3.99.32판 후원: 개발자 상품 (productId = 로블록스 사이트에서 만든 번호, 0이면 '준비 중'). 힘은 오르지 않는다. 이름 앞에 💝, 후원 순위
 Config.DONATIONS = {
-	{ id = "don25", productId = 0, price = 25, icon = "🍵", name = "차 한 잔", give = { donate = 25 } },
-	{ id = "don100", productId = 0, price = 100, icon = "🍶", name = "술 한 병", give = { donate = 100 } },
-	{ id = "don500", productId = 0, price = 500, icon = "🏮", name = "등불 하나", give = { donate = 500 } },
-	{ id = "don1000", productId = 0, price = 1000, icon = "🏯", name = "전각 기둥 하나", give = { donate = 1000 } },
-	{ id = "don5000", productId = 0, price = 5000, icon = "🐉", name = "용의 비늘", give = { donate = 5000 } },
+	{ id = "don25", productId = 3748712799, price = 25, icon = "🍵", name = "차 한 잔", give = { donate = 25 } },
+	{ id = "don100", productId = 3748712898, price = 100, icon = "🕯", name = "향 한 자루", give = { donate = 100 } },
+	{ id = "don500", productId = 3748712964, price = 500, icon = "🏮", name = "등불 하나", give = { donate = 500 } },
+	{ id = "don1000", productId = 3748713152, price = 1000, icon = "🏯", name = "전각 기둥 하나", give = { donate = 1000 } },
+	{ id = "don5000", productId = 3748713252, price = 5000, icon = "🐉", name = "용의 비늘", give = { donate = 5000 } },
 }
 for _, d in ipairs(Config.DONATIONS) do
 	Config.PRODUCT_BY_ID[d.id] = d
