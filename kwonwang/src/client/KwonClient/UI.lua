@@ -4425,6 +4425,22 @@ function UIB.goalTarget(s: any, g: any): Vector3?
 	if g.kind == "talk" then
 		return Config.ELDER_AT
 	end
+	-- 3.102.38판 사부 찾기: 아직 찾지 않은 (숨지 않은) 사부 가운데 가장 가까운 곳 (하늘 위 사부는 빼고)
+	if g.kind == "found" then
+		local pos = myPos() or Vector3.zero
+		local best, bestD = nil, math.huge
+		for id, m in pairs(Config.MASTERS) do
+			if not m.secret and m.at and m.at.Y < 500 and not (s.found and s.found[id]) then
+				local d = (m.at - pos).Magnitude
+				if d < bestD then
+					best, bestD = m.at, d
+				end
+			end
+		end
+		if best then
+			return best
+		end
+	end
 	if g.at then
 		return g.at
 	end

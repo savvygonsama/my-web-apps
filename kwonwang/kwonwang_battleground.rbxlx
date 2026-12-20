@@ -22,7 +22,7 @@
 local Config = {}
 
 Config.GAME_TITLE = "권왕"
-Config.VERSION = "3.102.37" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
+Config.VERSION = "3.102.38" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
 -- 스튜디오와 게임 주인은 테스트 계정 (기록 저장 안 함, 테스트 창).
 -- 공개판(public.project.json)으로 만들면 ReplicatedStorage.KwonBuild가 들어가 테스트가 모두 꺼진다
 local buildMod = script.Parent and script.Parent:FindFirstChild("KwonBuild")
@@ -4314,7 +4314,7 @@ Config.ELDER_AT = Vector3.new(-24, 0, -104)
 -- 이야기 (강호 이야기): 차례로 이어지는 장. goal = { kind, id, n, at }
 -- 2.7.7판: 이야기가 게임 전체를 이끈다 (관문·심법·천층탑·숙련·각성 권법·천상·미궁·천상 보스·레이드·환생·초월·권왕). 장이 끼어들어
 -- 번호가 바뀌었으니, 예전 기록은 그 장의 이름으로 새 번호를 찾는다 (STORY_V)
-Config.STORY_V = 14 -- 3.102.30판: 권왕 · 극 장 둘을 뺐다 (13판 기록은 빠진 장이면 그 다음 장으로 옮긴다). 3.102.29판: 지존 장을 끼웠다 (12판 기록은 장 이름으로 옮긴다). 3.102.28판: 태초 · 윤회 권법 장 둘을 끼웠다 (11판 기록은 장 이름으로 옮긴다). 3.102.27판: 전설 · 신화 권법 장 둘을 끼웠다 (10판 기록은 줄기마다 장 이름으로 옮긴다). 3.99.4판: 긴 경지 구간에 졸병 장을 더했다 (9판 기록은 줄기마다 장 이름으로 옮긴다). 3.99.3판: 이야기를 지상 · 천상 · 지옥 세 줄기로 나누고 천상 · 지옥 졸병 장을 더했다 (8판까지는 장 이름으로 STORY_ALL 의 차례를 찾아 옮긴다). 3.99.2판: 사냥터마다 졸병 장을 더 끼웠다. 3.99판: 졸병 장 여덟을 끼웠다. 3.49판: 늘어난 땅 · 지옥 · 극 · 신 권법을 이야기에 넣었다 (장 이름으로 옮긴다)
+Config.STORY_V = 15 -- 3.102.38판: 사부 장 셋을 앞으로 당겼다 (14판 기록은 장 이름으로 옮긴다). 3.102.30판: 권왕 · 극 장 둘을 뺐다 (13판 기록은 빠진 장이면 그 다음 장으로 옮긴다). 3.102.29판: 지존 장을 끼웠다 (12판 기록은 장 이름으로 옮긴다). 3.102.28판: 태초 · 윤회 권법 장 둘을 끼웠다 (11판 기록은 장 이름으로 옮긴다). 3.102.27판: 전설 · 신화 권법 장 둘을 끼웠다 (10판 기록은 줄기마다 장 이름으로 옮긴다). 3.99.4판: 긴 경지 구간에 졸병 장을 더했다 (9판 기록은 줄기마다 장 이름으로 옮긴다). 3.99.3판: 이야기를 지상 · 천상 · 지옥 세 줄기로 나누고 천상 · 지옥 졸병 장을 더했다 (8판까지는 장 이름으로 STORY_ALL 의 차례를 찾아 옮긴다). 3.99.2판: 사냥터마다 졸병 장을 더 끼웠다. 3.99판: 졸병 장 여덟을 끼웠다. 3.49판: 늘어난 땅 · 지옥 · 극 · 신 권법을 이야기에 넣었다 (장 이름으로 옮긴다)
 -- 3.49판: 5판에 이야기를 다 끝낸 사람 (강호의 전설) 은 새로 붙은 권왕 뒤의 첫 장부터 (이미 이룬 목표는 저절로 넘어간다)
 Config.STORY_REMAP_V5 = { ["강호의 전설"] = "칼의 산 · 굶주린 길" }
 Config.STORY_TITLES_V5 = { "강호의 문", "첫 주먹", "강타", "첫 기술", "들판의 무뢰배", "몸을 만드는 법", "이류의 문턱", "산적의 그림자", "사부를 찾아서", "사부의 시험", "첫 진짜 권법", "손에 익히기", "일류의 벽", "두 번째 사부", "특급에 오르다", "흑호채", "오의를 열어라", "심법 두루마리", "서해의 해적", "심법 셋", "더 많은 사부", "천층탑", "혈월곡의 혈랑", "절정에 오르다", "네 번째 권법", "숙련과 각성", "초절정의 몸", "설산의 빙마", "화경에 들다", "첫 깨달음", "혈교의 그림자", "현경의 고요", "혈마", "두 번째 깨달음", "사경의 문", "생사의 경계", "신화경에 들다", "각성 권법", "천인합일", "천상의 문", "천상의 첫 사냥", "무극에 오르다", "이름 없는 노인", "구름 미궁", "천층탑 서른 층", "허공 균열", "다섯 번째 권법", "천마", "깨어난 화염산", "모래 왕릉", "하늘 문지기", "뇌정봉의 뇌제", "천존", "반선", "등선", "하늘 밖의 하늘", "천공 투기장", "천층탑 쉰 층", "태초", "정점", "환생", "윤회의 공덕", "전생의 그림자", "초월", "천층탑 백 층", "혼원경", "두 번째 삶", "두 번째 그림자", "무량경", "세 번째 삶", "세 번째 그림자", "태허경", "네 번째 삶", "마지막 그림자", "권왕", "강호의 전설" }
@@ -4335,13 +4335,14 @@ Config.Story = {
 	{ title = "첫 주먹", text = "몸부터 풀자. 마을 입구의 수련 목인을 여덟 번 쳐라. 클릭 (휴대폰은 👊)을 이어 누르면 연타가 이어진다.", goal = { kind = "hit", n = 8, at = Vector3.new(0, 0, -46) }, reward = { coins = 40, stats = 4 } },
 	{ title = "강타", text = "힘을 실어 한 번에. 오른쪽 클릭 (휴대폰은 💥)으로 강타를 목인에게 두 번 맞혀라. 강타는 느리지만 상대의 균형을 크게 깎는다.", goal = { kind = "heavy", n = 2, at = Vector3.new(0, 0, -46) }, reward = { coins = 40, stats = 4 } },
 	{ title = "첫 기술", text = "권법마다 기술이 있다. E를 눌러 삼재권의 기술을 목인에게 써 보아라. 기술은 내공을 쓰고 쓰면 잠시 기다려야 한다.", goal = { kind = "skill", n = 1, at = Vector3.new(0, 0, -46) }, reward = { coins = 60, stats = 6 } },
+	-- 3.102.38판: 사부 · 시험 · 첫 권법 세 장을 "첫 기술" 바로 뒤로 당겼다 (예전엔 9장 뒤, 권법을 얻기까지 너무 오래 걸렸다)
+	{ title = "사부를 찾아서", text = "삼재권만으로는 멀리 못 간다. 강호에는 열 사부가 숨어 산다. 마을 바로 남쪽 들판에 철쇄금나수 · 역류반격권 사부가, 남동쪽에 질풍연권 사부가 있고, 남쪽 주막에는 취한 노인이 있다. 한 분을 찾아가라.", goal = { kind = "found", n = 1, at = Vector3.new(0, 0, 620) }, reward = { coins = 200 } },
+	{ title = "사부의 시험", text = "사부는 아무나 받지 않는다. 사부 곁에서 T를 눌러 시험을 청하고 사부마다 다른 시험(흘리기·버티기·제자 연무)을 넘어라.", goal = { kind = "trial", n = 1 }, reward = { coins = 300, stats = 25 } },
+	{ title = "첫 진짜 권법", text = "시험을 넘었다면 은자를 바치고 그 권법을 배워라. 권법 창(메뉴)에서 언제든 바꿔 쓸 수 있다.", goal = { kind = "learn", n = 2 }, reward = { coins = 300 } },
 	{ title = "들판의 무뢰배", text = "들판의 무뢰배 다섯을 쓰러뜨려라. 마구 휘두르지 말고 놈들이 칠 때 F로 흘린 뒤 파고들어라.", goal = { kind = "kill", id = "thug", n = 5, at = Vector3.new(0, 0, 400) }, reward = { coins = 80, stats = 10 } },
 	{ title = "몸을 만드는 법", text = "주먹은 몸에서 나온다. 마을 수련터에서 여덟 번 수련하라. 박자를 맞추면 두 배다.", goal = { kind = "train", n = 8, at = Vector3.new(-70, 0, -40) }, reward = { coins = 80, stats = 10 } },
 	{ title = "이류의 문턱", text = "싸움과 수련으로 능력치를 채워 이류에 올라라. 이류부터는 박자가 빠른 대신 세 배로 오르는 강화 수련이 열린다.", goal = { kind = "realm", n = 2 }, reward = { coins = 120, stats = 15 } },
 	{ title = "산적의 그림자", text = "서쪽 대나무 숲과 동쪽 계곡에 산적 떼가 진을 쳤다. 산적 도객 여섯을 꺾어라.", goal = { kind = "kill", id = "bandit", n = 6, at = Vector3.new(-300, 0, 120) }, reward = { coins = 200, stats = 20 } },
-	{ title = "사부를 찾아서", text = "삼재권만으로는 멀리 못 간다. 강호에는 열 사부가 숨어 산다. 안내판의 소문을 따라 한 분을 찾아가라. 남쪽 주막의 취한 노인 이야기가 가장 가깝지.", goal = { kind = "found", n = 1, at = Vector3.new(0, 0, 620) }, reward = { coins = 200 } },
-	{ title = "사부의 시험", text = "사부는 아무나 받지 않는다. 사부 곁에서 T를 눌러 시험을 청하고 사부마다 다른 시험(흘리기·버티기·제자 연무)을 넘어라.", goal = { kind = "trial", n = 1 }, reward = { coins = 300, stats = 25 } },
-	{ title = "첫 진짜 권법", text = "시험을 넘었다면 은자를 바치고 그 권법을 배워라. 권법 창(메뉴)에서 언제든 바꿔 쓸 수 있다.", goal = { kind = "learn", n = 2 }, reward = { coins = 300 } },
 	{ title = "손에 익히기", text = "새 권법은 써야 손에 붙는다. 그 권법으로 적을 때려 숙련을 3까지 올려라. 숙련 3에 두 번째 기술(R)이 열린다.", goal = { kind = "mastery", n = 3 }, reward = { coins = 400, stats = 30 } },
 	{ title = "일류의 벽", text = "수련과 싸움으로 능력치를 쌓아 일류에 올라라. 경지가 오를 때마다 몸이 크게 달라진다. 일류부터 철사장 수련이 열린다.", goal = { kind = "realm", n = 3 }, reward = { coins = 500, stats = 40 } },
 	{ title = "두 번째 사부", text = "한 권법만 쓰면 상대가 읽는다. 안내판의 소문을 따라 다른 사부를 찾아가 시험을 넘고 권법을 하나 더 익혀라.", goal = { kind = "learn", n = 3 }, reward = { coins = 600, stats = 50 } },
@@ -7707,6 +7708,44 @@ do
 		end
 		v13.ground = g
 		Config.STORY_LINE_TITLES_V13 = v13
+	end
+	-- 3.102.38판: 14판 지상 줄기는 사부 장 셋이 "폭포의 쌍도" 뒤에 있었다. 그 셋에 있던 기록은 뒤로 돌아가지 않게
+	-- (돌아가면 이미 한 들판 · 수련 · 산적 장을 다시 해야 한다) 다음 장 "손에 익히기" 로 옮긴다
+	do
+		local v14 = titlesBefore(15)
+		local MOVED = { "사부를 찾아서", "사부의 시험", "첫 진짜 권법" }
+		local g = {}
+		for _, t in ipairs(v14.ground) do
+			if not table.find(MOVED, t) then
+				table.insert(g, t)
+				if t == "폭포의 쌍도" then
+					for _ = 1, #MOVED do
+						table.insert(g, "손에 익히기")
+					end
+				end
+			end
+		end
+		v14.ground = g
+		Config.STORY_LINE_TITLES_V14 = v14
+		-- 9 ~ 13판 목록도 지금 차례로 만들었으니 같은 자리로 되돌린다
+		for v = 9, 13 do
+			local old = Config["STORY_LINE_TITLES_V" .. v]
+			if old and old.ground then
+				local h = {}
+				local anchor = table.find(old.ground, "폭포의 쌍도") and "폭포의 쌍도" or "산적의 그림자"
+				for _, t in ipairs(old.ground) do
+					if not table.find(MOVED, t) then
+						table.insert(h, t)
+						if t == anchor then
+							for _ = 1, #MOVED do
+								table.insert(h, "손에 익히기")
+							end
+						end
+					end
+				end
+				old.ground = h
+			end
+		end
 	end
 	local town = Config.SKY and Config.SKY.islands[1]
 	local naru = Config.HELL and Config.HELL.zones and Config.HELL.zones[1]
@@ -13195,10 +13234,10 @@ local function sanitize(data: any): Profile
 		end
 	end
 	-- 3.99.4판: 9판 기록 (줄기별 번호) 은 줄기마다 장 이름으로 새 번호를 찾는다
-	if data.storyVer == 9 or data.storyVer == 10 or data.storyVer == 11 or data.storyVer == 12 or data.storyVer == 13 then
+	if data.storyVer == 9 or data.storyVer == 10 or data.storyVer == 11 or data.storyVer == 12 or data.storyVer == 13 or data.storyVer == 14 then
 		for _, k in ipairs(Config.STORY_LINE_ORDER) do
 			local L = k == "ground" and p or p.lines[k]
-			local oldT = (data.storyVer == 9 and Config.STORY_LINE_TITLES_V9 or data.storyVer == 10 and Config.STORY_LINE_TITLES_V10 or data.storyVer == 11 and Config.STORY_LINE_TITLES_V11 or data.storyVer == 12 and Config.STORY_LINE_TITLES_V12 or Config.STORY_LINE_TITLES_V13)[k]
+			local oldT = (data.storyVer == 9 and Config.STORY_LINE_TITLES_V9 or data.storyVer == 10 and Config.STORY_LINE_TITLES_V10 or data.storyVer == 11 and Config.STORY_LINE_TITLES_V11 or data.storyVer == 12 and Config.STORY_LINE_TITLES_V12 or data.storyVer == 13 and Config.STORY_LINE_TITLES_V13 or Config.STORY_LINE_TITLES_V14)[k]
 			local list = Config.StoryLines[k]
 			if L and oldT and list then
 				local wasAcc = L.accepted == L.story
@@ -100027,6 +100066,22 @@ end
 function UIB.goalTarget(s: any, g: any): Vector3?
 	if g.kind == "talk" then
 		return Config.ELDER_AT
+	end
+	-- 3.102.38판 사부 찾기: 아직 찾지 않은 (숨지 않은) 사부 가운데 가장 가까운 곳 (하늘 위 사부는 빼고)
+	if g.kind == "found" then
+		local pos = myPos() or Vector3.zero
+		local best, bestD = nil, math.huge
+		for id, m in pairs(Config.MASTERS) do
+			if not m.secret and m.at and m.at.Y < 500 and not (s.found and s.found[id]) then
+				local d = (m.at - pos).Magnitude
+				if d < bestD then
+					best, bestD = m.at, d
+				end
+			end
+		end
+		if best then
+			return best
+		end
 	end
 	if g.at then
 		return g.at
