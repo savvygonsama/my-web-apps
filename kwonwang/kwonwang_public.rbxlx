@@ -22,7 +22,7 @@
 local Config = {}
 
 Config.GAME_TITLE = "권왕"
-Config.VERSION = "3.102.42" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
+Config.VERSION = "3.102.43" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
 -- 스튜디오와 게임 주인은 테스트 계정 (기록 저장 안 함, 테스트 창).
 -- 공개판(public.project.json)으로 만들면 ReplicatedStorage.KwonBuild가 들어가 테스트가 모두 꺼진다
 local buildMod = script.Parent and script.Parent:FindFirstChild("KwonBuild")
@@ -8901,6 +8901,7 @@ Config.DONATIONS = {
 	{ id = "don500", productId = 3748712964, price = 500, icon = "🏮", name = "등불 하나", give = { donate = 500 } },
 	{ id = "don1000", productId = 3748713152, price = 1000, icon = "🏯", name = "전각 기둥 하나", give = { donate = 1000 } },
 	{ id = "don5000", productId = 3748713252, price = 5000, icon = "🐉", name = "용의 비늘", give = { donate = 5000 } },
+	{ id = "don10001", productId = 3748713370, price = 10001, icon = "🌌", name = "신의 계획", give = { donate = 10001 } },
 }
 for _, d in ipairs(Config.DONATIONS) do
 	Config.PRODUCT_BY_ID[d.id] = d
@@ -9507,7 +9508,7 @@ do
 	CH.index = #Config.Styles
 	Config.STYLE_BY_ID[CH.id] = CH
 	-- 게임패스 (상점 · 권법): 번호는 로블록스 사이트에서 만든 뒤 넣는다 (0이면 '준비 중')
-	local pass = { id = "geukchain", gamepass = 0, price = 3499, icon = "⛓", name = "극 천쇄권", tag = "권법", style = "geukchain",
+	local pass = { id = "geukchain", gamepass = 2132638619, price = 3499, icon = "⛓", name = "극 천쇄권", tag = "권법", style = "geukchain",
 		lines = { "극 권법 · 네 번 맞힐 때마다 땅에서 사슬이 솟아 상대를 묶는다", "극을 채우면 천쇄화: 등 뒤 금 고리의 사슬이 둘레의 적을 꿰어 묶는다", "로벅스로만 얻는 권법" } }
 	table.insert(Config.Premium, pass)
 	Config.PREMIUM_BY_ID[pass.id] = pass
