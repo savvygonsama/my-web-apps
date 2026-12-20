@@ -22,7 +22,7 @@
 local Config = {}
 
 Config.GAME_TITLE = "권왕"
-Config.VERSION = "3.102.45" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
+Config.VERSION = "3.102.46" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
 -- 스튜디오와 게임 주인은 테스트 계정 (기록 저장 안 함, 테스트 창).
 -- 공개판(public.project.json)으로 만들면 ReplicatedStorage.KwonBuild가 들어가 테스트가 모두 꺼진다
 local buildMod = script.Parent and script.Parent:FindFirstChild("KwonBuild")
@@ -4705,6 +4705,9 @@ end
 Config.NO_RED_LEVEL = 3 -- 이 단계 이하의 약한 적은 붉은 공격(막을 수 없는 공격)을 쓰지 않는다
 Config.ENEMY_ACTIVE_RANGE = 170 -- 이 안에 사람이 있어야 적이 움직인다
 Config.ENEMY_RESPAWN = 25
+-- 3.102.46판: 초반 사냥터 졸병은 빨리 다시 나온다 (진에 2~3마리뿐이라 스무 마리 장이 한참 걸렸다)
+Config.ENEMY_RESPAWN_EARLY = 10
+Config.EARLY_ENEMIES = { thug = true, bandit = true, spearman = true, brute = true, assassin = true, ironguard = true, marauder = true, lancer = true }
 
 -- 비무대 (마을 안). 위에 선 사람끼리만 서로 때릴 수 있다
 Config.RING = { center = Vector3.new(0, 0, 90), size = 56, height = 3 }
@@ -7473,9 +7476,9 @@ do
 	Config.STORY_TITLES_V7 = v7
 	-- 3.99.2판: 사냥터마다 그 땅에 머무는 무렵에 졸병 장 (한 땅을 오래 쓰게, 경지 장이 0분 만에 지나가지 않게)
 	addAll({
-		{ after = "산적의 그림자", title = "폭포의 쌍도", id = "assassin", n = 20, idx = 2, text = "비류 폭포 계곡에 쌍도를 쓰는 자객들이 숨어 있다. 물소리에 발소리가 묻히니 귀보다 눈을 믿어라. 스물을 쓰러뜨려라." },
-		{ after = "두 번째 사부", title = "흑호채의 창병", id = "spearman", n = 20, idx = 3, text = "흑호채 목책을 지키는 창병들이다. 창은 길고 너는 짧다. 찌르기를 흘리고 안으로 파고드는 법을 몸에 익혀라. 스물을 쓰러뜨려라." },
-		{ after = "흑호채", title = "황야의 마적", id = "marauder", n = 25, idx = 5, text = "흑호가 무너지자 그 졸개들이 붉은 황야로 흩어져 마적이 되었다. 무리 지어 달려드니 등을 내주지 마라. 스물다섯을 쓰러뜨려라." },
+		{ after = "산적의 그림자", title = "폭포의 쌍도", id = "assassin", n = 12, idx = 2, text = "비류 폭포 계곡에 쌍도를 쓰는 자객들이 숨어 있다. 물소리에 발소리가 묻히니 귀보다 눈을 믿어라. 열둘을 쓰러뜨려라." },
+		{ after = "두 번째 사부", title = "흑호채의 창병", id = "spearman", n = 12, idx = 3, text = "흑호채 목책을 지키는 창병들이다. 창은 길고 너는 짧다. 찌르기를 흘리고 안으로 파고드는 법을 몸에 익혀라. 열둘을 쓰러뜨려라." },
+		{ after = "흑호채", title = "황야의 마적", id = "marauder", n = 15, idx = 5, text = "흑호가 무너지자 그 졸개들이 붉은 황야로 흩어져 마적이 되었다. 무리 지어 달려드니 등을 내주지 마라. 열다섯을 쓰러뜨려라." },
 		{ after = "초절정의 몸", title = "빙궁의 무사", id = "iceguard", n = 25, idx = 6, text = "북방 설산의 빙궁 무사들은 막기가 단단하다. 강타로 균형을 무너뜨린 뒤 쳐라. 스물다섯을 쓰러뜨려라." },
 		{ after = "현경의 고요", title = "균열의 마물", id = "riftling", n = 30, idx = 8, text = "허공 균열 가장자리에서 작은 마물들이 쏟아진다. 균열이 넓어지기 전에 서른을 쓰러뜨려 밀어 넣어라." },
 		{ after = "신화경에 들다", title = "벼랑의 야차", id = "riftyaksha", n = 30, idx = 11, text = "세상 끝 벼랑에 균열 야차들이 진을 쳤다. 발밑이 낭떠러지다. 밀려나지 않게 버티며 서른을 쓰러뜨려라." },
@@ -14615,14 +14618,27 @@ function Story.advance(player: Player, line: string?)
 	if #skipped > 0 then
 		toast(player, string.format("📜 이미 이룬 장: %s", table.concat(skipped, " · ")))
 	end
-	-- 3.30판: 다음 이야기는 저절로 뜨지 않는다 (싸우는 중에 창이 겹쳐 불편했다). 그 줄기의 사람에게 가서 받아야 이어진다
+	-- 3.102.46판: 다음 장은 저절로 받는다 (창은 띄우지 않는다: 싸우는 중에 겹치지 않게). 목표 칸과 길잡이가 바로 다음 목표를 가리킨다
+	-- (3.30판부터는 그 줄기의 사람에게 다시 가서 받아야 했다)
 	local nxt = list[L.story]
-	local who = Config.STORY_LINE_INFO[ln].who
 	local r = ch.reward or {}
-	Push:FireClient(player, "storyDone", { title = ch.title, coins = r.coins, stats = r.stats, line = ln, next = nxt.goal.kind ~= "done" and string.format("%s에게 가서 다음 이야기를 받으세요", who) or nil })
+	local nextText = nil
+	if nxt and nxt.goal.kind ~= "done" then
+		L.accepted = L.story
+		nextText = string.format("%d장 · %s (이어서 받았어요)", L.story, nxt.title)
+	end
+	Push:FireClient(player, "storyDone", { title = ch.title, coins = r.coins, stats = r.stats, line = ln, next = nextText })
 	states[player].dirty = true
 	refreshFighter(player)
 	pushState(player)
+	-- 다음 장의 목표를 이미 이뤘으면 (숙련 · 사부 찾기 ...) 곧바로 넘긴다 (한 박자 뒤에: 알림이 겹치지 않게)
+	if nextText then
+		task.delay(1.5, function()
+			if player.Parent and profiles[player] then
+				Story.check(player)
+			end
+		end)
+	end
 end
 
 -- 무슨 일이 일어났다 (적을 쓰러뜨림, 수련, 시험 통과 ...): 받은 줄기마다 센다
@@ -14788,9 +14804,13 @@ function Story.talkLine(player: Player, ln: string)
 			task.delay(4, function()
 				local p2 = profiles[player]
 				if p2 and player.Parent then
-					local L2 = lineState(p2, ln)
+					local L2, list2 = lineState(p2, ln)
 					if L2.accepted ~= L2.story then
 						Story.talkLine(player, ln)
+					elseif list2[L2.story] and list2[L2.story].goal.kind ~= "done" then
+						-- 3.102.46판: 다음 장은 이미 저절로 받았다. 장로 앞이니 그 장의 말만 들려준다
+						local c2 = list2[L2.story]
+						Push:FireClient(player, "dialog", { who = who .. " · " .. tostring(L2.story) .. "장", title = c2.title, text = c2.text })
 					end
 				end
 			end)
@@ -19483,6 +19503,11 @@ Request.OnServerEvent:Connect(function(player: Player, action: any, a1: any, a2:
 		MiniQuest.accept(player, tostring(a1 or ""))
 	elseif action == "storyAccept" then
 		Story.accept(player, type(a1) == "string" and a1 or nil)
+	elseif action == "navToggle" then
+		-- 3.102.46판 길잡이 선 끄기 / 켜기 (기록에 남는다)
+		p.seen["nav_off"] = (not p.seen["nav_off"]) or nil
+		states[player].dirty = true
+		pushState(player)
 	elseif action == "premiumBuy" then
 		Premium.prompt(player, tostring(a1))
 	elseif action == "productBuy" then
@@ -29039,7 +29064,7 @@ function Npc.onDeath(f: any)
 				Combat.unregister(f.model)
 				f.model:Destroy()
 			end)
-			local wait = e.kind == "boss" and (e.def.respawn or 120) or Config.ENEMY_RESPAWN
+			local wait = e.kind == "boss" and (e.def.respawn or 120) or (Config.EARLY_ENEMIES[e.typeId] and Config.ENEMY_RESPAWN_EARLY) or Config.ENEMY_RESPAWN
 			if e.region == "simma" or e.region == "trial" or e.region == "summon" or e.region == "test" then
 				return -- 심마는 다시 나타나지 않는다
 			end
@@ -100359,7 +100384,9 @@ end
 function UIB.nav()
 	UIB.Nav = UIB.Nav or require(script.Parent:WaitForChild("NavTrail"))
 	local g = UIB.navGuide
-	if g then
+	if UIB.navOff then
+		UIB.Nav.set(nil)
+	elseif g then
 		UIB.Nav.set(g.at, g.color)
 	elseif UIB.navStory then
 		UIB.Nav.set(UIB.navStory, Color3.fromRGB(255, 190, 90))
@@ -100632,19 +100659,33 @@ local function refreshStory(s: any)
 	lastStoryState = s
 	-- 3.30판: 받지 않은 이야기는 화면에 아무것도 띄우지 않는다 (장로에게 가서 받는다). 받은 뒤에만 목표 칸이 보인다
 	local accepted = s.accepted ~= false and ch.goal.kind ~= "done"
-	storyBox.Visible = accepted and not storyHidden
-	if storyChip then
-		storyChip.Visible = accepted and storyHidden
+	-- 3.102.46판: 받지 않은 장이 있으면 '받으세요' 칸을 띄우고 길잡이가 장로에게 이끈다 (다음 장은 저절로 받으니 처음이나 예전 기록에서만 나온다)
+	local waiting = not accepted and ch.goal.kind ~= "done"
+	UIB.navOff = s.seen ~= nil and s.seen["nav_off"] == true
+	if UIB.navBtn then
+		UIB.navBtn.Text = UIB.navOff and "🧭 꺼짐" or "🧭 켜짐"
+		UIB.navBtn.BackgroundColor3 = UIB.navOff and C.panel2 or Color3.fromRGB(150, 105, 40)
 	end
+	storyBox.Visible = (accepted or waiting) and not storyHidden
+	if storyChip then
+		storyChip.Visible = (accepted or waiting) and storyHidden
+	end
+	if storyAcceptBtn then
+		storyAcceptBtn.Visible = waiting
+	end
+	storyGoal.Size = waiting and UDim2.new(1, -150, 0, 48) or UDim2.new(1, -20, 0, 48)
 	if not accepted then
 		clearStoryPart()
 		storyAt = nil
-		UIB.navStory = nil
+		if waiting then
+			storyTitle.Text = string.format("📜 새 이야기 · %s", ch.title)
+			storyGoal.Text = "▶ 청운 장로에게 가서 받으세요 (또는 📜 받기)"
+			UIB.navStory = (not storyHidden) and Config.ELDER_AT or nil
+		else
+			UIB.navStory = nil
+		end
 		UIB.nav()
 		return
-	end
-	if storyAcceptBtn then
-		storyAcceptBtn.Visible = not accepted
 	end
 	if accepted then
 		storyTitle.Text = string.format("📜 %d장 · %s", s.story or 1, ch.title)
@@ -100789,7 +100830,7 @@ end
 
 function UIB.buildStory(topLeft: Frame)
 	storyBox = new("Frame", { Name = "Story", Position = UDim2.new(0, 0, 0, 424), Size = UDim2.new(0, 400, 0, 88), BackgroundColor3 = C.bg, BackgroundTransparency = 0.3, Parent = topLeft }, { corner(10), stroke(Color3.fromRGB(255, 190, 90), 1.5) })
-	storyTitle = text({ Position = UDim2.new(0, 10, 0, 6), Size = UDim2.new(1, -20, 0, 26), TextSize = 19, Font = Enum.Font.GothamBlack, TextColor3 = Color3.fromRGB(255, 200, 110), Parent = storyBox })
+	storyTitle = text({ Position = UDim2.new(0, 10, 0, 6), Size = UDim2.new(1, -130, 0, 26), TextTruncate = Enum.TextTruncate.AtEnd, TextSize = 19, Font = Enum.Font.GothamBlack, TextColor3 = Color3.fromRGB(255, 200, 110), Parent = storyBox })
 	-- 3.99.2판: 목표가 두 줄이 되면 잘렸다 (영어는 특히). 칸 안에 맞춰 글자를 줄인다 (16 → 11까지)
 	-- 3.99.13판: 두 줄이 들어가게 (36칸이면 두 줄째에서 글자가 11까지 작아졌다)
 	-- 3.99.14판: 크기를 맞추는 TextScaled 를 끄고 16으로 고정 (칸에 맞추느라 글자가 아주 작아졌다)
@@ -100801,6 +100842,10 @@ function UIB.buildStory(topLeft: Frame)
 	-- 이야기 칸 숨기기 / 다시 보기
 	button({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -6, 0, 6), Size = UDim2.new(0, 26, 0, 26), Text = "X", TextSize = 15, BackgroundColor3 = C.panel2, Parent = storyBox }, function()
 		UI.setStoryHidden(true)
+	end)
+	-- 3.102.46판 길잡이 선 (발밑 화살 · 빛기둥 · 가장자리 화살표) 끄기 / 켜기
+	UIB.navBtn = button({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -38, 0, 6), Size = UDim2.new(0, 78, 0, 26), Text = "🧭 켜짐", TextSize = 13, BackgroundColor3 = Color3.fromRGB(150, 105, 40), Parent = storyBox }, function()
+		Request:FireServer("navToggle")
 	end)
 	storyChip = button({ Position = UDim2.new(0, 0, 0, 386), Size = UDim2.new(0, 120, 0, 34), Text = "📜 이야기 보기", TextSize = 15, BackgroundColor3 = C.bg, Visible = false, Parent = topLeft }, function()
 		UI.setStoryHidden(false)

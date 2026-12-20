@@ -1914,14 +1914,27 @@ function Story.advance(player: Player, line: string?)
 	if #skipped > 0 then
 		toast(player, string.format("📜 이미 이룬 장: %s", table.concat(skipped, " · ")))
 	end
-	-- 3.30판: 다음 이야기는 저절로 뜨지 않는다 (싸우는 중에 창이 겹쳐 불편했다). 그 줄기의 사람에게 가서 받아야 이어진다
+	-- 3.102.46판: 다음 장은 저절로 받는다 (창은 띄우지 않는다: 싸우는 중에 겹치지 않게). 목표 칸과 길잡이가 바로 다음 목표를 가리킨다
+	-- (3.30판부터는 그 줄기의 사람에게 다시 가서 받아야 했다)
 	local nxt = list[L.story]
-	local who = Config.STORY_LINE_INFO[ln].who
 	local r = ch.reward or {}
-	Push:FireClient(player, "storyDone", { title = ch.title, coins = r.coins, stats = r.stats, line = ln, next = nxt.goal.kind ~= "done" and string.format("%s에게 가서 다음 이야기를 받으세요", who) or nil })
+	local nextText = nil
+	if nxt and nxt.goal.kind ~= "done" then
+		L.accepted = L.story
+		nextText = string.format("%d장 · %s (이어서 받았어요)", L.story, nxt.title)
+	end
+	Push:FireClient(player, "storyDone", { title = ch.title, coins = r.coins, stats = r.stats, line = ln, next = nextText })
 	states[player].dirty = true
 	refreshFighter(player)
 	pushState(player)
+	-- 다음 장의 목표를 이미 이뤘으면 (숙련 · 사부 찾기 ...) 곧바로 넘긴다 (한 박자 뒤에: 알림이 겹치지 않게)
+	if nextText then
+		task.delay(1.5, function()
+			if player.Parent and profiles[player] then
+				Story.check(player)
+			end
+		end)
+	end
 end
 
 -- 무슨 일이 일어났다 (적을 쓰러뜨림, 수련, 시험 통과 ...): 받은 줄기마다 센다
@@ -2087,9 +2100,13 @@ function Story.talkLine(player: Player, ln: string)
 			task.delay(4, function()
 				local p2 = profiles[player]
 				if p2 and player.Parent then
-					local L2 = lineState(p2, ln)
+					local L2, list2 = lineState(p2, ln)
 					if L2.accepted ~= L2.story then
 						Story.talkLine(player, ln)
+					elseif list2[L2.story] and list2[L2.story].goal.kind ~= "done" then
+						-- 3.102.46판: 다음 장은 이미 저절로 받았다. 장로 앞이니 그 장의 말만 들려준다
+						local c2 = list2[L2.story]
+						Push:FireClient(player, "dialog", { who = who .. " · " .. tostring(L2.story) .. "장", title = c2.title, text = c2.text })
 					end
 				end
 			end)
@@ -6782,6 +6799,11 @@ Request.OnServerEvent:Connect(function(player: Player, action: any, a1: any, a2:
 		MiniQuest.accept(player, tostring(a1 or ""))
 	elseif action == "storyAccept" then
 		Story.accept(player, type(a1) == "string" and a1 or nil)
+	elseif action == "navToggle" then
+		-- 3.102.46판 길잡이 선 끄기 / 켜기 (기록에 남는다)
+		p.seen["nav_off"] = (not p.seen["nav_off"]) or nil
+		states[player].dirty = true
+		pushState(player)
 	elseif action == "premiumBuy" then
 		Premium.prompt(player, tostring(a1))
 	elseif action == "productBuy" then

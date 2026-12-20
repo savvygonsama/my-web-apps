@@ -1297,7 +1297,7 @@ function Npc.onDeath(f: any)
 				Combat.unregister(f.model)
 				f.model:Destroy()
 			end)
-			local wait = e.kind == "boss" and (e.def.respawn or 120) or Config.ENEMY_RESPAWN
+			local wait = e.kind == "boss" and (e.def.respawn or 120) or (Config.EARLY_ENEMIES[e.typeId] and Config.ENEMY_RESPAWN_EARLY) or Config.ENEMY_RESPAWN
 			if e.region == "simma" or e.region == "trial" or e.region == "summon" or e.region == "test" then
 				return -- 심마는 다시 나타나지 않는다
 			end

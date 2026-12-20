@@ -4429,7 +4429,9 @@ end
 function UIB.nav()
 	UIB.Nav = UIB.Nav or require(script.Parent:WaitForChild("NavTrail"))
 	local g = UIB.navGuide
-	if g then
+	if UIB.navOff then
+		UIB.Nav.set(nil)
+	elseif g then
 		UIB.Nav.set(g.at, g.color)
 	elseif UIB.navStory then
 		UIB.Nav.set(UIB.navStory, Color3.fromRGB(255, 190, 90))
@@ -4702,19 +4704,33 @@ local function refreshStory(s: any)
 	lastStoryState = s
 	-- 3.30판: 받지 않은 이야기는 화면에 아무것도 띄우지 않는다 (장로에게 가서 받는다). 받은 뒤에만 목표 칸이 보인다
 	local accepted = s.accepted ~= false and ch.goal.kind ~= "done"
-	storyBox.Visible = accepted and not storyHidden
-	if storyChip then
-		storyChip.Visible = accepted and storyHidden
+	-- 3.102.46판: 받지 않은 장이 있으면 '받으세요' 칸을 띄우고 길잡이가 장로에게 이끈다 (다음 장은 저절로 받으니 처음이나 예전 기록에서만 나온다)
+	local waiting = not accepted and ch.goal.kind ~= "done"
+	UIB.navOff = s.seen ~= nil and s.seen["nav_off"] == true
+	if UIB.navBtn then
+		UIB.navBtn.Text = UIB.navOff and "🧭 꺼짐" or "🧭 켜짐"
+		UIB.navBtn.BackgroundColor3 = UIB.navOff and C.panel2 or Color3.fromRGB(150, 105, 40)
 	end
+	storyBox.Visible = (accepted or waiting) and not storyHidden
+	if storyChip then
+		storyChip.Visible = (accepted or waiting) and storyHidden
+	end
+	if storyAcceptBtn then
+		storyAcceptBtn.Visible = waiting
+	end
+	storyGoal.Size = waiting and UDim2.new(1, -150, 0, 48) or UDim2.new(1, -20, 0, 48)
 	if not accepted then
 		clearStoryPart()
 		storyAt = nil
-		UIB.navStory = nil
+		if waiting then
+			storyTitle.Text = string.format("📜 새 이야기 · %s", ch.title)
+			storyGoal.Text = "▶ 청운 장로에게 가서 받으세요 (또는 📜 받기)"
+			UIB.navStory = (not storyHidden) and Config.ELDER_AT or nil
+		else
+			UIB.navStory = nil
+		end
 		UIB.nav()
 		return
-	end
-	if storyAcceptBtn then
-		storyAcceptBtn.Visible = not accepted
 	end
 	if accepted then
 		storyTitle.Text = string.format("📜 %d장 · %s", s.story or 1, ch.title)
@@ -4859,7 +4875,7 @@ end
 
 function UIB.buildStory(topLeft: Frame)
 	storyBox = new("Frame", { Name = "Story", Position = UDim2.new(0, 0, 0, 424), Size = UDim2.new(0, 400, 0, 88), BackgroundColor3 = C.bg, BackgroundTransparency = 0.3, Parent = topLeft }, { corner(10), stroke(Color3.fromRGB(255, 190, 90), 1.5) })
-	storyTitle = text({ Position = UDim2.new(0, 10, 0, 6), Size = UDim2.new(1, -20, 0, 26), TextSize = 19, Font = Enum.Font.GothamBlack, TextColor3 = Color3.fromRGB(255, 200, 110), Parent = storyBox })
+	storyTitle = text({ Position = UDim2.new(0, 10, 0, 6), Size = UDim2.new(1, -130, 0, 26), TextTruncate = Enum.TextTruncate.AtEnd, TextSize = 19, Font = Enum.Font.GothamBlack, TextColor3 = Color3.fromRGB(255, 200, 110), Parent = storyBox })
 	-- 3.99.2판: 목표가 두 줄이 되면 잘렸다 (영어는 특히). 칸 안에 맞춰 글자를 줄인다 (16 → 11까지)
 	-- 3.99.13판: 두 줄이 들어가게 (36칸이면 두 줄째에서 글자가 11까지 작아졌다)
 	-- 3.99.14판: 크기를 맞추는 TextScaled 를 끄고 16으로 고정 (칸에 맞추느라 글자가 아주 작아졌다)
@@ -4871,6 +4887,10 @@ function UIB.buildStory(topLeft: Frame)
 	-- 이야기 칸 숨기기 / 다시 보기
 	button({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -6, 0, 6), Size = UDim2.new(0, 26, 0, 26), Text = "X", TextSize = 15, BackgroundColor3 = C.panel2, Parent = storyBox }, function()
 		UI.setStoryHidden(true)
+	end)
+	-- 3.102.46판 길잡이 선 (발밑 화살 · 빛기둥 · 가장자리 화살표) 끄기 / 켜기
+	UIB.navBtn = button({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -38, 0, 6), Size = UDim2.new(0, 78, 0, 26), Text = "🧭 켜짐", TextSize = 13, BackgroundColor3 = Color3.fromRGB(150, 105, 40), Parent = storyBox }, function()
+		Request:FireServer("navToggle")
 	end)
 	storyChip = button({ Position = UDim2.new(0, 0, 0, 386), Size = UDim2.new(0, 120, 0, 34), Text = "📜 이야기 보기", TextSize = 15, BackgroundColor3 = C.bg, Visible = false, Parent = topLeft }, function()
 		UI.setStoryHidden(false)

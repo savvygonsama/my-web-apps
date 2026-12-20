@@ -2,7 +2,7 @@
 local Config = {}
 
 Config.GAME_TITLE = "권왕"
-Config.VERSION = "3.102.45" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
+Config.VERSION = "3.102.46" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
 -- 스튜디오와 게임 주인은 테스트 계정 (기록 저장 안 함, 테스트 창).
 -- 공개판(public.project.json)으로 만들면 ReplicatedStorage.KwonBuild가 들어가 테스트가 모두 꺼진다
 local buildMod = script.Parent and script.Parent:FindFirstChild("KwonBuild")
@@ -4685,6 +4685,9 @@ end
 Config.NO_RED_LEVEL = 3 -- 이 단계 이하의 약한 적은 붉은 공격(막을 수 없는 공격)을 쓰지 않는다
 Config.ENEMY_ACTIVE_RANGE = 170 -- 이 안에 사람이 있어야 적이 움직인다
 Config.ENEMY_RESPAWN = 25
+-- 3.102.46판: 초반 사냥터 졸병은 빨리 다시 나온다 (진에 2~3마리뿐이라 스무 마리 장이 한참 걸렸다)
+Config.ENEMY_RESPAWN_EARLY = 10
+Config.EARLY_ENEMIES = { thug = true, bandit = true, spearman = true, brute = true, assassin = true, ironguard = true, marauder = true, lancer = true }
 
 -- 비무대 (마을 안). 위에 선 사람끼리만 서로 때릴 수 있다
 Config.RING = { center = Vector3.new(0, 0, 90), size = 56, height = 3 }
@@ -7453,9 +7456,9 @@ do
 	Config.STORY_TITLES_V7 = v7
 	-- 3.99.2판: 사냥터마다 그 땅에 머무는 무렵에 졸병 장 (한 땅을 오래 쓰게, 경지 장이 0분 만에 지나가지 않게)
 	addAll({
-		{ after = "산적의 그림자", title = "폭포의 쌍도", id = "assassin", n = 20, idx = 2, text = "비류 폭포 계곡에 쌍도를 쓰는 자객들이 숨어 있다. 물소리에 발소리가 묻히니 귀보다 눈을 믿어라. 스물을 쓰러뜨려라." },
-		{ after = "두 번째 사부", title = "흑호채의 창병", id = "spearman", n = 20, idx = 3, text = "흑호채 목책을 지키는 창병들이다. 창은 길고 너는 짧다. 찌르기를 흘리고 안으로 파고드는 법을 몸에 익혀라. 스물을 쓰러뜨려라." },
-		{ after = "흑호채", title = "황야의 마적", id = "marauder", n = 25, idx = 5, text = "흑호가 무너지자 그 졸개들이 붉은 황야로 흩어져 마적이 되었다. 무리 지어 달려드니 등을 내주지 마라. 스물다섯을 쓰러뜨려라." },
+		{ after = "산적의 그림자", title = "폭포의 쌍도", id = "assassin", n = 12, idx = 2, text = "비류 폭포 계곡에 쌍도를 쓰는 자객들이 숨어 있다. 물소리에 발소리가 묻히니 귀보다 눈을 믿어라. 열둘을 쓰러뜨려라." },
+		{ after = "두 번째 사부", title = "흑호채의 창병", id = "spearman", n = 12, idx = 3, text = "흑호채 목책을 지키는 창병들이다. 창은 길고 너는 짧다. 찌르기를 흘리고 안으로 파고드는 법을 몸에 익혀라. 열둘을 쓰러뜨려라." },
+		{ after = "흑호채", title = "황야의 마적", id = "marauder", n = 15, idx = 5, text = "흑호가 무너지자 그 졸개들이 붉은 황야로 흩어져 마적이 되었다. 무리 지어 달려드니 등을 내주지 마라. 열다섯을 쓰러뜨려라." },
 		{ after = "초절정의 몸", title = "빙궁의 무사", id = "iceguard", n = 25, idx = 6, text = "북방 설산의 빙궁 무사들은 막기가 단단하다. 강타로 균형을 무너뜨린 뒤 쳐라. 스물다섯을 쓰러뜨려라." },
 		{ after = "현경의 고요", title = "균열의 마물", id = "riftling", n = 30, idx = 8, text = "허공 균열 가장자리에서 작은 마물들이 쏟아진다. 균열이 넓어지기 전에 서른을 쓰러뜨려 밀어 넣어라." },
 		{ after = "신화경에 들다", title = "벼랑의 야차", id = "riftyaksha", n = 30, idx = 11, text = "세상 끝 벼랑에 균열 야차들이 진을 쳤다. 발밑이 낭떠러지다. 밀려나지 않게 버티며 서른을 쓰러뜨려라." },
