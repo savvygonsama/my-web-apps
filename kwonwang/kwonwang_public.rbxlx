@@ -22,7 +22,7 @@
 local Config = {}
 
 Config.GAME_TITLE = "권왕"
-Config.VERSION = "3.102.44" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
+Config.VERSION = "3.102.45" -- 화면 오른쪽 아래 구석에 작게 보인다 (게시한 판이 맞는지 확인용)
 -- 스튜디오와 게임 주인은 테스트 계정 (기록 저장 안 함, 테스트 창).
 -- 공개판(public.project.json)으로 만들면 ReplicatedStorage.KwonBuild가 들어가 테스트가 모두 꺼진다
 local buildMod = script.Parent and script.Parent:FindFirstChild("KwonBuild")
@@ -79280,7 +79280,7 @@ local chevrons: { { a: BasePart, b: BasePart } } = {}
 local pillar: BasePart? = nil
 local ring: BasePart? = nil
 local _edgeGui: ScreenGui? = nil
-local edgeArrow: TextLabel? = nil
+local edgeArrow: CanvasGroup? = nil
 local edgeDist: TextLabel? = nil
 local params = RaycastParams.new()
 params.FilterType = Enum.RaycastFilterType.Exclude
@@ -79294,7 +79294,7 @@ local function bar(parent: Instance): BasePart
 	p.CanTouch = false
 	p.CastShadow = false
 	p.Material = Enum.Material.Neon
-	p.Size = Vector3.new(0.45, 0.12, 1.5)
+	p.Size = Vector3.new(0.75, 0.15, 2.6)
 	p.Parent = parent
 	return p
 end
@@ -79343,23 +79343,41 @@ local function build()
 	gui.DisplayOrder = 5
 	gui.Parent = player:WaitForChild("PlayerGui")
 	_edgeGui = gui
-	local arrow = Instance.new("TextLabel")
+	-- 화살표는 막대 셋으로 그린다 (글자 ▲ 는 120° 돌리면 같은 모양이라 방향을 알 수 없었다)
+	-- CanvasGroup 이라 통째로 돈다 (보통 Frame 은 돌려도 안의 막대가 같이 돌지 않는다)
+	local arrow = Instance.new("CanvasGroup")
 	arrow.AnchorPoint = Vector2.new(0.5, 0.5)
-	arrow.Size = UDim2.fromOffset(44, 44)
-	arrow.BackgroundTransparency = 1
-	arrow.Font = Enum.Font.GothamBlack
-	arrow.Text = "▲"
-	arrow.TextSize = 38
-	arrow.TextStrokeTransparency = 0
+	arrow.Size = UDim2.fromOffset(64, 64)
+	arrow.BackgroundColor3 = Color3.new(0, 0, 0)
+	arrow.BackgroundTransparency = 0.45
 	arrow.Visible = false
 	arrow.Parent = gui
+	local cr = Instance.new("UICorner")
+	cr.CornerRadius = UDim.new(1, 0)
+	cr.Parent = arrow
+	local function stick(w: number, h: number, x: number, y: number, rot: number)
+		local f = Instance.new("Frame")
+		f.Name = "Stick"
+		f.AnchorPoint = Vector2.new(0.5, 0.5)
+		f.Size = UDim2.fromOffset(w, h)
+		f.Position = UDim2.fromOffset(x, y)
+		f.Rotation = rot
+		f.BorderSizePixel = 0
+		f.Parent = arrow
+		local c = Instance.new("UICorner")
+		c.CornerRadius = UDim.new(0, 4)
+		c.Parent = f
+	end
+	stick(9, 32, 32, 38, 0) -- 기둥
+	stick(9, 28, 23, 20, 45) -- 왼 날개
+	stick(9, 28, 41, 20, -45) -- 오른 날개
 	edgeArrow = arrow
 	local dl = Instance.new("TextLabel")
 	dl.AnchorPoint = Vector2.new(0.5, 0.5)
 	dl.Size = UDim2.fromOffset(90, 20)
 	dl.BackgroundTransparency = 1
 	dl.Font = Enum.Font.GothamBold
-	dl.TextSize = 15
+	dl.TextSize = 18
 	dl.TextColor3 = Color3.new(1, 1, 1)
 	dl.TextStrokeTransparency = 0.2
 	dl.Visible = false
@@ -79459,9 +79477,9 @@ function NavTrail.tick(pos: Vector3?, dt: number)
 			local y = ground(p.X, p.Z, me.Y) + 0.15
 			local tip = Vector3.new(p.X, y, p.Z)
 			-- V 모양: 끝이 목표 쪽을 가리킨다
-			local back = -dir * 1.0
-			local la = tip + back + side * 1.0
-			local lb = tip + back - side * 1.0
+			local back = -dir * 1.8
+			local la = tip + back + side * 1.8
+			local lb = tip + back - side * 1.8
 			ch.a.CFrame = CFrame.lookAt((tip + la) / 2, tip)
 			ch.b.CFrame = CFrame.lookAt((tip + lb) / 2, tip)
 			-- 처음과 끝은 흐리게
@@ -79485,24 +79503,31 @@ function NavTrail.tick(pos: Vector3?, dt: number)
 			dl.Visible = false
 		else
 			local cx, cy = vp.X / 2, vp.Y / 2
-			local vx, vy = sp.X - cx, sp.Y - cy
-			if sp.Z < 0 then
-				vx, vy = -vx, -vy
+			-- 방향은 카메라 기준 자리로 잰다 (등 뒤에 있어도 뒤집히지 않게)
+			local loc = cam.CFrame:PointToObjectSpace(at + Vector3.new(0, 6, 0))
+			local vx, vy = loc.X, -loc.Y
+			if loc.Z > 0 and math.abs(vy) < math.abs(vx) * 0.3 + 1 then
+				-- 바로 뒤쪽이면 아래를 가리킨다 (돌아서라)
+				vy = math.max(vy, 0) + math.abs(loc.Z) * 0.5
 			end
 			if math.abs(vx) < 1 and math.abs(vy) < 1 then
 				vy = 1
 			end
-			local margin = 46
+			local margin = 60
 			local sx = (cx - margin) / math.max(math.abs(vx), 1e-3)
 			local sy = (cy - margin) / math.max(math.abs(vy), 1e-3)
 			local k = math.min(sx, sy)
 			local ex, ey = cx + vx * k, cy + vy * k
 			arrow.Position = UDim2.fromOffset(ex, ey)
 			arrow.Rotation = math.deg(math.atan2(vx, -vy))
-			arrow.TextColor3 = color
-			arrow.TextTransparency = 0.1 * breathe
+			for _, kid in ipairs(arrow:GetChildren()) do
+				if kid:IsA("Frame") then
+					kid.BackgroundColor3 = color
+				end
+			end
+			arrow.GroupTransparency = 0.12 * breathe
 			arrow.Visible = true
-			dl.Position = UDim2.fromOffset(ex - vx * 30 / math.max(math.sqrt(vx * vx + vy * vy), 1), ey - vy * 30 / math.max(math.sqrt(vx * vx + vy * vy), 1))
+			dl.Position = UDim2.fromOffset(ex - vx * 44 / math.max(math.sqrt(vx * vx + vy * vy), 1), ey - vy * 44 / math.max(math.sqrt(vx * vx + vy * vy), 1))
 			dl.Text = string.format("%d칸", math.floor((at - me).Magnitude))
 			dl.Visible = true
 		end
