@@ -324,7 +324,7 @@ return Ball
         <string name="Source"><![CDATA[-- 탁구 설정: 대 크기와 물리, 기술, 서브, 선수 능력, 라켓
 local Config = {}
 
-Config.VERSION = "0.24.0"
+Config.VERSION = "0.25.0"
 
 ------------------------------------------------------------------------
 -- 탁구대와 공 (칸 단위. 실제 비율 그대로, 시간은 조금 느리게 해서 받아칠 여유를 준다)
@@ -518,6 +518,35 @@ Config.Blades = {
 		wood = Color3.fromRGB(226, 212, 178), ply = Color3.fromRGB(60, 60, 64), tape = Color3.fromRGB(212, 255, 64), handle = Color3.fromRGB(40, 40, 44), accent = Color3.fromRGB(212, 255, 64), metal = Color3.fromRGB(200, 210, 200) }),
 	B({ id = "gl_chaos", layers = "나무 7겹 (수비용 넓은 날)", name = "GLITCH 카오스", tier = 4, price = 9000, speed = 0, spin = 3, control = 6, cutBonus = true, head = 1.1, grip = "straight", logo = "CHAOS",
 		wood = Color3.fromRGB(214, 204, 176), ply = Color3.fromRGB(212, 255, 64), tape = Color3.fromRGB(10, 10, 12), handle = Color3.fromRGB(212, 255, 64), accent = Color3.fromRGB(150, 60, 255), metal = Color3.fromRGB(212, 255, 64), glow = Color3.fromRGB(170, 255, 60) }),
+	-- ── 0.25 추가: 매장마다 라켓 · 러버 둘 다 (SURGE · MOCHI · BACKCOURT · HOPSTEP 라켓) ──
+	B({ id = "sgb_spring", name = "SURGE 스프링 5겹", tier = 2, price = 600, speed = 1, spin = 0, control = 2, logo = "SPRING",
+		wood = Color3.fromRGB(226, 200, 156), ply = Color3.fromRGB(70, 160, 255), tape = Color3.fromRGB(70, 160, 255), handle = Color3.fromRGB(24, 40, 70), accent = Color3.fromRGB(70, 160, 255) }),
+	B({ id = "sgb_coil", name = "SURGE 코일 카본", tier = 3, price = 2400, speed = 4, spin = 1, control = 1, carbon = true, logo = "COIL",
+		wood = Color3.fromRGB(218, 190, 144), ply = Color3.fromRGB(30, 34, 44), tape = Color3.fromRGB(70, 160, 255), handle = Color3.fromRGB(30, 34, 44), accent = Color3.fromRGB(70, 160, 255), metal = Color3.fromRGB(210, 226, 240) }),
+	B({ id = "sgb_alc", layers = "나무 5겹 + 아릴레이트 카본", name = "SURGE 볼트 ALC", tier = 4, price = 9500, speed = 5, spin = 2, control = 2, carbon = true, grip = "anatomic", logo = "VOLT ALC",
+		wood = Color3.fromRGB(232, 210, 166), ply = Color3.fromRGB(120, 190, 255), tape = Color3.fromRGB(240, 240, 244), handle = Color3.fromRGB(18, 30, 60), accent = Color3.fromRGB(120, 190, 255), metal = Color3.fromRGB(230, 236, 244) }),
+	B({ id = "sgb_bolt", layers = "나무 5겹 + 자일론 카본", name = "SURGE 썬더볼트 ZLC", tier = 5, price = 38000, speed = 7, spin = 3, control = 2, carbon = true, logo = "THUNDERBOLT",
+		wood = Color3.fromRGB(236, 216, 172), ply = Color3.fromRGB(60, 150, 255), tape = Color3.fromRGB(60, 150, 255), handle = Color3.fromRGB(10, 18, 40), accent = Color3.fromRGB(160, 220, 255), metal = Color3.fromRGB(220, 236, 255), glow = Color3.fromRGB(80, 170, 255) }),
+	B({ id = "mcb_soft", name = "MOCHI 말랑 5겹", tier = 2, price = 650, speed = 0, spin = 2, control = 3, grip = "anatomic", logo = "SOFT 5",
+		wood = Color3.fromRGB(240, 220, 190), ply = Color3.fromRGB(255, 160, 200), tape = Color3.fromRGB(255, 160, 200), handle = Color3.fromRGB(250, 236, 226), accent = Color3.fromRGB(255, 120, 180) }),
+	B({ id = "mcb_chewy", layers = "나무 7겹", name = "MOCHI 쫀득 7겹", tier = 3, price = 2100, speed = 2, spin = 3, control = 2, logo = "CHEWY 7",
+		wood = Color3.fromRGB(236, 212, 176), ply = Color3.fromRGB(200, 120, 150), tape = Color3.fromRGB(255, 120, 180), handle = Color3.fromRGB(255, 200, 220), accent = Color3.fromRGB(255, 120, 180) }),
+	B({ id = "mcb_rice", name = "MOCHI 찹쌀 카본", tier = 4, price = 8500, speed = 4, spin = 4, control = 2, carbon = true, grip = "anatomic", logo = "RICE C",
+		wood = Color3.fromRGB(244, 234, 214), ply = Color3.fromRGB(250, 248, 240), tape = Color3.fromRGB(255, 120, 180), handle = Color3.fromRGB(250, 248, 240), accent = Color3.fromRGB(255, 120, 180), metal = Color3.fromRGB(255, 220, 236) }),
+	B({ id = "mcb_moon", layers = "나무 5겹 + 슈퍼 자일론 카본", name = "MOCHI 보름달 (한정판)", tier = 6, price = 110000, speed = 8, spin = 6, control = 4, carbon = true, grip = "anatomic", logo = "FULL MOON",
+		wood = Color3.fromRGB(246, 238, 220), ply = Color3.fromRGB(255, 230, 160), tape = Color3.fromRGB(255, 236, 200), handle = Color3.fromRGB(40, 30, 60), accent = Color3.fromRGB(255, 200, 220), metal = Color3.fromRGB(255, 240, 210), glow = Color3.fromRGB(255, 220, 230) }),
+	B({ id = "bcb_guard", layers = "나무 5겹 (수비용 넓은 날)", name = "BACKCOURT 가드 5겹", tier = 2, price = 550, speed = -1, spin = 1, control = 4, cutBonus = true, head = 1.06, grip = "straight", logo = "GUARD",
+		wood = Color3.fromRGB(228, 210, 176), ply = Color3.fromRGB(180, 140, 100), tape = Color3.fromRGB(255, 140, 50), handle = Color3.fromRGB(60, 44, 34), accent = Color3.fromRGB(255, 140, 50) }),
+	B({ id = "bcb_rally", layers = "나무 7겹", name = "BACKCOURT 랠리 7겹", tier = 3, price = 2300, speed = 1, spin = 2, control = 4, grip = "straight", logo = "RALLY 7",
+		wood = Color3.fromRGB(224, 198, 150), ply = Color3.fromRGB(140, 90, 50), tape = Color3.fromRGB(255, 140, 50), handle = Color3.fromRGB(240, 230, 214), accent = Color3.fromRGB(255, 140, 50) }),
+	B({ id = "bcb_wall", layers = "나무 5겹 + 카본 (수비용 넓은 날)", name = "BACKCOURT 벽 카본", tier = 4, price = 9000, speed = 3, spin = 2, control = 5, carbon = true, cutBonus = true, head = 1.06, logo = "BACK WALL",
+		wood = Color3.fromRGB(230, 212, 176), ply = Color3.fromRGB(30, 30, 32), tape = Color3.fromRGB(30, 30, 32), handle = Color3.fromRGB(255, 140, 50), accent = Color3.fromRGB(255, 170, 90), metal = Color3.fromRGB(240, 220, 200) }),
+	B({ id = "hsb_feather", layers = "발사 + 나무 5겹", name = "HOPSTEP 깃털 경량", tier = 3, price = 2000, speed = 3, spin = 1, control = 2, logo = "FEATHER",
+		wood = Color3.fromRGB(248, 238, 214), ply = Color3.fromRGB(80, 230, 220), tape = Color3.fromRGB(80, 230, 220), handle = Color3.fromRGB(240, 250, 250), accent = Color3.fromRGB(80, 230, 220) }),
+	B({ id = "hsb_jump", name = "HOPSTEP 점프 카본", tier = 4, price = 8800, speed = 5, spin = 2, control = 1, carbon = true, logo = "JUMP C",
+		wood = Color3.fromRGB(226, 206, 166), ply = Color3.fromRGB(20, 60, 70), tape = Color3.fromRGB(80, 230, 220), handle = Color3.fromRGB(20, 60, 70), accent = Color3.fromRGB(80, 230, 220), metal = Color3.fromRGB(210, 250, 246) }),
+	B({ id = "hsb_sky", layers = "나무 5겹 + 자일론 카본", name = "HOPSTEP 스카이 ZLC", tier = 5, price = 36000, speed = 7, spin = 3, control = 3, carbon = true, grip = "anatomic", logo = "SKY ZLC",
+		wood = Color3.fromRGB(240, 230, 200), ply = Color3.fromRGB(140, 240, 255), tape = Color3.fromRGB(140, 240, 255), handle = Color3.fromRGB(10, 40, 60), accent = Color3.fromRGB(255, 255, 255), metal = Color3.fromRGB(220, 250, 255), glow = Color3.fromRGB(100, 240, 255) }),
 }
 Config.Rackets = Config.Blades -- 예전 이름
 
@@ -572,6 +601,21 @@ Config.Rubbers = {
 	{ id = "gl_lag", name = "GLITCH 렉", tier = 3, kind = "long", price = 2500, speed = -2, spin = 0, control = 1, own = 0.25, keep = 0.8, read = 0.2, gloss = 0.02, logo = "LAG" },
 	{ id = "gl_bug", name = "GLITCH 버그", tier = 4, kind = "short", price = 7000, speed = 4, spin = 2, control = 1, own = 0.65, read = 0.2, gloss = 0.03, logo = "BUG" },
 	{ id = "gl_crash", name = "GLITCH 크래시 투어", tier = 5, kind = "long", price = 36000, speed = 1, spin = 0, control = 3, own = 0.3, keep = 1.0, read = 0.35, gloss = 0.03, logo = "CRASH", sparkle = Color3.fromRGB(212, 255, 64) },
+	-- ── 0.25 추가: 매장마다 라켓 · 러버 둘 다 (MOKU · KAIRO · BACKCOURT · HOPSTEP 러버) ──
+	{ id = "mkr_pine", name = "MOKU 송진 소프트", tier = 2, kind = "inverted", price = 550, speed = 0, spin = 2, control = 3, gloss = 0.02, logo = "PINE" },
+	{ id = "mkr_grain", name = "MOKU 나뭇결 컨트롤", tier = 3, kind = "inverted", price = 1600, speed = 1, spin = 3, control = 3, gloss = 0.04, logo = "GRAIN" },
+	{ id = "mkr_sap", name = "MOKU 수액 점착", tier = 4, kind = "tacky", price = 7500, speed = 1, spin = 6, control = 2, serve = 0.15, gloss = 0.22, logo = "SAP" },
+	{ id = "mkr_natural", name = "MOKU 천연 고무 투어", tier = 5, kind = "inverted", price = 34000, speed = 5, spin = 6, control = 4, gloss = 0.08, logo = "NATURAL", sparkle = Color3.fromRGB(255, 210, 140) },
+	{ id = "krr_laser", name = "KAIRO 레이저", tier = 3, kind = "inverted", price = 2000, speed = 4, spin = 1, control = 0, gloss = 0.06, logo = "LASER" },
+	{ id = "krr_blaze", name = "KAIRO 블레이즈", tier = 4, kind = "inverted", price = 7800, speed = 5, spin = 3, control = 0, gloss = 0.08, logo = "BLAZE" },
+	{ id = "krr_redline", name = "KAIRO 레드라인 투어", tier = 5, kind = "inverted", price = 40000, speed = 8, spin = 4, control = 1, gloss = 0.1, logo = "REDLINE", sparkle = Color3.fromRGB(255, 70, 60) },
+	{ id = "krr_zero", name = "KAIRO 제로 러버 (한정판)", tier = 6, kind = "inverted", price = 170000, speed = 9, spin = 6, control = 2, gloss = 0.12, logo = "ZERO-R", sparkle = Color3.fromRGB(255, 40, 60) },
+	{ id = "bcr_grip", name = "BACKCOURT 그립", tier = 2, kind = "inverted", price = 600, speed = 0, spin = 2, control = 3, gloss = 0.02, logo = "GRIP" },
+	{ id = "bcr_rally", name = "BACKCOURT 롱 랠리", tier = 3, kind = "inverted", price = 1700, speed = 1, spin = 2, control = 4, gloss = 0.03, logo = "LONG RALLY" },
+	{ id = "bcr_marathon", name = "BACKCOURT 마라톤 투어", tier = 5, kind = "inverted", price = 30000, speed = 4, spin = 5, control = 6, gloss = 0.06, logo = "MARATHON", sparkle = Color3.fromRGB(255, 160, 70) },
+	{ id = "hsr_bounce", name = "HOPSTEP 통통", tier = 2, kind = "inverted", price = 650, speed = 2, spin = 0, control = 1, gloss = 0.04, logo = "BOUNCE" },
+	{ id = "hsr_spring", name = "HOPSTEP 스프링", tier = 3, kind = "inverted", price = 1900, speed = 3, spin = 2, control = 1, gloss = 0.05, logo = "SPRING" },
+	{ id = "hsr_rocket", name = "HOPSTEP 로켓 투어", tier = 5, kind = "inverted", price = 36000, speed = 8, spin = 3, control = 1, gloss = 0.09, logo = "ROCKET", sparkle = Color3.fromRGB(100, 240, 255) },
 }
 -- 러버 색 (양면 색은 달라야 한다)
 Config.RubberColors = {
@@ -711,13 +755,13 @@ Config.SERVES_EACH = 2
 Config.Brands = {
 	pingpro = { name = "PING PRO", tag = "동네 탁구장 기본 장비. 무난하고 튼튼하다", c = Color3.fromRGB(238, 234, 222), font = "Oswald", hi = "PING PRO 공식 상점. 산 장비는 여기서 언제든 바꿔 낄 수 있어요", lines = { "기본이 제일 오래가요", "산 장비는 메뉴 상점에서 바꿔 낄 수 있어요", "엘리트 ALC, 요즘 제일 잘 나가요" } },
 	dongne = { name = "DONGNE", tag = "문방구 · 시장표. 싸고 그만큼 대충이다", c = Color3.fromRGB(240, 200, 60), font = "PatrickHand", hi = "어서 와~ 싸게 줄게. 대신 환불은 없어", lines = { "그거 우리 할머니 때부터 팔던 거야", "깎아 달라고? …음, 안 돼", "어린이 라켓도 있어. 작아서 귀여워" } },
-	moku = { name = "MOKU WORKS", tag = "나무만 깎는 장인 공방. 손맛 · 회전 위주", c = Color3.fromRGB(196, 150, 96), font = "Garamond", hi = "나무는 거짓말을 안 하지. 천천히 골라 봐", lines = { "이 나무는 3년을 말렸어", "손잡이를 쥐어 봐. 다르지?", "천년 고목은… 아무한테나 안 팔아" } },
-	kairo = { name = "KAIRO", tag = "카본 공격 전문. 빠르고 거칠다", c = Color3.fromRGB(230, 50, 50), font = "Michroma", hi = "느린 탁구는 안 팔아. 세게 칠 준비 됐어?", lines = { "느리면 지는 거야", "인페르노 한번 쳐 봐. 손이 뜨거워져", "제로? 한정판이야. 서둘러" } },
-	surge = { name = "SURGE", tag = "고탄성 러버. 맞으면 튀어 나간다", c = Color3.fromRGB(70, 160, 255), font = "Sarpanch", hi = "SURGE 붙이면 공이 알아서 날아가요. 진짜로", lines = { "공이 튀어 나가요. 조심!", "볼트 붙이면 드라이브가 쭉 뻗어요", "플라즈마는 만지면 찌릿해요. 농담이에요" } },
-	mochi = { name = "MOCHI", tag = "끈적한 점착 러버. 공이 붙었다 떨어진다", c = Color3.fromRGB(255, 120, 180), font = "FredokaOne", hi = "쫀득쫀득~ 손으로 만져 봐도 돼요. 붙어요", lines = { "당고는 처음 쓰는 사람용이에요", "끈적함이 곧 회전이에요~", "달떡 붙이면 서브가 안 돌아와요" } },
+	moku = { name = "MOKU WORKS", tag = "나무 깎는 장인 공방. 천연 러버까지, 손맛 · 회전 위주", c = Color3.fromRGB(196, 150, 96), font = "Garamond", hi = "나무는 거짓말을 안 하지. 천천히 골라 봐", lines = { "이 나무는 3년을 말렸어", "손잡이를 쥐어 봐. 다르지?", "천년 고목은… 아무한테나 안 팔아" } },
+	kairo = { name = "KAIRO", tag = "카본 라켓 · 고속 러버. 빠르고 거칠다", c = Color3.fromRGB(230, 50, 50), font = "Michroma", hi = "느린 탁구는 안 팔아. 세게 칠 준비 됐어?", lines = { "느리면 지는 거야", "인페르노 한번 쳐 봐. 손이 뜨거워져", "제로? 한정판이야. 서둘러" } },
+	surge = { name = "SURGE", tag = "고탄성 러버 · 튀는 라켓. 맞으면 튀어 나간다", c = Color3.fromRGB(70, 160, 255), font = "Sarpanch", hi = "SURGE 붙이면 공이 알아서 날아가요. 진짜로", lines = { "공이 튀어 나가요. 조심!", "볼트 붙이면 드라이브가 쭉 뻗어요", "플라즈마는 만지면 찌릿해요. 농담이에요" } },
+	mochi = { name = "MOCHI", tag = "끈적한 점착 러버 · 쫀득한 라켓. 공이 붙었다 떨어진다", c = Color3.fromRGB(255, 120, 180), font = "FredokaOne", hi = "쫀득쫀득~ 손으로 만져 봐도 돼요. 붙어요", lines = { "당고는 처음 쓰는 사람용이에요", "끈적함이 곧 회전이에요~", "달떡 붙이면 서브가 안 돌아와요" } },
 	glitch = { name = "GLITCH", tag = "핌플 · 안티. 상대 회전을 엉망으로 만든다", c = Color3.fromRGB(212, 255, 64), font = "Arcade", hi = "상대가 화나는 러버만 있어요. 환영합니다", lines = { "상대가 짜증 내면 성공이야", "렉 러버, 진짜 렉 걸린 것처럼 보여", "더 월 들면 다 받아 낸다" } },
-	backcourt = { name = "BACKCOURT", tag = "실내 코트화. 미끄러지지 않고 버틴다", c = Color3.fromRGB(255, 140, 50), font = "Oswald", hi = "발이 버텨야 공이 산다. 신어 보고 골라", lines = { "미끄러지면 끝이야", "생고무 밑창, 꽉 잡아 줘", "발이 버텨야 공이 산다" } },
-	hopstep = { name = "HOPSTEP", tag = "가볍게 통통. 빠른 발 전문", c = Color3.fromRGB(80, 230, 220), font = "LuckiestGuy", hi = "통통! 신으면 몸이 가벼워져요", lines = { "통통! 가볍죠?", "로켓 신으면 날아가요. 비유 아니고", "날개는 진짜 비싸요. 진짜로" } },
+	backcourt = { name = "BACKCOURT", tag = "실내 코트화 · 버티는 수비 장비. 미끄러지지 않고 오래 친다", c = Color3.fromRGB(255, 140, 50), font = "Oswald", hi = "발이 버텨야 공이 산다. 신어 보고 골라", lines = { "미끄러지면 끝이야", "생고무 밑창, 꽉 잡아 줘", "발이 버텨야 공이 산다" } },
+	hopstep = { name = "HOPSTEP", tag = "가볍게 통통. 빠른 발 · 가벼운 라켓 전문", c = Color3.fromRGB(80, 230, 220), font = "LuckiestGuy", hi = "통통! 신으면 몸이 가벼워져요", lines = { "통통! 가볍죠?", "로켓 신으면 날아가요. 비유 아니고", "날개는 진짜 비싸요. 진짜로" } },
 }
 -- 장비 → 브랜드
 local BRAND_OF = {
@@ -728,6 +772,10 @@ local BRAND_OF = {
 		dn_kids = "dongne", dn_market = "dongne", pp_club = "pingpro", pp_tour = "pingpro", pp_carbon = "pingpro", pp_elite = "pingpro",
 		mk_kiri = "moku", mk_limba = "moku", mk_walnut = "moku", mk_hinoki9 = "moku", mk_ancient = "moku",
 		kr_rookie = "kairo", kr_blitz = "kairo", kr_inferno = "kairo", kr_zero = "kairo", gl_wall = "glitch", gl_chaos = "glitch",
+		sgb_spring = "surge", sgb_coil = "surge", sgb_alc = "surge", sgb_bolt = "surge",
+		mcb_soft = "mochi", mcb_chewy = "mochi", mcb_rice = "mochi", mcb_moon = "mochi",
+		bcb_guard = "backcourt", bcb_rally = "backcourt", bcb_wall = "backcourt",
+		hsb_feather = "hopstep", hsb_jump = "hopstep", hsb_sky = "hopstep",
 	},
 	rubber = {
 		cheap = "dongne", sand = "dongne", flat = "pingpro", tension = "pingpro",
@@ -738,6 +786,10 @@ local BRAND_OF = {
 		sg_spark = "surge", sg_volt = "surge", sg_thunder = "surge", sg_plasma = "surge",
 		mc_dango = "mochi", mc_yuzu = "mochi", mc_kinako = "mochi", mc_sakura = "mochi", mc_moon = "mochi",
 		gl_static = "glitch", gl_null = "glitch", gl_lag = "glitch", gl_bug = "glitch", gl_crash = "glitch",
+		mkr_pine = "moku", mkr_grain = "moku", mkr_sap = "moku", mkr_natural = "moku",
+		krr_laser = "kairo", krr_blaze = "kairo", krr_redline = "kairo", krr_zero = "kairo",
+		bcr_grip = "backcourt", bcr_rally = "backcourt", bcr_marathon = "backcourt",
+		hsr_bounce = "hopstep", hsr_spring = "hopstep", hsr_rocket = "hopstep",
 	},
 	shoe = {
 		slipper = "dongne", sneaker = "pingpro", canvas = "pingpro",
