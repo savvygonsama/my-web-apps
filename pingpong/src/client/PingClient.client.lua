@@ -2215,7 +2215,7 @@ local autoDashN = 0 -- 저절로 대시한 공 번호
 local AUTO_DASH_DIST = 6 -- 이보다 멀면 (스터드) 저절로 대시
 -- 판정 (초). 넉넉하게: 빠르게 누르면 미리 눌러 둔 것으로 치고 가장 좋은 때 자동으로 휘두른다 (OK)
 local TIMING = { perfect = 0.08, good = 0.17, ok = 0.3, late = 0.26, early = 0.75 }
-local timing = { n = -1, ideal = 0, swung = false }
+local timing = { n = -1, ideal = 0, bounceAt = 0, swung = false }
 local combo = 0
 local ringBB = new("BillboardGui", { Name = "TimingRing", Size = UDim2.fromOffset(170, 170), AlwaysOnTop = true, LightInfluence = 0, Enabled = false, ResetOnSpawn = false, Parent = player:WaitForChild("PlayerGui") })
 local ringTarget = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(38, 38), BackgroundTransparency = 1, Parent = ringBB },
@@ -2268,6 +2268,7 @@ local function updateTiming()
 		local tt = 0
 		local ideal: number? = nil
 		local bounced = false
+		local tBounce = 0
 		for _ = 1, 1500 do
 			local ev, sd = Ball.step(s, P)
 			tt += Ball.DT
@@ -2276,6 +2277,7 @@ local function updateTiming()
 					break
 				end
 				bounced = true
+				tBounce = tt
 			elseif ev == "floor" or ev == "net" then
 				break
 			end
@@ -2290,6 +2292,7 @@ local function updateTiming()
 			return
 		end
 		timing.ideal = os.clock() + (ideal :: number)
+		timing.bounceAt = os.clock() + tBounce
 	end
 	local left = timing.ideal - os.clock()
 	if timing.swung or left < -TIMING.late then
@@ -2376,18 +2379,20 @@ local function pressHit(): boolean
 		combo = 0
 		showJudge("OK · 미리 누름", Color3.new(1, 1, 1))
 		judgeBeep(1)
-		-- 가장 좋은 때 휘두른다 (그 사이 다른 공이면 취소)
-		local n, shotNow = timing.n, selShot
-		task.delay(math.max(0, timing.ideal - os.clock()), function()
-			local nb = myId and balls[myId]
-			if nb and nb.launchN == n and nb.toMe then
-				swingAt(shotNow, "ok")
-			end
-		end)
-		return true
 	else
 		combo = 0
 		showJudge("OK", Color3.new(1, 1, 1))
+	end
+	-- 공이 아직 내 쪽에 안 튀었으면 (서버가 못 치는 때) 기억해 두었다가 가장 좋은 때 휘두른다
+	if buffered or os.clock() < timing.bounceAt + 0.05 then
+		local n, shotNow, qNow = timing.n, selShot, q :: string
+		task.delay(math.max(0, timing.ideal - os.clock()), function()
+			local nb = myId and balls[myId]
+			if nb and nb.launchN == n and nb.toMe then
+				swingAt(shotNow, qNow)
+			end
+		end)
+		return true
 	end
 	swingAt(selShot, q)
 	return true

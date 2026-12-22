@@ -1003,7 +1003,7 @@ end
 local QUALITY = {
 	perfect = { err = 0.3, speed = 1.1, spin = 1.15 },
 	good = { err = 0.75, speed = 1, spin = 1 },
-	ok = { err = 1.6, speed = 0.9, spin = 0.85 },
+	ok = { err = 1.3, speed = 0.9, spin = 0.85 },
 }
 local function doHit(t: Tbl, side: string, shotId: string, aim: Vector3, stAll: { [string]: number }, lo: any?, quality: string?)
 	local qm = QUALITY[quality or ""] or QUALITY.good
