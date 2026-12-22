@@ -604,6 +604,12 @@ function World.build(parent: Instance, origin: Vector3): Model
 		p({ Name = "DeskTop", Size = Vector3.new(12.4, 0.2, 2.8), Position = Vector3.new(doorX - 22, 3.5, lobbyZ), Color = BLACK, Material = Enum.Material.SmoothPlastic })
 		local dl = p({ Name = "DeskLogo", Size = Vector3.new(8, 1.2, 0.05), Position = Vector3.new(doorX - 22, 2, lobbyZ - 1.23), Color = WHITE, CanCollide = false, CastShadow = false })
 		write(dl, Enum.NormalId.Front, "SPIN LAB", BLACK, Enum.Font.Michroma)
+		-- 안내 직원 자리 (데스크 뒤, 문 쪽을 본다)
+		local cs = p({ Name = "ClerkSpot", Size = Vector3.new(1, 0.2, 1), Position = Vector3.new(doorX - 22, 0.1, lobbyZ + 2.6), Transparency = 1, CanCollide = false, CastShadow = false })
+		cs.CanQuery = false
+		cs.CanTouch = false
+		cs:SetAttribute("Clerk", "spinlab")
+		cs:SetAttribute("Look", Vector3.new(0, 0, -1))
 		p({ Name = "DeskLine", Size = Vector3.new(12, 0.12, 0.06), Position = Vector3.new(doorX - 22, 0.4, lobbyZ - 1.24), Color = ACID, Material = Enum.Material.Neon, CanCollide = false })
 		-- 트로피 장 (왼쪽 벽 앞)
 		local tx0 = xa + 4

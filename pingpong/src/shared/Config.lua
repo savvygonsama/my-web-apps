@@ -1,7 +1,7 @@
 -- 탁구 설정: 대 크기와 물리, 기술, 서브, 선수 능력, 라켓
 local Config = {}
 
-Config.VERSION = "0.23.0"
+Config.VERSION = "0.24.0"
 
 ------------------------------------------------------------------------
 -- 탁구대와 공 (칸 단위. 실제 비율 그대로, 시간은 조금 느리게 해서 받아칠 여유를 준다)
@@ -378,7 +378,7 @@ end
 ------------------------------------------------------------------------
 -- 경기
 ------------------------------------------------------------------------
-Config.LOBBY_WALK = 10
+Config.LOBBY_WALK = 24 -- 경기 밖 (동네 · 탁구장 안) 걷기. 경기 중은 능력 · 신발로 정해진다
 Config.LOBBY_JUMP = 3.5 -- 원래 7.2
 Config.POINTS_TO_WIN = 11
 Config.SERVES_EACH = 2
@@ -473,7 +473,12 @@ Config.Passes = {
 Config.CLUB_ORIGIN = Vector3.new(0, 0, 0)
 Config.CLUB = { name = "TABLE TENNIS CLUB", x0 = -60, x1 = 60, z0 = -82, z1 = 102, h = 16 }
 -- 두 번째 탁구장 SPIN LAB (길 건너, 깔끔한 프로 아카데미). 앞 z0 = 건너편 건물 앞면 (World 의 FRONT)
-Config.LAB = { name = "SPIN LAB", x0 = 112, x1 = 226, z0 = 165, z1 = 232 }
+Config.LAB = { name = "SPIN LAB", x0 = 112, x1 = 226, z0 = 165, z1 = 232,
+	-- 안내 데스크 직원 (매장 점원과 같은 방식, 상점은 없다)
+	clerk = { name = "SPIN LAB", role = "안내", c = Color3.fromRGB(212, 255, 64), font = "Michroma",
+		hi = "SPIN LAB 에 온 걸 환영해요. 처음이세요?",
+		lines = { "1번은 탁구 로봇, 2번은 사람끼리, 3번은 우리 에이스 진이에요", "진한테 이기면 ⭐ 150 · 💰 150. 아직 이긴 사람은 거의 없어요", "트로피 장 보셨어요? 전부 진이 딴 거예요", "늦게까지 열어요. 천천히 치다 가세요" } },
+}
 Config.HALL_H = Config.CLUB.h -- 천장 높이 (탁구대 등 높이에 쓴다)
 Config.COURT_X, Config.COURT_Z = 36, 51 -- 탁구대마다 칸막이로 둘러싼 경기장 (세계 크기)
 local O = Config.CLUB_ORIGIN

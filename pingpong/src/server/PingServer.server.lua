@@ -372,8 +372,9 @@ do
 	end
 	-- ── 매장 점원: 계산대 뒤에 서서, 손님이 오면 쳐다보고 손 흔들며 인사, 가끔 한마디 ──
 	local TS = game:GetService("TweenService")
-	local function clerk(bid: string, spotPos: Vector3)
-		local b = Config.Brands[bid]
+	-- info = 브랜드 (Config.Brands) 또는 SPIN LAB 안내 (Config.LAB.clerk). store = 그 매장 화면을 여는 브랜드 (없으면 말만)
+	local function clerk(bid: string, b: any, spotPos: Vector3, look: Vector3, store: string?)
+		local role = b.role or "점원"
 		local desc = Instance.new("HumanoidDescription")
 		local tones = { Color3.fromRGB(234, 192, 160), Color3.fromRGB(214, 170, 136), Color3.fromRGB(176, 124, 90), Color3.fromRGB(240, 204, 176) }
 		local skin = tones[(#bid % #tones) + 1]
@@ -387,7 +388,7 @@ do
 			return
 		end
 		local m = rig :: Model
-		m.Name = b.name .. " 점원"
+		m.Name = b.name .. " " .. role
 		local hum = m:FindFirstChildOfClass("Humanoid")
 		local root = m:FindFirstChild("HumanoidRootPart") :: BasePart?
 		local head = m:FindFirstChild("Head") :: BasePart?
@@ -400,12 +401,12 @@ do
 		if anim then
 			anim:Destroy()
 		end
-		hum.DisplayName = b.name .. " 점원"
+		hum.DisplayName = b.name .. " " .. role
 		hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.Viewer
 		hum.NameDisplayDistance = 30
 		hum.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
 		root.Anchored = true
-		local home = CFrame.lookAt(spotPos, spotPos - Vector3.xAxis)
+		local home = CFrame.lookAt(spotPos, spotPos + look)
 		local standY = hum.HipHeight + root.Size.Y / 2
 		local function at(look: Vector3): CFrame
 			local p0 = spotPos + Vector3.new(0, standY, 0)
@@ -515,11 +516,13 @@ do
 				waving = false
 			end)
 		end
-		-- 점원한테도 "구경하기" (문 앞과 같은 매장 화면이 열린다)
-		root:SetAttribute("BrandStore", bid)
+		-- 점원한테도 "구경하기" (문 앞과 같은 매장 화면이 열린다). 안내 직원은 "말 걸기"
+		if store then
+			root:SetAttribute("BrandStore", store)
+		end
 		local pr = Instance.new("ProximityPrompt")
-		pr.ActionText = "구경하기"
-		pr.ObjectText = b.name .. " 점원"
+		pr.ActionText = store and "구경하기" or "말 걸기"
+		pr.ObjectText = b.name .. " " .. role
 		pr.HoldDuration = 0
 		pr.MaxActivationDistance = 9
 		pr.RequiresLineOfSight = false
@@ -566,8 +569,14 @@ do
 	end
 	for _, d in ipairs(town:GetDescendants()) do
 		local cb = d:IsA("BasePart") and d:GetAttribute("Clerk")
-		if type(cb) == "string" and Config.Brands[cb] then
-			task.spawn(clerk, cb, d.Position)
+		if type(cb) == "string" then
+			local lk = d:GetAttribute("Look")
+			local look = typeof(lk) == "Vector3" and lk or -Vector3.xAxis
+			if Config.Brands[cb] then
+				task.spawn(clerk, cb, Config.Brands[cb], d.Position, look, cb)
+			elseif cb == "spinlab" then
+				task.spawn(clerk, cb, Config.LAB.clerk, d.Position, look, nil)
+			end
 		end
 	end
 end
