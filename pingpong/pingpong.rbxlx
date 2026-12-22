@@ -1,0 +1,2667 @@
+<roblox version="4">
+  <Item class="Lighting" referent="0">
+    <Properties>
+      <string name="Name">Lighting</string>
+      <float name="Brightness">2</float>
+      <float name="ClockTime">14</float>
+      <token name="Technology">4</token>
+    </Properties>
+  </Item>
+  <Item class="ReplicatedStorage" referent="1">
+    <Properties>
+      <string name="Name">ReplicatedStorage</string>
+    </Properties>
+    <Item class="ModuleScript" referent="2">
+      <Properties>
+        <string name="Name">Ball</string>
+        <string name="Source"><![CDATA[-- 탁구공 물리 (서버와 화면이 똑같이 계산한다: 같은 출발 상태 → 같은 궤적)
+-- 좌표는 탁구대 기준: 대 가운데 바닥이 원점, 대 윗면 높이 TOP, 길이 방향 Z (A 는 -Z 쪽, B 는 +Z 쪽)
+-- 중력 · 공기 저항 · 회전에 따른 휨 (마그누스) · 대에 튈 때 회전이 속도를 바꾸는 것 · 네트 · 바닥
+local Ball = {}
+
+Ball.DT = 1 / 240
+
+export type State = { p: Vector3, v: Vector3, w: Vector3 }
+export type Phys = {
+	L: number, W: number, TOP: number, NETH: number, R: number,
+	G: number, K_D: number, K_M: number, E_TABLE: number, MU: number, SPIN_DECAY: number, E_FLOOR: number,
+}
+
+function Ball.copy(s: State): State
+	return { p = s.p, v = s.v, w = s.w }
+end
+
+-- 날아가는 동안의 가속도
+local function accel(v: Vector3, w: Vector3, C: Phys): Vector3
+	return Vector3.new(0, -C.G, 0) - v * (C.K_D * v.Magnitude) + w:Cross(v) * C.K_M
+end
+
+-- 대 · 네트 · 바닥 없이 한 칸 (궤적 맞추기용)
+function Ball.fly(s: State, C: Phys)
+	local dt = Ball.DT
+	local v = s.v + accel(s.v, s.w, C) * dt
+	s.p += v * dt
+	s.v = v
+	s.w *= (1 - C.SPIN_DECAY * dt)
+end
+
+-- 표면에 튈 때: 미끄러지는 만큼 마찰이 속도와 회전을 서로 바꾼다
+local function bounce(s: State, e: number, mu: number, R: number)
+	local v, w = s.v, s.w
+	local r = Vector3.new(0, -R, 0)
+	local vyNew = -e * v.Y
+	local u = v + w:Cross(r)
+	local ut = Vector3.new(u.X, 0, u.Z)
+	local dv = Vector3.zero
+	local m = ut.Magnitude
+	if m > 1e-6 then
+		local jn = (1 + e) * math.abs(v.Y)
+		local jt = math.min(mu * jn, m * 0.4) -- 0.4: 속이 빈 공이 구르기 시작하는 한계
+		dv = -ut.Unit * jt
+	end
+	s.v = Vector3.new(v.X + dv.X, vyNew, v.Z + dv.Z)
+	s.w = w + r:Cross(dv) * (1.5 / (R * R))
+end
+
+-- 한 칸. 부딪힌 것이 있으면 "table" (side "A"/"B") · "net" (걸림) · "cord" (네트 맞고 넘어감) · "floor"
+function Ball.step(s: State, C: Phys): (string?, string?)
+	local dt = Ball.DT
+	local p0 = s.p
+	local v = s.v + accel(s.v, s.w, C) * dt
+	local p = p0 + v * dt
+	s.v = v
+	s.w *= (1 - C.SPIN_DECAY * dt)
+	local ev, side = nil, nil
+	-- 네트 (Z = 0 을 지날 때)
+	if (p0.Z < 0) ~= (p.Z < 0) and math.abs(p.X) <= C.W / 2 + 0.5 then
+		local top = C.TOP + C.NETH
+		if p.Y - C.R < top and p.Y > C.TOP - 0.2 then
+			local dir = p0.Z < 0 and 1 or -1
+			if p.Y > top - C.R * 0.6 then
+				-- 네트 맞고 넘어감 (힘이 빠지고 살짝 튄다)
+				s.v = Vector3.new(v.X * 0.6, math.abs(v.Y) * 0.4 + 1.2, v.Z * 0.45)
+				ev = "cord"
+			else
+				-- 네트에 걸림: 친 쪽으로 툭 떨어진다
+				s.v = Vector3.new(v.X * 0.2, math.min(v.Y, 0) * 0.3, -dir * 0.8)
+				p = Vector3.new(p.X, p.Y, -dir * 0.03)
+				s.w *= 0.3
+				ev = "net"
+			end
+		end
+	end
+	-- 대 윗면
+	if not ev and s.v.Y < 0 and p.Y - C.R <= C.TOP and p0.Y - C.R >= C.TOP - 0.05 and math.abs(p.X) <= C.W / 2 and math.abs(p.Z) <= C.L / 2 then
+		p = Vector3.new(p.X, C.TOP + C.R, p.Z)
+		bounce(s, C.E_TABLE, C.MU, C.R)
+		ev, side = "table", (p.Z < 0 and "A" or "B")
+	end
+	-- 바닥
+	if not ev and s.v.Y < 0 and p.Y - C.R <= 0 then
+		p = Vector3.new(p.X, C.R, p.Z)
+		bounce(s, C.E_FLOOR, 0.4, C.R)
+		ev = "floor"
+	end
+	s.p = p
+	return ev, side
+end
+
+-- 출발 상태에서 t 초 뒤 (부딪힘 포함)
+function Ball.advance(s: State, t: number, C: Phys)
+	local n = math.floor(t / Ball.DT + 0.5)
+	for _ = 1, n do
+		Ball.step(s, C)
+	end
+end
+
+-- 대 윗면 높이로 내려올 때까지 (대 · 네트 무시) 날려서 떨어지는 곳
+local function landing(p0: Vector3, v: Vector3, w: Vector3, C: Phys): (Vector3?, number)
+	local s: State = { p = p0, v = v, w = w }
+	local t = 0
+	for _ = 1, 2400 do
+		Ball.fly(s, C)
+		t += Ball.DT
+		if s.v.Y < 0 and s.p.Y <= C.TOP + C.R then
+			return s.p, t
+		end
+	end
+	return nil, t
+end
+
+-- p0 에서 target (대 위 한 점) 에 T 초 쯤 걸려 떨어지는 처음 속도 (회전 w 포함)
+function Ball.flyTo(p0: Vector3, target: Vector3, w: Vector3, T: number, C: Phys): Vector3
+	local d = Vector3.new(target.X - p0.X, 0, target.Z - p0.Z)
+	local v = d / T + Vector3.new(0, (C.TOP + C.R - p0.Y) / T + 0.5 * C.G * T, 0)
+	for _ = 1, 10 do
+		local land, t = landing(p0, v, w, C)
+		if not land then
+			break
+		end
+		local err = Vector3.new(target.X - land.X, 0, target.Z - land.Z)
+		if err.Magnitude < 0.02 then
+			break
+		end
+		v += err / math.max(0.15, t)
+	end
+	return v
+end
+
+-- 네트를 넘나 (대 · 네트 무시하고 날렸을 때 Z = 0 에서 높이)
+function Ball.netClear(p0: Vector3, v: Vector3, w: Vector3, C: Phys): number
+	local s: State = { p = p0, v = v, w = w }
+	local side = p0.Z < 0
+	for _ = 1, 2400 do
+		Ball.fly(s, C)
+		if (s.p.Z < 0) ~= side then
+			return s.p.Y - (C.TOP + C.NETH + C.R)
+		end
+		if s.p.Y < 0 then
+			break
+		end
+	end
+	return -99
+end
+
+-- 랠리 공: target 에 떨어지게, 수평 속도 speed 쯤으로. 네트에 걸리면 조금씩 높게
+function Ball.shot(p0: Vector3, target: Vector3, w: Vector3, speed: number, C: Phys, margin: number?): Vector3
+	local dist = Vector3.new(target.X - p0.X, 0, target.Z - p0.Z).Magnitude
+	local T = math.max(0.2, dist / speed)
+	local v = Ball.flyTo(p0, target, w, T, C)
+	for _ = 1, 10 do
+		if Ball.netClear(p0, v, w, C) >= (margin or 0.15) then
+			break
+		end
+		T *= 1.12
+		v = Ball.flyTo(p0, target, w, T, C)
+	end
+	return v
+end
+
+-- 처음부터 끝까지 (부딪힘 포함) 날려서 일어나는 일 목록 { kind, side, p, t }
+function Ball.trace(s0: State, C: Phys, maxT: number, maxEvents: number?): { any }
+	local s = Ball.copy(s0)
+	local out = {}
+	local t = 0
+	while t < maxT do
+		local ev, side = Ball.step(s, C)
+		t += Ball.DT
+		if ev then
+			table.insert(out, { kind = ev, side = side, p = s.p, t = t })
+			if #out >= (maxEvents or 4) or ev == "floor" then
+				break
+			end
+		end
+	end
+	return out
+end
+
+-- 서브: 내 쪽에 한 번 튀고 target2 (상대 쪽) 에 떨어지게
+-- 첫 바운드 깊이 × 빠르기를 성기게 훑어 가장 가까운 것을 고른 뒤, 옆 위치와 빠르기를 다듬는다
+local function serveTry(p0: Vector3, p1: Vector3, T1: number, w: Vector3, C: Phys): (Vector3, Vector3?)
+	local v = Ball.flyTo(p0, p1, w, T1, C)
+	local evs = Ball.trace({ p = p0, v = v, w = w }, C, 4, 2)
+	local e1, e2 = evs[1], evs[2]
+	if e1 and e1.kind == "table" and e2 and e2.kind == "table" and e2.side ~= e1.side then
+		return v, e2.p
+	end
+	return v, nil
+end
+function Ball.serve(p0: Vector3, target2: Vector3, w: Vector3, speed: number, C: Phys, pause: (() -> ())?): Vector3
+	local sgn = p0.Z < 0 and -1 or 1
+	local x1 = math.clamp(p0.X + (target2.X - p0.X) * 0.35, -C.W / 2 + 0.3, C.W / 2 - 0.3)
+	local function score(land: Vector3?): number
+		if not land then
+			return math.huge
+		end
+		return Vector3.new(target2.X - land.X, 0, target2.Z - land.Z).Magnitude
+	end
+	-- 1) 첫 바운드 깊이 × 걸리는 시간 훑기 (서브 고유 빠르기에 가까운 것을 조금 더 쳐준다)
+	local best, bestErr, bestFd, bestT = nil, math.huge, 0.5, 0.3
+	local prefT = math.abs(p0.Z) / speed
+	for _, fd in ipairs({ 0.25, 0.45, 0.65, 0.8 }) do
+		for i = 0, 9 do
+			local T1 = 0.04 * (20 ^ (i / 9)) -- 0.04 ~ 0.8 초
+			local p1 = Vector3.new(x1, C.TOP, sgn * C.L / 2 * fd)
+			local v, land = serveTry(p0, p1, T1, w, C)
+			local e = score(land)
+			local pen = 0.15 * math.abs(math.log(math.max(0.01, (T1 + 0.3) / (prefT * (1 - fd) + 0.3))))
+			if e + pen < bestErr then
+				best, bestErr, bestFd, bestT = v, e + pen, fd, T1
+			end
+		end
+		if pause then
+			pause() -- 서버가 한 프레임에 다 하지 않게 나눠서
+		end
+	end
+	-- 2) 다듬기: 옆으로 빗나간 만큼 첫 바운드를 옮기고, 깊이가 모자라면 빠르게 · 넘치면 느리게
+	local p1 = Vector3.new(x1, C.TOP, sgn * C.L / 2 * bestFd)
+	local T1 = bestT
+	local curErr = math.huge
+	local step = 0.12
+	for _ = 1, 12 do
+		local v, land = serveTry(p0, p1, T1, w, C)
+		local e = score(land)
+		if e < curErr then
+			curErr, best = e, v
+		end
+		if e < 0.12 then
+			break
+		end
+		if land then
+			p1 = Vector3.new(math.clamp(p1.X + (target2.X - land.X) * 0.8, -C.W / 2 + 0.3, C.W / 2 - 0.3), C.TOP, p1.Z)
+			local short = math.abs(land.Z) < math.abs(target2.Z)
+			T1 *= short and (1 - step) or (1 + step)
+			step *= 0.7
+		else
+			T1 *= 1 + step * (math.random() < 0.5 and -1 or 1)
+		end
+		if pause then
+			pause()
+		end
+	end
+	return best or Ball.flyTo(p0, p1, w, T1, C)
+end
+
+return Ball
+]]></string>
+      </Properties>
+    </Item>
+    <Item class="ModuleScript" referent="3">
+      <Properties>
+        <string name="Name">Config</string>
+        <string name="Source"><![CDATA[-- 탁구 설정: 대 크기와 물리, 기술, 서브, 선수 능력, 라켓
+local Config = {}
+
+Config.VERSION = "0.1.0"
+
+------------------------------------------------------------------------
+-- 탁구대와 공 (칸 단위. 실제 비율 그대로, 시간은 조금 느리게 해서 받아칠 여유를 준다)
+------------------------------------------------------------------------
+Config.Phys = {
+	L = 12, -- 대 길이 (Z)
+	W = 6.7, -- 대 너비 (X)
+	TOP = 2.6, -- 대 윗면 높이
+	NETH = 0.62, -- 네트 높이
+	R = 0.2, -- 공 반지름 (물리)
+	G = 18, -- 중력
+	K_D = 0.006, -- 공기 저항
+	K_M = 0.0035, -- 회전에 따른 휨
+	E_TABLE = 0.88, -- 대에서 튀는 정도
+	MU = 0.25, -- 대 마찰 (회전이 속도로 바뀌는 정도)
+	SPIN_DECAY = 0.15,
+	E_FLOOR = 0.55,
+}
+Config.BALL_SIZE = 0.42 -- 보이는 공 크기 (잘 보이게 조금 크게)
+
+------------------------------------------------------------------------
+-- 랠리 기술
+--   speed: 수평 속도, top: 윗회전 (음수면 아랫회전), side: 옆회전
+--   readTop / readBack: 들어오는 윗회전 / 아랫회전을 얼마나 이겨 내는지 (0~1), err: 빗나가는 정도 배율
+--   (블록은 윗회전에 강하고 아랫회전에 약하다. 커트 · 드라이브 · 플릭은 아랫회전을 잘 걷어 낸다)
+------------------------------------------------------------------------
+Config.Shots = {
+	{ id = "drive", key = "1", name = "드라이브", icon = "🔥", speed = 22, top = 120, side = 0, readTop = 0.65, readBack = 0.7, err = 1.0,
+		desc = "강한 윗회전. 상대 쪽에서 낮게 꺾여 앞으로 뻗는다" },
+	{ id = "smash", key = "2", name = "스매시", icon = "💥", speed = 34, top = 30, side = 0, readTop = 0.5, readBack = 0.45, err = 1.1, needHigh = true,
+		desc = "높이 뜬 공을 내리꽂는다. 낮은 공에 쓰면 잘 빗나간다" },
+	{ id = "cut", key = "3", name = "커트", icon = "🔪", speed = 12, top = -110, side = 0, readTop = 0.8, readBack = 0.9, err = 0.8,
+		desc = "아랫회전. 느리고 낮게, 상대가 들어 올리기 어렵다" },
+	{ id = "block", key = "4", name = "블록", icon = "🛡", speed = 0, top = 25, side = 0, readTop = 0.75, readBack = 0.3, err = 0.7, useIncoming = true,
+		desc = "빠른 공의 힘을 그대로 돌려준다. 실수가 적다" },
+	{ id = "flick", key = "5", name = "플릭", icon = "⚡", speed = 18, top = 70, side = 55, readTop = 0.45, readBack = 0.75, err = 0.95,
+		desc = "짧은 공을 손목으로 튕겨 옆회전을 섞어 공격" },
+	{ id = "lob", key = "6", name = "로브", icon = "🌙", speed = 9, top = 60, side = 0, readTop = 0.85, readBack = 0.7, err = 0.9, lob = true,
+		desc = "멀리서 높이 띄워 버틴다" },
+}
+
+------------------------------------------------------------------------
+-- 서브: toss = 공을 띄우는 높이 속도, depth = 떨어뜨릴 깊이 범위 (상대 반쪽의 비율, 0 = 네트, 1 = 끝줄)
+------------------------------------------------------------------------
+Config.Serves = {
+	{ id = "pendulum", key = "1", name = "펜듈럼 서브", icon = "🌀", speed = 10, top = -35, side = 95, toss = 8, depth = { 0.2, 0.65 },
+		desc = "시계추처럼 몸 바깥에서 안으로. 옆회전으로 크게 휜다" },
+	{ id = "reverse", key = "2", name = "역펜듈럼 서브", icon = "🔄", speed = 10, top = -35, side = -95, toss = 8, depth = { 0.2, 0.65 },
+		desc = "펜듈럼과 반대 방향으로 휜다. 섞어 쓰면 상대가 헷갈린다" },
+	{ id = "hightoss", key = "3", name = "하이토스 서브", icon = "🚀", speed = 12, top = -25, side = 125, toss = 15, depth = { 0.3, 0.7 },
+		desc = "공을 높이 띄워 떨어지는 힘까지 실어 회전이 가장 세다" },
+	{ id = "shortback", key = "4", name = "숏 백스핀 서브", icon = "⬇", speed = 7.5, top = -120, side = 0, toss = 7, depth = { 0.12, 0.4 },
+		desc = "네트 앞에 짧게 떨어지는 강한 아랫회전. 세게 치면 네트에 걸린다" },
+	{ id = "fastlong", key = "5", name = "롱 서브", icon = "🏹", speed = 19, top = 75, side = 20, toss = 7, depth = { 0.75, 0.95 },
+		desc = "끝줄까지 빠르게 찔러 넣는다" },
+}
+
+------------------------------------------------------------------------
+-- 선수 능력 (레벨이 오를 때마다 한 점, 한 능력 최대 20)
+------------------------------------------------------------------------
+Config.STAT_MAX = 20
+Config.Stats = {
+	{ id = "power", name = "파워", icon = "💪", desc = "공이 빨라진다" },
+	{ id = "spin", name = "회전", icon = "🌀", desc = "거는 회전이 세지고, 상대 회전을 잘 읽는다" },
+	{ id = "acc", name = "정확도", icon = "🎯", desc = "노린 곳에 떨어진다" },
+	{ id = "foot", name = "발놀림", icon = "👟", desc = "빨리 움직이고 팔이 멀리 닿는다" },
+	{ id = "serve", name = "서브", icon = "🎾", desc = "서브 회전이 세지고 정확해진다" },
+}
+function Config.xpNeed(level: number): number
+	return 60 + level * 45
+end
+
+------------------------------------------------------------------------
+-- 라켓: speed / spin / control 은 능력에 더해진다 (점수 1 = 능력 1.5 쯤)
+------------------------------------------------------------------------
+Config.Rackets = {
+	{ id = "basic", name = "연습용 라켓", price = 0, speed = 0, spin = 0, control = 2, wood = Color3.fromRGB(205, 170, 120), front = Color3.fromRGB(200, 40, 40), back = Color3.fromRGB(25, 25, 25) },
+	{ id = "allround", name = "올라운드", price = 400, speed = 1, spin = 1, control = 2, wood = Color3.fromRGB(190, 150, 100), front = Color3.fromRGB(220, 30, 50), back = Color3.fromRGB(20, 20, 20) },
+	{ id = "carbon", name = "카본 공격형", price = 2000, speed = 4, spin = 1, control = 0, wood = Color3.fromRGB(40, 40, 45), front = Color3.fromRGB(230, 20, 30), back = Color3.fromRGB(15, 15, 15) },
+	{ id = "spinner", name = "회전형 점착", price = 2000, speed = 1, spin = 4, control = 1, wood = Color3.fromRGB(170, 120, 80), front = Color3.fromRGB(180, 0, 40), back = Color3.fromRGB(30, 30, 60) },
+	{ id = "defender", name = "수비형 커트", price = 2000, speed = 0, spin = 2, control = 4, wood = Color3.fromRGB(225, 200, 160), front = Color3.fromRGB(30, 30, 30), back = Color3.fromRGB(240, 240, 240), cutBonus = true },
+	{ id = "thunder", name = "번개", price = 9000, speed = 5, spin = 4, control = 2, wood = Color3.fromRGB(20, 25, 50), front = Color3.fromRGB(80, 160, 255), back = Color3.fromRGB(255, 220, 60), glow = Color3.fromRGB(120, 190, 255) },
+	{ id = "phoenix", name = "불사조", price = 25000, speed = 6, spin = 6, control = 4, wood = Color3.fromRGB(60, 10, 10), front = Color3.fromRGB(255, 90, 20), back = Color3.fromRGB(255, 200, 60), glow = Color3.fromRGB(255, 120, 30) },
+}
+function Config.racket(id: string?): any
+	for _, r in ipairs(Config.Rackets) do
+		if r.id == id then
+			return r
+		end
+	end
+	return Config.Rackets[1]
+end
+
+-- 능력 + 라켓 → 실제 수치
+function Config.player(stats: { [string]: number }, racketId: string?): { [string]: number }
+	local r = Config.racket(racketId)
+	local s = function(k: string): number
+		return math.clamp(stats[k] or 0, 0, Config.STAT_MAX)
+	end
+	return {
+		speedMul = 1 + 0.018 * s("power") + 0.03 * r.speed,
+		spinMul = 1 + 0.025 * s("spin") + 0.04 * r.spin,
+		err = math.max(0.15, 1.0 - 0.03 * s("acc") - 0.04 * r.control), -- 빗나가는 반지름 (칸)
+		read = math.min(0.95, 0.02 * s("spin") + 0.025 * r.control), -- 회전 읽기 보탬
+		walk = 15 + 0.45 * s("foot"),
+		reach = 3.6 + 0.08 * s("foot"),
+		serveSpin = 1 + 0.035 * s("serve") + 0.02 * r.spin,
+		serveErr = math.max(0.1, 0.6 - 0.022 * s("serve") - 0.03 * r.control),
+	}
+end
+
+------------------------------------------------------------------------
+-- 경기
+------------------------------------------------------------------------
+Config.POINTS_TO_WIN = 11
+Config.SERVES_EACH = 2
+Config.AI = {
+	{ id = "easy", name = "쉬움", walk = 13, reach = 3.4, err = 1.0, miss = 0.18, shots = { "block", "drive", "cut" }, xp = 20, coins = 15 },
+	{ id = "normal", name = "보통", walk = 16, reach = 3.8, err = 0.6, miss = 0.08, shots = { "drive", "block", "cut", "flick" }, xp = 35, coins = 30 },
+	{ id = "hard", name = "어려움", walk = 19, reach = 4.3, err = 0.32, miss = 0.03, shots = { "drive", "drive", "smash", "cut", "flick", "block" }, xp = 60, coins = 60 },
+}
+Config.PVP_REWARD = { winXp = 80, winCoins = 80, loseXp = 30, loseCoins = 25 }
+Config.LOSE_RATE = 0.4 -- 컴퓨터에게 져도 보상의 40%
+
+------------------------------------------------------------------------
+-- 로벅스 (번호를 넣기 전까지는 '준비 중')
+------------------------------------------------------------------------
+Config.Passes = {
+	{ id = "coins2x", gamepass = 0, price = 149, name = "코인 두 배", desc = "경기 코인 두 배" },
+	{ id = "xp2x", gamepass = 0, price = 199, name = "경험치 두 배", desc = "경기 경험치 두 배" },
+}
+
+return Config
+]]></string>
+      </Properties>
+    </Item>
+  </Item>
+  <Item class="ServerScriptService" referent="4">
+    <Properties>
+      <string name="Name">ServerScriptService</string>
+    </Properties>
+    <Item class="Script" referent="5">
+      <Properties>
+        <string name="Name">PingServer</string>
+        <token name="RunContext">0</token>
+        <string name="Source"><![CDATA[-- 탁구 서버: 저장 · 체육관과 탁구대 · 경기 규칙 · 치기 판정 · 서브 · 컴퓨터 상대 · 능력 · 라켓
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local DataStoreService = game:GetService("DataStoreService")
+local MarketplaceService = game:GetService("MarketplaceService")
+local RunService = game:GetService("RunService")
+
+local Config = require(ReplicatedStorage:WaitForChild("Config"))
+local Ball = require(ReplicatedStorage:WaitForChild("Ball"))
+local P = Config.Phys
+
+local function now(): number
+	return workspace:GetServerTimeNow()
+end
+
+------------------------------------------------------------------------
+-- 통신
+------------------------------------------------------------------------
+local remotes = Instance.new("Folder")
+remotes.Name = "Remotes"
+remotes.Parent = ReplicatedStorage
+local function remote(name: string): RemoteEvent
+	local r = Instance.new("RemoteEvent")
+	r.Name = name
+	r.Parent = remotes
+	return r
+end
+local Request = remote("Request") -- 사람 → 서버
+local StateEv = remote("State") -- 서버 → 사람: 내 기록
+local MatchEv = remote("Match") -- 서버 → 모두: 탁구대 상태 (점수 · 누가 서브 · 무슨 일)
+local LaunchEv = remote("Launch") -- 서버 → 모두: 공이 새로 날아간다 (출발 상태)
+local SwingEv = remote("Swing") -- 서버 → 모두: 누가 어떤 동작
+local ToastEv = remote("Toast") -- 서버 → 사람: 알림
+
+------------------------------------------------------------------------
+-- 기록
+------------------------------------------------------------------------
+type Profile = {
+	level: number, xp: number, points: number, stats: { [string]: number },
+	coins: number, rackets: { [string]: boolean }, racket: string, wins: number, losses: number,
+	owns: { [string]: boolean },
+}
+local profiles: { [Player]: Profile } = {}
+local loaded: { [Player]: boolean } = {}
+local store: DataStore? = nil
+pcall(function()
+	store = DataStoreService:GetDataStore("Pingpong_v1")
+end)
+
+local function num(v: any, lo: number, hi: number): number
+	local n = tonumber(v)
+	if not n or n ~= n then
+		return lo
+	end
+	return math.clamp(math.floor(n), lo, hi)
+end
+
+local function newProfile(): Profile
+	local st = {}
+	for _, s in ipairs(Config.Stats) do
+		st[s.id] = 0
+	end
+	return { level = 1, xp = 0, points = 0, stats = st, coins = 0, rackets = { basic = true }, racket = "basic", wins = 0, losses = 0, owns = {} }
+end
+
+local function load(player: Player): Profile
+	local p = newProfile()
+	if store then
+		local ok, data = pcall(function()
+			return (store :: DataStore):GetAsync("u" .. player.UserId)
+		end)
+		loaded[player] = ok
+		if ok and type(data) == "table" then
+			p.level = num(data.level, 1, 9999)
+			p.xp = num(data.xp, 0, 1e9)
+			p.points = num(data.points, 0, 9999)
+			p.coins = num(data.coins, 0, 1e12)
+			p.wins = num(data.wins, 0, 1e9)
+			p.losses = num(data.losses, 0, 1e9)
+			if type(data.stats) == "table" then
+				for _, s in ipairs(Config.Stats) do
+					p.stats[s.id] = num(data.stats[s.id], 0, Config.STAT_MAX)
+				end
+			end
+			if type(data.rackets) == "table" then
+				for _, r in ipairs(Config.Rackets) do
+					if data.rackets[r.id] == true then
+						p.rackets[r.id] = true
+					end
+				end
+			end
+			if type(data.racket) == "string" and p.rackets[data.racket] then
+				p.racket = data.racket
+			end
+		end
+	end
+	return p
+end
+
+local function save(player: Player)
+	local p = profiles[player]
+	if not p or not store or not loaded[player] then
+		return
+	end
+	pcall(function()
+		(store :: DataStore):SetAsync("u" .. player.UserId, {
+			level = p.level, xp = p.xp, points = p.points, stats = p.stats, coins = p.coins,
+			rackets = p.rackets, racket = p.racket, wins = p.wins, losses = p.losses,
+		})
+	end)
+end
+
+local function pushState(player: Player)
+	local p = profiles[player]
+	if not p then
+		return
+	end
+	StateEv:FireClient(player, {
+		level = p.level, xp = p.xp, xpNeed = Config.xpNeed(p.level), points = p.points, stats = p.stats,
+		coins = p.coins, rackets = p.rackets, racket = p.racket, wins = p.wins, losses = p.losses, owns = p.owns,
+	})
+	local ls = player:FindFirstChild("leaderstats")
+	if ls then
+		local lv = ls:FindFirstChild("레벨") :: IntValue?
+		if lv then
+			lv.Value = p.level
+		end
+		local w = ls:FindFirstChild("승리") :: IntValue?
+		if w then
+			w.Value = p.wins
+		end
+	end
+end
+
+local function giveXp(player: Player, xp: number, coins: number)
+	local p = profiles[player]
+	if not p then
+		return
+	end
+	if p.owns.xp2x then
+		xp *= 2
+	end
+	if p.owns.coins2x then
+		coins *= 2
+	end
+	p.xp += xp
+	p.coins += coins
+	local ups = 0
+	while p.xp >= Config.xpNeed(p.level) do
+		p.xp -= Config.xpNeed(p.level)
+		p.level += 1
+		p.points += 1
+		ups += 1
+	end
+	if ups > 0 then
+		ToastEv:FireClient(player, { text = string.format("⬆ 레벨 %d! 능력 점수 +%d", p.level, ups), big = true })
+	end
+	pushState(player)
+end
+
+------------------------------------------------------------------------
+-- 라켓 (오른손에 붙인다)
+------------------------------------------------------------------------
+local RACKET_GRIP = CFrame.new(0, -0.25, -0.1) * CFrame.Angles(math.rad(-90), 0, 0)
+
+local function attachRacket(char: Model, racketId: string)
+	local hand = char:FindFirstChild("RightHand") or char:FindFirstChild("Right Arm")
+	if not hand or not hand:IsA("BasePart") then
+		return
+	end
+	local old = char:FindFirstChild("Racket")
+	if old then
+		old:Destroy()
+	end
+	local r = Config.racket(racketId)
+	local m = Instance.new("Model")
+	m.Name = "Racket"
+	local function rp(props: { [string]: any }): BasePart
+		local q = Instance.new("Part")
+		q.Anchored = false
+		q.CanCollide = false
+		q.CanQuery = false
+		q.CanTouch = false
+		q.Massless = true
+		q.CastShadow = false
+		q.TopSurface = Enum.SurfaceType.Smooth
+		q.BottomSurface = Enum.SurfaceType.Smooth
+		for k, v in pairs(props) do
+			(q :: any)[k] = v
+		end
+		q.Parent = m
+		return q
+	end
+	local handle = rp({ Name = "Handle", Size = Vector3.new(0.26, 0.85, 0.2), Color = r.wood, Material = Enum.Material.Wood })
+	local function weldTo(q: BasePart, off: CFrame)
+		q.CFrame = handle.CFrame * off
+		local w = Instance.new("WeldConstraint")
+		w.Part0 = handle
+		w.Part1 = q
+		w.Parent = q
+	end
+	-- 날 (나무 판) + 앞면 · 뒷면 고무. 원통을 눕혀 둥근 판으로
+	local bladeOff = CFrame.new(0, 0.95, 0) * CFrame.Angles(0, math.rad(90), 0)
+	local blade = rp({ Name = "Blade", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.07, 1.35, 1.25), Color = r.wood, Material = Enum.Material.Wood })
+	weldTo(blade, bladeOff)
+	local front = rp({ Name = "Front", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.03, 1.3, 1.2), Color = r.front, Material = Enum.Material.SmoothPlastic })
+	weldTo(front, bladeOff * CFrame.new(0.045, 0, 0))
+	local back = rp({ Name = "Back", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.03, 1.3, 1.2), Color = r.back, Material = Enum.Material.SmoothPlastic })
+	weldTo(back, bladeOff * CFrame.new(-0.045, 0, 0))
+	if r.glow then
+		local light = Instance.new("PointLight")
+		light.Color = r.glow
+		light.Range = 6
+		light.Brightness = 1.5
+		light.Parent = blade
+		local sp = Instance.new("ParticleEmitter")
+		sp.Color = ColorSequence.new(r.glow)
+		sp.LightEmission = 1
+		sp.Size = NumberSequence.new(0.15, 0)
+		sp.Lifetime = NumberRange.new(0.3, 0.6)
+		sp.Rate = 14
+		sp.Speed = NumberRange.new(0.2, 0.8)
+		sp.Parent = blade
+	end
+	m.PrimaryPart = handle
+	handle.CFrame = hand.CFrame
+	local weld = Instance.new("Weld")
+	weld.Name = "RacketWeld"
+	weld.Part0 = hand
+	weld.Part1 = handle
+	weld.C0 = RACKET_GRIP
+	weld.C1 = CFrame.new(0, -0.3, 0)
+	weld.Parent = handle
+	m.Parent = char
+end
+
+------------------------------------------------------------------------
+-- 체육관
+------------------------------------------------------------------------
+local world = Instance.new("Folder")
+world.Name = "Gym"
+world.Parent = workspace
+
+local function part(props: { [string]: any }): BasePart
+	local q = Instance.new("Part")
+	q.Anchored = true
+	q.TopSurface = Enum.SurfaceType.Smooth
+	q.BottomSurface = Enum.SurfaceType.Smooth
+	for k, v in pairs(props) do
+		if k ~= "Parent" then
+			(q :: any)[k] = v
+		end
+	end
+	q.Parent = props.Parent or world
+	return q
+end
+
+part({ Name = "Floor", Size = Vector3.new(260, 2, 190), Position = Vector3.new(0, -1, 0), Color = Color3.fromRGB(176, 120, 74), Material = Enum.Material.WoodPlanks })
+for _, w in ipairs({ { 0, 95, 260, 2 }, { 0, -95, 260, 2 }, { 130, 0, 2, 190 }, { -130, 0, 2, 190 } }) do
+	part({ Name = "Wall", Size = Vector3.new(w[3], 26, w[4]), Position = Vector3.new(w[1], 13, w[2]), Color = Color3.fromRGB(46, 70, 110), Material = Enum.Material.SmoothPlastic })
+end
+do
+	local spawnLoc = Instance.new("SpawnLocation")
+	spawnLoc.Anchored = true
+	spawnLoc.Size = Vector3.new(14, 1, 14)
+	spawnLoc.Position = Vector3.new(0, 0.5, -78)
+	spawnLoc.Color = Color3.fromRGB(240, 200, 90)
+	spawnLoc.Material = Enum.Material.SmoothPlastic
+	spawnLoc.Duration = 0
+	spawnLoc.Parent = world
+end
+
+------------------------------------------------------------------------
+-- 탁구대
+------------------------------------------------------------------------
+type Seat = { player: Player?, ai: Model?, aiDef: any?, stats: { [string]: number } }
+type Tbl = {
+	id: number, origin: Vector3, kind: string, aiDef: any?, label: string,
+	seats: { A: Seat?, B: Seat? }, score: { A: number, B: number }, server: string, phase: string,
+	hitter: string, sim: Ball.State?, simT: number, history: { { t: number, p: Vector3 } }, netTouch: boolean,
+	rally: number, serveId: string?, gen: number, startedServe: number, over: boolean,
+}
+local tables: { Tbl } = {}
+
+local function other(side: string): string
+	return side == "A" and "B" or "A"
+end
+local function sideSign(side: string): number
+	return side == "A" and -1 or 1
+end
+
+local function buildTable(origin: Vector3, label: string, color: Color3)
+	local f = Instance.new("Model")
+	f.Name = "Table_" .. label
+	local function tp(props: { [string]: any }): BasePart
+		props.Parent = f
+		local q = part(props)
+		q.Position = origin + q.Position
+		return q
+	end
+	tp({ Name = "Top", Size = Vector3.new(P.W, 0.2, P.L), Position = Vector3.new(0, P.TOP - 0.1, 0), Color = Color3.fromRGB(24, 70, 140), Material = Enum.Material.SmoothPlastic })
+	local white = Color3.fromRGB(245, 245, 245)
+	tp({ Name = "LineL", Size = Vector3.new(0.08, 0.02, P.L), Position = Vector3.new(-P.W / 2 + 0.04, P.TOP + 0.01, 0), Color = white, CanCollide = false })
+	tp({ Name = "LineR", Size = Vector3.new(0.08, 0.02, P.L), Position = Vector3.new(P.W / 2 - 0.04, P.TOP + 0.01, 0), Color = white, CanCollide = false })
+	tp({ Name = "LineA", Size = Vector3.new(P.W, 0.02, 0.08), Position = Vector3.new(0, P.TOP + 0.01, -P.L / 2 + 0.04), Color = white, CanCollide = false })
+	tp({ Name = "LineB", Size = Vector3.new(P.W, 0.02, 0.08), Position = Vector3.new(0, P.TOP + 0.01, P.L / 2 - 0.04), Color = white, CanCollide = false })
+	tp({ Name = "LineMid", Size = Vector3.new(0.04, 0.02, P.L), Position = Vector3.new(0, P.TOP + 0.01, 0), Color = white, CanCollide = false })
+	tp({ Name = "Net", Size = Vector3.new(P.W + 0.9, P.NETH, 0.04), Position = Vector3.new(0, P.TOP + P.NETH / 2, 0), Color = Color3.fromRGB(30, 30, 35), Transparency = 0.35, CanCollide = false })
+	tp({ Name = "NetTape", Size = Vector3.new(P.W + 0.9, 0.06, 0.06), Position = Vector3.new(0, P.TOP + P.NETH, 0), Color = white, CanCollide = false })
+	for sx = -1, 1, 2 do
+		tp({ Name = "Post", Size = Vector3.new(0.12, P.NETH + 0.1, 0.12), Position = Vector3.new(sx * (P.W / 2 + 0.45), P.TOP + P.NETH / 2, 0), Color = Color3.fromRGB(40, 40, 40) })
+		for sz = -1, 1, 2 do
+			tp({ Name = "Leg", Size = Vector3.new(0.3, P.TOP - 0.2, 0.3), Position = Vector3.new(sx * (P.W / 2 - 0.6), (P.TOP - 0.2) / 2, sz * (P.L / 2 - 1)), Color = Color3.fromRGB(50, 50, 55), Material = Enum.Material.Metal })
+		end
+	end
+	-- 둘레 칸막이 (낮은 펜스)
+	for _, b in ipairs({ { 0, 14, 22, 0.3 }, { 0, -14, 22, 0.3 }, { 11, 0, 0.3, 28 }, { -11, 0, 0.3, 28 } }) do
+		tp({ Name = "Fence", Size = Vector3.new(b[3], 1.6, b[4]), Position = Vector3.new(b[1], 0.8, b[2]), Color = color, Material = Enum.Material.Fabric, CanCollide = false, Transparency = 0.1 })
+	end
+	-- 이름판
+	local sign = tp({ Name = "Sign", Size = Vector3.new(1, 1, 1), Position = Vector3.new(0, 11, 0), Transparency = 1, CanCollide = false })
+	local bb = Instance.new("BillboardGui")
+	bb.Size = UDim2.new(0, 260, 0, 54)
+	bb.MaxDistance = 140
+	bb.Parent = sign
+	local tl = Instance.new("TextLabel")
+	tl.Name = "T"
+	tl.Size = UDim2.fromScale(1, 1)
+	tl.BackgroundTransparency = 1
+	tl.Font = Enum.Font.GothamBlack
+	tl.TextScaled = true
+	tl.TextColor3 = Color3.new(1, 1, 1)
+	tl.TextStrokeTransparency = 0.3
+	tl.Text = label
+	tl.Parent = bb
+	f.Parent = world
+	return f
+end
+
+local TABLE_DEFS = {
+	{ kind = "ai", ai = 1, pos = Vector3.new(-75, 0, -30) },
+	{ kind = "ai", ai = 2, pos = Vector3.new(-25, 0, -30) },
+	{ kind = "ai", ai = 3, pos = Vector3.new(25, 0, -30) },
+	{ kind = "ai", ai = 2, pos = Vector3.new(75, 0, -30) },
+	{ kind = "pvp", pos = Vector3.new(-50, 0, 35) },
+	{ kind = "pvp", pos = Vector3.new(0, 0, 35) },
+	{ kind = "pvp", pos = Vector3.new(50, 0, 35) },
+}
+
+local startMatch, leaveTable -- 아래에서 채운다
+
+for i, d in ipairs(TABLE_DEFS) do
+	local aiDef = d.ai and Config.AI[d.ai] or nil
+	local label = d.kind == "ai" and ("🤖 컴퓨터 · " .. aiDef.name) or "🏓 사람끼리 대결"
+	local color = d.kind == "ai" and Color3.fromRGB(60, 130, 90) or Color3.fromRGB(150, 60, 60)
+	local model = buildTable(d.pos, label, color)
+	local t: Tbl = {
+		id = i, origin = d.pos, kind = d.kind, aiDef = aiDef, label = label,
+		seats = {}, score = { A = 0, B = 0 }, server = "A", phase = "idle", hitter = "A",
+		sim = nil, simT = 0, history = {}, netTouch = false, rally = 0, serveId = nil, gen = 0, startedServe = 0, over = false,
+	}
+	table.insert(tables, t)
+	-- 양 끝 발판: 다가가서 E (휴대폰은 눌러서)
+	for _, side in ipairs({ "A", "B" }) do
+		local pad = part({ Name = "Pad" .. side, Size = Vector3.new(5, 0.2, 3), Position = d.pos + Vector3.new(0, 0.1, sideSign(side) * (P.L / 2 + 4)), Color = Color3.fromRGB(255, 220, 120), Material = Enum.Material.Neon, Transparency = 0.5, CanCollide = false, Parent = model })
+		local pr = Instance.new("ProximityPrompt")
+		pr.ActionText = d.kind == "ai" and "컴퓨터와 치기" or "여기서 치기"
+		pr.ObjectText = label
+		pr.HoldDuration = 0.2
+		pr.MaxActivationDistance = 10
+		pr.RequiresLineOfSight = false
+		pr.Parent = pad
+		pr.Triggered:Connect(function(player)
+			startMatch(t, side, player)
+		end)
+	end
+end
+
+local function seatOf(player: Player): (Tbl?, string?)
+	for _, t in ipairs(tables) do
+		for _, side in ipairs({ "A", "B" }) do
+			local s = (t.seats :: any)[side]
+			if s and s.player == player then
+				return t, side
+			end
+		end
+	end
+	return nil, nil
+end
+
+local function charOf(seat: Seat?): Model?
+	if not seat then
+		return nil
+	end
+	if seat.ai then
+		return seat.ai
+	end
+	return seat.player and seat.player.Character or nil
+end
+
+local function nameOf(seat: Seat?): string
+	if not seat then
+		return "(빈 자리)"
+	end
+	if seat.ai then
+		return seat.ai.Name
+	end
+	return seat.player and seat.player.DisplayName or "?"
+end
+
+local function broadcast(t: Tbl, msg: string?, extra: { [string]: any }?)
+	local a, b = t.seats.A, t.seats.B
+	local d = {
+		id = t.id, phase = t.phase, score = t.score, server = t.server,
+		nameA = nameOf(a), nameB = nameOf(b),
+		userA = a and a.player and a.player.UserId or 0, userB = b and b.player and b.player.UserId or 0,
+		aiA = a and a.ai or nil, aiB = b and b.ai or nil,
+		msg = msg,
+	}
+	if extra then
+		for k, v in pairs(extra) do
+			d[k] = v
+		end
+	end
+	MatchEv:FireAllClients(d)
+end
+
+-- 탁구대 기준 좌표 ↔ 세계 좌표
+local function toLocal(t: Tbl, w: Vector3): Vector3
+	return w - t.origin
+end
+
+local function launch(t: Tbl, s: Ball.State, kind: string)
+	t.sim = Ball.copy(s)
+	t.simT = now();
+	(t :: any).launchT = t.simT
+	t.history = { { t = t.simT, p = s.p } }
+	LaunchEv:FireAllClients(t.id, { p = s.p, v = s.v, w = s.w, t0 = t.simT, kind = kind })
+end
+
+local function stand(t: Tbl, side: string, x: number, back: number)
+	local c = charOf((t.seats :: any)[side])
+	local root = c and c:FindFirstChild("HumanoidRootPart")
+	if root and root:IsA("BasePart") then
+		local sg = sideSign(side)
+		local pos = t.origin + Vector3.new(x, 3, sg * (P.L / 2 + back))
+		root.CFrame = CFrame.lookAt(pos, Vector3.new(t.origin.X + x, pos.Y, t.origin.Z))
+		root.AssemblyLinearVelocity = Vector3.zero
+	end
+end
+
+------------------------------------------------------------------------
+-- 점수
+------------------------------------------------------------------------
+local aiPlan -- 아래에서 채운다
+local aiServe
+
+local function serverFor(t: Tbl): string
+	local total = t.score.A + t.score.B
+	local first = t.server -- 경기 첫 서버는 startMatch 에서 정해 firstServer 에 둔다
+	first = (t :: any).firstServer or first
+	local turns
+	if t.score.A >= Config.POINTS_TO_WIN - 1 and t.score.B >= Config.POINTS_TO_WIN - 1 then
+		-- 듀스: 한 점마다
+		turns = math.floor((Config.POINTS_TO_WIN - 1) * 2 / Config.SERVES_EACH) + (total - (Config.POINTS_TO_WIN - 1) * 2)
+	else
+		turns = math.floor(total / Config.SERVES_EACH)
+	end
+	return turns % 2 == 0 and first or other(first)
+end
+
+local finishMatch
+
+local function readyServe(t: Tbl)
+	t.phase = "ready"
+	t.server = serverFor(t)
+	t.sim = nil
+	t.gen += 1
+	t.startedServe = os.clock()
+	-- 서버는 자기 쪽 끝줄 뒤로, 받는 쪽은 조금 뒤에
+	stand(t, t.server, 0.8 * -sideSign(t.server), 1.2)
+	stand(t, other(t.server), 0, 2.5)
+	local serverSeat = (t.seats :: any)[t.server]
+	broadcast(t, nil)
+	if serverSeat and serverSeat.ai then
+		aiServe(t, t.server, t.gen)
+	end
+end
+
+local function point(t: Tbl, winner: string, why: string)
+	if t.phase == "dead" or t.phase == "idle" then
+		return
+	end
+	t.phase = "dead"
+	t.gen += 1
+	t.score[winner] += 1
+	local msg = why
+	broadcast(t, msg, { pointTo = winner })
+	local a, b = t.score.A, t.score.B
+	local win = Config.POINTS_TO_WIN
+	if (a >= win or b >= win) and math.abs(a - b) >= 2 then
+		task.delay(1.4, function()
+			finishMatch(t, a > b and "A" or "B")
+		end)
+		return
+	end
+	local g = t.gen
+	task.delay(1.6, function()
+		if t.gen == g and t.phase == "dead" then
+			readyServe(t)
+		end
+	end)
+end
+
+------------------------------------------------------------------------
+-- 규칙: 공이 어디에 닿았나
+--   serve1 (서브, 내 쪽에 먼저) → serve2 (상대 쪽에) → hittable (받을 차례)
+--   toB (랠리, 상대 쪽에 떨어져야) → hittable
+------------------------------------------------------------------------
+local function onEvent(t: Tbl, kind: string, side: string?)
+	local H, R = t.hitter, other(t.hitter)
+	local ph = t.phase
+	if kind == "cord" then
+		t.netTouch = true
+		return
+	end
+	if kind == "net" then
+		t.netTouch = true
+		return -- 떨어지는 곳에서 결정
+	end
+	if kind == "table" then
+		if ph == "serve1" then
+			if side == H then
+				t.phase = "serve2"
+			else
+				point(t, R, "서브 실수: 내 쪽에 먼저 튀어야 해요")
+			end
+		elseif ph == "serve2" then
+			if side == R then
+				if t.netTouch then
+					-- 네트 맞고 들어간 서브: 다시
+					t.phase = "dead"
+					t.gen += 1
+					broadcast(t, "렛! 네트 맞은 서브는 다시")
+					local g = t.gen
+					task.delay(1.4, function()
+						if t.gen == g then
+							readyServe(t)
+						end
+					end)
+				else
+					t.phase = "hittable"
+				end
+			else
+				point(t, R, "서브 실수: 네트를 못 넘었어요")
+			end
+		elseif ph == "toB" then
+			if side == R then
+				t.phase = "hittable"
+			else
+				point(t, R, t.netTouch and "네트!" or "내 쪽에 떨어졌어요")
+			end
+		elseif ph == "hittable" then
+			-- 받을 사람이 못 받고 두 번째로 튀었다
+			point(t, H, side == R and "두 번 튀었어요" or "넘어오지 못했어요")
+		end
+	elseif kind == "floor" then
+		if ph == "serve1" or ph == "serve2" then
+			point(t, R, "서브 실수: 밖으로")
+		elseif ph == "toB" then
+			point(t, R, t.netTouch and "네트!" or "아웃!")
+		elseif ph == "hittable" then
+			point(t, H, "못 받았어요")
+		end
+	end
+end
+
+local FLY = { serve1 = true, serve2 = true, toB = true, hittable = true }
+
+RunService.Heartbeat:Connect(function()
+	local tn = now()
+	for _, t in ipairs(tables) do
+		local s = t.sim
+		if s and FLY[t.phase] then
+			local steps = 0
+			while t.simT + Ball.DT <= tn and steps < 400 and FLY[t.phase] do
+				local ev, side = Ball.step(s, P)
+				t.simT += Ball.DT
+				steps += 1
+				if ev then
+					onEvent(t, ev, side)
+				end
+			end
+			table.insert(t.history, { t = t.simT, p = s.p })
+			while #t.history > 0 and t.history[1].t < tn - 0.45 do
+				table.remove(t.history, 1)
+			end
+			-- 안전장치: 공이 8초 넘게 날고 있으면 정리
+			if FLY[t.phase] and tn - (t :: any).launchT > 8 then
+				point(t, t.phase == "hittable" and t.hitter or other(t.hitter), "아웃!")
+			end
+		end
+	end
+end)
+
+------------------------------------------------------------------------
+-- 치기와 서브 (사람 · 컴퓨터 같이 쓴다)
+------------------------------------------------------------------------
+local UP = Vector3.new(0, 1, 0)
+local function spinVec(dir: Vector3, top: number, side: number): Vector3
+	local h = Vector3.new(dir.X, 0, dir.Z)
+	if h.Magnitude < 1e-3 then
+		h = Vector3.new(0, 0, 1)
+	end
+	return UP:Cross(h.Unit) * top + UP * side
+end
+
+local function randDisc(r: number): Vector3
+	local a = math.random() * math.pi * 2
+	local d = math.sqrt(math.random()) * r
+	return Vector3.new(math.cos(a) * d, 0, math.sin(a) * d)
+end
+
+-- 노린 곳을 상대 반쪽 안으로
+local function clampAim(aim: Vector3, toSide: string): Vector3
+	local sg = sideSign(toSide)
+	local z = math.clamp(math.abs(aim.Z), 0.7, P.L / 2 - 0.3)
+	return Vector3.new(math.clamp(aim.X, -P.W / 2 + 0.3, P.W / 2 - 0.3), P.TOP, sg * z)
+end
+
+local function findShot(id: string): any
+	for _, s in ipairs(Config.Shots) do
+		if s.id == id then
+			return s
+		end
+	end
+	return Config.Shots[1]
+end
+local function findServe(id: string): any
+	for _, s in ipairs(Config.Serves) do
+		if s.id == id then
+			return s
+		end
+	end
+	return Config.Serves[1]
+end
+
+local function swingFx(t: Tbl, side: string, kind: string, ballX: number?)
+	local c = charOf((t.seats :: any)[side])
+	if not c then
+		return
+	end
+	local hand = kind
+	local root = c:FindFirstChild("HumanoidRootPart")
+	if ballX and root and root:IsA("BasePart") and (kind == "drive" or kind == "block" or kind == "flick") then
+		-- 공이 몸 왼쪽이면 백핸드
+		local rel = (ballX - toLocal(t, root.Position).X) * -sideSign(side)
+		if rel > 0.4 then
+			hand = "back"
+		end
+	end
+	SwingEv:FireAllClients(c, hand)
+end
+
+-- side 가 지금 공을 친다
+local function doHit(t: Tbl, side: string, shotId: string, aim: Vector3, st: { [string]: number }, racketId: string?)
+	local s = t.sim
+	if not s then
+		return
+	end
+	local shot = findShot(shotId)
+	local toSide = other(side)
+	local p0 = s.p
+	local vin, win = s.v, s.w
+	local target = clampAim(aim, toSide)
+	-- 들어온 공이 빠르고 회전이 셀수록, 그리고 능력이 낮을수록 빗나간다
+	local vh = Vector3.new(vin.X, 0, vin.Z)
+	local dirIn = vh.Magnitude > 0.1 and vh.Unit or Vector3.new(0, 0, sideSign(side))
+	local tsIn = win:Dot(UP:Cross(dirIn)) -- + 윗회전 / - 아랫회전
+	local sideIn = win.Y
+	local hard = vin.Magnitude / 28 + (math.abs(tsIn) + math.abs(sideIn) * 0.6) / 160
+	local errR = st.err * shot.err * (0.75 + 0.5 * hard)
+	if shot.needHigh and p0.Y < P.TOP + 1.5 then
+		errR *= 2.6 -- 낮은 공 스매시
+	end
+	local r = Config.racket(racketId)
+	target += randDisc(errR)
+	-- 빠르기와 회전
+	local speed = shot.speed * st.speedMul
+	if shot.useIncoming then
+		speed = math.clamp(vh.Magnitude * 0.85, 13, 28) * math.sqrt(st.speedMul)
+	end
+	local top = shot.top * st.spinMul
+	if shot.id == "cut" and r.cutBonus then
+		top *= 1.25
+	end
+	local w = spinVec(target - p0, top, shot.side * st.spinMul * (math.random() < 0.5 and 1 or -1))
+	local v = Ball.shot(p0, target, w, speed, P, shot.lob and 1.6 or 0.15)
+	-- 상대 회전을 다 못 이겨 내면: 윗회전 → 뜬다, 아랫회전 → 처진다, 옆회전 → 옆으로 샌다
+	local comp = math.clamp((tsIn >= 0 and shot.readTop or shot.readBack) + st.read, 0, 0.97)
+	local outDir = Vector3.new(v.X, 0, v.Z)
+	outDir = outDir.Magnitude > 0.1 and outDir.Unit or Vector3.new(0, 0, -sideSign(side))
+	v += UP * ((tsIn >= 0 and 0.035 or 0.06) * tsIn * (1 - comp)) + UP:Cross(outDir) * (0.035 * sideIn * (1 - comp))
+	t.hitter = side
+	t.phase = "toB"
+	t.netTouch = false
+	t.rally += 1
+	t.gen += 1
+	swingFx(t, side, shot.id, p0.X)
+	launch(t, { p = p0, v = v, w = w }, shot.id)
+	aiPlan(t)
+end
+
+-- side 가 서브: 공을 띄우고, 떨어질 때 친다
+local function doServe(t: Tbl, side: string, serveId: string, aim: Vector3, st: { [string]: number })
+	if t.phase ~= "ready" or t.server ~= side then
+		return
+	end
+	local sv = findServe(serveId)
+	local sg = sideSign(side)
+	local c = charOf((t.seats :: any)[side])
+	local root = c and c:FindFirstChild("HumanoidRootPart")
+	local x = 0
+	if root and root:IsA("BasePart") then
+		x = math.clamp(toLocal(t, root.Position).X - 0.9 * sg, -P.W / 2 + 0.2, P.W / 2 - 0.2)
+	end
+	t.phase = "toss"
+	t.gen += 1
+	t.serveId = sv.id
+	local g = t.gen
+	local tossP = Vector3.new(x, P.TOP + 0.5, sg * (P.L / 2 + 0.35))
+	local tossV = Vector3.new(0, sv.toss, 0)
+	-- 떨어지며 대 윗면 + 0.8 높이에 올 때 친다
+	local ts: Ball.State = { p = tossP, v = tossV, w = Vector3.zero }
+	local tHit = 0
+	for _ = 1, 2000 do
+		Ball.fly(ts, P)
+		tHit += Ball.DT
+		if ts.v.Y < 0 and ts.p.Y <= P.TOP + 0.8 then
+			break
+		end
+	end
+	local strikeP = ts.p
+	SwingEv:FireAllClients(c, "toss", tHit)
+	launch(t, { p = tossP, v = tossV, w = Vector3.zero }, "toss")
+	broadcast(t, nil, { serveName = sv.name })
+	-- 노린 곳 (깊이는 서브 종류가 정한 범위 안으로)
+	local tsign = -sg
+	local depth = math.clamp(math.abs(aim.Z) / (P.L / 2), sv.depth[1], sv.depth[2])
+	local target = Vector3.new(math.clamp(aim.X, -P.W / 2 + 0.4, P.W / 2 - 0.4), P.TOP, tsign * depth * P.L / 2)
+	target += randDisc(st.serveErr)
+	local w = spinVec(target - strikeP, sv.top * st.serveSpin, sv.side * st.serveSpin)
+	local started = os.clock()
+	task.spawn(function()
+		local count = 0
+		local v = Ball.serve(strikeP, target, w, sv.speed * math.sqrt(st.speedMul), P, function()
+			count += 1
+			if count % 2 == 0 then
+				task.wait()
+			end
+		end)
+		local left = tHit - (os.clock() - started)
+		if left > 0.12 then
+			task.wait(left - 0.12)
+		end
+		if t.gen ~= g then
+			return
+		end
+		SwingEv:FireAllClients(c, "servehit")
+		local left2 = tHit - (os.clock() - started)
+		if left2 > 0 then
+			task.wait(left2)
+		end
+		if t.gen ~= g then
+			return
+		end
+		t.hitter = side
+		t.phase = "serve1"
+		t.netTouch = false
+		t.rally = 0
+		launch(t, { p = strikeP, v = v, w = w }, sv.id)
+		aiPlan(t)
+	end)
+end
+
+------------------------------------------------------------------------
+-- 컴퓨터 상대
+------------------------------------------------------------------------
+local AI_STATS = { 2, 8, 15 }
+
+local function makeAI(t: Tbl, side: string, def: any): Model
+	local desc = Instance.new("HumanoidDescription")
+	local tones = { Color3.fromRGB(234, 192, 160), Color3.fromRGB(200, 150, 110), Color3.fromRGB(150, 100, 70) }
+	local skin = tones[math.random(1, #tones)]
+	desc.HeadColor = skin
+	desc.LeftArmColor = skin
+	desc.RightArmColor = skin
+	desc.TorsoColor = def.id == "hard" and Color3.fromRGB(180, 30, 40) or (def.id == "normal" and Color3.fromRGB(40, 90, 180) or Color3.fromRGB(60, 150, 80))
+	desc.LeftLegColor = Color3.fromRGB(30, 30, 40)
+	desc.RightLegColor = Color3.fromRGB(30, 30, 40)
+	local ok, rig = pcall(function()
+		return Players:CreateHumanoidModelFromDescription(desc, Enum.HumanoidRigType.R15)
+	end)
+	local m: Model
+	if ok and rig then
+		m = rig
+	else
+		-- 만들기 실패 시 간단한 몸
+		m = Instance.new("Model")
+		local rootP = Instance.new("Part")
+		rootP.Name = "HumanoidRootPart"
+		rootP.Size = Vector3.new(2, 2, 1)
+		rootP.Parent = m
+		local hum = Instance.new("Humanoid")
+		hum.Parent = m
+		m.PrimaryPart = rootP
+	end
+	m.Name = "컴퓨터 (" .. def.name .. ")"
+	local hum = m:FindFirstChildOfClass("Humanoid")
+	if hum then
+		hum.WalkSpeed = def.walk
+		hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.Viewer
+	end
+	m.Parent = workspace
+	attachRacket(m, def.id == "hard" and "carbon" or "allround")
+	local s = AI_STATS[table.find(Config.AI, def) or 2]
+	local st = {}
+	for _, sd in ipairs(Config.Stats) do
+		st[sd.id] = s
+	end
+	local seat: Seat = { ai = m, aiDef = def, stats = Config.player(st, def.id == "hard" and "carbon" or "allround") }
+	seat.stats.err = def.err
+	seat.stats.reach = def.reach;
+	(t.seats :: any)[side] = seat
+	return m
+end
+
+-- 공이 컴퓨터 쪽으로 오면: 칠 자리와 때를 미리 계산해서 가 있다가 친다
+aiPlan = function(t: Tbl)
+	local R = other(t.hitter)
+	local seat = (t.seats :: any)[R]
+	if not seat or not seat.ai or not t.sim then
+		return
+	end
+	local def = seat.aiDef
+	local g = t.gen
+	local s = Ball.copy(t.sim)
+	local bounced = t.phase == "hittable"
+	local serving = t.phase == "serve1"
+	local tt = 0
+	local hitAt, hitP = nil, nil
+	local endZ = P.L / 2
+	for _ = 1, 1200 do
+		local ev, side = Ball.step(s, P)
+		tt += Ball.DT
+		if ev == "table" then
+			if side == R and not bounced then
+				bounced = true
+			elseif serving and side ~= R and not bounced then
+				serving = false -- 서브가 서버 쪽에 먼저 튄 것
+			else
+				break -- 두 번째: 못 친다
+			end
+		elseif ev == "floor" or ev == "net" then
+			break
+		end
+		if bounced then
+			-- 튀고 나서 내려오기 시작해 알맞은 높이, 또는 끝줄을 넘어가면
+			if (s.v.Y < 0 and s.p.Y <= P.TOP + 1.2) or math.abs(s.p.Z) > endZ + 1.2 then
+				hitAt, hitP = tt, s.p
+				break
+			end
+		end
+	end
+	if not hitAt or not hitP then
+		return
+	end
+	local sg = sideSign(R)
+	local stand2 = t.origin + Vector3.new(hitP.X + 1.1 * sg, 0, hitP.Z + sg * 1.4)
+	local hum = seat.ai:FindFirstChildOfClass("Humanoid")
+	if hum then
+		hum:MoveTo(stand2)
+	end
+	local hp = hitP
+	task.delay(math.max(0, hitAt - 0.02), function()
+		if t.phase ~= "hittable" or other(t.hitter) ~= R or not t.sim or t.gen ~= g then
+			return
+		end
+		local root = seat.ai:FindFirstChild("HumanoidRootPart")
+		if not root or not root:IsA("BasePart") then
+			return
+		end
+		local ballW = t.origin + t.sim.p
+		local d = Vector3.new(ballW.X - root.Position.X, 0, ballW.Z - root.Position.Z).Magnitude
+		if d > def.reach + 1.0 or math.random() < def.miss then
+			SwingEv:FireAllClients(seat.ai, "drive") -- 헛스윙
+			return
+		end
+		-- 기술 고르기
+		local vh = Vector3.new(t.sim.v.X, 0, t.sim.v.Z)
+		local dirIn = vh.Magnitude > 0.1 and vh.Unit or Vector3.new(0, 0, -sg)
+		local tsIn = t.sim.w:Dot(UP:Cross(dirIn))
+		local shotId
+		if hp.Y > P.TOP + 1.9 and def.id ~= "easy" then
+			shotId = "smash"
+		elseif tsIn < -50 and math.random() < 0.6 then
+			shotId = "cut"
+		else
+			shotId = def.shots[math.random(1, #def.shots)]
+		end
+		local tz = -sg * (P.L / 2) * (0.45 + math.random() * 0.45)
+		local tx = (math.random() * 2 - 1) * (P.W / 2 - 0.7)
+		doHit(t, R, shotId, Vector3.new(tx, P.TOP, tz), seat.stats, nil)
+	end)
+end
+
+aiServe = function(t: Tbl, side: string, g: number)
+	local seat = (t.seats :: any)[side]
+	task.delay(1.3, function()
+		if t.gen ~= g or t.phase ~= "ready" or not seat or not seat.ai then
+			return
+		end
+		local sv = Config.Serves[math.random(1, #Config.Serves)]
+		if seat.aiDef.id == "easy" then
+			sv = Config.Serves[math.random(1, 2)]
+		end
+		local sg = sideSign(side)
+		local depth = sv.depth[1] + math.random() * (sv.depth[2] - sv.depth[1])
+		local aim = Vector3.new((math.random() * 2 - 1) * 2, P.TOP, -sg * depth * P.L / 2)
+		doServe(t, side, sv.id, aim, seat.stats)
+	end)
+end
+
+------------------------------------------------------------------------
+-- 경기 시작 · 끝 · 나가기
+------------------------------------------------------------------------
+local function playerStats(player: Player): { [string]: number }
+	local p = profiles[player]
+	if not p then
+		return Config.player({}, nil)
+	end
+	return Config.player(p.stats, p.racket)
+end
+
+local function setWalk(player: Player)
+	local c = player.Character
+	local hum = c and c:FindFirstChildOfClass("Humanoid")
+	if hum then
+		hum.WalkSpeed = playerStats(player).walk
+	end
+end
+
+startMatch = function(t: Tbl, side: string, player: Player)
+	if seatOf(player) then
+		ToastEv:FireClient(player, { text = "이미 경기 중이에요" })
+		return
+	end
+	if (t.seats :: any)[side] then
+		ToastEv:FireClient(player, { text = "그 자리는 차 있어요" })
+		return
+	end
+	if t.kind == "ai" and (t.seats.A or t.seats.B) then
+		ToastEv:FireClient(player, { text = "이 탁구대는 지금 경기 중이에요" })
+		return
+	end
+	(t.seats :: any)[side] = { player = player, stats = playerStats(player) }
+	setWalk(player)
+	if t.kind == "ai" then
+		makeAI(t, other(side), t.aiDef)
+	end
+	if t.seats.A and t.seats.B then
+		t.score = { A = 0, B = 0 }
+		t.over = false;
+		(t :: any).firstServer = math.random() < 0.5 and "A" or "B"
+		t.server = (t :: any).firstServer
+		t.phase = "starting"
+		t.gen += 1
+		stand(t, "A", 0, 2.5)
+		stand(t, "B", 0, 2.5)
+		broadcast(t, "경기 시작! 11점 내기")
+		local g = t.gen
+		task.delay(2, function()
+			if t.gen == g then
+				readyServe(t)
+			end
+		end)
+	else
+		t.phase = "waiting"
+		broadcast(t, "상대를 기다리는 중…")
+		ToastEv:FireClient(player, { text = "건너편 발판에 상대가 서면 시작해요" })
+	end
+end
+
+local function clearTable(t: Tbl)
+	for _, side in ipairs({ "A", "B" }) do
+		local s = (t.seats :: any)[side]
+		if s and s.ai then
+			s.ai:Destroy()
+		end
+		if s and s.player then
+			local c = s.player.Character
+			local hum = c and c:FindFirstChildOfClass("Humanoid")
+			if hum then
+				hum.WalkSpeed = 16
+			end
+		end
+		(t.seats :: any)[side] = nil
+	end
+	t.phase = "idle"
+	t.sim = nil
+	t.gen += 1
+	t.score = { A = 0, B = 0 }
+	broadcast(t, nil)
+end
+
+finishMatch = function(t: Tbl, winner: string)
+	if t.over then
+		return
+	end
+	t.over = true
+	t.phase = "over"
+	t.gen += 1
+	local loser = other(winner)
+	local ws, ls = (t.seats :: any)[winner], (t.seats :: any)[loser]
+	broadcast(t, "🏆 " .. nameOf(ws) .. " 승리!", { winner = winner })
+	for _, pair in ipairs({ { ws, true }, { ls, false } }) do
+		local seat, won = pair[1], pair[2]
+		if seat and seat.player then
+			local pf = profiles[seat.player]
+			local xp, coins
+			if t.kind == "ai" then
+				local d = t.aiDef
+				xp = won and d.xp or math.floor(d.xp * Config.LOSE_RATE)
+				coins = won and d.coins or math.floor(d.coins * Config.LOSE_RATE)
+			else
+				xp = won and Config.PVP_REWARD.winXp or Config.PVP_REWARD.loseXp
+				coins = won and Config.PVP_REWARD.winCoins or Config.PVP_REWARD.loseCoins
+			end
+			if pf then
+				if won then
+					pf.wins += 1
+				else
+					pf.losses += 1
+				end
+			end
+			ToastEv:FireClient(seat.player, { text = string.format("%s  +%d 경험치 · +%d 코인", won and "🏆 승리!" or "패배…", xp, coins), big = true })
+			giveXp(seat.player, xp, coins)
+		end
+	end
+	task.delay(4, function()
+		clearTable(t)
+	end)
+end
+
+leaveTable = function(player: Player, why: string?)
+	local t, side = seatOf(player)
+	if not t or not side then
+		return
+	end
+	local opp = (t.seats :: any)[other(side)]
+	if t.kind == "pvp" and opp and opp.player and (t.phase ~= "waiting" and t.phase ~= "over") then
+		-- 사람끼리 경기 중에 나가면 상대 승리
+		finishMatch(t, other(side))
+		return
+	end
+	if why then
+		ToastEv:FireClient(player, { text = why })
+	end
+	clearTable(t)
+end
+
+------------------------------------------------------------------------
+-- 요청
+------------------------------------------------------------------------
+local lastHitTry: { [Player]: number } = {}
+
+local function asVec(v: any): Vector3?
+	if typeof(v) == "Vector3" and v.X == v.X and v.Z == v.Z then
+		return v
+	end
+	return nil
+end
+
+Request.OnServerEvent:Connect(function(player, action, a1, a2)
+	local p = profiles[player]
+	if not p then
+		return
+	end
+	if action == "hit" then
+		local t, side = seatOf(player)
+		local aimW = asVec(a2)
+		if not t or not side or not aimW or type(a1) ~= "string" then
+			return
+		end
+		local nowC = os.clock()
+		if nowC - (lastHitTry[player] or 0) < 0.22 then
+			return
+		end
+		lastHitTry[player] = nowC
+		if t.phase ~= "hittable" or other(t.hitter) ~= side or not t.sim then
+			return
+		end
+		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+		if not root or not root:IsA("BasePart") then
+			return
+		end
+		-- 최근 0.45초 동안 공이 팔 닿는 곳에 있었나 (지연을 너그럽게)
+		local st = playerStats(player)
+		local me = toLocal(t, root.Position)
+		local ok = false
+		for _, h in ipairs(t.history) do
+			local d = Vector3.new(h.p.X - me.X, 0, h.p.Z - me.Z).Magnitude
+			if d <= st.reach + 1.2 and h.p.Y < P.TOP + 7 then
+				ok = true
+				break
+			end
+		end
+		local cur = t.sim.p
+		if not ok and Vector3.new(cur.X - me.X, 0, cur.Z - me.Z).Magnitude <= st.reach + 1.2 then
+			ok = true
+		end
+		if not ok then
+			return -- 헛스윙 (벌은 없음)
+		end
+		doHit(t, side, a1, toLocal(t, aimW), st, p.racket)
+	elseif action == "serve" then
+		local t, side = seatOf(player)
+		local aimW = asVec(a2)
+		if not t or not side or not aimW or type(a1) ~= "string" then
+			return
+		end
+		doServe(t, side, a1, toLocal(t, aimW), playerStats(player))
+	elseif action == "leave" then
+		leaveTable(player, "경기를 그만뒀어요")
+	elseif action == "stat" then
+		if type(a1) ~= "string" or p.points <= 0 then
+			return
+		end
+		for _, s in ipairs(Config.Stats) do
+			if s.id == a1 and (p.stats[s.id] or 0) < Config.STAT_MAX then
+				p.stats[s.id] += 1
+				p.points -= 1
+				local t, side = seatOf(player)
+				if t and side then
+					(t.seats :: any)[side].stats = playerStats(player)
+				end
+				setWalk(player)
+				pushState(player)
+			end
+		end
+	elseif action == "buy" or action == "equip" then
+		if type(a1) ~= "string" then
+			return
+		end
+		local r = Config.racket(a1)
+		if r.id ~= a1 then
+			return
+		end
+		if not p.rackets[r.id] then
+			if action ~= "buy" or p.coins < r.price then
+				ToastEv:FireClient(player, { text = "코인이 모자라요" })
+				return
+			end
+			p.coins -= r.price
+			p.rackets[r.id] = true
+			ToastEv:FireClient(player, { text = "🏓 " .. r.name .. " 샀어요!", big = true })
+		end
+		p.racket = r.id
+		if player.Character then
+			attachRacket(player.Character, r.id)
+		end
+		local t, side = seatOf(player)
+		if t and side then
+			(t.seats :: any)[side].stats = playerStats(player)
+		end
+		pushState(player)
+		save(player)
+	elseif action == "pass" then
+		for _, ps in ipairs(Config.Passes) do
+			if ps.id == a1 then
+				if ps.gamepass > 0 then
+					MarketplaceService:PromptGamePassPurchase(player, ps.gamepass)
+				else
+					ToastEv:FireClient(player, { text = "🔒 아직 준비 중이에요" })
+				end
+			end
+		end
+	end
+end)
+
+MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(player, passId, bought)
+	local p = profiles[player]
+	if not bought or not p then
+		return
+	end
+	for _, ps in ipairs(Config.Passes) do
+		if ps.gamepass == passId then
+			p.owns[ps.id] = true
+			ToastEv:FireClient(player, { text = "💎 " .. ps.name .. " 고마워요!", big = true })
+		end
+	end
+	pushState(player)
+end)
+
+------------------------------------------------------------------------
+-- 들고 나기 · 감시
+------------------------------------------------------------------------
+Players.PlayerAdded:Connect(function(player)
+	local ls = Instance.new("Folder")
+	ls.Name = "leaderstats"
+	ls.Parent = player
+	local lv = Instance.new("IntValue")
+	lv.Name = "레벨"
+	lv.Value = 1
+	lv.Parent = ls
+	local w = Instance.new("IntValue")
+	w.Name = "승리"
+	w.Parent = ls
+	profiles[player] = load(player)
+	for _, ps in ipairs(Config.Passes) do
+		if ps.gamepass > 0 then
+			local ok, owns = pcall(function()
+				return MarketplaceService:UserOwnsGamePassAsync(player.UserId, ps.gamepass)
+			end)
+			if ok and owns then
+				profiles[player].owns[ps.id] = true
+			end
+		end
+	end
+	player.CharacterAdded:Connect(function(c)
+		task.wait(0.3)
+		local p = profiles[player]
+		if p then
+			attachRacket(c, p.racket)
+		end
+		-- 죽거나 다시 태어나면 경기에서 빠진다
+		leaveTable(player, nil)
+	end)
+	if player.Character and profiles[player] then
+		attachRacket(player.Character, profiles[player].racket)
+	end
+	pushState(player)
+	-- 이미 진행 중인 탁구대 상태를 알려 준다
+	for _, t in ipairs(tables) do
+		if t.phase ~= "idle" then
+			MatchEv:FireClient(player, { id = t.id, phase = t.phase, score = t.score, server = t.server, nameA = nameOf(t.seats.A), nameB = nameOf(t.seats.B), userA = 0, userB = 0 })
+		end
+	end
+end)
+
+Players.PlayerRemoving:Connect(function(player)
+	leaveTable(player, nil)
+	save(player)
+	profiles[player] = nil
+	loaded[player] = nil
+	lastHitTry[player] = nil
+end)
+
+game:BindToClose(function()
+	for _, player in ipairs(Players:GetPlayers()) do
+		save(player)
+	end
+end)
+
+task.spawn(function()
+	while true do
+		task.wait(60)
+		for _, player in ipairs(Players:GetPlayers()) do
+			save(player)
+		end
+	end
+end)
+
+-- 0.3초마다: 서브 안 하고 오래 있으면 자동 서브, 탁구대에서 너무 멀어지면 나가기, 건너편으로 못 넘어가게
+task.spawn(function()
+	while true do
+		task.wait(0.3)
+		for _, t in ipairs(tables) do
+			for _, side in ipairs({ "A", "B" }) do
+				local seat = (t.seats :: any)[side]
+				if seat and seat.player then
+					local c = seat.player.Character
+					local root = c and c:FindFirstChild("HumanoidRootPart")
+					if root and root:IsA("BasePart") then
+						local lp = toLocal(t, root.Position)
+						if Vector3.new(lp.X, 0, lp.Z).Magnitude > 32 then
+							leaveTable(seat.player, "탁구대에서 멀어져서 경기를 그만뒀어요")
+						elseif lp.Z * sideSign(side) < 1 then
+							local fix = t.origin + Vector3.new(lp.X, lp.Y, sideSign(side) * 1.2)
+							root.CFrame = CFrame.new(fix) * (root.CFrame - root.CFrame.Position)
+						end
+					end
+				end
+			end
+			if t.phase == "ready" and os.clock() - t.startedServe > 12 then
+				local seat = (t.seats :: any)[t.server]
+				if seat and seat.player then
+					t.startedServe = os.clock()
+					doServe(t, t.server, "pendulum", Vector3.new(0, P.TOP, -sideSign(t.server) * P.L / 4), seat.stats)
+				end
+			end
+		end
+	end
+end)
+]]></string>
+      </Properties>
+    </Item>
+  </Item>
+  <Item class="StarterPlayer" referent="6">
+    <Properties>
+      <string name="Name">StarterPlayer</string>
+      <float name="CameraMaxZoomDistance">40</float>
+    </Properties>
+    <Item class="StarterPlayerScripts" referent="7">
+      <Properties>
+        <string name="Name">StarterPlayerScripts</string>
+      </Properties>
+      <Item class="LocalScript" referent="8">
+        <Properties>
+          <string name="Name">PingClient</string>
+          <string name="Source"><![CDATA[-- 탁구 화면: 공 그리기 · 카메라 · 노리기 (누른 곳으로 친다) · 기술/서브 고르기 · 몸 동작 · 능력 · 라켓
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
+
+local Config = require(ReplicatedStorage:WaitForChild("Config"))
+local Ball = require(ReplicatedStorage:WaitForChild("Ball"))
+local P = Config.Phys
+local remotes = ReplicatedStorage:WaitForChild("Remotes")
+local Request = remotes:WaitForChild("Request") :: RemoteEvent
+local StateEv = remotes:WaitForChild("State") :: RemoteEvent
+local MatchEv = remotes:WaitForChild("Match") :: RemoteEvent
+local LaunchEv = remotes:WaitForChild("Launch") :: RemoteEvent
+local SwingEv = remotes:WaitForChild("Swing") :: RemoteEvent
+local ToastEv = remotes:WaitForChild("Toast") :: RemoteEvent
+
+local player = Players.LocalPlayer
+local me: any = { level = 1, xp = 0, xpNeed = 100, points = 0, stats = {}, coins = 0, rackets = { basic = true }, racket = "basic", wins = 0, losses = 0, owns = {} }
+
+local function now(): number
+	return workspace:GetServerTimeNow()
+end
+
+-- 탁구대 위치 (서버의 TABLE_DEFS 와 같은 순서)
+local TABLE_POS = {
+	Vector3.new(-75, 0, -30), Vector3.new(-25, 0, -30), Vector3.new(25, 0, -30), Vector3.new(75, 0, -30),
+	Vector3.new(-50, 0, 35), Vector3.new(0, 0, 35), Vector3.new(50, 0, 35),
+}
+local function sideSign(side: string): number
+	return side == "A" and -1 or 1
+end
+
+------------------------------------------------------------------------
+-- 화면 도구
+------------------------------------------------------------------------
+local GOLD = Color3.fromRGB(255, 214, 110)
+local DARK = Color3.fromRGB(18, 22, 32)
+local function new(class: string, props: { [string]: any }, children: { Instance }?): any
+	local o = Instance.new(class)
+	for k, v in pairs(props) do
+		if k ~= "Parent" then
+			(o :: any)[k] = v
+		end
+	end
+	for _, c in ipairs(children or {}) do
+		c.Parent = o
+	end
+	o.Parent = props.Parent
+	return o
+end
+local function corner(r: number): UICorner
+	return new("UICorner", { CornerRadius = UDim.new(0, r) })
+end
+local function stroke(c: Color3, t: number): UIStroke
+	return new("UIStroke", { Color = c, Thickness = t, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
+end
+local function label(props: { [string]: any }): TextLabel
+	local base = { BackgroundTransparency = 1, Font = Enum.Font.GothamBold, TextColor3 = Color3.new(1, 1, 1), TextStrokeTransparency = 0.6, TextSize = 16 }
+	for k, v in pairs(props) do
+		base[k] = v
+	end
+	return new("TextLabel", base)
+end
+local function button(props: { [string]: any }, onClick: () -> ()): TextButton
+	local base = { BackgroundColor3 = DARK, BackgroundTransparency = 0.12, Font = Enum.Font.GothamBlack, TextColor3 = Color3.new(1, 1, 1), TextSize = 15, AutoButtonColor = true }
+	for k, v in pairs(props) do
+		base[k] = v
+	end
+	local b = new("TextButton", base, { corner(10), stroke(Color3.fromRGB(255, 255, 255), 1) })
+	local st = b:FindFirstChildOfClass("UIStroke")
+	if st then
+		st.Transparency = 0.7
+	end
+	b.Activated:Connect(onClick)
+	return b
+end
+
+local gui = new("ScreenGui", { Name = "Ping", ResetOnSpawn = false, IgnoreGuiInset = true, Parent = player:WaitForChild("PlayerGui") })
+local touch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+
+-- 알림
+local toastLbl = label({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.26, 0), Size = UDim2.new(0, 640, 0, 44), Font = Enum.Font.GothamBlack, TextSize = 26, TextColor3 = GOLD, TextStrokeTransparency = 0, TextTransparency = 1, Parent = gui })
+local toastSeq = 0
+local function toast(text: string, big: boolean?)
+	toastSeq += 1
+	local seq = toastSeq
+	toastLbl.Text = text
+	toastLbl.TextSize = big and 30 or 22
+	toastLbl.TextTransparency = 0
+	toastLbl.TextStrokeTransparency = 0
+	task.delay(big and 2.8 or 1.8, function()
+		if seq == toastSeq then
+			TweenService:Create(toastLbl, TweenInfo.new(0.5), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
+		end
+	end)
+end
+ToastEv.OnClientEvent:Connect(function(d)
+	toast(d.text, d.big)
+end)
+
+------------------------------------------------------------------------
+-- 왼쪽 위: 내 정보 · 버튼
+------------------------------------------------------------------------
+local info = new("Frame", { Position = UDim2.new(0, 12, 0, 56), Size = UDim2.new(0, 230, 0, 62), BackgroundColor3 = DARK, BackgroundTransparency = 0.25, Parent = gui }, { corner(12) })
+local infoTop = label({ Position = UDim2.new(0, 12, 0, 6), Size = UDim2.new(1, -24, 0, 24), TextXAlignment = Enum.TextXAlignment.Left, TextSize = 18, Font = Enum.Font.GothamBlack, Text = "Lv 1", Parent = info })
+local xpBg = new("Frame", { Position = UDim2.new(0, 12, 0, 36), Size = UDim2.new(1, -24, 0, 14), BackgroundColor3 = Color3.fromRGB(50, 55, 70), Parent = info }, { corner(7) })
+local xpFill = new("Frame", { Size = UDim2.new(0, 0, 1, 0), BackgroundColor3 = Color3.fromRGB(110, 200, 255), Parent = xpBg }, { corner(7) })
+local xpLbl = label({ Size = UDim2.fromScale(1, 1), TextSize = 11, Text = "", Parent = xpBg })
+
+local menu = new("Frame", { Position = UDim2.new(0, 12, 0, 126), Size = UDim2.new(0, 230, 0, 40), BackgroundTransparency = 1, Parent = gui })
+new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 8), Parent = menu })
+
+-- 가운데 창 (능력 · 라켓)
+local panel = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(0, 460, 0, 420), BackgroundColor3 = DARK, BackgroundTransparency = 0.05, Visible = false, Parent = gui }, { corner(16), stroke(GOLD, 2) })
+local panelTitle = label({ Position = UDim2.new(0, 16, 0, 10), Size = UDim2.new(1, -70, 0, 30), TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.GothamBlack, TextSize = 22, TextColor3 = GOLD, Text = "", Parent = panel })
+button({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 0, 10), Size = UDim2.new(0, 36, 0, 32), Text = "✕", Parent = panel }, function()
+	panel.Visible = false
+end)
+local body = new("ScrollingFrame", { Position = UDim2.new(0, 12, 0, 50), Size = UDim2.new(1, -24, 1, -62), BackgroundTransparency = 1, ScrollBarThickness = 6, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, Parent = panel })
+new("UIListLayout", { Padding = UDim.new(0, 8), Parent = body })
+local panelMode = ""
+
+local function clearBody()
+	for _, c in ipairs(body:GetChildren()) do
+		if not c:IsA("UIListLayout") then
+			c:Destroy()
+		end
+	end
+end
+
+local function renderStats()
+	clearBody()
+	panelTitle.Text = string.format("📊 선수 능력  (남은 점수 %d)", me.points)
+	local eff = Config.player(me.stats, me.racket)
+	for _, s in ipairs(Config.Stats) do
+		local v = me.stats[s.id] or 0
+		local row = new("Frame", { Size = UDim2.new(1, -8, 0, 58), BackgroundColor3 = Color3.fromRGB(34, 40, 56), Parent = body }, { corner(10) })
+		label({ Position = UDim2.new(0, 12, 0, 4), Size = UDim2.new(1, -90, 0, 24), TextXAlignment = Enum.TextXAlignment.Left, TextSize = 17, Font = Enum.Font.GothamBlack, Text = string.format("%s %s  %d/%d", s.icon, s.name, v, Config.STAT_MAX), Parent = row })
+		label({ Position = UDim2.new(0, 12, 0, 30), Size = UDim2.new(1, -90, 0, 20), TextXAlignment = Enum.TextXAlignment.Left, TextSize = 13, TextColor3 = Color3.fromRGB(190, 200, 220), Text = s.desc, Parent = row })
+		local bar = new("Frame", { Position = UDim2.new(0, 12, 1, -6), Size = UDim2.new(1, -100, 0, 3), BackgroundColor3 = Color3.fromRGB(60, 65, 80), BorderSizePixel = 0, Parent = row })
+		new("Frame", { Size = UDim2.new(v / Config.STAT_MAX, 0, 1, 0), BackgroundColor3 = GOLD, BorderSizePixel = 0, Parent = bar })
+		local can = me.points > 0 and v < Config.STAT_MAX
+		local b = button({ AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0), Size = UDim2.new(0, 60, 0, 38), Text = "+1", TextSize = 18, BackgroundColor3 = can and Color3.fromRGB(60, 140, 80) or Color3.fromRGB(60, 60, 70), Parent = row }, function()
+			if can then
+				Request:FireServer("stat", s.id)
+			end
+		end)
+		b.AutoButtonColor = can
+	end
+	label({ Size = UDim2.new(1, -8, 0, 64), TextWrapped = true, TextSize = 13, TextColor3 = Color3.fromRGB(200, 210, 230), TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top,
+		Text = string.format("지금 (라켓 포함): 공 빠르기 ×%.2f · 회전 ×%.2f · 빗나감 %.2f칸\n걷기 %.1f · 팔 닿는 거리 %.1f칸 · 서브 회전 ×%.2f", eff.speedMul, eff.spinMul, eff.err, eff.walk, eff.reach, eff.serveSpin), Parent = body })
+end
+
+local function renderRackets()
+	clearBody()
+	panelTitle.Text = string.format("🏓 라켓  (🪙 %d)", me.coins)
+	for _, r in ipairs(Config.Rackets) do
+		local owned = me.rackets[r.id] == true
+		local using = me.racket == r.id
+		local row = new("Frame", { Size = UDim2.new(1, -8, 0, 70), BackgroundColor3 = Color3.fromRGB(34, 40, 56), Parent = body }, { corner(10) })
+		-- 라켓 그림 (앞면 색 동그라미 + 손잡이)
+		new("Frame", { Position = UDim2.new(0, 14, 0, 10), Size = UDim2.new(0, 40, 0, 40), BackgroundColor3 = r.front, Parent = row }, { new("UICorner", { CornerRadius = UDim.new(1, 0) }), stroke(r.wood, 3) })
+		new("Frame", { Position = UDim2.new(0, 29, 0, 48), Size = UDim2.new(0, 10, 0, 16), BackgroundColor3 = r.wood, Parent = row }, { corner(3) })
+		label({ Position = UDim2.new(0, 66, 0, 6), Size = UDim2.new(1, -170, 0, 24), TextXAlignment = Enum.TextXAlignment.Left, TextSize = 17, Font = Enum.Font.GothamBlack, Text = r.name .. (r.glow and " ✨" or ""), Parent = row })
+		label({ Position = UDim2.new(0, 66, 0, 32), Size = UDim2.new(1, -170, 0, 30), TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = true, TextSize = 13, TextColor3 = Color3.fromRGB(190, 200, 220),
+			Text = string.format("스피드 +%d · 회전 +%d · 컨트롤 +%d%s", r.speed, r.spin, r.control, r.cutBonus and " · 커트 회전 +25%" or ""), Parent = row })
+		local txt, col
+		if using then
+			txt, col = "쓰는 중", Color3.fromRGB(60, 60, 70)
+		elseif owned then
+			txt, col = "들기", Color3.fromRGB(60, 120, 180)
+		else
+			txt, col = "🪙 " .. r.price, me.coins >= r.price and Color3.fromRGB(60, 140, 80) or Color3.fromRGB(90, 60, 60)
+		end
+		button({ AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0), Size = UDim2.new(0, 92, 0, 40), Text = txt, TextSize = 15, BackgroundColor3 = col, Parent = row }, function()
+			if not using then
+				Request:FireServer(owned and "equip" or "buy", r.id)
+			end
+		end)
+	end
+	for _, ps in ipairs(Config.Passes) do
+		local row = new("Frame", { Size = UDim2.new(1, -8, 0, 50), BackgroundColor3 = Color3.fromRGB(50, 36, 74), Parent = body }, { corner(10) })
+		label({ Position = UDim2.new(0, 14, 0, 0), Size = UDim2.new(1, -130, 1, 0), TextXAlignment = Enum.TextXAlignment.Left, TextSize = 15, Text = "💎 " .. ps.name .. " — " .. ps.desc, TextWrapped = true, Parent = row })
+		local has = me.owns and me.owns[ps.id]
+		button({ AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0), Size = UDim2.new(0, 92, 0, 36), Text = has and "있음" or ("R$ " .. ps.price), TextSize = 14, BackgroundColor3 = Color3.fromRGB(110, 70, 170), Parent = row }, function()
+			if not has then
+				Request:FireServer("pass", ps.id)
+			end
+		end)
+	end
+end
+
+local function openPanel(mode: string)
+	if panel.Visible and panelMode == mode then
+		panel.Visible = false
+		return
+	end
+	panelMode = mode
+	panel.Visible = true
+	if mode == "stats" then
+		renderStats()
+	else
+		renderRackets()
+	end
+end
+local statsBtn = button({ Size = UDim2.new(0, 111, 1, 0), Text = "📊 선수", Parent = menu }, function()
+	openPanel("stats")
+end)
+button({ Size = UDim2.new(0, 111, 1, 0), Text = "🏓 라켓", Parent = menu }, function()
+	openPanel("rackets")
+end)
+
+local function refreshMe()
+	infoTop.Text = string.format("🏓 Lv %d   🪙 %d   🏆 %d", me.level, me.coins, me.wins)
+	xpFill.Size = UDim2.new(math.clamp(me.xp / math.max(1, me.xpNeed), 0, 1), 0, 1, 0)
+	xpLbl.Text = string.format("경험치 %d / %d", me.xp, me.xpNeed)
+	statsBtn.Text = me.points > 0 and string.format("📊 선수 (+%d)", me.points) or "📊 선수"
+	statsBtn.BackgroundColor3 = me.points > 0 and Color3.fromRGB(150, 110, 30) or DARK
+	if panel.Visible then
+		if panelMode == "stats" then
+			renderStats()
+		else
+			renderRackets()
+		end
+	end
+end
+StateEv.OnClientEvent:Connect(function(s)
+	me = s
+	refreshMe()
+end)
+refreshMe()
+
+------------------------------------------------------------------------
+-- 경기 화면: 점수판 · 기술 막대 · 나가기
+------------------------------------------------------------------------
+local board = new("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 50), Size = UDim2.new(0, 420, 0, 64), BackgroundColor3 = DARK, BackgroundTransparency = 0.2, Visible = false, Parent = gui }, { corner(14), stroke(GOLD, 2) })
+local nameL = label({ Position = UDim2.new(0, 12, 0, 6), Size = UDim2.new(0.4, -12, 0, 22), TextXAlignment = Enum.TextXAlignment.Left, TextSize = 15, Text = "", TextTruncate = Enum.TextTruncate.AtEnd, Parent = board })
+local nameR = label({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 6), Size = UDim2.new(0.4, -12, 0, 22), TextXAlignment = Enum.TextXAlignment.Right, TextSize = 15, Text = "", TextTruncate = Enum.TextTruncate.AtEnd, Parent = board })
+local scoreLbl = label({ AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 2), Size = UDim2.new(0, 160, 0, 58), Font = Enum.Font.GothamBlack, TextSize = 40, TextColor3 = GOLD, Text = "0 : 0", Parent = board })
+local serveDotL = label({ Position = UDim2.new(0, 12, 0, 30), Size = UDim2.new(0, 140, 0, 24), TextXAlignment = Enum.TextXAlignment.Left, TextSize = 14, TextColor3 = Color3.fromRGB(150, 230, 255), Text = "", Parent = board })
+local serveDotR = label({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 30), Size = UDim2.new(0, 140, 0, 24), TextXAlignment = Enum.TextXAlignment.Right, TextSize = 14, TextColor3 = Color3.fromRGB(150, 230, 255), Text = "", Parent = board })
+local msgLbl = label({ AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 120), Size = UDim2.new(0, 600, 0, 34), Font = Enum.Font.GothamBlack, TextSize = 26, TextStrokeTransparency = 0.2, Text = "", Parent = gui })
+local spinLbl = label({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -150), Size = UDim2.new(0, 500, 0, 26), Font = Enum.Font.GothamBlack, TextSize = 20, TextStrokeTransparency = 0.3, Text = "", Parent = gui })
+local hintLbl = label({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -122), Size = UDim2.new(0, 560, 0, 22), TextSize = 14, TextColor3 = Color3.fromRGB(220, 225, 240), Text = "", Parent = gui })
+local leaveBtn = button({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 56), Size = UDim2.new(0, 96, 0, 38), Text = "🚪 나가기", Visible = false, Parent = gui }, function()
+	Request:FireServer("leave")
+end)
+local lobbyHint = label({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -18), Size = UDim2.new(0, 620, 0, 24), TextSize = 16, TextColor3 = Color3.fromRGB(240, 240, 240), Text = "탁구대 끝의 노란 발판에서 E (휴대폰은 누르기) — 🤖 컴퓨터와 치거나 🏓 사람과 붙어요", Parent = gui })
+
+local bar = new("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -14), Size = UDim2.new(0, 680, 0, 100), BackgroundTransparency = 1, Visible = false, Parent = gui })
+new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center, Padding = UDim.new(0, 6), Parent = bar })
+local descLbl = label({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -178), Size = UDim2.new(0, 600, 0, 20), TextSize = 13, TextColor3 = Color3.fromRGB(200, 210, 230), Text = "", Parent = gui })
+
+local selShot = "drive"
+local selServe = "pendulum"
+local barMode = "" -- "shot" / "serve"
+local barBtns: { [string]: TextButton } = {}
+
+local function buildBar(mode: string)
+	if barMode == mode then
+		return
+	end
+	barMode = mode
+	for _, c in ipairs(bar:GetChildren()) do
+		if c:IsA("TextButton") then
+			c:Destroy()
+		end
+	end
+	barBtns = {}
+	local list = mode == "serve" and Config.Serves or Config.Shots
+	local w = touch and 96 or 104
+	for _, d in ipairs(list) do
+		local b = button({ Size = UDim2.new(0, w, 0, touch and 70 or 64), TextSize = 13, TextWrapped = true, Text = string.format("%s\n%s\n[%s]", d.icon, d.name, d.key), Parent = bar }, function()
+			if mode == "serve" then
+				selServe = d.id
+			else
+				selShot = d.id
+			end
+		end)
+		barBtns[d.id] = b
+	end
+end
+
+local function paintBar()
+	local sel = barMode == "serve" and selServe or selShot
+	local list = barMode == "serve" and Config.Serves or Config.Shots
+	for _, d in ipairs(list) do
+		local b = barBtns[d.id]
+		if b then
+			local on = d.id == sel
+			b.BackgroundColor3 = on and Color3.fromRGB(200, 140, 30) or DARK
+			b.Size = UDim2.new(0, b.Size.X.Offset, 0, on and (touch and 80 or 74) or (touch and 70 or 64))
+			if on then
+				descLbl.Text = d.name .. " — " .. d.desc
+			end
+		end
+	end
+end
+
+------------------------------------------------------------------------
+-- 탁구대 상태
+------------------------------------------------------------------------
+type TState = { id: number, phase: string, score: any, server: string, nameA: string, nameB: string, userA: number, userB: number, aiA: Model?, aiB: Model?, msg: string? }
+local tstate: { [number]: TState } = {}
+local myId: number? = nil
+local mySide: string? = nil
+
+------------------------------------------------------------------------
+-- 공
+------------------------------------------------------------------------
+type BallR = { part: BasePart, trail: Trail, sim: Ball.State?, simT: number, kind: string, hideAt: number, bounceFx: boolean }
+local balls: { [number]: BallR } = {}
+local ballFolder = new("Folder", { Name = "PingBalls", Parent = workspace })
+
+local function ballOf(id: number): BallR
+	local b = balls[id]
+	if b then
+		return b
+	end
+	local prt = new("Part", { Name = "Ball" .. id, Shape = Enum.PartType.Ball, Size = Vector3.new(Config.BALL_SIZE, Config.BALL_SIZE, Config.BALL_SIZE), Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false,
+		Color = Color3.fromRGB(255, 255, 255), Material = Enum.Material.SmoothPlastic, Transparency = 1, Parent = ballFolder })
+	local a0 = new("Attachment", { Position = Vector3.new(0, 0.12, 0), Parent = prt })
+	local a1 = new("Attachment", { Position = Vector3.new(0, -0.12, 0), Parent = prt })
+	local tr = new("Trail", { Attachment0 = a0, Attachment1 = a1, Lifetime = 0.22, FaceCamera = true, LightEmission = 0.6, Transparency = NumberSequence.new(0.2, 1), Enabled = false, Parent = prt })
+	b = { part = prt, trail = tr, sim = nil, simT = 0, kind = "", hideAt = 0, bounceFx = true }
+	balls[id] = b
+	return b
+end
+
+-- 회전을 읽어 말로 / 색으로
+local UP = Vector3.new(0, 1, 0)
+local function spinOf(s: Ball.State): (number, number)
+	local vh = Vector3.new(s.v.X, 0, s.v.Z)
+	if vh.Magnitude < 0.1 then
+		return 0, s.w.Y
+	end
+	return s.w:Dot(UP:Cross(vh.Unit)), s.w.Y
+end
+local function spinColor(ts: number, sd: number): Color3
+	if math.abs(sd) > 60 and math.abs(sd) > math.abs(ts) then
+		return Color3.fromRGB(190, 110, 255)
+	elseif ts > 40 then
+		return Color3.fromRGB(255, 110, 50)
+	elseif ts < -40 then
+		return Color3.fromRGB(70, 170, 255)
+	end
+	return Color3.fromRGB(240, 240, 240)
+end
+local function spinText(ts: number, sd: number): string
+	local parts = {}
+	if ts > 90 then
+		table.insert(parts, "🔺 강한 윗회전")
+	elseif ts > 40 then
+		table.insert(parts, "🔺 윗회전")
+	elseif ts < -90 then
+		table.insert(parts, "🔻 강한 아랫회전")
+	elseif ts < -40 then
+		table.insert(parts, "🔻 아랫회전")
+	end
+	if math.abs(sd) > 60 then
+		table.insert(parts, "↪ 옆회전")
+	end
+	if #parts == 0 then
+		return "회전 적음"
+	end
+	return table.concat(parts, " · ")
+end
+
+local function bounceRing(at: Vector3, col: Color3)
+	local r = new("Part", { Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.03, 0.4, 0.4),
+		CFrame = CFrame.new(at) * CFrame.Angles(0, 0, math.rad(90)), Color = col, Material = Enum.Material.Neon, Transparency = 0.2, Parent = ballFolder })
+	TweenService:Create(r, TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = Vector3.new(0.03, 1.4, 1.4), Transparency = 1 }):Play()
+	task.delay(0.4, function()
+		r:Destroy()
+	end)
+end
+
+-- 받을 차례일 때: 떨어질 곳과 칠 자리 표시
+local landMark = new("Part", { Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.04, 0.9, 0.9),
+	Color = Color3.fromRGB(255, 230, 90), Material = Enum.Material.Neon, Transparency = 1, Parent = ballFolder })
+local footMark = new("Part", { Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.05, 3, 3),
+	Color = Color3.fromRGB(120, 255, 160), Material = Enum.Material.Neon, Transparency = 1, Parent = ballFolder })
+local hitReady = false
+
+local function predict(id: number, side: string, s0: Ball.State)
+	local o = TABLE_POS[id]
+	local s = Ball.copy(s0)
+	local bounced, serving = false, false
+	local land, hit = nil, nil
+	-- 서브면 서버 쪽 첫 바운드는 넘긴다
+	if s0.p.Z * sideSign(side) < 0 then
+		serving = true
+	end
+	for _ = 1, 900 do
+		local ev, sd = Ball.step(s, P)
+		if ev == "table" then
+			if sd == side and not bounced then
+				bounced = true
+				land = s.p
+			elseif serving and sd ~= side and not bounced then
+				serving = false
+			else
+				break
+			end
+		elseif ev == "floor" or ev == "net" then
+			break
+		end
+		if bounced and ((s.v.Y < 0 and s.p.Y <= P.TOP + 1.2) or math.abs(s.p.Z) > P.L / 2 + 1.2) then
+			hit = s.p
+			break
+		end
+	end
+	if land then
+		landMark.CFrame = CFrame.new(o + land + Vector3.new(0, -P.R + 0.03, 0)) * CFrame.Angles(0, 0, math.rad(90))
+		landMark.Transparency = 0.25
+	else
+		landMark.Transparency = 1
+	end
+	if hit then
+		local sg = sideSign(side)
+		-- 오른손잡이: 공 오른쪽 옆으로 서면 포핸드
+		local stand = o + Vector3.new(hit.X + 1.1 * sg, 0.06, hit.Z + sg * 1.3)
+		footMark.CFrame = CFrame.new(stand) * CFrame.Angles(0, 0, math.rad(90))
+		footMark.Transparency = 0.55
+	else
+		footMark.Transparency = 1
+	end
+end
+
+LaunchEv.OnClientEvent:Connect(function(id: number, d)
+	local b = ballOf(id)
+	b.sim = { p = d.p, v = d.v, w = d.w }
+	b.simT = d.t0
+	b.kind = d.kind
+	b.hideAt = 0
+	b.part.Transparency = 0
+	b.trail.Enabled = d.kind ~= "toss"
+	local ts, sd = spinOf(b.sim)
+	b.trail.Color = ColorSequence.new(spinColor(ts, sd))
+	landMark.Transparency = 1
+	footMark.Transparency = 1
+	if id == myId and mySide and d.kind ~= "toss" then
+		-- 상대가 친 공이면: 회전 알려 주고 떨어질 곳 표시
+		local toMe = (d.v.Z > 0) == (mySide == "B")
+		if toMe then
+			spinLbl.Text = spinText(ts, sd)
+			spinLbl.TextColor3 = spinColor(ts, sd)
+			predict(id, mySide, b.sim)
+		else
+			spinLbl.Text = ""
+		end
+	end
+end)
+
+------------------------------------------------------------------------
+-- 몸 동작 (R15 관절을 직접 돌린다. 서버는 누가 무슨 동작인지만 알린다)
+--   sh/ls = 오른팔/왼팔 어깨 (x 앞으로 들기, z 바깥으로), waist = 허리 (x 숙이기, y 왼쪽으로 틀기), roll/pitch = 손목
+------------------------------------------------------------------------
+type Pose = { sh: { number }, ls: { number }, waist: { number }, roll: number, pitch: number }
+type Key = { t: number, ease: string, pose: Pose }
+local function Po(sh: { number }, ls: { number }, waist: { number }, roll: number, pitch: number): Pose
+	return { sh = sh, ls = ls, waist = waist, roll = roll, pitch = pitch }
+end
+local REST = Po({ 25, 0, 10 }, { 20, 0, -10 }, { 6, 0, 0 }, 0, 0) -- 기본 자세: 살짝 숙이고 라켓을 앞에
+local ANIMS: { [string]: { dur: number, keys: { Key } } } = {
+	drive = { dur = 0.4, keys = { -- 포핸드 드라이브: 허리를 틀어 낮게 → 위로 감아 올린다
+		{ t = 0.28, ease = "windup", pose = Po({ 15, 0, 55 }, { 40, 0, -25 }, { 12, -40, 0 }, -25, 15) },
+		{ t = 0.45, ease = "strike", pose = Po({ 115, 0, -25 }, { 30, 0, -15 }, { 4, 30, 0 }, 0, -20) },
+		{ t = 0.62, ease = "follow", pose = Po({ 150, 0, -45 }, { 25, 0, -10 }, { 0, 42, 0 }, 10, -30) },
+		{ t = 1, ease = "recover", pose = REST },
+	} },
+	back = { dur = 0.38, keys = { -- 백핸드: 몸 앞으로 당겼다가 밀어 낸다
+		{ t = 0.28, ease = "windup", pose = Po({ 55, 0, -65 }, { 30, 0, 20 }, { 8, 30, 0 }, 70, 0) },
+		{ t = 0.46, ease = "strike", pose = Po({ 95, 0, 30 }, { 25, 0, 0 }, { 4, -15, 0 }, 40, -15) },
+		{ t = 0.62, ease = "follow", pose = Po({ 110, 0, 45 }, { 20, 0, -5 }, { 2, -20, 0 }, 30, -20) },
+		{ t = 1, ease = "recover", pose = REST },
+	} },
+	smash = { dur = 0.42, keys = { -- 스매시: 높이 들었다가 내리꽂는다
+		{ t = 0.3, ease = "windup", pose = Po({ 170, 0, 40 }, { 90, 0, -30 }, { -8, -35, 0 }, -10, 0) },
+		{ t = 0.46, ease = "strike", pose = Po({ 60, 0, -30 }, { 30, 0, -15 }, { 20, 30, 0 }, 0, 25) },
+		{ t = 0.62, ease = "follow", pose = Po({ 35, 0, -45 }, { 25, 0, -10 }, { 22, 38, 0 }, 0, 30) },
+		{ t = 1, ease = "recover", pose = REST },
+	} },
+	cut = { dur = 0.4, keys = { -- 커트: 위에서 아래로 공 밑을 깎는다
+		{ t = 0.3, ease = "windup", pose = Po({ 110, 0, 20 }, { 30, 0, -15 }, { 4, -15, 0 }, 0, -45) },
+		{ t = 0.48, ease = "strike", pose = Po({ 55, 0, -10 }, { 25, 0, -10 }, { 14, 12, 0 }, 0, 35) },
+		{ t = 0.64, ease = "follow", pose = Po({ 45, 0, -20 }, { 25, 0, -10 }, { 16, 18, 0 }, 0, 40) },
+		{ t = 1, ease = "recover", pose = REST },
+	} },
+	block = { dur = 0.3, keys = { -- 블록: 짧게 대 준다
+		{ t = 0.3, ease = "windup", pose = Po({ 65, 0, 10 }, { 25, 0, -10 }, { 8, -5, 0 }, 0, 10) },
+		{ t = 0.5, ease = "strike", pose = Po({ 85, 0, -5 }, { 25, 0, -10 }, { 8, 5, 0 }, 0, 0) },
+		{ t = 1, ease = "recover", pose = REST },
+	} },
+	flick = { dur = 0.34, keys = { -- 플릭: 손목으로 튕긴다
+		{ t = 0.3, ease = "windup", pose = Po({ 70, 0, -25 }, { 25, 0, -10 }, { 14, 10, 0 }, 70, 20) },
+		{ t = 0.5, ease = "strike", pose = Po({ 100, 0, 20 }, { 25, 0, -10 }, { 8, -10, 0 }, -10, -25) },
+		{ t = 1, ease = "recover", pose = REST },
+	} },
+	lob = { dur = 0.46, keys = { -- 로브: 아래에서 크게 퍼 올린다
+		{ t = 0.3, ease = "windup", pose = Po({ 5, 0, 35 }, { 30, 0, -20 }, { 0, -25, 0 }, 0, 30) },
+		{ t = 0.5, ease = "strike", pose = Po({ 150, 0, 0 }, { 40, 0, -20 }, { -12, 10, 0 }, 0, -40) },
+		{ t = 0.66, ease = "follow", pose = Po({ 175, 0, -10 }, { 40, 0, -20 }, { -14, 15, 0 }, 0, -40) },
+		{ t = 1, ease = "recover", pose = REST },
+	} },
+	toss = { dur = 0.6, keys = { -- 서브 토스: 왼손으로 띄우고 라켓을 뒤로
+		{ t = 0.3, ease = "windup", pose = Po({ 35, 0, 55 }, { 150, 0, -5 }, { 4, -35, 0 }, -20, 0) },
+		{ t = 1, ease = "hold", pose = Po({ 45, 0, 60 }, { 120, 0, -5 }, { 6, -40, 0 }, -30, 0) },
+	} },
+	servehit = { dur = 0.38, keys = { -- 펜듈럼: 시계추처럼 몸 밖에서 안으로 쓸어 친다
+		{ t = 0.35, ease = "strike", pose = Po({ 80, 0, -40 }, { 60, 0, -10 }, { 10, 25, 0 }, -45, 10) },
+		{ t = 0.55, ease = "follow", pose = Po({ 90, 0, -55 }, { 40, 0, -10 }, { 8, 30, 0 }, -50, 5) },
+		{ t = 1, ease = "recover", pose = REST },
+	} },
+}
+local function ease(kind: string, a: number): number
+	if kind == "windup" then
+		return 0.5 - math.cos(a * math.pi) / 2
+	elseif kind == "strike" then
+		return 1 - (1 - a) ^ 4
+	elseif kind == "follow" then
+		return 1 - (1 - a) ^ 2
+	elseif kind == "hold" then
+		return a
+	end
+	return a * a * (3 - 2 * a)
+end
+local function lerpPose(a: Pose, b: Pose, f: number): Pose
+	local function v(x: { number }, y: { number }): { number }
+		return { x[1] + (y[1] - x[1]) * f, x[2] + (y[2] - x[2]) * f, x[3] + (y[3] - x[3]) * f }
+	end
+	return Po(v(a.sh, b.sh), v(a.ls, b.ls), v(a.waist, b.waist), a.roll + (b.roll - a.roll) * f, a.pitch + (b.pitch - a.pitch) * f)
+end
+
+type Rig = { char: Model, rs: Motor6D?, lsm: Motor6D?, waist: Motor6D?, base: { [Motor6D]: CFrame }, start: number, anim: string, dur: number, from: Pose, cur: Pose, active: boolean }
+local rigs: { [Model]: Rig } = {}
+local RACKET_GRIP = CFrame.new(0, -0.25, -0.1) * CFrame.Angles(math.rad(-90), 0, 0) -- 서버와 같게
+
+local function rigOf(char: Model): Rig?
+	local r = rigs[char]
+	if r and r.char.Parent then
+		return r
+	end
+	local function motor(partName: string, name: string): Motor6D?
+		local prt = char:FindFirstChild(partName)
+		local m = prt and prt:FindFirstChild(name)
+		return (m and m:IsA("Motor6D")) and m or nil
+	end
+	local rs = motor("RightUpperArm", "RightShoulder")
+	if not rs then
+		return nil
+	end
+	local nr: Rig = { char = char, rs = rs, lsm = motor("LeftUpperArm", "LeftShoulder"), waist = motor("UpperTorso", "Waist"), base = {}, start = 0, anim = "", dur = 0.4, from = REST, cur = REST, active = false }
+	for _, m in ipairs({ nr.rs, nr.lsm, nr.waist }) do
+		if m then
+			nr.base[m] = m.C0
+		end
+	end
+	rigs[char] = nr
+	return nr
+end
+
+local function applyPose(r: Rig, pose: Pose)
+	local rad = math.rad
+	if r.rs then
+		r.rs.C0 = r.base[r.rs] * CFrame.Angles(rad(pose.sh[1]), rad(pose.sh[2]), rad(pose.sh[3]))
+	end
+	if r.lsm then
+		r.lsm.C0 = r.base[r.lsm] * CFrame.Angles(rad(pose.ls[1]), rad(pose.ls[2]), rad(pose.ls[3]))
+	end
+	if r.waist then
+		r.waist.C0 = r.base[r.waist] * CFrame.Angles(-rad(pose.waist[1]), rad(pose.waist[2]), rad(pose.waist[3]))
+	end
+	local rk = r.char:FindFirstChild("Racket")
+	local handle = rk and rk:FindFirstChild("Handle")
+	local weld = handle and handle:FindFirstChild("RacketWeld")
+	if weld and weld:IsA("Weld") then
+		weld.C0 = RACKET_GRIP * CFrame.Angles(0, rad(pose.roll), 0) * CFrame.Angles(rad(pose.pitch), 0, 0)
+	end
+	r.cur = pose
+end
+
+local function playAnim(char: Model, kind: string, dur: number?)
+	local a = ANIMS[kind]
+	local r = rigOf(char)
+	if not a or not r then
+		return
+	end
+	r.from = r.cur
+	r.start = os.clock()
+	r.anim = kind
+	r.dur = dur or a.dur
+	r.active = true
+end
+
+-- 경기 중인 몸은 기본 자세 (살짝 숙이고 라켓을 앞에)
+local function restAll()
+	for _, t in pairs(tstate) do
+		if t.phase ~= "idle" then
+			for _, m in ipairs({ t.aiA, t.aiB }) do
+				if m and m.Parent then
+					rigOf(m)
+				end
+			end
+		end
+	end
+end
+
+RunService.RenderStepped:Connect(function()
+	local nowC = os.clock()
+	for char, r in pairs(rigs) do
+		if not char.Parent then
+			rigs[char] = nil
+		elseif r.active then
+			local a = (nowC - r.start) / r.dur
+			local keys = ANIMS[r.anim].keys
+			if a >= 1 then
+				applyPose(r, keys[#keys].pose)
+				r.active = r.anim == "toss" -- 토스는 치는 동작이 올 때까지 그대로
+				if not r.active then
+					applyPose(r, REST)
+				end
+			else
+				local prevT, prevPose = 0, r.from
+				for _, k in ipairs(keys) do
+					if a <= k.t then
+						applyPose(r, lerpPose(prevPose, k.pose, ease(k.ease, (a - prevT) / (k.t - prevT))))
+						break
+					end
+					prevT, prevPose = k.t, k.pose
+				end
+			end
+		elseif r.cur ~= REST then
+			applyPose(r, REST)
+		end
+	end
+end)
+
+SwingEv.OnClientEvent:Connect(function(char: Model, kind: string, dur: number?)
+	if not char then
+		return
+	end
+	-- 내 랠리 동작은 누르는 순간 이미 그렸다 (서브 토스 · 서브 치기는 서버 박자에 맞춘다)
+	if char == player.Character and kind ~= "toss" and kind ~= "servehit" then
+		return
+	end
+	playAnim(char, kind, kind == "toss" and dur or nil)
+end)
+
+------------------------------------------------------------------------
+-- 경기 상태 받기
+------------------------------------------------------------------------
+local function myRoot(): BasePart?
+	local c = player.Character
+	local r = c and c:FindFirstChild("HumanoidRootPart")
+	return (r and r:IsA("BasePart")) and r or nil
+end
+
+MatchEv.OnClientEvent:Connect(function(d)
+	tstate[d.id] = d
+	local uid = player.UserId
+	if d.userA == uid then
+		myId, mySide = d.id, "A"
+	elseif d.userB == uid then
+		myId, mySide = d.id, "B"
+	elseif myId == d.id then
+		myId, mySide = nil, nil
+	end
+	if d.phase ~= "idle" then
+		ballOf(d.id) -- 첫 서브 때도 손에 공이 보이게
+	end
+	local b = balls[d.id]
+	if b and (d.phase == "dead" or d.phase == "over" or d.phase == "idle") then
+		b.hideAt = os.clock() + (d.phase == "idle" and 0 or 1.4)
+	end
+	if d.phase ~= "toB" and d.phase ~= "hittable" then
+		landMark.Transparency = 1
+		footMark.Transparency = 1
+	end
+	if d.id == myId then
+		if d.msg then
+			msgLbl.Text = d.msg
+			msgLbl.TextColor3 = d.pointTo and (d.pointTo == mySide and Color3.fromRGB(130, 255, 150) or Color3.fromRGB(255, 120, 120)) or GOLD
+			local seq = toastSeq + 1000
+			msgLbl:SetAttribute("Seq", seq)
+			task.delay(2, function()
+				if msgLbl:GetAttribute("Seq") == seq then
+					msgLbl.Text = ""
+				end
+			end)
+		end
+		if d.phase == "ready" then
+			spinLbl.Text = ""
+		end
+	end
+	restAll()
+end)
+
+------------------------------------------------------------------------
+-- 노리기와 치기
+------------------------------------------------------------------------
+local function aimAt(screen: Vector2): Vector3?
+	if not myId then
+		return nil
+	end
+	local o = TABLE_POS[myId]
+	local cam = workspace.CurrentCamera
+	local ray = cam:ViewportPointToRay(screen.X, screen.Y)
+	local planeY = o.Y + P.TOP
+	if math.abs(ray.Direction.Y) < 1e-4 then
+		return nil
+	end
+	local k = (planeY - ray.Origin.Y) / ray.Direction.Y
+	if k <= 0 then
+		return nil
+	end
+	return ray.Origin + ray.Direction * k
+end
+
+local lastAct = 0
+local function act(screen: Vector2)
+	if not myId or not mySide then
+		return
+	end
+	local t = tstate[myId]
+	if not t then
+		return
+	end
+	local nowC = os.clock()
+	if nowC - lastAct < 0.22 then
+		return
+	end
+	lastAct = nowC
+	local o = TABLE_POS[myId]
+	local aim = aimAt(screen) or (o + Vector3.new(0, P.TOP, -sideSign(mySide) * P.L / 4))
+	if t.phase == "ready" and t.server == mySide then
+		Request:FireServer("serve", selServe, aim)
+		return
+	end
+	-- 랠리: 바로 휘두르고 (헛스윙도 보인다) 서버에 알린다
+	local c = player.Character
+	local kind = selShot
+	local b = balls[myId]
+	local root = myRoot()
+	if c then
+		if (kind == "drive" or kind == "block" or kind == "flick") and b and b.sim and root then
+			local rel = ((o + b.sim.p).X - root.Position.X) * -sideSign(mySide)
+			if rel > 0.4 then
+				kind = "back"
+			end
+		end
+		playAnim(c, kind)
+	end
+	Request:FireServer("hit", selShot, aim)
+end
+
+UserInputService.InputBegan:Connect(function(input, processed)
+	if processed then
+		return
+	end
+	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+		if myId then
+			-- 휴대폰: 왼쪽 아래 (움직이는 막대) 는 빼고
+			if input.UserInputType == Enum.UserInputType.Touch then
+				local cam = workspace.CurrentCamera
+				if input.Position.X < cam.ViewportSize.X * 0.35 and input.Position.Y > cam.ViewportSize.Y * 0.45 then
+					return
+				end
+			end
+			act(Vector2.new(input.Position.X, input.Position.Y))
+		end
+	elseif input.UserInputType == Enum.UserInputType.Keyboard then
+		local names = { One = "1", Two = "2", Three = "3", Four = "4", Five = "5", Six = "6" }
+		local key = names[input.KeyCode.Name]
+		if key then
+			local list = barMode == "serve" and Config.Serves or Config.Shots
+			for _, d in ipairs(list) do
+				if d.key == key then
+					if barMode == "serve" then
+						selServe = d.id
+					else
+						selShot = d.id
+					end
+				end
+			end
+		end
+	end
+end)
+
+------------------------------------------------------------------------
+-- 매 프레임: 공 · 카메라 · 화면
+------------------------------------------------------------------------
+local camWas = false
+RunService.RenderStepped:Connect(function(dt)
+	local tn = now()
+	local nowC = os.clock()
+	-- 공들
+	for id, b in pairs(balls) do
+		local t = tstate[id]
+		local o = TABLE_POS[id]
+		if b.hideAt > 0 and nowC >= b.hideAt then
+			b.part.Transparency = 1
+			b.trail.Enabled = false
+			b.sim = nil
+			b.hideAt = 0
+		end
+		if t and t.phase == "ready" then
+			-- 서버 손에 들려 있다
+			local seat = t.server == "A" and (t.aiA or (t.userA ~= 0 and Players:GetPlayerByUserId(t.userA))) or (t.aiB or (t.userB ~= 0 and Players:GetPlayerByUserId(t.userB)))
+			local c = seat and (typeof(seat) == "Instance" and seat:IsA("Player") and (seat :: Player).Character or seat)
+			local hand = c and (c :: Model):FindFirstChild("LeftHand")
+			if hand and hand:IsA("BasePart") then
+				b.part.Position = hand.Position + Vector3.new(0, 0.35, 0)
+				b.part.Transparency = 0
+				b.trail.Enabled = false
+			end
+		elseif b.sim then
+			local s = b.sim
+			local steps = 0
+			if tn - b.simT > 4 then
+				b.simT = tn -- 너무 밀렸으면 (막 들어왔을 때) 건너뛴다
+			end
+			while b.simT + Ball.DT <= tn and steps < 240 do
+				local ev = Ball.step(s, P)
+				b.simT += Ball.DT
+				steps += 1
+				if ev == "table" or ev == "floor" or ev == "cord" then
+					bounceRing(o + s.p - Vector3.new(0, P.R - 0.02, 0), ev == "cord" and Color3.fromRGB(255, 80, 80) or Color3.fromRGB(255, 255, 255))
+				end
+			end
+			-- 남은 짧은 시간만큼 앞으로 그려서 부드럽게
+			local frac = math.clamp(tn - b.simT, 0, Ball.DT)
+			b.part.Position = o + s.p + s.v * frac
+		end
+	end
+	-- 내 경기
+	local t = myId and tstate[myId] or nil
+	local inMatch = t ~= nil and t.phase ~= "idle"
+	board.Visible = inMatch
+	leaveBtn.Visible = inMatch
+	lobbyHint.Visible = not inMatch
+	menu.Visible = not inMatch
+	info.Visible = true
+	local root = myRoot()
+	if inMatch and t and mySide then
+		local mine = mySide
+		local opp = mine == "A" and "B" or "A"
+		nameL.Text = (mine == "A" and t.nameA or t.nameB) .. " (나)"
+		nameR.Text = opp == "A" and t.nameA or t.nameB
+		scoreLbl.Text = string.format("%d : %d", t.score[mine] or 0, t.score[opp] or 0)
+		serveDotL.Text = t.server == mine and "🏓 내 서브" or ""
+		serveDotR.Text = t.server == opp and "🏓 상대 서브" or ""
+		local serving = t.phase == "ready" and t.server == mine
+		bar.Visible = t.phase ~= "waiting" and t.phase ~= "over"
+		buildBar(serving and "serve" or "shot")
+		paintBar()
+		descLbl.Visible = bar.Visible
+		if t.phase == "waiting" then
+			hintLbl.Text = "건너편 발판에 상대가 서면 시작해요"
+		elseif serving then
+			hintLbl.Text = "서브 고르고 (1~5) → 상대 쪽 탁구대에서 떨어뜨릴 곳을 클릭"
+		elseif t.phase == "ready" or t.phase == "toss" then
+			hintLbl.Text = "상대 서브 — 노란 동그라미가 떨어질 곳, 초록 동그라미가 설 곳"
+		else
+			hintLbl.Text = "기술 고르고 (1~6) → 공이 가까이 오면 보낼 곳을 클릭"
+		end
+		-- 공이 팔 닿는 곳에 있으면 반짝
+		local b = balls[myId]
+		hitReady = false
+		if b and b.sim and root and (t.phase == "hittable" or t.phase == "toB" or t.phase == "serve2") then
+			local o = TABLE_POS[myId]
+			local bw = o + b.sim.p
+			local d = Vector3.new(bw.X - root.Position.X, 0, bw.Z - root.Position.Z).Magnitude
+			local reach = Config.player(me.stats or {}, me.racket).reach
+			hitReady = d <= reach and (b.sim.p.Z * sideSign(mine) > 0)
+		end
+		if b then
+			b.part.Color = hitReady and Color3.fromRGB(255, 240, 80) or Color3.fromRGB(255, 255, 255)
+			b.part.Material = hitReady and Enum.Material.Neon or Enum.Material.SmoothPlastic
+		end
+		-- 카메라: 내 쪽 끝 뒤에서 탁구대를 내려다본다
+		local cam = workspace.CurrentCamera
+		local o = TABLE_POS[myId]
+		local sg = sideSign(mine)
+		local px = root and math.clamp((root.Position.X - o.X) * 0.5, -4, 4) or 0
+		local camPos = o + Vector3.new(px, P.TOP + 7.5, sg * (P.L / 2 + 12))
+		local look = o + Vector3.new(px * 0.3, P.TOP - 0.5, -sg * 1.5)
+		local goal = CFrame.lookAt(camPos, look)
+		if not camWas then
+			cam.CameraType = Enum.CameraType.Scriptable
+			cam.CFrame = goal
+			camWas = true
+		else
+			cam.CFrame = cam.CFrame:Lerp(goal, math.clamp(dt * 6, 0, 1))
+		end
+	else
+		bar.Visible = false
+		descLbl.Visible = false
+		hintLbl.Text = ""
+		spinLbl.Text = ""
+		if camWas then
+			local cam = workspace.CurrentCamera
+			cam.CameraType = Enum.CameraType.Custom
+			local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+			if hum then
+				cam.CameraSubject = hum
+			end
+			camWas = false
+		end
+	end
+end)
+]]></string>
+        </Properties>
+      </Item>
+    </Item>
+  </Item>
+  <Item class="Workspace" referent="9">
+    <Properties>
+      <string name="Name">Workspace</string>
+      <float name="Gravity">196.2</float>
+      <bool name="NeedsPivotMigration">false</bool>
+      <bool name="StreamingEnabled">false</bool>
+    </Properties>
+  </Item>
+</roblox>
