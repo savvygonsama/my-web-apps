@@ -272,7 +272,7 @@ return Ball
         <string name="Source"><![CDATA[-- 탁구 설정: 대 크기와 물리, 기술, 서브, 선수 능력, 라켓
 local Config = {}
 
-Config.VERSION = "0.3.0"
+Config.VERSION = "0.4.0"
 
 ------------------------------------------------------------------------
 -- 탁구대와 공 (칸 단위. 실제 비율 그대로, 시간은 조금 느리게 해서 받아칠 여유를 준다)
@@ -291,7 +291,21 @@ Config.Phys = {
 	SPIN_DECAY = 0.15,
 	E_FLOOR = 0.55,
 }
-Config.BALL_SIZE = 0.42 -- 보이는 공 크기 (잘 보이게 조금 크게)
+Config.BALL_SIZE = 0.6 -- 보이는 공 크기 (잘 보이게 크게)
+
+-- 보이는 크기: 물리는 위 칸 단위 그대로, 세계에 그릴 때만 가로세로 1.5배 · 높이 1.1배 (사람에 비해 탁구대가 크게)
+Config.VIS_XZ = 1.5
+Config.VIS_Y = 1.1
+function Config.toWorld(o: Vector3, p: Vector3): Vector3
+	return o + Vector3.new(p.X * Config.VIS_XZ, p.Y * Config.VIS_Y, p.Z * Config.VIS_XZ)
+end
+function Config.toLocal(o: Vector3, w: Vector3): Vector3
+	local d = w - o
+	return Vector3.new(d.X / Config.VIS_XZ, d.Y / Config.VIS_Y, d.Z / Config.VIS_XZ)
+end
+function Config.velWorld(v: Vector3): Vector3
+	return Vector3.new(v.X * Config.VIS_XZ, v.Y * Config.VIS_Y, v.Z * Config.VIS_XZ)
+end
 
 ------------------------------------------------------------------------
 -- 랠리 기술
@@ -352,50 +366,100 @@ end
 -- 포핸드는 앞면, 백핸드는 뒷면 러버로 친다 (서브는 앞면)
 -- 날 모양: wood 날 · ply 겹판 줄 · tape 테두리 · handle 손잡이 · accent 손잡이 무늬 · metal 손잡이 로고판
 --          grip 손잡이 모양 (flare 끝이 넓은 · straight 곧은 · anatomic 가운데 볼록) · head 날 크기 배율
+-- 등급
+Config.Tiers = {
+	{ name = "하급", color = Color3.fromRGB(150, 150, 150) },
+	{ name = "보통", color = Color3.fromRGB(230, 230, 230) },
+	{ name = "고급", color = Color3.fromRGB(110, 220, 120) },
+	{ name = "희귀", color = Color3.fromRGB(90, 170, 255) },
+	{ name = "전설", color = Color3.fromRGB(255, 170, 50) },
+	{ name = "신화", color = Color3.fromRGB(255, 80, 140) },
+}
+local function B(t: { [string]: any }): { [string]: any }
+	t.tape = t.tape or Color3.fromRGB(40, 40, 40)
+	t.handle = t.handle or t.wood
+	t.ply = t.ply or t.wood
+	t.accent = t.accent or t.ply
+	t.metal = t.metal or Color3.fromRGB(200, 200, 206)
+	t.grip = t.grip or "flare"
+	return t
+end
 Config.Blades = {
-	{ id = "basic", name = "연습용 5겹", price = 0, speed = 0, spin = 0, control = 2,
-		wood = Color3.fromRGB(214, 180, 132), ply = Color3.fromRGB(176, 136, 90), tape = Color3.fromRGB(40, 40, 40),
-		handle = Color3.fromRGB(205, 168, 118), accent = Color3.fromRGB(150, 110, 70), metal = Color3.fromRGB(190, 190, 196), grip = "straight", logo = "PRACTICE" },
-	{ id = "allround", name = "올라운드 5겹", price = 400, speed = 1, spin = 1, control = 2,
-		wood = Color3.fromRGB(226, 196, 150), ply = Color3.fromRGB(150, 96, 60), tape = Color3.fromRGB(200, 30, 40),
-		handle = Color3.fromRGB(236, 214, 176), accent = Color3.fromRGB(170, 40, 40), metal = Color3.fromRGB(210, 210, 216), grip = "flare", logo = "ALL-ROUND" },
-	{ id = "spinner", name = "편백 단판", price = 2000, speed = 2, spin = 3, control = 1,
-		wood = Color3.fromRGB(240, 214, 160), ply = Color3.fromRGB(240, 214, 160), tape = Color3.fromRGB(40, 70, 160),
-		handle = Color3.fromRGB(150, 96, 56), accent = Color3.fromRGB(60, 100, 200), metal = Color3.fromRGB(200, 205, 220), grip = "anatomic", logo = "HINOKI" },
-	{ id = "carbon", name = "카본 공격형", price = 2000, speed = 4, spin = 0, control = 0, carbon = true,
-		wood = Color3.fromRGB(198, 162, 112), ply = Color3.fromRGB(30, 30, 34), tape = Color3.fromRGB(20, 20, 22),
-		handle = Color3.fromRGB(30, 30, 34), accent = Color3.fromRGB(220, 30, 40), metal = Color3.fromRGB(230, 190, 80), grip = "flare", logo = "CARBON 5+2" },
-	{ id = "defender", name = "수비형 커트 (넓은 날)", price = 2000, speed = -1, spin = 2, control = 4, cutBonus = true, head = 1.08,
-		wood = Color3.fromRGB(236, 220, 186), ply = Color3.fromRGB(190, 160, 120), tape = Color3.fromRGB(30, 140, 80),
-		handle = Color3.fromRGB(240, 226, 196), accent = Color3.fromRGB(40, 140, 80), metal = Color3.fromRGB(200, 210, 200), grip = "straight", logo = "DEFENSE" },
-	{ id = "thunder", name = "번개 (아릴레이트 카본)", price = 9000, speed = 5, spin = 2, control = 2, carbon = true,
-		wood = Color3.fromRGB(40, 46, 70), ply = Color3.fromRGB(120, 180, 255), tape = Color3.fromRGB(110, 190, 255),
-		handle = Color3.fromRGB(26, 30, 52), accent = Color3.fromRGB(255, 220, 60), metal = Color3.fromRGB(255, 214, 90), grip = "flare", logo = "THUNDER",
-		glow = Color3.fromRGB(120, 190, 255) },
-	{ id = "phoenix", name = "불사조 (자일론 카본)", price = 25000, speed = 6, spin = 3, control = 3, carbon = true,
-		wood = Color3.fromRGB(70, 20, 14), ply = Color3.fromRGB(255, 170, 40), tape = Color3.fromRGB(255, 150, 30),
-		handle = Color3.fromRGB(56, 16, 12), accent = Color3.fromRGB(255, 190, 60), metal = Color3.fromRGB(255, 200, 90), grip = "anatomic", logo = "PHOENIX",
-		glow = Color3.fromRGB(255, 130, 40) },
+	-- 하급: 싸지만 나쁘다
+	B({ id = "toy", name = "문방구 라켓", tier = 1, price = 30, speed = -2, spin = -2, control = 0, grip = "straight", logo = "TOY",
+		wood = Color3.fromRGB(232, 206, 160), tape = Color3.fromRGB(232, 206, 160), handle = Color3.fromRGB(225, 200, 155), accent = Color3.fromRGB(200, 60, 60), metal = Color3.fromRGB(230, 230, 230) }),
+	B({ id = "plywood", name = "합판 주걱", tier = 1, price = 80, speed = -1, spin = -1, control = 1, head = 1.1, grip = "straight", logo = "PLY",
+		wood = Color3.fromRGB(176, 140, 96), ply = Color3.fromRGB(130, 100, 66), tape = Color3.fromRGB(120, 90, 60), handle = Color3.fromRGB(166, 130, 88) }),
+	-- 보통
+	B({ id = "basic", name = "연습용 5겹", tier = 2, price = 0, speed = 0, spin = 0, control = 2, grip = "straight", logo = "PRACTICE",
+		wood = Color3.fromRGB(214, 180, 132), ply = Color3.fromRGB(176, 136, 90), handle = Color3.fromRGB(205, 168, 118), accent = Color3.fromRGB(150, 110, 70), metal = Color3.fromRGB(190, 190, 196) }),
+	B({ id = "allround", name = "올라운드 5겹", tier = 2, price = 400, speed = 1, spin = 1, control = 2, logo = "ALL-ROUND",
+		wood = Color3.fromRGB(226, 196, 150), ply = Color3.fromRGB(150, 96, 60), tape = Color3.fromRGB(200, 30, 40), handle = Color3.fromRGB(236, 214, 176), accent = Color3.fromRGB(170, 40, 40), metal = Color3.fromRGB(210, 210, 216) }),
+	-- 고급
+	B({ id = "spinner", name = "편백 단판", tier = 3, price = 2000, speed = 2, spin = 3, control = 1, grip = "anatomic", logo = "HINOKI",
+		wood = Color3.fromRGB(240, 214, 160), tape = Color3.fromRGB(40, 70, 160), handle = Color3.fromRGB(150, 96, 56), accent = Color3.fromRGB(60, 100, 200), metal = Color3.fromRGB(200, 205, 220) }),
+	B({ id = "carbon", name = "카본 공격형", tier = 3, price = 2000, speed = 4, spin = 0, control = 0, carbon = true, logo = "CARBON 5+2",
+		wood = Color3.fromRGB(198, 162, 112), ply = Color3.fromRGB(30, 30, 34), tape = Color3.fromRGB(20, 20, 22), handle = Color3.fromRGB(30, 30, 34), accent = Color3.fromRGB(220, 30, 40), metal = Color3.fromRGB(230, 190, 80) }),
+	B({ id = "defender", name = "수비형 커트 (넓은 날)", tier = 3, price = 2000, speed = -1, spin = 2, control = 4, cutBonus = true, head = 1.08, grip = "straight", logo = "DEFENSE",
+		wood = Color3.fromRGB(236, 220, 186), ply = Color3.fromRGB(190, 160, 120), tape = Color3.fromRGB(30, 140, 80), handle = Color3.fromRGB(240, 226, 196), accent = Color3.fromRGB(40, 140, 80), metal = Color3.fromRGB(200, 210, 200) }),
+	B({ id = "balsa", name = "발사 경량 7겹", tier = 3, price = 3000, speed = 2, spin = 3, control = 3, grip = "anatomic", logo = "LIGHT 7",
+		wood = Color3.fromRGB(246, 232, 200), ply = Color3.fromRGB(200, 170, 120), tape = Color3.fromRGB(240, 240, 240), handle = Color3.fromRGB(244, 230, 196), accent = Color3.fromRGB(90, 170, 220), metal = Color3.fromRGB(220, 225, 235) }),
+	-- 희귀
+	B({ id = "koto", name = "고토 7겹 공격형", tier = 4, price = 5000, speed = 4, spin = 2, control = 2, logo = "KOTO 7",
+		wood = Color3.fromRGB(232, 200, 140), ply = Color3.fromRGB(120, 70, 36), tape = Color3.fromRGB(200, 150, 40), handle = Color3.fromRGB(120, 70, 36), accent = Color3.fromRGB(230, 180, 60), metal = Color3.fromRGB(240, 200, 90) }),
+	B({ id = "ebony", name = "흑단 공격형", tier = 4, price = 7000, speed = 5, spin = 3, control = 1, grip = "anatomic", logo = "EBONY",
+		wood = Color3.fromRGB(46, 34, 30), ply = Color3.fromRGB(150, 110, 70), tape = Color3.fromRGB(180, 150, 90), handle = Color3.fromRGB(40, 28, 24), accent = Color3.fromRGB(200, 170, 100), metal = Color3.fromRGB(230, 200, 120) }),
+	B({ id = "titanium", name = "티타늄 카본", tier = 4, price = 12000, speed = 6, spin = 2, control = 1, carbon = true, mat = "Metal", logo = "TI-CARBON",
+		wood = Color3.fromRGB(150, 156, 166), ply = Color3.fromRGB(40, 44, 52), tape = Color3.fromRGB(60, 64, 72), handle = Color3.fromRGB(60, 64, 72), accent = Color3.fromRGB(120, 200, 255), metal = Color3.fromRGB(220, 226, 236) }),
+	-- 전설
+	B({ id = "thunder", name = "번개 (아릴레이트 카본)", tier = 5, price = 20000, speed = 6, spin = 3, control = 3, carbon = true, logo = "THUNDER",
+		wood = Color3.fromRGB(40, 46, 70), ply = Color3.fromRGB(120, 180, 255), tape = Color3.fromRGB(110, 190, 255), handle = Color3.fromRGB(26, 30, 52), accent = Color3.fromRGB(255, 220, 60), metal = Color3.fromRGB(255, 214, 90),
+		glow = Color3.fromRGB(120, 190, 255) }),
+	B({ id = "phoenix", name = "불사조 (자일론 카본)", tier = 5, price = 35000, speed = 7, spin = 4, control = 3, carbon = true, grip = "anatomic", logo = "PHOENIX",
+		wood = Color3.fromRGB(70, 20, 14), ply = Color3.fromRGB(255, 170, 40), tape = Color3.fromRGB(255, 150, 30), handle = Color3.fromRGB(56, 16, 12), accent = Color3.fromRGB(255, 190, 60), metal = Color3.fromRGB(255, 200, 90),
+		glow = Color3.fromRGB(255, 130, 40) }),
+	-- 신화
+	B({ id = "galaxy", name = "은하수", tier = 6, price = 90000, speed = 8, spin = 6, control = 5, carbon = true, logo = "GALAXY",
+		wood = Color3.fromRGB(30, 20, 60), ply = Color3.fromRGB(180, 120, 255), tape = Color3.fromRGB(170, 110, 255), handle = Color3.fromRGB(24, 16, 50), accent = Color3.fromRGB(120, 230, 255), metal = Color3.fromRGB(230, 220, 255),
+		glow = Color3.fromRGB(170, 120, 255) }),
+	B({ id = "sunking", name = "태양왕", tier = 6, price = 160000, speed = 9, spin = 7, control = 6, carbon = true, grip = "anatomic", logo = "SUN KING",
+		wood = Color3.fromRGB(250, 210, 110), ply = Color3.fromRGB(255, 150, 30), tape = Color3.fromRGB(255, 220, 90), handle = Color3.fromRGB(120, 60, 20), accent = Color3.fromRGB(255, 240, 160), metal = Color3.fromRGB(255, 215, 80),
+		glow = Color3.fromRGB(255, 200, 60) }),
 }
 Config.Rackets = Config.Blades -- 예전 이름
 
--- 러버 종류: inverted 평면 (민러버) · tacky 점착 (끈적이) · short 숏핌플 · long 롱핌플
---   own = 내가 거는 회전 배율 · keep = 상대 회전을 그대로 돌려보내는 몫 (롱핌플: 윗회전이 아랫회전으로 돌아간다)
---   read = 상대 회전에 덜 휘둘림 · serve = 서브 회전 보탬
+-- 러버 종류. own = 내가 거는 회전 배율 · keep = 들어온 회전을 그대로 두는 몫 (방향이 바뀌니 윗회전이 아랫회전으로)
+--   read = 상대 회전에 덜 휘둘림 · serve = 서브 회전 보탬 · sparkle = 반짝이 (전설 이상)
 Config.RubberKinds = {
 	inverted = { name = "평면", desc = "고르게 빠르고 회전도 잘 걸린다" },
-	tacky = { name = "점착", desc = "끈적해서 회전이 아주 세다. 대신 조금 느리다" },
+	tacky = { name = "점착", desc = "끈적해서 회전이 아주 세다" },
 	short = { name = "숏핌플", desc = "돌기가 짧다. 빠르고 납작하게, 상대 회전에 덜 휘둘린다" },
 	long = { name = "롱핌플", desc = "돌기가 길다. 상대 회전을 거꾸로 돌려보낸다 (윗회전 → 아랫회전)" },
+	anti = { name = "안티", desc = "미끄러워서 회전이 거의 안 걸리고, 상대 회전도 죽인다. 느리다" },
+	sand = { name = "사포", desc = "옛날 러버. 까끌까끌, 회전도 빠르기도 약하다" },
 }
 Config.Rubbers = {
-	{ id = "flat", name = "기본 평면", kind = "inverted", price = 0, speed = 0, spin = 1, control = 2, gloss = 0.03, logo = "BASIC" },
-	{ id = "tension", name = "텐션 평면", kind = "inverted", price = 900, speed = 3, spin = 2, control = 0, gloss = 0.05, logo = "TENSION" },
-	{ id = "tacky", name = "점착 러버", kind = "tacky", price = 900, speed = -1, spin = 4, control = 1, serve = 0.12, gloss = 0.2, logo = "STICKY" },
-	{ id = "short", name = "숏핌플", kind = "short", price = 700, speed = 3, spin = 0, control = 1, own = 0.6, read = 0.1, gloss = 0.02, logo = "SHORT P" },
-	{ id = "long", name = "롱핌플", kind = "long", price = 1200, speed = -2, spin = 0, control = 0, own = 0.25, keep = 0.75, read = 0.2, gloss = 0.02, logo = "LONG P" },
-	{ id = "hitension", name = "하이텐션 평면", kind = "inverted", price = 5000, speed = 4, spin = 3, control = 1, gloss = 0.08, logo = "HYPER-T" },
-	{ id = "tackypro", name = "강점착 프로", kind = "tacky", price = 5000, speed = 1, spin = 6, control = 1, serve = 0.2, gloss = 0.26, logo = "STICKY PRO" },
+	-- 하급
+	{ id = "cheap", name = "문방구 고무", tier = 1, kind = "inverted", price = 20, speed = -1, spin = -1, control = 0, gloss = 0, logo = "RUBBER" },
+	{ id = "sand", name = "사포 러버", tier = 1, kind = "sand", price = 50, speed = -2, spin = -2, control = 3, own = 0.5, logo = "SAND" },
+	-- 보통
+	{ id = "flat", name = "기본 평면", tier = 2, kind = "inverted", price = 0, speed = 0, spin = 1, control = 2, gloss = 0.03, logo = "BASIC" },
+	{ id = "anti", name = "안티 러버", tier = 2, kind = "anti", price = 600, speed = -3, spin = 0, control = 3, own = 0.2, read = 0.3, gloss = 0, logo = "ANTI" },
+	-- 고급
+	{ id = "tension", name = "텐션 평면", tier = 3, kind = "inverted", price = 900, speed = 3, spin = 2, control = 0, gloss = 0.05, logo = "TENSION" },
+	{ id = "tacky", name = "점착 러버", tier = 3, kind = "tacky", price = 900, speed = -1, spin = 4, control = 1, serve = 0.12, gloss = 0.2, logo = "STICKY" },
+	{ id = "short", name = "숏핌플", tier = 3, kind = "short", price = 700, speed = 3, spin = 0, control = 1, own = 0.6, read = 0.1, gloss = 0.02, logo = "SHORT P" },
+	{ id = "long", name = "롱핌플", tier = 3, kind = "long", price = 1200, speed = -2, spin = 0, control = 0, own = 0.25, keep = 0.75, read = 0.2, gloss = 0.02, logo = "LONG P" },
+	-- 희귀
+	{ id = "hitension", name = "하이텐션 평면", tier = 4, kind = "inverted", price = 5000, speed = 4, spin = 3, control = 1, gloss = 0.08, logo = "HYPER-T" },
+	{ id = "tackypro", name = "강점착 프로", tier = 4, kind = "tacky", price = 5000, speed = 1, spin = 6, control = 1, serve = 0.2, gloss = 0.26, logo = "STICKY PRO" },
+	{ id = "shortpro", name = "숏핌플 프로", tier = 4, kind = "short", price = 4500, speed = 5, spin = 1, control = 2, own = 0.7, read = 0.15, gloss = 0.03, logo = "SHORT PRO" },
+	-- 전설
+	{ id = "storm", name = "폭풍 텐션", tier = 5, kind = "inverted", price = 30000, speed = 7, spin = 5, control = 2, gloss = 0.1, logo = "STORM", sparkle = Color3.fromRGB(255, 230, 90) },
+	{ id = "frost", name = "서리 점착", tier = 5, kind = "tacky", price = 30000, speed = 3, spin = 8, control = 2, serve = 0.3, gloss = 0.3, logo = "FROST", sparkle = Color3.fromRGB(150, 220, 255) },
+	{ id = "phantom", name = "유령 롱핌플", tier = 5, kind = "long", price = 25000, speed = 0, spin = 0, control = 3, own = 0.3, keep = 0.95, read = 0.3, gloss = 0.03, logo = "PHANTOM", sparkle = Color3.fromRGB(190, 140, 255) },
+	-- 신화
+	{ id = "divine", name = "신의 러버", tier = 6, kind = "inverted", price = 200000, speed = 8, spin = 9, control = 5, serve = 0.3, gloss = 0.15, logo = "DIVINE", sparkle = Color3.fromRGB(255, 220, 120) },
 }
 -- 러버 색 (양면 색은 달라야 한다)
 Config.RubberColors = {
@@ -407,23 +471,27 @@ Config.RubberColors = {
 	{ id = "purple", name = "보라", c = Color3.fromRGB(128, 60, 200) },
 }
 
-local function find(list: { any }, id: string?): any
+local function find(list: { any }, id: string?, default: string): any
+	local fallback = list[1]
 	for _, r in ipairs(list) do
 		if r.id == id then
 			return r
 		end
+		if r.id == default then
+			fallback = r
+		end
 	end
-	return list[1]
+	return fallback
 end
 function Config.blade(id: string?): any
-	return find(Config.Blades, id)
+	return find(Config.Blades, id, "basic")
 end
 Config.racket = Config.blade
 function Config.rubber(id: string?): any
-	return find(Config.Rubbers, id)
+	return find(Config.Rubbers, id, "flat")
 end
 function Config.rubberColor(id: string?): any
-	return find(Config.RubberColors, id)
+	return find(Config.RubberColors, id, "red")
 end
 
 -- 라켓 한 벌 (날 · 앞 · 뒤 · 색). lo 는 기록 (racket · front · back · fc · bc) 그대로
@@ -492,6 +560,115 @@ Config.LOSE_RATE = 0.4 -- 컴퓨터에게 져도 보상의 40%
 Config.Passes = {
 	{ id = "coins2x", gamepass = 0, price = 149, name = "코인 두 배", desc = "경기 코인 두 배" },
 	{ id = "xp2x", gamepass = 0, price = 199, name = "경험치 두 배", desc = "경기 경험치 두 배" },
+}
+
+
+------------------------------------------------------------------------
+-- 탁구장 배치 (서버 · 화면 같이 쓴다)
+------------------------------------------------------------------------
+Config.HALL_X, Config.HALL_Z, Config.HALL_H = 380, 230, 34
+Config.COURT_X, Config.COURT_Z = 36, 51 -- 탁구대마다 칸막이로 둘러싼 경기장 (세계 크기)
+Config.SPAWN = Vector3.new(0, 0.2, 2)
+Config.Tables = {
+	{ kind = "ai", ai = 1, pos = Vector3.new(-110, 0, -45) },
+	{ kind = "ai", ai = 2, pos = Vector3.new(-37, 0, -45) },
+	{ kind = "ai", ai = 3, pos = Vector3.new(37, 0, -45) },
+	{ kind = "ai", ai = 2, pos = Vector3.new(110, 0, -45) },
+	{ kind = "pvp", pos = Vector3.new(-73, 0, 50) },
+	{ kind = "pvp", pos = Vector3.new(0, 0, 50) },
+	{ kind = "pvp", pos = Vector3.new(73, 0, 50) },
+	{ kind = "train", pos = Vector3.new(-160, 0, -45) },
+	{ kind = "train", pos = Vector3.new(-160, 0, 50) },
+	{ kind = "story", pos = Vector3.new(160, 0, -45) },
+	{ kind = "story", pos = Vector3.new(160, 0, 50) },
+}
+
+------------------------------------------------------------------------
+-- 기술 배우기: 연습대에서 공 기계가 주는 공으로 정해진 만큼 성공하면 배운다
+--   feed = 기계가 주는 공 (speed · top 윗회전(-면 아랫회전) · depth 내 반쪽 깊이 · margin 네트 위 여유 · mix 회전 섞기)
+------------------------------------------------------------------------
+Config.START_SKILLS = { drive = true, block = true, pendulum = true }
+Config.Feeds = {
+	topspin = { speed = 15, top = 90, depth = 0.65, margin = 0.15 },
+	mixed = { speed = 13, top = 90, depth = 0.6, margin = 0.15, mix = true },
+	backspin = { speed = 11, top = -90, depth = 0.6, margin = 0.15 },
+	high = { speed = 8, top = 40, depth = 0.75, margin = 2.4 },
+	shortback = { speed = 7.5, top = -70, depth = 0.22, margin = 0.12 },
+	fast = { speed = 21, top = 110, depth = 0.7, margin = 0.15 },
+	smashed = { speed = 25, top = 20, depth = 0.75, margin = 0.2 },
+}
+Config.Lessons = {
+	{ id = "drive", kind = "shot", level = 1, price = 0, need = 5, feed = "mixed", tips = { "공이 튀어 올라 꼭대기를 지날 때 친다", "아래에서 위로 감아 올리듯 (윗회전)", "아랫회전 공도 드라이브면 걷어 올린다" } },
+	{ id = "block", kind = "shot", level = 1, price = 0, need = 5, feed = "fast", tips = { "빠른 윗회전 공을 짧게 대 준다", "상대 힘을 그대로 돌려보낸다", "아랫회전엔 약하니 조심" } },
+	{ id = "cut", kind = "shot", level = 2, price = 100, need = 5, feed = "backspin", tips = { "라켓을 눕혀 공 밑을 깎는다 (아랫회전)", "낮고 느리게 상대 쪽 깊숙이", "어떤 회전도 잘 받아낸다" } },
+	{ id = "smash", kind = "shot", level = 3, price = 150, need = 4, feed = "high", tips = { "높이 뜬 공을 위에서 내리친다", "공이 낮으면 잘 빗나간다", "W 를 누르고 치면 깊게 꽂힌다" } },
+	{ id = "lob", kind = "shot", level = 4, price = 200, need = 4, feed = "smashed", tips = { "뒤로 물러나 높이 띄워 버틴다", "스매시를 받아낼 때 쓴다", "깊이 띄울수록 안전하다" } },
+	{ id = "flick", kind = "shot", level = 5, price = 300, need = 4, feed = "shortback", tips = { "네트 앞 짧은 공을 손목으로 튕긴다", "옆회전이 섞여 휜다", "짧은 아랫회전 서브를 공격할 때" } },
+	{ id = "pendulum", kind = "serve", level = 1, price = 0, need = 4, tips = { "옆회전 서브. 상대 쪽에서 오른쪽으로 휜다", "S 를 누르면 짧게, W 는 길게", "스페이스로 서브" } },
+	{ id = "reverse", kind = "serve", level = 2, price = 120, need = 4, tips = { "펜듈럼과 반대로 휜다", "두 서브를 섞으면 상대가 헷갈린다" } },
+	{ id = "shortback", kind = "serve", level = 3, price = 150, need = 4, tips = { "네트 앞에 짧게 떨어지는 아랫회전", "상대가 공격하기 어렵다", "S 를 누르고 서브" } },
+	{ id = "fastlong", kind = "serve", level = 4, price = 250, need = 4, tips = { "끝줄까지 빠르게 찌르는 서브", "W 를 누르고 서브", "기습으로 쓴다" } },
+	{ id = "hightoss", kind = "serve", level = 6, price = 400, need = 4, tips = { "공을 아주 높이 띄워 떨어지는 힘으로", "회전이 가장 세다" } },
+}
+function Config.lesson(id: string?): any?
+	for _, l in ipairs(Config.Lessons) do
+		if l.id == id then
+			return l
+		end
+	end
+	return nil
+end
+
+------------------------------------------------------------------------
+-- 스토리: 동네 탁구장에서 전설까지. 이기면 다음 장이 열린다
+--   who: "them" 상대 · "me" 나 · "coach" 관장님
+------------------------------------------------------------------------
+Config.Story = {
+	{ name = "민수 형", title = "1장 · 골목 탁구장", shirt = Color3.fromRGB(90, 140, 90), statLv = 1,
+		walk = 9, reach = 3.5, err = 1.1, miss = 0.2, shots = { "block", "drive" }, serves = { "pendulum" },
+		lo = { racket = "toy", front = "cheap", back = "cheap", fc = "red", bc = "black" }, xp = 40, coins = 60,
+		intro = { { "coach", "여기가 우리 동네 탁구장이다. 오늘부터 넌 내 제자야." }, { "them", "관장님 새 제자? 문방구 라켓으로도 이길 수 있겠는데!" }, { "me", "…해 보자." } },
+		win = { "them", "헉… 진짜 잘하네. 다음엔 탁구부 주장한테 가 봐." }, lose = { "them", "하하! 연습 좀 더 하고 와!" } },
+	{ name = "하나", title = "2장 · 학교 탁구부", shirt = Color3.fromRGB(60, 120, 200), statLv = 4,
+		walk = 10.5, reach = 3.7, err = 0.85, miss = 0.13, shots = { "drive", "block", "cut" }, serves = { "pendulum", "reverse" },
+		lo = { racket = "allround", front = "flat", back = "flat", fc = "red", bc = "black" }, xp = 60, coins = 100,
+		intro = { { "them", "탁구부에 들어오고 싶다고? 나를 이기면 받아 줄게." }, { "coach", "주장은 커트를 섞는다. 파란 꼬리 = 아랫회전, 드라이브로 걷어 올려!" } },
+		win = { "them", "좋아, 넌 이제 탁구부야. 근데 다음 상대는… 끈적이 쓰는 애야." }, lose = { "them", "기본기부터 다시!" } },
+	{ name = "도윤", title = "3장 · 끈적이 회전왕", shirt = Color3.fromRGB(200, 60, 60), statLv = 7,
+		walk = 11, reach = 3.8, err = 0.7, miss = 0.1, shots = { "drive", "drive", "cut", "flick" }, serves = { "hightoss", "pendulum", "shortback" },
+		lo = { racket = "spinner", front = "tacky", back = "flat", fc = "red", bc = "black" }, xp = 80, coins = 150,
+		intro = { { "them", "내 점착 러버 회전, 받을 수 있겠어?" }, { "coach", "회전이 세다. 화면에 뜨는 회전 이름을 꼭 봐라." } },
+		win = { "them", "내 회전을 읽다니… 다음엔 진짜 이상한 사람이 기다려." }, lose = { "them", "회전 앞에 무릎 꿇어라!" } },
+	{ name = "순자 할머니", title = "4장 · 롱핌플의 벽", shirt = Color3.fromRGB(170, 90, 170), statLv = 10,
+		walk = 10, reach = 4.0, err = 0.55, miss = 0.08, shots = { "block", "block", "cut", "lob" }, serves = { "shortback", "pendulum" },
+		lo = { racket = "defender", front = "flat", back = "long", fc = "red", bc = "purple" }, xp = 100, coins = 200, gift = { rubber = "long" },
+		intro = { { "them", "호호, 젊은이. 이 할미 백핸드는 조심하게나." }, { "coach", "롱핌플이다! 네 드라이브(윗회전)가 아랫회전으로 돌아온다. 커트로 받아라!" } },
+		win = { "them", "허허, 대단하구먼. 이 롱핌플 하나 가져가게." }, lose = { "them", "호호, 회전이 거꾸로지?" } },
+	{ name = "지훈", title = "5장 · 숏핌플 속사포", shirt = Color3.fromRGB(240, 170, 40), statLv = 12,
+		walk = 12, reach = 4.0, err = 0.5, miss = 0.07, shots = { "drive", "smash", "block", "flick" }, serves = { "fastlong", "pendulum", "reverse" },
+		lo = { racket = "carbon", front = "tension", back = "short", fc = "red", bc = "black" }, xp = 120, coins = 260,
+		intro = { { "them", "내 공은 빠르고 납작해. 눈 깜빡이면 끝이야." }, { "coach", "빠른 상대엔 블록! 몸을 미리 옮겨 둬라." } },
+		win = { "them", "졌다… 시 대회에서 보자." }, lose = { "them", "너무 느려!" } },
+	{ name = "태오", title = "6장 · 커트의 벽", shirt = Color3.fromRGB(240, 240, 240), statLv = 14,
+		walk = 12, reach = 4.3, err = 0.42, miss = 0.06, shots = { "cut", "cut", "cut", "lob", "block" }, serves = { "shortback", "reverse" },
+		lo = { racket = "defender", front = "tackypro", back = "anti", fc = "red", bc = "black" }, xp = 150, coins = 320,
+		intro = { { "them", "나는 절대 먼저 실수하지 않아. 몇 번이든 받아 줄게." }, { "coach", "끈질긴 수비다. 높이 뜨면 스매시로 끝내라!" } },
+		win = { "them", "내 벽을 뚫다니. 넌 전국 대회에 나갈 자격이 있어." }, lose = { "them", "한 번 더?" } },
+	{ name = "레오", title = "7장 · 드라이브 괴물", shirt = Color3.fromRGB(30, 30, 30), statLv = 16,
+		walk = 13.5, reach = 4.4, err = 0.33, miss = 0.04, shots = { "drive", "drive", "drive", "smash", "flick" }, serves = { "hightoss", "fastlong", "shortback" },
+		lo = { racket = "koto", front = "hitension", back = "tension", fc = "red", bc = "black" }, xp = 190, coins = 420,
+		intro = { { "them", "전국 대회 8강. 여기서부터는 장난이 아니야." }, { "coach", "드라이브끼리 맞붙는다. 쳐낼 방향(A/D)을 꼭 섞어라." } },
+		win = { "them", "…강하다. 결승에서 서린을 만나게 될 거야." }, lose = { "them", "드라이브가 약해!" } },
+	{ name = "서린", title = "8장 · 전국 대회 결승", shirt = Color3.fromRGB(255, 120, 160), statLv = 18,
+		walk = 14, reach = 4.5, err = 0.26, miss = 0.03, shots = { "drive", "drive", "smash", "cut", "flick", "block" }, serves = { "hightoss", "shortback", "fastlong", "reverse" },
+		lo = { racket = "thunder", front = "storm", back = "hitension", fc = "red", bc = "black" }, xp = 260, coins = 700, gift = { blade = "thunder" },
+		intro = { { "them", "결승까지 왔네. 근데 우승은 내 거야." }, { "coach", "지금까지 배운 걸 다 써라. 넌 할 수 있다." } },
+		win = { "them", "축하해, 챔피언. 근데… '탁신' 얘기 들어 봤어?" }, lose = { "them", "다음 대회에서 다시 와." } },
+	{ name = "탁신", title = "9장 · 전설의 은둔 고수", shirt = Color3.fromRGB(255, 210, 80), statLv = 20,
+		walk = 15, reach = 4.7, err = 0.18, miss = 0.02, shots = { "drive", "smash", "cut", "flick", "block", "lob" }, serves = { "hightoss", "shortback", "fastlong", "reverse", "pendulum" },
+		lo = { racket = "sunking", front = "divine", back = "frost", fc = "red", bc = "black" }, xp = 400, coins = 1500, gift = { rubber = "frost" },
+		intro = { { "coach", "…저분이 탁신이다. 나도 한 번도 못 이겼지." }, { "them", "오랜만이군, 제자를 데려왔나. 덤벼 보거라." }, { "me", "전부 쏟아붓겠습니다!" } },
+		win = { "them", "…훌륭하다. 이제 네가 전설이다." }, lose = { "them", "아직 멀었다. 하지만 눈빛은 좋구나." } },
 }
 
 return Config
@@ -618,7 +795,7 @@ function RacketModel.build(lo: any, anchored: boolean?): Model
 	local shine = mk("TapeShine", Vector3.new(W + 0.064, H + 0.064, 0.012), headCF, WHITE:Lerp(b.tape, 0.55), Enum.Material.SmoothPlastic, "oval")
 	shine.Reflectance = 0.3
 	mk("Ply", Vector3.new(W + 0.015, H + 0.015, 0.085), headCF, b.ply, b.carbon and Enum.Material.Foil or Enum.Material.Wood, "oval")
-	local blade = mk("Blade", Vector3.new(W, H, 0.11), headCF, b.wood, Enum.Material.Wood, "oval")
+	local blade = mk("Blade", Vector3.new(W, H, 0.11), headCF, b.wood, b.mat == "Metal" and Enum.Material.Metal or Enum.Material.Wood, "oval")
 
 	-- 러버 한 면 (sz = 1 앞 / -1 뒤): 스펀지 (옆에서 노란 줄) · 고무 · 돌기 · 로고
 	local function rubber(r: any, color: Color3, sz: number)
@@ -626,8 +803,23 @@ function RacketModel.build(lo: any, anchored: boolean?): Model
 		local faceId = sz > 0 and Enum.NormalId.Back or Enum.NormalId.Front
 		local spongeT = kind == "long" and 0.025 or (kind == "short" and 0.045 or 0.06)
 		mk("Sponge", Vector3.new(W - 0.025, H - 0.025, spongeT), headCF * CFrame.new(0, 0, sz * spongeT / 2), SPONGE, Enum.Material.SmoothPlastic, "oval")
-		local top = mk(sz > 0 and "Front" or "Back", Vector3.new(W - 0.045, H - 0.045, 0.07), headCF * CFrame.new(0, 0, sz * 0.04), color, Enum.Material.SmoothPlastic, "oval")
-		top.Reflectance = r.gloss or 0.03 -- 점착은 번들번들
+		-- 겉 재질: 사포는 까끌, 안티는 무광 천 같은, 나머지는 매끈 (점착은 번들번들)
+		local mat = kind == "sand" and Enum.Material.Sand or (kind == "anti" and Enum.Material.Fabric or Enum.Material.SmoothPlastic)
+		local top = mk(sz > 0 and "Front" or "Back", Vector3.new(W - 0.045, H - 0.045, 0.07), headCF * CFrame.new(0, 0, sz * 0.04), color, mat, "oval")
+		top.Reflectance = r.gloss or 0.03
+		if r.sparkle then
+			local sp = Instance.new("ParticleEmitter")
+			sp.Color = ColorSequence.new(r.sparkle, WHITE)
+			sp.LightEmission = 1
+			sp.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.4, 0.08), NumberSequenceKeypoint.new(1, 0) })
+			sp.Lifetime = NumberRange.new(0.3, 0.6)
+			sp.Rate = 10
+			sp.Speed = NumberRange.new(0, 0.2)
+			sp.Shape = Enum.ParticleEmitterShape.Box
+			sp.Parent = top
+			local rim = mk("SparkleRim", Vector3.new(W - 0.03, H - 0.03, 0.02), headCF * CFrame.new(0, 0, sz * 0.055), r.sparkle, Enum.Material.Neon, "oval")
+			rim.Transparency = 0.4
+		end
 		local a, bb = (W - 0.045) / 2, (H - 0.045) / 2
 		local function surfZ(x: number, y: number): number
 			return 0.04 + 0.035 * math.sqrt(math.max(0, 1 - (x / a) ^ 2 - (y / bb) ^ 2))
@@ -770,6 +962,7 @@ local MatchEv = remote("Match") -- 서버 → 모두: 탁구대 상태 (점수 �
 local LaunchEv = remote("Launch") -- 서버 → 모두: 공이 새로 날아간다 (출발 상태)
 local SwingEv = remote("Swing") -- 서버 → 모두: 누가 어떤 동작
 local ToastEv = remote("Toast") -- 서버 → 사람: 알림
+local OpenEv = remote("Open") -- 서버 → 사람: 창 열기 (기술 · 스토리)
 
 ------------------------------------------------------------------------
 -- 기록
@@ -780,6 +973,7 @@ type Profile = {
 	owns: { [string]: boolean },
 	-- 러버: 가진 것 · 앞면 · 뒷면 · 앞뒤 색
 	rubbers: { [string]: boolean }, front: string, back: string, fc: string, bc: string,
+	skills: { [string]: boolean }, story: number, -- 배운 기술 · 깬 스토리 장 수
 }
 local profiles: { [Player]: Profile } = {}
 local loaded: { [Player]: boolean } = {}
@@ -804,6 +998,7 @@ local function newProfile(): Profile
 	return {
 		level = 1, xp = 0, points = 0, stats = st, coins = 0, rackets = { basic = true }, racket = "basic", wins = 0, losses = 0, owns = {},
 		rubbers = { flat = true }, front = "flat", back = "flat", fc = "red", bc = "black",
+		skills = table.clone(Config.START_SKILLS), story = 0,
 	}
 end
 
@@ -836,6 +1031,19 @@ local function load(player: Player): Profile
 			if type(data.racket) == "string" and p.rackets[data.racket] then
 				p.racket = data.racket
 			end
+			if type(data.skills) == "table" then
+				for _, l in ipairs(Config.Lessons) do
+					if data.skills[l.id] == true then
+						p.skills[l.id] = true
+					end
+				end
+			elseif type(data.rackets) == "table" then
+				-- 예전 기록 (기술을 배우기 전 버전): 다 쓰던 사람이니 기술은 모두 준다
+				for _, l in ipairs(Config.Lessons) do
+					p.skills[l.id] = true
+				end
+			end
+			p.story = num(data.story, 0, #Config.Story)
 			if type(data.rubbers) == "table" then
 				for _, r in ipairs(Config.Rubbers) do
 					if data.rubbers[r.id] == true then
@@ -885,6 +1093,7 @@ local function save(player: Player)
 			level = p.level, xp = p.xp, points = p.points, stats = p.stats, coins = p.coins,
 			rackets = p.rackets, racket = p.racket, wins = p.wins, losses = p.losses,
 			rubbers = p.rubbers, front = p.front, back = p.back, fc = p.fc, bc = p.bc,
+			skills = p.skills, story = p.story,
 		})
 	end)
 end
@@ -898,6 +1107,7 @@ local function pushState(player: Player)
 		level = p.level, xp = p.xp, xpNeed = Config.xpNeed(p.level), points = p.points, stats = p.stats,
 		coins = p.coins, rackets = p.rackets, racket = p.racket, wins = p.wins, losses = p.losses, owns = p.owns,
 		rubbers = p.rubbers, front = p.front, back = p.back, fc = p.fc, bc = p.bc,
+		skills = p.skills, story = p.story,
 	})
 	local ls = player:FindFirstChild("leaderstats")
 	if ls then
@@ -1009,7 +1219,7 @@ local function surfaceText(p: BasePart, face: Enum.NormalId, text: string, color
 	return t
 end
 
-local HALL_X, HALL_Z, HALL_H = 260, 190, 30
+local HALL_X, HALL_Z, HALL_H = Config.HALL_X, Config.HALL_Z, Config.HALL_H
 part({ Name = "Floor", Size = Vector3.new(HALL_X, 2, HALL_Z), Position = Vector3.new(0, -1, 0), Color = Color3.fromRGB(190, 140, 92), Material = Enum.Material.WoodPlanks })
 -- 벽: 아래는 짙은 남색, 위는 밝은 회색, 높은 창
 for _, w in ipairs({ { 0, HALL_Z / 2, HALL_X, 2 }, { 0, -HALL_Z / 2, HALL_X, 2 }, { HALL_X / 2, 0, 2, HALL_Z }, { -HALL_X / 2, 0, 2, HALL_Z } }) do
@@ -1018,9 +1228,9 @@ for _, w in ipairs({ { 0, HALL_Z / 2, HALL_X, 2 }, { 0, -HALL_Z / 2, HALL_X, 2 }
 	part({ Name = "Stripe", Size = Vector3.new(math.max(w[3], 2.2), 0.6, math.max(w[4], 2.2)), Position = Vector3.new(w[1], 9.3, w[2]), Color = Color3.fromRGB(220, 40, 50), Material = Enum.Material.SmoothPlastic })
 end
 -- 긴 벽의 창 (하늘빛 유리)
-for i = -5, 5 do
+for i = -7, 7 do
 	for _, zz in ipairs({ HALL_Z / 2 - 0.6, -HALL_Z / 2 + 0.6 }) do
-		part({ Name = "Window", Size = Vector3.new(14, 5, 0.3), Position = Vector3.new(i * 22, 21, zz), Color = Color3.fromRGB(170, 215, 255), Material = Enum.Material.Glass, Transparency = 0.15, Reflectance = 0.2 })
+		part({ Name = "Window", Size = Vector3.new(14, 5, 0.3), Position = Vector3.new(i * 24, 24, zz), Color = Color3.fromRGB(170, 215, 255), Material = Enum.Material.Glass, Transparency = 0.15, Reflectance = 0.2 })
 	end
 end
 -- 현수막
@@ -1037,7 +1247,7 @@ for _, b in ipairs(BANNERS) do
 end
 -- 천장
 part({ Name = "Ceiling", Size = Vector3.new(HALL_X, 1, HALL_Z), Position = Vector3.new(0, HALL_H + 0.5, 0), Color = Color3.fromRGB(70, 74, 82), Material = Enum.Material.Metal })
-for i = -6, 6 do
+for i = -9, 9 do
 	part({ Name = "Beam", Size = Vector3.new(1.2, 1.6, HALL_Z), Position = Vector3.new(i * 20, HALL_H - 0.8, 0), Color = Color3.fromRGB(90, 96, 106), Material = Enum.Material.Metal })
 end
 -- 실내 빛
@@ -1053,20 +1263,30 @@ do
 	local spawnLoc = Instance.new("SpawnLocation")
 	spawnLoc.Anchored = true
 	spawnLoc.Size = Vector3.new(12, 0.4, 12)
-	spawnLoc.Position = Vector3.new(0, 0.2, -78)
+	spawnLoc.Position = Config.SPAWN
 	spawnLoc.Color = Color3.fromRGB(240, 200, 90)
 	spawnLoc.Material = Enum.Material.SmoothPlastic
 	spawnLoc.Duration = 0
 	spawnLoc.Parent = world
 	-- 입구 안내판
-	local board = part({ Name = "Welcome", Size = Vector3.new(16, 4, 0.3), Position = Vector3.new(0, 6, -86), Color = Color3.fromRGB(20, 30, 60) })
-	surfaceText(board, Enum.NormalId.Back, "탁구대 끝 노란 동그라미에서 E", Color3.fromRGB(255, 220, 120))
+	-- 가운데 길의 안내 기둥: 네 방향 표지
+	part({ Name = "SignPost", Size = Vector3.new(0.6, 9, 0.6), Position = Config.SPAWN + Vector3.new(0, 4.5, 9), Color = Color3.fromRGB(40, 44, 54), Material = Enum.Material.Metal })
+	local signs = {
+		{ Vector3.new(0, 8, 9), "🤖 컴퓨터와 치기 ↑", Color3.fromRGB(26, 58, 140), Enum.NormalId.Back },
+		{ Vector3.new(0, 8, 9), "🏓 사람끼리 ↓", Color3.fromRGB(150, 40, 50), Enum.NormalId.Front },
+		{ Vector3.new(0, 6, 9), "← 🎓 기술 배우기", Color3.fromRGB(30, 130, 80), Enum.NormalId.Back },
+		{ Vector3.new(0, 6, 9), "📖 스토리 →", Color3.fromRGB(170, 120, 20), Enum.NormalId.Front },
+	}
+	for _, sgn in ipairs(signs) do
+		local b = part({ Name = "Sign", Size = Vector3.new(11, 1.6, 0.2), Position = Config.SPAWN + sgn[1] + Vector3.new(0, 0, sgn[4] == Enum.NormalId.Back and -0.35 or 0.35), Color = sgn[3] })
+		surfaceText(b, sgn[4], sgn[2], Color3.new(1, 1, 1))
+	end
 end
 
 ------------------------------------------------------------------------
 -- 탁구대
 ------------------------------------------------------------------------
-type Seat = { player: Player?, ai: Model?, aiDef: any?, stats: { [string]: number }, lo: any? }
+type Seat = { player: Player?, ai: Model?, aiDef: any?, stats: { [string]: number }, lo: any?, machine: boolean? }
 type Tbl = {
 	id: number, origin: Vector3, kind: string, aiDef: any?, label: string,
 	seats: { A: Seat?, B: Seat? }, score: { A: number, B: number }, server: string, phase: string,
@@ -1082,10 +1302,12 @@ local function sideSign(side: string): number
 	return side == "A" and -1 or 1
 end
 
-local COURT_X, COURT_Z = 20, 30 -- 칸막이로 둘러싼 경기장 (탁구대 둘레)
+local COURT_X, COURT_Z = Config.COURT_X, Config.COURT_Z -- 칸막이로 둘러싼 경기장
+-- 보이는 탁구대 크기 (물리 칸 × 보이는 배율)
+local TW, TL, TT, TN = P.W * Config.VIS_XZ, P.L * Config.VIS_XZ, P.TOP * Config.VIS_Y, P.NETH * Config.VIS_Y
 local scoreboards: { [number]: { TextLabel } } = {}
 
-local function buildTable(origin: Vector3, label: string, color: Color3, id: number)
+local function buildTable(origin: Vector3, label: string, color: Color3, id: number, kind: string)
 	local f = Instance.new("Model")
 	f.Name = "Table_" .. id
 	local function tp(props: { [string]: any }): BasePart
@@ -1097,39 +1319,82 @@ local function buildTable(origin: Vector3, label: string, color: Color3, id: num
 	local white = Color3.fromRGB(245, 245, 245)
 	local metal = Color3.fromRGB(46, 48, 54)
 	-- 빨간 경기 바닥
-	tp({ Name = "Court", Size = Vector3.new(COURT_X, 0.08, COURT_Z), Position = Vector3.new(0, 0.04, 0), Color = Color3.fromRGB(156, 36, 40), Material = Enum.Material.SmoothPlastic, CanCollide = false })
+	local courtCol = kind == "story" and Color3.fromRGB(40, 30, 60) or (kind == "train" and Color3.fromRGB(30, 100, 70) or Color3.fromRGB(156, 36, 40))
+	tp({ Name = "Court", Size = Vector3.new(COURT_X, 0.08, COURT_Z), Position = Vector3.new(0, 0.04, 0), Color = courtCol, Material = Enum.Material.SmoothPlastic, CanCollide = false })
+	-- 경기장 바닥 테두리 흰 줄
+	for _, e in ipairs({ { 0, COURT_Z / 2 - 0.6, COURT_X - 1, 0.15 }, { 0, -COURT_Z / 2 + 0.6, COURT_X - 1, 0.15 }, { COURT_X / 2 - 0.6, 0, 0.15, COURT_Z - 1 }, { -COURT_X / 2 + 0.6, 0, 0.15, COURT_Z - 1 } }) do
+		tp({ Name = "CourtLine", Size = Vector3.new(e[3], 0.02, e[4]), Position = Vector3.new(e[1], 0.09, e[2]), Color = Color3.fromRGB(240, 240, 240), CanCollide = false })
+	end
+	if kind == "story" then
+		-- 스토리 경기장: 금빛 테두리 · 조명탑 · 관중석
+		for sx = -1, 1, 2 do
+			tp({ Name = "Stand", Size = Vector3.new(6, 2, COURT_Z - 6), Position = Vector3.new(sx * (COURT_X / 2 + 3.5), 1, 0), Color = Color3.fromRGB(50, 54, 70), Material = Enum.Material.Concrete })
+			tp({ Name = "Stand", Size = Vector3.new(4, 2, COURT_Z - 6), Position = Vector3.new(sx * (COURT_X / 2 + 4.5), 3, 0), Color = Color3.fromRGB(60, 64, 82), Material = Enum.Material.Concrete })
+			for i = -4, 4 do
+				local fan = tp({ Name = "Fan", Size = Vector3.new(1, 1.6, 1), Position = Vector3.new(sx * (COURT_X / 2 + 2.8), 2.8, i * 4.5), Color = Color3.fromHSV(((i + 5) * 0.13) % 1, 0.6, 0.9), Material = Enum.Material.SmoothPlastic })
+				fan.Shape = Enum.PartType.Ball
+				fan.Size = Vector3.new(1.2, 1.2, 1.2)
+			end
+			for sz = -1, 1, 2 do
+				tp({ Name = "LightTower", Size = Vector3.new(0.6, 16, 0.6), Position = Vector3.new(sx * (COURT_X / 2 - 1), 8, sz * (COURT_Z / 2 - 1)), Color = Color3.fromRGB(40, 40, 46), Material = Enum.Material.Metal })
+				local head = tp({ Name = "LightHead", Size = Vector3.new(2, 1.2, 2), Position = Vector3.new(sx * (COURT_X / 2 - 1), 16.5, sz * (COURT_Z / 2 - 1)), Color = Color3.fromRGB(255, 250, 220), Material = Enum.Material.Neon })
+				local sl = Instance.new("SpotLight")
+				sl.Face = Enum.NormalId.Bottom
+				sl.Range = 40
+				sl.Angle = 50
+				sl.Brightness = 3
+				sl.Color = Color3.fromRGB(255, 240, 210)
+				sl.Parent = head
+			end
+		end
+		for _, e in ipairs({ { 0, COURT_Z / 2 - 0.3, COURT_X, 0.3 }, { 0, -COURT_Z / 2 + 0.3, COURT_X, 0.3 }, { COURT_X / 2 - 0.3, 0, 0.3, COURT_Z }, { -COURT_X / 2 + 0.3, 0, 0.3, COURT_Z } }) do
+			tp({ Name = "GoldEdge", Size = Vector3.new(e[3], 0.1, e[4]), Position = Vector3.new(e[1], 0.1, e[2]), Color = Color3.fromRGB(255, 200, 70), Material = Enum.Material.Neon, CanCollide = false })
+		end
+	elseif kind == "train" then
+		-- 공 기계 (B 쪽 끝)
+		local mz = TL / 2 + 1.6
+		tp({ Name = "MachineBase", Size = Vector3.new(1.6, TT - 0.2, 1.4), Position = Vector3.new(0, (TT - 0.2) / 2, mz), Color = Color3.fromRGB(40, 44, 54), Material = Enum.Material.Metal })
+		tp({ Name = "Hopper", Size = Vector3.new(1.8, 1.2, 1.6), Position = Vector3.new(0, TT + 0.4, mz + 0.2), Color = Color3.fromRGB(240, 240, 245), Material = Enum.Material.Glass, Transparency = 0.4 })
+		for i = 1, 8 do
+			local bb = tp({ Name = "MachineBall", Size = Vector3.new(0.5, 0.5, 0.5), Position = Vector3.new((i % 3 - 1) * 0.5, TT + 0.2 + math.floor(i / 3) * 0.3, mz + 0.2 + (i % 2) * 0.3 - 0.15), Color = Color3.fromRGB(255, 150, 40), CanCollide = false })
+			bb.Shape = Enum.PartType.Ball
+		end
+		tp({ Name = "Nozzle", Size = Vector3.new(0.5, 0.5, 1.2), Position = Vector3.new(0, TT + 0.1, mz - 0.9), Color = Color3.fromRGB(230, 60, 60), Material = Enum.Material.SmoothPlastic })
+		local nz = tp({ Name = "MachineSign", Size = Vector3.new(4, 1, 0.2), Position = Vector3.new(0, TT + 1.6, mz + 0.2), Color = Color3.fromRGB(20, 30, 40) })
+		surfaceText(nz, Enum.NormalId.Front, "🤖 공 기계", Color3.fromRGB(120, 255, 170))
+	end
 	-- 탁구대 윗판 · 가장자리 틀 · 흰 줄
-	tp({ Name = "Top", Size = Vector3.new(P.W, 0.16, P.L), Position = Vector3.new(0, P.TOP - 0.08, 0), Color = Color3.fromRGB(22, 62, 128), Material = Enum.Material.SmoothPlastic })
-	tp({ Name = "Apron", Size = Vector3.new(P.W - 0.1, 0.22, P.L - 0.1), Position = Vector3.new(0, P.TOP - 0.27, 0), Color = Color3.fromRGB(16, 40, 86), Material = Enum.Material.SmoothPlastic })
-	tp({ Name = "LineL", Size = Vector3.new(0.1, 0.02, P.L), Position = Vector3.new(-P.W / 2 + 0.05, P.TOP + 0.005, 0), Color = white, CanCollide = false })
-	tp({ Name = "LineR", Size = Vector3.new(0.1, 0.02, P.L), Position = Vector3.new(P.W / 2 - 0.05, P.TOP + 0.005, 0), Color = white, CanCollide = false })
-	tp({ Name = "LineA", Size = Vector3.new(P.W, 0.02, 0.1), Position = Vector3.new(0, P.TOP + 0.005, -P.L / 2 + 0.05), Color = white, CanCollide = false })
-	tp({ Name = "LineB", Size = Vector3.new(P.W, 0.02, 0.1), Position = Vector3.new(0, P.TOP + 0.005, P.L / 2 - 0.05), Color = white, CanCollide = false })
-	tp({ Name = "LineMid", Size = Vector3.new(0.05, 0.02, P.L), Position = Vector3.new(0, P.TOP + 0.005, 0), Color = white, CanCollide = false })
+	tp({ Name = "Top", Size = Vector3.new(TW, 0.16, TL), Position = Vector3.new(0, TT - 0.08, 0), Color = Color3.fromRGB(22, 62, 128), Material = Enum.Material.SmoothPlastic })
+	tp({ Name = "Apron", Size = Vector3.new(TW - 0.1, 0.22, TL - 0.1), Position = Vector3.new(0, TT - 0.27, 0), Color = Color3.fromRGB(16, 40, 86), Material = Enum.Material.SmoothPlastic })
+	tp({ Name = "LineL", Size = Vector3.new(0.1, 0.02, TL), Position = Vector3.new(-TW / 2 + 0.05, TT + 0.005, 0), Color = white, CanCollide = false })
+	tp({ Name = "LineR", Size = Vector3.new(0.1, 0.02, TL), Position = Vector3.new(TW / 2 - 0.05, TT + 0.005, 0), Color = white, CanCollide = false })
+	tp({ Name = "LineA", Size = Vector3.new(TW, 0.02, 0.1), Position = Vector3.new(0, TT + 0.005, -TL / 2 + 0.05), Color = white, CanCollide = false })
+	tp({ Name = "LineB", Size = Vector3.new(TW, 0.02, 0.1), Position = Vector3.new(0, TT + 0.005, TL / 2 - 0.05), Color = white, CanCollide = false })
+	tp({ Name = "LineMid", Size = Vector3.new(0.05, 0.02, TL), Position = Vector3.new(0, TT + 0.005, 0), Color = white, CanCollide = false })
 	-- 다리: 양쪽 반대마다 접이식 틀 + 바퀴
 	for sz = -1, 1, 2 do
-		local zc = sz * (P.L / 4)
+		local zc = sz * (TL / 4)
 		for sx = -1, 1, 2 do
-			tp({ Name = "Leg", Size = Vector3.new(0.22, P.TOP - 0.4, 0.22), Position = Vector3.new(sx * (P.W / 2 - 0.7), (P.TOP - 0.4) / 2 + 0.12, zc + sz * 1.6), Color = metal, Material = Enum.Material.Metal })
-			tp({ Name = "Wheel", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.14, 0.28, 0.28), Position = Vector3.new(sx * (P.W / 2 - 0.7), 0.14, zc + sz * 1.6), Color = Color3.fromRGB(20, 20, 20) })
+			tp({ Name = "Leg", Size = Vector3.new(0.22, TT - 0.4, 0.22), Position = Vector3.new(sx * (TW / 2 - 0.7), (TT - 0.4) / 2 + 0.12, zc + sz * 1.6), Color = metal, Material = Enum.Material.Metal })
+			tp({ Name = "Wheel", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.14, 0.28, 0.28), Position = Vector3.new(sx * (TW / 2 - 0.7), 0.14, zc + sz * 1.6), Color = Color3.fromRGB(20, 20, 20) })
 		end
-		tp({ Name = "Cross", Size = Vector3.new(P.W - 1.4, 0.16, 0.16), Position = Vector3.new(0, 0.9, zc + sz * 1.6), Color = metal, Material = Enum.Material.Metal })
-		tp({ Name = "Brace", Size = Vector3.new(0.14, 0.14, 3.4), Position = Vector3.new(-(P.W / 2 - 0.7), P.TOP - 0.5, zc), Color = metal, Material = Enum.Material.Metal })
-		tp({ Name = "Brace", Size = Vector3.new(0.14, 0.14, 3.4), Position = Vector3.new(P.W / 2 - 0.7, P.TOP - 0.5, zc), Color = metal, Material = Enum.Material.Metal })
+		tp({ Name = "Cross", Size = Vector3.new(TW - 1.4, 0.16, 0.16), Position = Vector3.new(0, 0.9, zc + sz * 1.6), Color = metal, Material = Enum.Material.Metal })
+		tp({ Name = "Brace", Size = Vector3.new(0.14, 0.14, 3.4), Position = Vector3.new(-(TW / 2 - 0.7), TT - 0.5, zc), Color = metal, Material = Enum.Material.Metal })
+		tp({ Name = "Brace", Size = Vector3.new(0.14, 0.14, 3.4), Position = Vector3.new(TW / 2 - 0.7, TT - 0.5, zc), Color = metal, Material = Enum.Material.Metal })
 	end
 	-- 네트: 그물 (세로 · 가로 가는 줄) + 흰 띠 + 기둥과 죔쇠
-	tp({ Name = "Net", Size = Vector3.new(P.W + 0.9, P.NETH - 0.05, 0.02), Position = Vector3.new(0, P.TOP + (P.NETH - 0.05) / 2, 0), Color = Color3.fromRGB(14, 20, 40), Transparency = 0.55, CanCollide = false, CastShadow = false })
+	tp({ Name = "Net", Size = Vector3.new(TW + 0.9, TN - 0.05, 0.02), Position = Vector3.new(0, TT + (TN - 0.05) / 2, 0), Color = Color3.fromRGB(14, 20, 40), Transparency = 0.55, CanCollide = false, CastShadow = false })
 	for i = 0, 30 do
-		local x = -(P.W + 0.9) / 2 + (P.W + 0.9) * i / 30
-		tp({ Name = "NetV", Size = Vector3.new(0.015, P.NETH - 0.06, 0.025), Position = Vector3.new(x, P.TOP + (P.NETH - 0.06) / 2, 0), Color = Color3.fromRGB(10, 14, 30), CanCollide = false, CastShadow = false })
+		local x = -(TW + 0.9) / 2 + (TW + 0.9) * i / 30
+		tp({ Name = "NetV", Size = Vector3.new(0.015, TN - 0.06, 0.025), Position = Vector3.new(x, TT + (TN - 0.06) / 2, 0), Color = Color3.fromRGB(10, 14, 30), CanCollide = false, CastShadow = false })
 	end
 	for j = 1, 3 do
-		tp({ Name = "NetH", Size = Vector3.new(P.W + 0.9, 0.015, 0.025), Position = Vector3.new(0, P.TOP + (P.NETH - 0.05) * j / 4, 0), Color = Color3.fromRGB(10, 14, 30), CanCollide = false, CastShadow = false })
+		tp({ Name = "NetH", Size = Vector3.new(TW + 0.9, 0.015, 0.025), Position = Vector3.new(0, TT + (TN - 0.05) * j / 4, 0), Color = Color3.fromRGB(10, 14, 30), CanCollide = false, CastShadow = false })
 	end
-	tp({ Name = "NetTape", Size = Vector3.new(P.W + 0.9, 0.07, 0.05), Position = Vector3.new(0, P.TOP + P.NETH - 0.035, 0), Color = white, CanCollide = false })
+	tp({ Name = "NetTape", Size = Vector3.new(TW + 0.9, 0.07, 0.05), Position = Vector3.new(0, TT + TN - 0.035, 0), Color = white, CanCollide = false })
 	for sx = -1, 1, 2 do
-		tp({ Name = "Post", Size = Vector3.new(0.1, P.NETH + 0.08, 0.1), Position = Vector3.new(sx * (P.W / 2 + 0.45), P.TOP + P.NETH / 2, 0), Color = metal, Material = Enum.Material.Metal })
-		tp({ Name = "Clamp", Size = Vector3.new(0.5, 0.18, 0.22), Position = Vector3.new(sx * (P.W / 2 + 0.2), P.TOP - 0.05, 0), Color = metal, Material = Enum.Material.Metal })
+		tp({ Name = "Post", Size = Vector3.new(0.1, TN + 0.08, 0.1), Position = Vector3.new(sx * (TW / 2 + 0.45), TT + TN / 2, 0), Color = metal, Material = Enum.Material.Metal })
+		tp({ Name = "Clamp", Size = Vector3.new(0.5, 0.18, 0.22), Position = Vector3.new(sx * (TW / 2 + 0.2), TT - 0.05, 0), Color = metal, Material = Enum.Material.Metal })
 	end
 	-- 칸막이: 파란 판, 흰 글씨
 	local function barrier(cx: number, cz: number, alongX: boolean, len: number)
@@ -1150,7 +1415,7 @@ local function buildTable(origin: Vector3, label: string, color: Color3, id: num
 	barrier(COURT_X / 2, 0, false, COURT_Z)
 	barrier(-COURT_X / 2, 0, false, COURT_Z)
 	-- 점수판 (옆에 세운 넘김식 판: 양쪽 면에 같은 점수)
-	local sbx = P.W / 2 + 4.5
+	local sbx = TW / 2 + 4.5
 	tp({ Name = "SBLeg", Size = Vector3.new(0.15, 2, 0.15), Position = Vector3.new(sbx, 1, 0), Color = metal, Material = Enum.Material.Metal })
 	tp({ Name = "SBFoot", Size = Vector3.new(0.9, 0.1, 0.9), Position = Vector3.new(sbx, 0.05, 0), Color = metal, Material = Enum.Material.Metal })
 	local sb = tp({ Name = "Scoreboard", Size = Vector3.new(0.25, 1.5, 3), Position = Vector3.new(sbx, 2.6, 0), Color = Color3.fromRGB(20, 22, 30) })
@@ -1161,14 +1426,14 @@ local function buildTable(origin: Vector3, label: string, color: Color3, id: num
 	end
 	scoreboards[id] = labels
 	-- 벤치 · 수건 상자
-	tp({ Name = "Bench", Size = Vector3.new(1.2, 0.25, 5), Position = Vector3.new(-(P.W / 2 + 5), 1.2, 0), Color = Color3.fromRGB(200, 160, 110), Material = Enum.Material.Wood })
+	tp({ Name = "Bench", Size = Vector3.new(1.2, 0.25, 5), Position = Vector3.new(-(TW / 2 + 5), 1.2, 0), Color = Color3.fromRGB(200, 160, 110), Material = Enum.Material.Wood })
 	for sz = -1, 1, 2 do
-		tp({ Name = "BenchLeg", Size = Vector3.new(1, 1.1, 0.15), Position = Vector3.new(-(P.W / 2 + 5), 0.55, sz * 2.2), Color = metal, Material = Enum.Material.Metal })
+		tp({ Name = "BenchLeg", Size = Vector3.new(1, 1.1, 0.15), Position = Vector3.new(-(TW / 2 + 5), 0.55, sz * 2.2), Color = metal, Material = Enum.Material.Metal })
 	end
 	tp({ Name = "TowelBox", Size = Vector3.new(0.9, 1.1, 0.9), Position = Vector3.new(COURT_X / 2 - 1.2, 0.55, COURT_Z / 2 - 1.2), Color = Color3.fromRGB(30, 60, 130), Material = Enum.Material.SmoothPlastic })
 	-- 천장 조명 두 줄
 	for sz = -1, 1, 2 do
-		local lamp = tp({ Name = "Lamp", Size = Vector3.new(1.4, 0.3, 9), Position = Vector3.new(sz * 3.5, HALL_H - 2, 0), Color = Color3.fromRGB(255, 252, 240), Material = Enum.Material.Neon, CanCollide = false })
+		local lamp = tp({ Name = "Lamp", Size = Vector3.new(1.4, 0.3, 14), Position = Vector3.new(sz * 5, HALL_H - 2, 0), Color = Color3.fromRGB(255, 252, 240), Material = Enum.Material.Neon, CanCollide = false })
 		local sl = Instance.new("SurfaceLight")
 		sl.Face = Enum.NormalId.Bottom
 		sl.Range = 34
@@ -1176,8 +1441,8 @@ local function buildTable(origin: Vector3, label: string, color: Color3, id: num
 		sl.Angle = 110
 		sl.Color = Color3.fromRGB(255, 250, 238)
 		sl.Parent = lamp
-		tp({ Name = "LampWire", Size = Vector3.new(0.05, 2, 0.05), Position = Vector3.new(sz * 3.5, HALL_H - 1, -4), Color = metal, CanCollide = false })
-		tp({ Name = "LampWire", Size = Vector3.new(0.05, 2, 0.05), Position = Vector3.new(sz * 3.5, HALL_H - 1, 4), Color = metal, CanCollide = false })
+		tp({ Name = "LampWire", Size = Vector3.new(0.05, 2, 0.05), Position = Vector3.new(sz * 5, HALL_H - 1, -6), Color = metal, CanCollide = false })
+		tp({ Name = "LampWire", Size = Vector3.new(0.05, 2, 0.05), Position = Vector3.new(sz * 5, HALL_H - 1, 6), Color = metal, CanCollide = false })
 	end
 	-- 이름판 (매달린 표지)
 	local sign = tp({ Name = "Sign", Size = Vector3.new(10, 1.8, 0.2), Position = Vector3.new(0, 13, 0), Color = Color3.fromRGB(18, 22, 34), CanCollide = false })
@@ -1187,41 +1452,42 @@ local function buildTable(origin: Vector3, label: string, color: Color3, id: num
 	return f
 end
 
-local TABLE_DEFS = {
-	{ kind = "ai", ai = 1, pos = Vector3.new(-75, 0, -30) },
-	{ kind = "ai", ai = 2, pos = Vector3.new(-25, 0, -30) },
-	{ kind = "ai", ai = 3, pos = Vector3.new(25, 0, -30) },
-	{ kind = "ai", ai = 2, pos = Vector3.new(75, 0, -30) },
-	{ kind = "pvp", pos = Vector3.new(-50, 0, 35) },
-	{ kind = "pvp", pos = Vector3.new(0, 0, 35) },
-	{ kind = "pvp", pos = Vector3.new(50, 0, 35) },
-}
+local TABLE_DEFS = Config.Tables
 
 local startMatch, leaveTable -- 아래에서 채운다
 
+local KIND_LABEL = { pvp = "🏓 사람끼리 대결", train = "🎓 기술 연습대", story = "📖 스토리 경기장" }
+local KIND_COLOR = { ai = Color3.fromRGB(26, 58, 140), pvp = Color3.fromRGB(26, 40, 90), train = Color3.fromRGB(20, 90, 60), story = Color3.fromRGB(120, 80, 10) }
 for i, d in ipairs(TABLE_DEFS) do
 	local aiDef = d.ai and Config.AI[d.ai] or nil
-	local label = d.kind == "ai" and ("🤖 컴퓨터 · " .. aiDef.name) or "🏓 사람끼리 대결"
-	local color = d.kind == "ai" and Color3.fromRGB(26, 58, 140) or Color3.fromRGB(26, 40, 90)
-	local model = buildTable(d.pos, label, color, i)
+	local label = d.kind == "ai" and ("🤖 컴퓨터 · " .. aiDef.name) or KIND_LABEL[d.kind]
+	local model = buildTable(d.pos, label, KIND_COLOR[d.kind], i, d.kind)
 	local t: Tbl = {
 		id = i, origin = d.pos, kind = d.kind, aiDef = aiDef, label = label,
 		seats = {}, score = { A = 0, B = 0 }, server = "A", phase = "idle", hitter = "A",
 		sim = nil, simT = 0, history = {}, netTouch = false, rally = 0, serveId = nil, gen = 0, startedServe = 0, over = false,
 	}
-	table.insert(tables, t)
-	-- 양 끝 발판: 다가가서 E (휴대폰은 눌러서)
-	for _, side in ipairs({ "A", "B" }) do
-		local pad = part({ Name = "Pad" .. side, Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.1, 3.4, 3.4), CFrame = CFrame.new(d.pos + Vector3.new(0, 0.12, sideSign(side) * (P.L / 2 + 4))) * CFrame.Angles(0, 0, math.rad(90)), Color = Color3.fromRGB(255, 214, 90), Material = Enum.Material.Neon, Transparency = 0.35, CanCollide = false, Parent = model })
+	table.insert(tables, t);
+	(t :: any).prompts = {}
+	-- 끝의 노란 동그라미: 다가가서 E (휴대폰은 눌러서). 연습대 · 스토리는 A 쪽 하나만
+	for _, side in ipairs((d.kind == "train" or d.kind == "story") and { "A" } or { "A", "B" }) do
+		local pad = part({ Name = "Pad" .. side, Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.1, 3.4, 3.4), CFrame = CFrame.new(Config.toWorld(d.pos, Vector3.new(0, 0, sideSign(side) * (P.L / 2 + 3.2))) + Vector3.new(0, 0.12, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = Color3.fromRGB(255, 214, 90), Material = Enum.Material.Neon, Transparency = 0.35, CanCollide = false, Parent = model })
 		local pr = Instance.new("ProximityPrompt")
-		pr.ActionText = d.kind == "ai" and "컴퓨터와 치기" or "여기서 치기"
+		pr.ActionText = d.kind == "ai" and "컴퓨터와 치기" or (d.kind == "pvp" and "여기서 치기" or (d.kind == "train" and "기술 배우기" or "스토리 보기"))
 		pr.ObjectText = label
 		pr.HoldDuration = 0.2
 		pr.MaxActivationDistance = 10
 		pr.RequiresLineOfSight = false
-		pr.Parent = pad
+		pr.Parent = pad;
+		(t :: any).prompts[side] = { pr = pr, pad = pad }
 		pr.Triggered:Connect(function(player)
-			startMatch(t, side, player)
+			if d.kind == "train" then
+				OpenEv:FireClient(player, "skills")
+			elseif d.kind == "story" then
+				OpenEv:FireClient(player, "story")
+			else
+				startMatch(t, side, player)
+			end
 		end)
 	end
 end
@@ -1255,6 +1521,9 @@ local function nameOf(seat: Seat?): string
 	if seat.ai then
 		return seat.ai.Name
 	end
+	if seat.machine then
+		return "🤖 공 기계"
+	end
 	return seat.player and seat.player.DisplayName or "?"
 end
 
@@ -1272,7 +1541,20 @@ local function broadcast(t: Tbl, msg: string?, extra: { [string]: any }?)
 			d[k] = v
 		end
 	end
+	local tt = t :: any
+	if tt.drill then
+		d.drill = { id = tt.drill.id, done = tt.drill.done, need = tt.drill.need }
+	end
+	if tt.story then
+		d.story = tt.story
+	end
 	MatchEv:FireAllClients(d)
+	-- 경기 중엔 E 표시와 노란 동그라미를 숨긴다
+	for side, pp in pairs(tt.prompts or {}) do
+		local free = t.phase == "idle" or (t.kind == "pvp" and (t.seats :: any)[side] == nil)
+		pp.pr.Enabled = free
+		pp.pad.Transparency = free and 0.35 or 1
+	end
 	local sb = scoreboards[t.id]
 	if sb then
 		local txt = t.phase == "idle" and "– : –" or string.format("%d : %d", t.score.A, t.score.B)
@@ -1284,7 +1566,7 @@ end
 
 -- 탁구대 기준 좌표 ↔ 세계 좌표
 local function toLocal(t: Tbl, w: Vector3): Vector3
-	return w - t.origin
+	return Config.toLocal(t.origin, w)
 end
 
 local function launch(t: Tbl, s: Ball.State, kind: string)
@@ -1300,8 +1582,8 @@ local function stand(t: Tbl, side: string, x: number, back: number)
 	local root = c and c:FindFirstChild("HumanoidRootPart")
 	if root and root:IsA("BasePart") then
 		local sg = sideSign(side)
-		local pos = t.origin + Vector3.new(x, 3, sg * (P.L / 2 + back))
-		root.CFrame = CFrame.lookAt(pos, Vector3.new(t.origin.X + x, pos.Y, t.origin.Z))
+		local pos = Config.toWorld(t.origin, Vector3.new(x, 0, sg * (P.L / 2 + back))) + Vector3.new(0, 3, 0)
+		root.CFrame = CFrame.lookAt(pos, pos - Vector3.new(0, 0, sg))
 		root.AssemblyLinearVelocity = Vector3.zero
 	end
 end
@@ -1330,7 +1612,7 @@ local finishMatch
 
 local function readyServe(t: Tbl)
 	t.phase = "ready"
-	t.server = serverFor(t)
+	t.server = (t :: any).drill and "A" or serverFor(t)
 	t.sim = nil
 	t.gen += 1
 	t.startedServe = os.clock()
@@ -1344,8 +1626,41 @@ local function readyServe(t: Tbl)
 	end
 end
 
+local nextDrill, finishLesson -- 아래 (기술 연습) 에서 채운다
+
 local function point(t: Tbl, winner: string, why: string)
 	if t.phase == "dead" or t.phase == "idle" then
+		return
+	end
+	local dr = (t :: any).drill
+	if dr then
+		-- 기술 연습: 점수 대신 성공 수
+		t.phase = "dead"
+		t.gen += 1
+		if winner == "A" and t.hitter ~= "A" then
+			-- 내가 치기 전에 기계 공이 빗나갔다: 세지 않고 다시
+			broadcast(t, "🤖 기계 공이 빗나갔어요 — 다시")
+		else
+			local ok = winner == "A"
+			if ok then
+				dr.done += 1
+			end
+			broadcast(t, ok and string.format("✅ 성공! %d / %d", dr.done, dr.need) or ("❌ " .. why .. " — 다시!"), { pointTo = ok and "A" or "B" })
+		end
+		local g = t.gen
+		if dr.done >= dr.need then
+			task.delay(1.2, function()
+				if t.gen == g then
+					finishLesson(t)
+				end
+			end)
+		else
+			task.delay(1.3, function()
+				if t.gen == g and (t :: any).drill then
+					nextDrill(t)
+				end
+			end)
+		end
 		return
 	end
 	t.phase = "dead"
@@ -1525,6 +1840,10 @@ local function doHit(t: Tbl, side: string, shotId: string, aim: Vector3, stAll: 
 	if not s then
 		return
 	end
+	local dr = (t :: any).drill
+	if dr and Config.lesson(dr.id).kind == "shot" then
+		shotId = dr.id -- 연습 중엔 그 기술로
+	end
 	local shot = findShot(shotId)
 	local toSide = other(side)
 	local p0 = s.p
@@ -1584,6 +1903,10 @@ end
 local function doServe(t: Tbl, side: string, serveId: string, aim: Vector3, st: { [string]: number })
 	if t.phase ~= "ready" or t.server ~= side then
 		return
+	end
+	local dr = (t :: any).drill
+	if dr and Config.lesson(dr.id).kind == "serve" then
+		serveId = dr.id
 	end
 	local sv = findServe(serveId)
 	local sg = sideSign(side)
@@ -1664,7 +1987,7 @@ local function makeAI(t: Tbl, side: string, def: any): Model
 	desc.HeadColor = skin
 	desc.LeftArmColor = skin
 	desc.RightArmColor = skin
-	desc.TorsoColor = def.id == "hard" and Color3.fromRGB(180, 30, 40) or (def.id == "normal" and Color3.fromRGB(40, 90, 180) or Color3.fromRGB(60, 150, 80))
+	desc.TorsoColor = def.shirt or def.id == "hard" and Color3.fromRGB(180, 30, 40) or (def.id == "normal" and Color3.fromRGB(40, 90, 180) or Color3.fromRGB(60, 150, 80))
 	desc.LeftLegColor = Color3.fromRGB(30, 30, 40)
 	desc.RightLegColor = Color3.fromRGB(30, 30, 40)
 	local ok, rig = pcall(function()
@@ -1684,17 +2007,17 @@ local function makeAI(t: Tbl, side: string, def: any): Model
 		hum.Parent = m
 		m.PrimaryPart = rootP
 	end
-	m.Name = "컴퓨터 (" .. def.name .. ")"
+	m.Name = def.id == "story" and def.name or ("컴퓨터 (" .. def.name .. ")")
 	local hum = m:FindFirstChildOfClass("Humanoid")
 	if hum then
-		hum.WalkSpeed = def.walk
+		hum.WalkSpeed = def.walk * Config.VIS_XZ -- 탁구대가 커진 만큼
 		hum.AutoRotate = false -- 늘 상대 쪽을 보고 옆걸음 (stand() 가 방향을 잡아 준다)
 		hum.JumpHeight = 0
 		hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.Viewer
 	end
 	m.Parent = workspace
 	attachRacket(m, def.lo)
-	local s = AI_STATS[table.find(Config.AI, def) or 2]
+	local s = def.statLv or AI_STATS[table.find(Config.AI, def) or 2]
 	local st = {}
 	for _, sd in ipairs(Config.Stats) do
 		st[sd.id] = s
@@ -1747,7 +2070,7 @@ aiPlan = function(t: Tbl)
 		return
 	end
 	local sg = sideSign(R)
-	local stand2 = t.origin + Vector3.new(hitP.X - 1.1 * sg, 0, hitP.Z + sg * 1.4)
+	local stand2 = Config.toWorld(t.origin, Vector3.new(hitP.X - 1.1 * sg, 0, hitP.Z + sg * 1.4))
 	local hum = seat.ai:FindFirstChildOfClass("Humanoid")
 	if hum then
 		hum:MoveTo(stand2)
@@ -1761,8 +2084,8 @@ aiPlan = function(t: Tbl)
 		if not root or not root:IsA("BasePart") then
 			return
 		end
-		local ballW = t.origin + t.sim.p
-		local d = Vector3.new(ballW.X - root.Position.X, 0, ballW.Z - root.Position.Z).Magnitude
+		local rl = toLocal(t, root.Position)
+		local d = Vector3.new(t.sim.p.X - rl.X, 0, t.sim.p.Z - rl.Z).Magnitude
 		if d > def.reach + 1.0 or math.random() < def.miss then
 			SwingEv:FireAllClients(seat.ai, "drive") -- 헛스윙
 			return
@@ -1795,6 +2118,9 @@ aiServe = function(t: Tbl, side: string, g: number)
 		if seat.aiDef.id == "easy" then
 			sv = Config.Serves[math.random(1, 2)]
 		end
+		if seat.aiDef.serves then
+			sv = findServe(seat.aiDef.serves[math.random(1, #seat.aiDef.serves)])
+		end
 		local sg = sideSign(side)
 		local depth = sv.depth[1] + math.random() * (sv.depth[2] - sv.depth[1])
 		local aim = Vector3.new((math.random() * 2 - 1) * 2, P.TOP, -sg * depth * P.L / 2)
@@ -1817,7 +2143,7 @@ local function setWalk(player: Player)
 	local c = player.Character
 	local hum = c and c:FindFirstChildOfClass("Humanoid")
 	if hum then
-		hum.WalkSpeed = playerStats(player).walk
+		hum.WalkSpeed = playerStats(player).walk * Config.VIS_XZ -- 탁구대가 커진 만큼
 		hum.JumpHeight = 0 -- 경기 중엔 점프 없음 (스페이스는 서브)
 	end
 end
@@ -1882,7 +2208,12 @@ local function clearTable(t: Tbl)
 	t.phase = "idle"
 	t.sim = nil
 	t.gen += 1
-	t.score = { A = 0, B = 0 }
+	t.score = { A = 0, B = 0 };
+	(t :: any).drill = nil;
+	(t :: any).story = nil
+	if t.kind == "story" then
+		t.aiDef = nil
+	end
 	broadcast(t, nil)
 end
 
@@ -1895,13 +2226,14 @@ finishMatch = function(t: Tbl, winner: string)
 	t.gen += 1
 	local loser = other(winner)
 	local ws, ls = (t.seats :: any)[winner], (t.seats :: any)[loser]
-	broadcast(t, "🏆 " .. nameOf(ws) .. " 승리!", { winner = winner })
+	local storyIdx = (t :: any).story
+	broadcast(t, "🏆 " .. nameOf(ws) .. " 승리!", { winner = winner, outro = storyIdx and (winner == "A" and "win" or "lose") or nil })
 	for _, pair in ipairs({ { ws, true }, { ls, false } }) do
 		local seat, won = pair[1], pair[2]
 		if seat and seat.player then
 			local pf = profiles[seat.player]
 			local xp, coins
-			if t.kind == "ai" then
+			if t.kind == "ai" or t.kind == "story" then
 				local d = t.aiDef
 				xp = won and d.xp or math.floor(d.xp * Config.LOSE_RATE)
 				coins = won and d.coins or math.floor(d.coins * Config.LOSE_RATE)
@@ -1915,12 +2247,28 @@ finishMatch = function(t: Tbl, winner: string)
 				else
 					pf.losses += 1
 				end
+				-- 스토리: 처음 깬 장이면 다음 장이 열리고 선물
+				if storyIdx and won and storyIdx == pf.story + 1 then
+					pf.story = storyIdx
+					local ch = Config.Story[storyIdx]
+					local gift = ch.gift
+					if gift and gift.rubber then
+						pf.rubbers[gift.rubber] = true
+					end
+					if gift and gift.blade then
+						pf.rackets[gift.blade] = true
+					end
+					local giftName = gift and (gift.rubber and Config.rubber(gift.rubber).name or (gift.blade and Config.blade(gift.blade).name)) or nil
+					task.delay(2.5, function()
+						ToastEv:FireClient(seat.player, { text = "📖 " .. ch.title .. " 클리어!" .. (giftName and ("  🎁 " .. giftName) or "") .. (storyIdx < #Config.Story and "  · 다음 장이 열렸어요" or "  · 스토리 완결!"), big = true })
+					end)
+				end
 			end
 			ToastEv:FireClient(seat.player, { text = string.format("%s  +%d 경험치 · +%d 코인", won and "🏆 승리!" or "패배…", xp, coins), big = true })
 			giveXp(seat.player, xp, coins)
 		end
 	end
-	task.delay(4, function()
+	task.delay(storyIdx and 7 or 4, function()
 		clearTable(t)
 	end)
 end
@@ -1940,6 +2288,204 @@ leaveTable = function(player: Player, why: string?)
 		ToastEv:FireClient(player, { text = why })
 	end
 	clearTable(t)
+end
+
+------------------------------------------------------------------------
+-- 기술 연습 (연습대 · 공 기계)
+------------------------------------------------------------------------
+local function skillName(id: string): string
+	for _, d in ipairs(Config.Shots) do
+		if d.id == id then
+			return d.icon .. " " .. d.name
+		end
+	end
+	for _, d in ipairs(Config.Serves) do
+		if d.id == id then
+			return d.icon .. " " .. d.name
+		end
+	end
+	return id
+end
+
+-- 공 기계가 내 쪽으로 공을 하나 준다
+local function feedBall(t: Tbl)
+	local dr = (t :: any).drill
+	local L = Config.lesson(dr.id)
+	local f = Config.Feeds[L.feed or "topspin"]
+	local p0 = Vector3.new((math.random() * 2 - 1) * 0.6, P.TOP + 0.45, P.L / 2 + 0.4)
+	local depth = math.clamp(f.depth + (math.random() - 0.5) * 0.15, 0.12, 0.92)
+	local target = Vector3.new((math.random() * 2 - 1) * (P.W / 2 - 1.2), P.TOP, -depth * P.L / 2)
+	local top = f.top
+	if f.mix and math.random() < 0.5 then
+		top = -top * 0.8
+	end
+	local w = spinVec(target - p0, top, 0)
+	local v = Ball.shot(p0, target, w, f.speed, P, f.margin)
+	t.hitter = "B"
+	t.phase = "toB"
+	t.netTouch = false
+	t.rally += 1
+	t.gen += 1
+	launch(t, { p = p0, v = v, w = w }, "feed")
+end
+
+nextDrill = function(t: Tbl)
+	local dr = (t :: any).drill
+	if not dr then
+		return
+	end
+	if Config.lesson(dr.id).kind == "serve" then
+		readyServe(t)
+	else
+		t.phase = "ready" -- 잠깐 숨 고르기 (기계가 공을 넣는 중)
+		t.server = "B"
+		t.gen += 1
+		broadcast(t, nil)
+		local g = t.gen
+		task.delay(0.6, function()
+			if t.gen == g and (t :: any).drill then
+				feedBall(t)
+			end
+		end)
+	end
+end
+
+finishLesson = function(t: Tbl)
+	local dr = (t :: any).drill
+	local seat = t.seats.A
+	local player = seat and seat.player
+	if dr and player and profiles[player] then
+		local p = profiles[player]
+		local L = Config.lesson(dr.id)
+		if not p.skills[dr.id] then
+			p.coins = math.max(0, p.coins - L.price)
+			p.skills[dr.id] = true
+			ToastEv:FireClient(player, { text = "🎓 " .. skillName(dr.id) .. " 배웠어요! 이제 경기에서 쓸 수 있어요", big = true })
+			giveXp(player, 30, 0)
+		else
+			ToastEv:FireClient(player, { text = "🎓 연습 끝! 잘했어요", big = true })
+			giveXp(player, 8, 0)
+		end
+		pushState(player)
+		save(player)
+	end
+	clearTable(t)
+end
+
+local function startLesson(player: Player, id: string)
+	local L = Config.lesson(id)
+	local p = profiles[player]
+	if not L or not p then
+		return
+	end
+	if p.level < L.level then
+		ToastEv:FireClient(player, { text = string.format("레벨 %d 부터 배울 수 있어요", L.level) })
+		return
+	end
+	if not p.skills[id] and p.coins < L.price then
+		ToastEv:FireClient(player, { text = "코인이 모자라요" })
+		return
+	end
+	local t: Tbl? = nil
+	for _, x in ipairs(tables) do
+		if x.kind == "train" and x.phase == "idle" and not x.seats.A then
+			t = x
+			break
+		end
+	end
+	if not t then
+		ToastEv:FireClient(player, { text = "연습대가 다 찼어요. 잠깐 뒤에 다시" })
+		return
+	end
+	local tb = t :: Tbl
+	if seatOf(player) then
+		leaveTable(player, nil)
+	end
+	tb.seats.A = { player = player, stats = playerStats(player), lo = p }
+	tb.seats.B = { machine = true, stats = Config.player({}, nil) }
+	setWalk(player);
+	(tb :: any).drill = { id = id, need = L.need, done = 0 }
+	tb.score = { A = 0, B = 0 }
+	tb.over = false
+	tb.gen += 1
+	tb.phase = "starting"
+	stand(tb, "A", 0, 2.5)
+	broadcast(tb, "🎓 " .. skillName(id) .. " 연습! " .. L.need .. "번 성공하면 배워요")
+	local g = tb.gen
+	task.delay(2.4, function()
+		if tb.gen == g then
+			nextDrill(tb)
+		end
+	end)
+end
+
+------------------------------------------------------------------------
+-- 스토리
+------------------------------------------------------------------------
+local function startAfterIntro(t: Tbl)
+	if t.phase ~= "intro" then
+		return
+	end
+	t.phase = "starting"
+	t.gen += 1
+	broadcast(t, "경기 시작! 11점 내기")
+	local g = t.gen
+	task.delay(1.6, function()
+		if t.gen == g then
+			readyServe(t)
+		end
+	end)
+end
+
+local function startStory(player: Player, idx: number)
+	local p = profiles[player]
+	local ch = Config.Story[idx]
+	if not p or not ch then
+		return
+	end
+	if idx > p.story + 1 then
+		ToastEv:FireClient(player, { text = "앞 장을 먼저 깨야 해요" })
+		return
+	end
+	local t: Tbl? = nil
+	for _, x in ipairs(tables) do
+		if x.kind == "story" and x.phase == "idle" and not x.seats.A then
+			t = x
+			break
+		end
+	end
+	if not t then
+		ToastEv:FireClient(player, { text = "스토리 경기장이 다 찼어요. 잠깐 뒤에 다시" })
+		return
+	end
+	local tb = t :: Tbl
+	if seatOf(player) then
+		leaveTable(player, nil)
+	end
+	local def = {
+		id = "story", name = ch.name, walk = ch.walk, reach = ch.reach, err = ch.err, miss = ch.miss, shots = ch.shots, serves = ch.serves,
+		lo = ch.lo, xp = ch.xp, coins = ch.coins, statLv = ch.statLv, shirt = ch.shirt,
+	}
+	tb.aiDef = def;
+	(tb :: any).story = idx
+	tb.seats.A = { player = player, stats = playerStats(player), lo = p }
+	setWalk(player)
+	makeAI(tb, "B", def)
+	tb.score = { A = 0, B = 0 }
+	tb.over = false;
+	(tb :: any).firstServer = "A"
+	tb.server = "A"
+	tb.gen += 1
+	tb.phase = "intro"
+	stand(tb, "A", 0, 2.5)
+	stand(tb, "B", 0, 2.5)
+	broadcast(tb, nil, { intro = true })
+	local g = tb.gen
+	task.delay(#ch.intro * 3.2 + 1, function()
+		if tb.gen == g then
+			startAfterIntro(tb)
+		end
+	end)
 end
 
 ------------------------------------------------------------------------
@@ -1995,14 +2541,15 @@ Request.OnServerEvent:Connect(function(player, action, a1, a2)
 		if not ok then
 			return -- 헛스윙 (벌은 없음)
 		end
-		doHit(t, side, a1, toLocal(t, aimW), st, p)
+		local shotId = p.skills[a1] and a1 or "drive" -- 안 배운 기술은 드라이브로
+		doHit(t, side, shotId, toLocal(t, aimW), st, p)
 	elseif action == "serve" then
 		local t, side = seatOf(player)
 		local aimW = asVec(a2)
 		if not t or not side or not aimW or type(a1) ~= "string" then
 			return
 		end
-		doServe(t, side, a1, toLocal(t, aimW), playerStats(player))
+		doServe(t, side, p.skills[a1] and a1 or "pendulum", toLocal(t, aimW), playerStats(player))
 	elseif action == "leave" then
 		leaveTable(player, "경기를 그만뒀어요")
 	elseif action == "stat" then
@@ -2077,6 +2624,20 @@ Request.OnServerEvent:Connect(function(player, action, a1, a2)
 		end
 		pushState(player)
 		save(player)
+	elseif action == "lesson" then
+		if type(a1) == "string" then
+			startLesson(player, a1)
+		end
+	elseif action == "story" then
+		local idx = tonumber(a1)
+		if idx and idx % 1 == 0 then
+			startStory(player, idx)
+		end
+	elseif action == "skip" then
+		local t = seatOf(player)
+		if t and t.phase == "intro" then
+			startAfterIntro(t)
+		end
 	elseif action == "pass" then
 		for _, ps in ipairs(Config.Passes) do
 			if ps.id == a1 then
@@ -2185,10 +2746,11 @@ task.spawn(function()
 					local root = c and c:FindFirstChild("HumanoidRootPart")
 					if root and root:IsA("BasePart") then
 						local lp = toLocal(t, root.Position)
-						if Vector3.new(lp.X, 0, lp.Z).Magnitude > 32 then
+						if Vector3.new(lp.X, 0, lp.Z).Magnitude > 24 then
 							leaveTable(seat.player, "탁구대에서 멀어져서 경기를 그만뒀어요")
 						elseif lp.Z * sideSign(side) < 1 then
-							local fix = t.origin + Vector3.new(lp.X, lp.Y, sideSign(side) * 1.2)
+							local fix = Config.toWorld(t.origin, Vector3.new(lp.X, 0, sideSign(side) * 1.2))
+							fix = Vector3.new(fix.X, root.Position.Y, fix.Z)
 							root.CFrame = CFrame.new(fix) * (root.CFrame - root.CFrame.Position)
 						end
 					end
@@ -2215,6 +2777,7 @@ end)
       <float name="CharacterJumpHeight">3.5</float>
       <bool name="CharacterUseJumpPower">false</bool>
       <float name="CharacterWalkSpeed">13</float>
+      <bool name="EnableMouseLockOption">false</bool>
     </Properties>
     <Item class="StarterPlayerScripts" referent="8">
       <Properties>
@@ -2241,19 +2804,24 @@ local MatchEv = remotes:WaitForChild("Match") :: RemoteEvent
 local LaunchEv = remotes:WaitForChild("Launch") :: RemoteEvent
 local SwingEv = remotes:WaitForChild("Swing") :: RemoteEvent
 local ToastEv = remotes:WaitForChild("Toast") :: RemoteEvent
+local OpenEv = remotes:WaitForChild("Open") :: RemoteEvent
 
 local player = Players.LocalPlayer
-local me: any = { level = 1, xp = 0, xpNeed = 100, points = 0, stats = {}, coins = 0, rackets = { basic = true }, racket = "basic", wins = 0, losses = 0, owns = {}, rubbers = { flat = true }, front = "flat", back = "flat", fc = "red", bc = "black" }
+local me: any = { level = 1, xp = 0, xpNeed = 100, points = 0, stats = {}, coins = 0, rackets = { basic = true }, racket = "basic", wins = 0, losses = 0, owns = {}, rubbers = { flat = true }, front = "flat", back = "flat", fc = "red", bc = "black", skills = { drive = true, block = true, pendulum = true }, story = 0 }
 
 local function now(): number
 	return workspace:GetServerTimeNow()
 end
 
--- 탁구대 위치 (서버의 TABLE_DEFS 와 같은 순서)
-local TABLE_POS = {
-	Vector3.new(-75, 0, -30), Vector3.new(-25, 0, -30), Vector3.new(25, 0, -30), Vector3.new(75, 0, -30),
-	Vector3.new(-50, 0, 35), Vector3.new(0, 0, 35), Vector3.new(50, 0, 35),
-}
+-- 탁구대 위치 (Config.Tables 순서 = 서버와 같다)
+local TABLE_POS: { Vector3 } = {}
+for i, d in ipairs(Config.Tables) do
+	TABLE_POS[i] = d.pos
+end
+-- 탁구대 기준 (물리 칸) → 세계 (보이는 크기)
+local function W(o: Vector3, p: Vector3): Vector3
+	return Config.toWorld(o, p)
+end
 local function sideSign(side: string): number
 	return side == "A" and -1 or 1
 end
@@ -2463,8 +3031,17 @@ local function renderRackets()
 			renderRackets()
 		end)
 	end
-	local function row(h: number, on: boolean): Frame
-		return new("Frame", { Size = UDim2.new(1, -8, 0, h), BackgroundColor3 = Color3.fromRGB(34, 40, 56), Parent = body }, { corner(10), on and stroke(GOLD, 2) or nil })
+	local function row(h: number, on: boolean, tier: number?): Frame
+		local tr = Config.Tiers[tier or 2]
+		local f = new("Frame", { Size = UDim2.new(1, -8, 0, h), BackgroundColor3 = Color3.fromRGB(34, 40, 56), Parent = body }, { corner(10), on and stroke(GOLD, 2) or stroke(tr.color, 1) })
+		-- 등급 띠 (왼쪽 세로줄) + 등급 이름
+		new("Frame", { Size = UDim2.new(0, 4, 1, -16), Position = UDim2.new(0, 2, 0, 8), BackgroundColor3 = tr.color, BorderSizePixel = 0, Parent = f }, { corner(2) })
+		label({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 0, 4), Size = UDim2.new(0, 86, 0, 16), TextSize = 12, Font = Enum.Font.GothamBlack, TextColor3 = tr.color, TextXAlignment = Enum.TextXAlignment.Center, Text = "◆ " .. tr.name, Parent = f })
+		if (tier or 0) >= 5 then
+			local g = new("UIGradient", { Color = ColorSequence.new(Color3.fromRGB(34, 40, 56), tr.color:Lerp(Color3.fromRGB(34, 40, 56), 0.7)), Rotation = 0, Parent = f })
+			g.Offset = Vector2.new(0.3, 0)
+		end
+		return f
 	end
 	local function buyBtn(parent: Instance, using: boolean, owned: boolean, price: number, onUse: string, fire: () -> ())
 		local txt, col
@@ -2475,7 +3052,7 @@ local function renderRackets()
 		else
 			txt, col = "🪙 " .. price, me.coins >= price and Color3.fromRGB(60, 140, 80) or Color3.fromRGB(90, 60, 60)
 		end
-		button({ AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0), Size = UDim2.new(0, 86, 0, 40), Text = txt, TextSize = 15, BackgroundColor3 = col, Parent = parent }, function()
+		button({ AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 10), Size = UDim2.new(0, 86, 0, 40), Text = txt, TextSize = 15, BackgroundColor3 = col, Parent = parent }, function()
 			if not using then
 				fire()
 			end
@@ -2485,7 +3062,7 @@ local function renderRackets()
 	if rackTab == "blade" then
 		for _, b in ipairs(Config.Blades) do
 			local using = me.racket == b.id
-			local rw = row(96, using)
+			local rw = row(96, using, b.tier)
 			preview(rw, myLo({ racket = b.id }), UDim2.new(0, 6, 0, 4), 88)
 			label({ Position = UDim2.new(0, 104, 0, 8), Size = UDim2.new(1, -200, 0, 24), TextXAlignment = Enum.TextXAlignment.Left, TextSize = 16, Font = Enum.Font.GothamBlack, Text = b.name .. (b.glow and " ✨" or ""), TextScaled = true, Parent = rw })
 			label({ Position = UDim2.new(0, 104, 0, 36), Size = UDim2.new(1, -200, 0, 52), TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, TextWrapped = true, TextSize = 13, TextColor3 = GREY,
@@ -2500,7 +3077,7 @@ local function renderRackets()
 			Text = face == "front" and "앞면 = 포핸드 · 서브에 쓰여요. 한 번 산 러버는 앞뒤 어디든 붙일 수 있어요" or "뒷면 = 백핸드에 쓰여요 (공이 몸 왼쪽일 때)", Parent = body })
 		for _, r in ipairs(Config.Rubbers) do
 			local using = (me[face] or "flat") == r.id
-			local rw = row(104, using)
+			local rw = row(104, using, r.tier)
 			preview(rw, myLo({ [face] = r.id }), UDim2.new(0, 6, 0, 8), 88, face)
 			local kind = Config.RubberKinds[r.kind]
 			label({ Position = UDim2.new(0, 104, 0, 6), Size = UDim2.new(1, -200, 0, 22), TextXAlignment = Enum.TextXAlignment.Left, TextSize = 16, Font = Enum.Font.GothamBlack, Text = r.name .. "  [" .. kind.name .. "]", TextScaled = true, Parent = rw })
@@ -2536,7 +3113,7 @@ local function renderRackets()
 		local prow = new("Frame", { Size = UDim2.new(1, -8, 0, 50), BackgroundColor3 = Color3.fromRGB(50, 36, 74), Parent = body }, { corner(10) })
 		label({ Position = UDim2.new(0, 14, 0, 0), Size = UDim2.new(1, -130, 1, 0), TextXAlignment = Enum.TextXAlignment.Left, TextSize = 15, Text = "💎 " .. ps.name .. " — " .. ps.desc, TextWrapped = true, Parent = prow })
 		local has = me.owns and me.owns[ps.id]
-		button({ AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0), Size = UDim2.new(0, 92, 0, 36), Text = has and "있음" or ("R$ " .. ps.price), TextSize = 14, BackgroundColor3 = Color3.fromRGB(110, 70, 170), Parent = row }, function()
+		button({ AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0), Size = UDim2.new(0, 92, 0, 36), Text = has and "있음" or ("R$ " .. ps.price), TextSize = 14, BackgroundColor3 = Color3.fromRGB(110, 70, 170), Parent = prow }, function()
 			if not has then
 				Request:FireServer("pass", ps.id)
 			end
@@ -2544,26 +3121,137 @@ local function renderRackets()
 	end
 end
 
-local function openPanel(mode: string)
-	if panel.Visible and panelMode == mode then
+-- 기술 이름 · 아이콘 (치기 · 서브 다)
+local function skillDef(id: string): any
+	for _, d in ipairs(Config.Shots) do
+		if d.id == id then
+			return d
+		end
+	end
+	for _, d in ipairs(Config.Serves) do
+		if d.id == id then
+			return d
+		end
+	end
+	return { icon = "?", name = id, desc = "" }
+end
+local function knows(id: string): boolean
+	return me.skills ~= nil and me.skills[id] == true
+end
+
+-- 🎓 기술 배우기
+local function renderSkills()
+	clearBody()
+	panelTitle.Text = string.format("🎓 기술 배우기  (🪙 %d)", me.coins)
+	label({ Size = UDim2.new(1, -8, 0, 36), TextWrapped = true, TextSize = 13, TextColor3 = Color3.fromRGB(200, 210, 230), TextXAlignment = Enum.TextXAlignment.Left,
+		Text = "연습대에서 🤖 공 기계가 공을 줘요. 정해진 횟수만큼 성공하면 그 기술을 경기에서 쓸 수 있어요. 배운 기술도 다시 연습할 수 있어요.", Parent = body })
+	for _, kind in ipairs({ "shot", "serve" }) do
+		label({ Size = UDim2.new(1, -8, 0, 24), TextSize = 16, Font = Enum.Font.GothamBlack, TextColor3 = GOLD, TextXAlignment = Enum.TextXAlignment.Left, Text = kind == "shot" and "🏓 치기 기술" or "🌀 서브 기술", Parent = body })
+		for _, L in ipairs(Config.Lessons) do
+			if L.kind == kind then
+				local d = skillDef(L.id)
+				local has = knows(L.id)
+				local canLv = me.level >= L.level
+				local rw = new("Frame", { Size = UDim2.new(1, -8, 0, 92), BackgroundColor3 = has and Color3.fromRGB(30, 52, 44) or Color3.fromRGB(34, 40, 56), Parent = body }, { corner(10), stroke(has and Color3.fromRGB(90, 220, 140) or Color3.fromRGB(70, 78, 100), 1) })
+				label({ Position = UDim2.new(0, 12, 0, 6), Size = UDim2.new(0, 44, 0, 44), TextSize = 30, Text = canLv and d.icon or "🔒", Parent = rw })
+				label({ Position = UDim2.new(0, 62, 0, 6), Size = UDim2.new(1, -170, 0, 22), TextXAlignment = Enum.TextXAlignment.Left, TextSize = 17, Font = Enum.Font.GothamBlack, Text = d.name .. (has and "  ✅" or ""), Parent = rw })
+				label({ Position = UDim2.new(0, 62, 0, 28), Size = UDim2.new(1, -170, 0, 60), TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, TextWrapped = true, TextSize = 12, TextColor3 = Color3.fromRGB(190, 200, 220),
+					Text = (d.desc or "") .. "\n💡 " .. table.concat(L.tips, " · "), Parent = rw })
+				local txt, col
+				if not canLv then
+					txt, col = "Lv " .. L.level, Color3.fromRGB(60, 60, 70)
+				elseif has then
+					txt, col = "연습하기", Color3.fromRGB(60, 120, 180)
+				else
+					txt, col = L.price > 0 and ("배우기\n🪙 " .. L.price) or "배우기", me.coins >= L.price and Color3.fromRGB(60, 140, 80) or Color3.fromRGB(90, 60, 60)
+				end
+				button({ AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0), Size = UDim2.new(0, 92, 0, 50), Text = txt, TextSize = 14, BackgroundColor3 = col, Parent = rw }, function()
+					if canLv then
+						Request:FireServer("lesson", L.id)
+						panel.Visible = false
+					else
+						toast(string.format("레벨 %d 부터 배울 수 있어요", L.level))
+					end
+				end)
+			end
+		end
+	end
+end
+
+-- 📖 스토리
+local function renderStory()
+	clearBody()
+	local cleared = me.story or 0
+	panelTitle.Text = string.format("📖 스토리  (%d / %d)", cleared, #Config.Story)
+	label({ Size = UDim2.new(1, -8, 0, 36), TextWrapped = true, TextSize = 13, TextColor3 = Color3.fromRGB(200, 210, 230), TextXAlignment = Enum.TextXAlignment.Left,
+		Text = "동네 탁구장에서 시작해 전설의 고수까지. 이기면 다음 장이 열리고, 처음 깨면 선물도 있어요.", Parent = body })
+	for i, ch in ipairs(Config.Story) do
+		local open = i <= cleared + 1
+		local done = i <= cleared
+		local rw = new("Frame", { Size = UDim2.new(1, -8, 0, 84), BackgroundColor3 = open and Color3.fromRGB(36, 32, 54) or Color3.fromRGB(28, 28, 34), Parent = body }, { corner(12), stroke(done and Color3.fromRGB(90, 220, 140) or (open and GOLD or Color3.fromRGB(60, 60, 70)), open and 2 or 1) })
+		if open then
+			new("UIGradient", { Color = ColorSequence.new(ch.shirt:Lerp(Color3.fromRGB(20, 20, 30), 0.55), Color3.fromRGB(30, 28, 44)), Parent = rw })
+		end
+		-- 상대 얼굴 동그라미 (셔츠 색)
+		local face = new("Frame", { Position = UDim2.new(0, 10, 0.5, -30), Size = UDim2.new(0, 60, 0, 60), BackgroundColor3 = open and ch.shirt or Color3.fromRGB(50, 50, 58), Parent = rw }, { new("UICorner", { CornerRadius = UDim.new(1, 0) }), stroke(Color3.fromRGB(255, 255, 255), 2) })
+		label({ Size = UDim2.fromScale(1, 1), TextSize = 26, Font = Enum.Font.GothamBlack, Text = open and string.sub(ch.name, 1, 3) or "?", Parent = face })
+		label({ Position = UDim2.new(0, 80, 0, 6), Size = UDim2.new(1, -190, 0, 18), TextXAlignment = Enum.TextXAlignment.Left, TextSize = 12, TextColor3 = GOLD, Text = ch.title, Parent = rw })
+		label({ Position = UDim2.new(0, 80, 0, 24), Size = UDim2.new(1, -190, 0, 24), TextXAlignment = Enum.TextXAlignment.Left, TextSize = 19, Font = Enum.Font.GothamBlack, Text = open and ch.name or "???", Parent = rw })
+		local bl = Config.blade(ch.lo.racket)
+		local gift = ch.gift and (ch.gift.rubber and Config.rubber(ch.gift.rubber).name or (ch.gift.blade and Config.blade(ch.gift.blade).name)) or nil
+		label({ Position = UDim2.new(0, 80, 0, 50), Size = UDim2.new(1, -190, 0, 30), TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, TextWrapped = true, TextSize = 12, TextColor3 = Color3.fromRGB(190, 200, 220),
+			Text = open and string.format("라켓 %s · 🪙 %d · ⭐ %d%s", bl.name, ch.coins, ch.xp, gift and ("  🎁 " .. gift) or "") or "앞 장을 깨면 열려요", Parent = rw })
+		button({ AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0), Size = UDim2.new(0, 92, 0, 46), Text = not open and "🔒" or (done and "다시 도전" or "⚔ 도전"), TextSize = 15,
+			BackgroundColor3 = not open and Color3.fromRGB(60, 60, 70) or (done and Color3.fromRGB(60, 120, 180) or Color3.fromRGB(200, 80, 50)), Parent = rw }, function()
+			if open then
+				Request:FireServer("story", i)
+				panel.Visible = false
+			end
+		end)
+	end
+end
+
+local function renderPanel()
+	if panelMode == "stats" then
+		renderStats()
+	elseif panelMode == "skills" then
+		renderSkills()
+	elseif panelMode == "story" then
+		renderStory()
+	else
+		renderRackets()
+	end
+end
+local function openPanel(mode: string, force: boolean?)
+	if panel.Visible and panelMode == mode and not force then
 		panel.Visible = false
 		return
 	end
 	panelMode = mode
 	panel.Visible = true
-	if mode == "stats" then
-		renderStats()
-	else
-		renderRackets()
-	end
+	renderPanel()
 end
+OpenEv.OnClientEvent:Connect(function(mode)
+	openPanel(mode, true)
+end)
 local statsBtn = button({ Size = UDim2.new(0, 111, 1, 0), Text = "📊 선수", Parent = menu }, function()
 	openPanel("stats")
 end)
 button({ Size = UDim2.new(0, 111, 1, 0), Text = "🏓 라켓", Parent = menu }, function()
 	openPanel("rackets")
 end)
+local menu2 = new("Frame", { Position = UDim2.new(0, 12, 0, 172), Size = UDim2.new(0, 230, 0, 40), BackgroundTransparency = 1, Parent = gui })
+new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 8), Parent = menu2 })
+button({ Size = UDim2.new(0, 111, 1, 0), Text = "🎓 기술", BackgroundColor3 = Color3.fromRGB(30, 100, 70), Parent = menu2 }, function()
+	openPanel("skills")
+end)
+button({ Size = UDim2.new(0, 111, 1, 0), Text = "📖 스토리", BackgroundColor3 = Color3.fromRGB(130, 90, 20), Parent = menu2 }, function()
+	openPanel("story")
+end)
 
+local rebuildBarRef: (() -> ())? = nil
+local selShot = "drive"
+local selServe = "pendulum"
 local function refreshMe()
 	infoTop.Text = string.format("🏓 Lv %d   🪙 %d   🏆 %d", me.level, me.coins, me.wins)
 	xpFill.Size = UDim2.new(math.clamp(me.xp / math.max(1, me.xpNeed), 0, 1), 0, 1, 0)
@@ -2571,16 +3259,21 @@ local function refreshMe()
 	statsBtn.Text = me.points > 0 and string.format("📊 선수 (+%d)", me.points) or "📊 선수"
 	statsBtn.BackgroundColor3 = me.points > 0 and Color3.fromRGB(150, 110, 30) or DARK
 	if panel.Visible then
-		if panelMode == "stats" then
-			renderStats()
-		else
-			renderRackets()
-		end
+		renderPanel()
 	end
 end
 StateEv.OnClientEvent:Connect(function(s)
 	me = s
+	if not knows(selShot) then
+		selShot = "drive"
+	end
+	if not knows(selServe) then
+		selServe = "pendulum"
+	end
 	refreshMe()
+	if rebuildBarRef then
+		rebuildBarRef()
+	end
 end)
 refreshMe()
 
@@ -2593,20 +3286,26 @@ local nameR = label({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -
 local scoreLbl = label({ AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 2), Size = UDim2.new(0, 160, 0, 58), Font = Enum.Font.GothamBlack, TextSize = 40, TextColor3 = GOLD, Text = "0 : 0", Parent = board })
 local serveDotL = label({ Position = UDim2.new(0, 12, 0, 30), Size = UDim2.new(0, 140, 0, 24), TextXAlignment = Enum.TextXAlignment.Left, TextSize = 14, TextColor3 = Color3.fromRGB(150, 230, 255), Text = "", Parent = board })
 local serveDotR = label({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 30), Size = UDim2.new(0, 140, 0, 24), TextXAlignment = Enum.TextXAlignment.Right, TextSize = 14, TextColor3 = Color3.fromRGB(150, 230, 255), Text = "", Parent = board })
-local msgLbl = label({ AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 120), Size = UDim2.new(0, 600, 0, 34), Font = Enum.Font.GothamBlack, TextSize = 26, TextStrokeTransparency = 0.2, Text = "", Parent = gui })
-local spinLbl = label({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -150), Size = UDim2.new(0, 500, 0, 26), Font = Enum.Font.GothamBlack, TextSize = 20, TextStrokeTransparency = 0.3, Text = "", Parent = gui })
-local hintLbl = label({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -122), Size = UDim2.new(0, 560, 0, 22), TextSize = 14, TextColor3 = Color3.fromRGB(220, 225, 240), Text = "", Parent = gui })
+local msgLbl = label({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.3, 0), Size = UDim2.new(0, 640, 0, 40), Font = Enum.Font.GothamBlack, TextSize = 30, TextStrokeTransparency = 0.2, Text = "", Parent = gui })
+-- 들어오는 공의 회전: 점수판 바로 아래 작게
+local spinLbl = label({ AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 120), Size = UDim2.new(0, 420, 0, 26), Font = Enum.Font.GothamBlack, TextSize = 18, TextStrokeTransparency = 0.3, Text = "", Parent = gui })
+-- 지금 할 일 한 줄 (기술 막대 바로 위, 어두운 띠)
+local hintBox = new("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -128), Size = UDim2.new(0, 10, 0, 34), AutomaticSize = Enum.AutomaticSize.X, BackgroundColor3 = Color3.fromRGB(10, 12, 20), BackgroundTransparency = 0.35, Visible = false, Parent = gui }, { corner(17), new("UIPadding", { PaddingLeft = UDim.new(0, 16), PaddingRight = UDim.new(0, 16) }) })
+local hintLbl = label({ Size = UDim2.new(0, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.X, TextSize = 17, Font = Enum.Font.GothamBold, TextColor3 = Color3.fromRGB(235, 240, 255), Text = "", Parent = hintBox })
+-- 내 서브 차례: 가운데 크게
+local servePrompt = label({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.62, 0), Size = UDim2.new(0, 520, 0, 44), Font = Enum.Font.GothamBlack, TextSize = 30, TextColor3 = Color3.fromRGB(255, 230, 120), TextStrokeTransparency = 0.1, Visible = false,
+	Text = touch and "🏓 빨간 버튼으로 서브!" or "🏓 스페이스로 서브!", Parent = gui })
 local leaveBtn = button({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 56), Size = UDim2.new(0, 96, 0, 38), Text = "🚪 나가기", Visible = false, Parent = gui }, function()
 	Request:FireServer("leave")
 end)
-local lobbyHint = label({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -18), Size = UDim2.new(0, 620, 0, 24), TextSize = 16, TextColor3 = Color3.fromRGB(240, 240, 240), Text = "탁구대 끝의 노란 동그라미에서 E (휴대폰은 누르기) — 🤖 컴퓨터와 치거나 🏓 사람과 붙어요", Parent = gui })
+local assistBtn = button({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 100), Size = UDim2.new(0, 146, 0, 34), Text = "🦶 자동 이동: 켜짐", TextSize = 13, BackgroundColor3 = Color3.fromRGB(40, 110, 70), Visible = false, Parent = gui }, function() end)
+local lobbyHint = label({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -18), Size = UDim2.new(0, 620, 0, 24), TextSize = 16, TextColor3 = Color3.fromRGB(240, 240, 240), Text = "탁구대 끝 노란 동그라미에서 E — 🤖 컴퓨터 · 🏓 사람 · 🎓 기술 연습 (왼쪽) · 📖 스토리 (오른쪽)", Parent = gui })
 
 local bar = new("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -14), Size = UDim2.new(0, 680, 0, 100), BackgroundTransparency = 1, Visible = false, Parent = gui })
+local barTitle = label({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -100), Size = UDim2.new(0, 300, 0, 20), TextSize = 13, Font = Enum.Font.GothamBlack, TextColor3 = GOLD, Text = "", Visible = false, Parent = gui })
 new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center, Padding = UDim.new(0, 6), Parent = bar })
-local descLbl = label({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -178), Size = UDim2.new(0, 600, 0, 20), TextSize = 13, TextColor3 = Color3.fromRGB(200, 210, 230), Text = "", Parent = gui })
+local descLbl = label({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -168), Size = UDim2.new(0, 600, 0, 20), TextSize = 13, TextColor3 = Color3.fromRGB(200, 210, 230), Text = "", Visible = false, Parent = gui })
 
-local selShot = "drive"
-local selServe = "pendulum"
 local barMode = "" -- "shot" / "serve"
 local barBtns: { [string]: TextButton } = {}
 
@@ -2624,14 +3323,26 @@ local function buildBar(mode: string)
 	local list = mode == "serve" and Config.Serves or Config.Shots
 	local w = touch and 96 or 104
 	for _, d in ipairs(list) do
-		local b = button({ Size = UDim2.new(0, w, 0, touch and 70 or 64), TextSize = 13, TextWrapped = true, Text = string.format("%s\n%s\n[%s]", d.icon, d.name, d.key), Parent = bar }, function()
-			if mode == "serve" then
+		local ok = knows(d.id)
+		local b = button({ Size = UDim2.new(0, w, 0, touch and 70 or 64), TextSize = 13, TextWrapped = true, Text = ok and string.format("%s\n%s\n[%s]", d.icon, d.name, d.key) or string.format("🔒\n%s\n[%s]", d.name, d.key),
+			TextTransparency = ok and 0 or 0.45, Parent = bar }, function()
+			if not ok then
+				toast("🎓 '기술' 에서 배우면 쓸 수 있어요")
+			elseif mode == "serve" then
 				selServe = d.id
 			else
 				selShot = d.id
 			end
 		end)
 		barBtns[d.id] = b
+	end
+end
+-- 기술을 새로 배우면 막대를 다시 만든다
+rebuildBarRef = function()
+	local m = barMode
+	barMode = ""
+	if m ~= "" then
+		buildBar(m)
 	end
 end
 
@@ -2642,10 +3353,10 @@ local function paintBar()
 		local b = barBtns[d.id]
 		if b then
 			local on = d.id == sel
-			b.BackgroundColor3 = on and Color3.fromRGB(200, 140, 30) or DARK
+			b.BackgroundColor3 = on and Color3.fromRGB(200, 140, 30) or (knows(d.id) and DARK or Color3.fromRGB(30, 30, 36))
 			b.Size = UDim2.new(0, b.Size.X.Offset, 0, on and (touch and 80 or 74) or (touch and 70 or 64))
 			if on then
-				descLbl.Text = d.name .. " — " .. d.desc
+				barTitle.Text = (barMode == "serve" and "서브: " or "칠 기술: ") .. d.name
 			end
 		end
 	end
@@ -2654,7 +3365,129 @@ end
 ------------------------------------------------------------------------
 -- 탁구대 상태
 ------------------------------------------------------------------------
-type TState = { id: number, phase: string, score: any, server: string, nameA: string, nameB: string, userA: number, userB: number, aiA: Model?, aiB: Model?, msg: string? }
+type TState = { id: number, phase: string, score: any, server: string, nameA: string, nameB: string, userA: number, userB: number, aiA: Model?, aiB: Model?, msg: string?, drill: any?, story: number?, intro: boolean?, outro: string? }
+
+------------------------------------------------------------------------
+-- 대사 화면 (스토리): 위아래 검은 띠 · 이름표 · 한 글자씩
+------------------------------------------------------------------------
+local dlg = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false, ZIndex = 20, Parent = gui })
+local barTop = new("Frame", { Size = UDim2.new(1, 0, 0, 0), BackgroundColor3 = Color3.new(0, 0, 0), BorderSizePixel = 0, ZIndex = 20, Parent = dlg })
+local barBot = new("Frame", { AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, 0), BackgroundColor3 = Color3.new(0, 0, 0), BorderSizePixel = 0, ZIndex = 20, Parent = dlg })
+local dlgBox = new("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -34), Size = UDim2.new(0, 720, 0, 118), BackgroundColor3 = Color3.fromRGB(14, 16, 26), BackgroundTransparency = 0.08, ZIndex = 21, Parent = dlg }, { corner(14), stroke(GOLD, 2) })
+new("UISizeConstraint", { MaxSize = Vector2.new(math.huge, math.huge), Parent = dlgBox })
+local dlgName = label({ Position = UDim2.new(0, 18, 0, -16), Size = UDim2.new(0, 10, 0, 32), AutomaticSize = Enum.AutomaticSize.X, BackgroundTransparency = 0, BackgroundColor3 = Color3.fromRGB(200, 80, 50), TextSize = 18, Font = Enum.Font.GothamBlack, Text = "", ZIndex = 22, Parent = dlgBox })
+corner(8).Parent = dlgName
+new("UIPadding", { PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 12), Parent = dlgName })
+local dlgText = label({ Position = UDim2.new(0, 22, 0, 26), Size = UDim2.new(1, -44, 1, -40), TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, TextWrapped = true, TextSize = 21, Font = Enum.Font.GothamBold, Text = "", ZIndex = 22, Parent = dlgBox })
+local dlgTitle = label({ AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 18), Size = UDim2.new(0, 600, 0, 40), TextSize = 30, Font = Enum.Font.GothamBlack, TextColor3 = GOLD, TextStrokeTransparency = 0.2, Text = "", ZIndex = 22, Parent = dlg })
+local dlgSeq = 0
+local dlgAdvance: BindableEvent = Instance.new("BindableEvent")
+local _dlgNext = button({ AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -12, 1, -10), Size = UDim2.new(0, 96, 0, 30), Text = "▶ 다음", TextSize = 14, ZIndex = 23, Parent = dlgBox }, function()
+	dlgAdvance:Fire()
+end)
+local dlgSkip = button({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -16, 0, 14), Size = UDim2.new(0, 110, 0, 34), Text = "건너뛰기 ⏭", TextSize = 14, ZIndex = 23, Parent = dlg }, function()
+	dlgAdvance:Fire("skip")
+end)
+local function dialogueActive(): boolean
+	return dlg.Visible
+end
+-- lines = { { who, text } }, chIdx = 스토리 장 번호. onDone(skipped)
+local function playDialogue(lines: { any }, chIdx: number, title: string?, onDone: ((boolean) -> ())?)
+	dlgSeq += 1
+	local seq = dlgSeq
+	local ch = Config.Story[chIdx]
+	dlg.Visible = true
+	dlgTitle.Text = title or ""
+	dlgSkip.Visible = onDone ~= nil
+	TweenService:Create(barTop, TweenInfo.new(0.4), { Size = UDim2.new(1, 0, 0.11, 0) }):Play()
+	TweenService:Create(barBot, TweenInfo.new(0.4), { Size = UDim2.new(1, 0, 0.11, 0) }):Play()
+	task.spawn(function()
+		local skipped = false
+		for _, ln in ipairs(lines) do
+			if seq ~= dlgSeq or skipped then
+				break
+			end
+			local who, text = ln[1], ln[2]
+			if who == "them" then
+				dlgName.Text, dlgName.BackgroundColor3 = ch.name, ch.shirt:Lerp(Color3.new(0, 0, 0), 0.25)
+			elseif who == "coach" then
+				dlgName.Text, dlgName.BackgroundColor3 = "🧓 관장님", Color3.fromRGB(70, 110, 70)
+			else
+				dlgName.Text, dlgName.BackgroundColor3 = "🙂 " .. player.DisplayName, Color3.fromRGB(40, 90, 170)
+			end
+			-- 한 글자씩
+			local n = utf8.len(text) or #text
+			local done = false
+			local conn = dlgAdvance.Event:Connect(function(arg)
+				if arg == "skip" then
+					skipped = true
+				end
+				done = true
+			end)
+			for i = 1, n do
+				if done or seq ~= dlgSeq then
+					break
+				end
+				local cut = utf8.offset(text, i + 1)
+				dlgText.Text = string.sub(text, 1, (cut or (#text + 1)) - 1)
+				task.wait(0.028)
+			end
+			dlgText.Text = text
+			-- 다 쓴 뒤: 누르거나 잠깐 기다리면 다음
+			if not done then
+				done = false
+				local t0 = os.clock()
+				while not done and seq == dlgSeq and os.clock() - t0 < math.max(1.6, n * 0.06) do
+					task.wait()
+				end
+			end
+			conn:Disconnect()
+		end
+		if seq ~= dlgSeq then
+			return
+		end
+		TweenService:Create(barTop, TweenInfo.new(0.3), { Size = UDim2.new(1, 0, 0, 0) }):Play()
+		TweenService:Create(barBot, TweenInfo.new(0.3), { Size = UDim2.new(1, 0, 0, 0) }):Play()
+		task.wait(0.3)
+		if seq == dlgSeq then
+			dlg.Visible = false
+			dlgText.Text = ""
+			if onDone then
+				onDone(skipped)
+			end
+		end
+	end)
+end
+local function closeDialogue()
+	dlgSeq += 1
+	dlg.Visible = false
+end
+
+------------------------------------------------------------------------
+-- 처음 하는 사람용: 치는 법 카드
+------------------------------------------------------------------------
+local howto = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.48), Size = UDim2.new(0, 520, 0, 330), BackgroundColor3 = Color3.fromRGB(16, 20, 32), BackgroundTransparency = 0.04, Visible = false, ZIndex = 15, Parent = gui }, { corner(18), stroke(GOLD, 2) })
+label({ Position = UDim2.new(0, 0, 0, 14), Size = UDim2.new(1, 0, 0, 32), TextSize = 24, Font = Enum.Font.GothamBlack, TextColor3 = GOLD, Text = "🏓 이렇게 쳐요", ZIndex = 16, Parent = howto })
+local howList = new("Frame", { Position = UDim2.new(0, 22, 0, 58), Size = UDim2.new(1, -44, 0, 210), BackgroundTransparency = 1, ZIndex = 16, Parent = howto })
+new("UIListLayout", { Padding = UDim.new(0, 8), Parent = howList })
+for i, st in ipairs({
+	{ "🟢", "공이 오면 바닥에 초록 동그라미가 떠요. 그리로 가면 팔이 닿을 때 저절로 쳐요", touch and "💨 대시 버튼으로 확 달려가요 · 가만히 있으면 자동으로 걸어가요" or "Shift (또는 Q) = 💨 대시 · 가만히 있으면 자동으로 걸어가요" },
+	{ "🎯", touch and "치는 순간 조이스틱 방향으로 보내요" or "치는 순간 누른 방향으로 보내요", "앞(W) 깊게 · 뒤(S) 짧게 · 옆(A/D) 구석 · 안 누르면 가운데 (파란 동그라미)" },
+	{ "🔥", touch and "아래 버튼으로 기술 고르기" or "1~6 으로 기술 고르기", "🔒 기술은 🎓 기술 에서 배워요" },
+	{ "🌀", touch and "내 서브: 서브 고르고 빨간 버튼" or "내 서브: 1~5 로 고르고 스페이스", "공 꼬리 색 = 회전 · 위에 뜨는 글자로 회전을 읽어요" },
+}) do
+	local r = new("Frame", { Size = UDim2.new(1, 0, 0, 46), BackgroundColor3 = Color3.fromRGB(30, 36, 54), ZIndex = 16, Parent = howList }, { corner(10) })
+	label({ Position = UDim2.new(0, 8, 0, 0), Size = UDim2.new(0, 40, 1, 0), TextSize = 24, Text = st[1], ZIndex = 17, Parent = r })
+	label({ Position = UDim2.new(0, 54, 0, 4), Size = UDim2.new(1, -60, 0, 20), TextXAlignment = Enum.TextXAlignment.Left, TextSize = 15, Font = Enum.Font.GothamBlack, Text = i .. ". " .. st[2], TextScaled = true, ZIndex = 17, Parent = r })
+	label({ Position = UDim2.new(0, 54, 0, 25), Size = UDim2.new(1, -60, 0, 17), TextXAlignment = Enum.TextXAlignment.Left, TextSize = 12, TextColor3 = Color3.fromRGB(180, 190, 215), Text = st[3], TextScaled = true, ZIndex = 17, Parent = r })
+end
+button({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -14), Size = UDim2.new(0, 180, 0, 42), Text = "알겠어요!", TextSize = 18, BackgroundColor3 = Color3.fromRGB(60, 140, 80), ZIndex = 17, Parent = howto }, function()
+	howto.Visible = false
+end)
+local howtoShown = false
+local helpBtn = button({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -114, 0, 56), Size = UDim2.new(0, 44, 0, 38), Text = "❓", Visible = false, Parent = gui }, function()
+	howto.Visible = not howto.Visible
+end)
 local tstate: { [number]: TState } = {}
 local myId: number? = nil
 local mySide: string? = nil
@@ -2665,6 +3498,29 @@ local mySide: string? = nil
 type BallR = { part: BasePart, trail: Trail, sim: Ball.State?, simT: number, kind: string, hideAt: number, bounceFx: boolean, bouncedMine: boolean, launchN: number, toMe: boolean }
 local balls: { [number]: BallR } = {}
 local ballFolder = new("Folder", { Name = "PingBalls", Parent = workspace })
+
+-- 소리 (로블록스 기본 소리)
+local Debris = game:GetService("Debris")
+local SOUNDS = {
+	hit = { id = "rbxasset://sounds/clickfast.wav", speed = 1.15, vol = 0.9 },
+	bounce = { id = "rbxasset://sounds/clickfast.wav", speed = 1.7, vol = 0.45 },
+	win = { id = "rbxasset://sounds/victory.wav", speed = 1, vol = 0.5 },
+	dash = { id = "rbxasset://sounds/swoosh.wav", speed = 1.25, vol = 0.6 },
+}
+local function playAt(parent: Instance, kind: string)
+	local d = SOUNDS[kind]
+	if not d then
+		return
+	end
+	local snd = Instance.new("Sound")
+	snd.SoundId = d.id
+	snd.PlaybackSpeed = d.speed * (0.95 + math.random() * 0.1)
+	snd.Volume = d.vol
+	snd.RollOffMaxDistance = 140
+	snd.Parent = parent
+	snd:Play()
+	Debris:AddItem(snd, 3)
+end
 
 local function ballOf(id: number): BallR
 	local b = balls[id]
@@ -2723,7 +3579,7 @@ end
 local function bounceRing(at: Vector3, col: Color3)
 	local r = new("Part", { Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.03, 0.4, 0.4),
 		CFrame = CFrame.new(at) * CFrame.Angles(0, 0, math.rad(90)), Color = col, Material = Enum.Material.Neon, Transparency = 0.2, Parent = ballFolder })
-	TweenService:Create(r, TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = Vector3.new(0.03, 1.4, 1.4), Transparency = 1 }):Play()
+	TweenService:Create(r, TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = Vector3.new(0.03, 2, 2), Transparency = 1 }):Play()
 	task.delay(0.4, function()
 		r:Destroy()
 	end)
@@ -2732,9 +3588,11 @@ end
 -- 받을 차례일 때: 떨어질 곳과 칠 자리 표시
 local landMark = new("Part", { Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.04, 0.9, 0.9),
 	Color = Color3.fromRGB(255, 230, 90), Material = Enum.Material.Neon, Transparency = 1, Parent = ballFolder })
-local footMark = new("Part", { Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.05, 3, 3),
+local footMark = new("Part", { Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.05, 3.6, 3.6),
 	Color = Color3.fromRGB(120, 255, 160), Material = Enum.Material.Neon, Transparency = 1, Parent = ballFolder })
 local hitReady = false
+local footGoal: Vector3? = nil -- 공을 받을 자리 (자동 이동 목표)
+local footGoalN = 0
 
 local function predict(id: number, side: string, s0: Ball.State)
 	local o = TABLE_POS[id]
@@ -2765,7 +3623,7 @@ local function predict(id: number, side: string, s0: Ball.State)
 		end
 	end
 	if land then
-		landMark.CFrame = CFrame.new(o + land + Vector3.new(0, -P.R + 0.03, 0)) * CFrame.Angles(0, 0, math.rad(90))
+		landMark.CFrame = CFrame.new(W(o, land - Vector3.new(0, P.R, 0)) + Vector3.new(0, 0.03, 0)) * CFrame.Angles(0, 0, math.rad(90))
 		landMark.Transparency = 0.25
 	else
 		landMark.Transparency = 1
@@ -2773,7 +3631,8 @@ local function predict(id: number, side: string, s0: Ball.State)
 	if hit then
 		local sg = sideSign(side)
 		-- 오른손잡이: 공 오른쪽 옆으로 서면 포핸드
-		local stand = o + Vector3.new(hit.X - 1.1 * sg, 0.06, hit.Z + sg * 1.3)
+		local stand = W(o, Vector3.new(hit.X - 1.1 * sg, 0, hit.Z + sg * 1.3)) + Vector3.new(0, 0.06, 0)
+		footGoal, footGoalN = stand, balls[id] and balls[id].launchN or 0
 		footMark.CFrame = CFrame.new(stand) * CFrame.Angles(0, 0, math.rad(90))
 		footMark.Transparency = 0.55
 	else
@@ -2790,6 +3649,15 @@ LaunchEv.OnClientEvent:Connect(function(id: number, d)
 	b.bouncedMine = false
 	b.launchN += 1
 	b.toMe = id == myId and mySide ~= nil and d.kind ~= "toss" and ((d.v.Z > 0) == (mySide == "B"))
+	if d.kind ~= "toss" then
+		-- 치는 소리 · 번쩍
+		b.part.Position = W(TABLE_POS[id], d.p)
+		playAt(b.part, "hit")
+		local fl = new("Part", { Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Shape = Enum.PartType.Ball, Size = Vector3.new(0.5, 0.5, 0.5),
+			Position = W(TABLE_POS[id], d.p), Color = Color3.fromRGB(255, 250, 220), Material = Enum.Material.Neon, Transparency = 0.1, Parent = ballFolder })
+		TweenService:Create(fl, TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = Vector3.new(2.2, 2.2, 2.2), Transparency = 1 }):Play()
+		Debris:AddItem(fl, 0.3)
+	end
 	b.part.Transparency = 0
 	b.trail.Enabled = d.kind ~= "toss"
 	local ts, sd = spinOf(b.sim)
@@ -3115,6 +3983,26 @@ MatchEv.OnClientEvent:Connect(function(d)
 		if d.phase == "ready" then
 			spinLbl.Text = ""
 		end
+		if d.intro and d.story and Config.Story[d.story] then
+			local ch = Config.Story[d.story]
+			playDialogue(ch.intro, d.story, ch.title, function()
+				Request:FireServer("skip")
+				if not howtoShown then
+					howtoShown = true
+					howto.Visible = true
+				end
+			end)
+		elseif d.outro and d.story and Config.Story[d.story] then
+			local ch = Config.Story[d.story]
+			local ln = d.outro == "win" and ch.win or ch.lose
+			task.delay(1.2, function()
+				playDialogue({ ln }, d.story :: number, d.outro == "win" and "🏆 승리!" or "패배…", nil)
+			end)
+		end
+		if d.phase ~= "idle" and d.phase ~= "intro" and not howtoShown and not d.drill and not d.story then
+			howtoShown = true
+			howto.Visible = true
+		end
 	end
 end)
 
@@ -3126,17 +4014,31 @@ local aimMark = new("Part", { Name = "AimMark", Shape = Enum.PartType.Cylinder, 
 	Color = Color3.fromRGB(90, 220, 255), Material = Enum.Material.Neon, Transparency = 1, Parent = workspace })
 
 -- 움직이는 방향 → (옆 -1..1, 앞뒤 -1..1). 오른쪽 · 앞 (상대 쪽) 이 +
-local function moveIntent(): (number, number)
-	local c = player.Character
-	local hum = c and c:FindFirstChildOfClass("Humanoid")
-	if not hum or not mySide then
-		return 0, 0
+-- 손으로 누른 방향 (자동 이동은 빼고): 로블록스 기본 조작 모듈에서 읽는다
+local controls: any = nil
+task.spawn(function()
+	local ok, pm = pcall(function()
+		return require(player:WaitForChild("PlayerScripts"):WaitForChild("PlayerModule") :: ModuleScript) :: any
+	end)
+	if ok and pm then
+		controls = pm:GetControls()
 	end
-	local md = hum.MoveDirection
-	local sg = sideSign(mySide)
-	local fwd = md.Z * -sg -- 상대 쪽이 앞
-	local right = md.X * sg
-	return right, fwd
+end)
+local function rawMove(): Vector3
+	if controls then
+		local ok, v = pcall(function()
+			return controls:GetMoveVector()
+		end)
+		if ok and typeof(v) == "Vector3" then
+			return v
+		end
+	end
+	return Vector3.zero
+end
+-- (옆 -1..1, 앞뒤 -1..1). 오른쪽 · 앞 (상대 쪽) 이 +. 카메라가 늘 상대 쪽을 보니 누른 그대로
+local function moveIntent(): (number, number)
+	local mv = rawMove()
+	return mv.X, -mv.Z
 end
 
 -- 상대 쪽 탁구대 위의 노릴 곳 (세계 좌표)
@@ -3150,7 +4052,7 @@ local function aimPoint(): Vector3?
 	local lat = math.abs(rx) > 0.35 and (rx > 0 and 1 or -1) or 0
 	local depth = fz > 0.35 and 0.42 or (fz < -0.35 and 0.15 or 0.29)
 	-- 내 오른쪽 = 세계 X 로 sg 쪽
-	return o + Vector3.new(lat * sg * P.W * 0.32, P.TOP, -sg * P.L * depth)
+	return W(o, Vector3.new(lat * sg * P.W * 0.32, P.TOP, -sg * P.L * depth))
 end
 
 local lastAct = 0
@@ -3169,7 +4071,7 @@ local function swingAt(kindShot: string)
 	local o = TABLE_POS[myId]
 	if c then
 		if (kind == "drive" or kind == "block" or kind == "flick") and b and b.sim and root then
-			local rel = ((o + b.sim.p).X - root.Position.X) * -sideSign(mySide)
+			local rel = (b.sim.p.X - Config.toLocal(o, root.Position).X) * -sideSign(mySide)
 			if rel > 0.4 then
 				kind = "back"
 			end
@@ -3198,7 +4100,7 @@ local function serveNow()
 	end
 end
 
--- 매 프레임: 공이 내 쪽에 한 번 튀었고, 팔 닿는 곳이면 친다 (공마다 한 번)
+-- 매 프레임: 공이 내 쪽에 한 번 튀었고, 팔 닿는 곳이면 친다 (공마다 한 번). 거리는 탁구대 칸 단위로
 local autoSentFor = 0
 local function autoHit()
 	if not myId or not mySide then
@@ -3212,29 +4114,149 @@ local function autoHit()
 	end
 	local o = TABLE_POS[myId]
 	local s = b.sim
-	local bw = o + s.p
 	local sg = sideSign(mySide)
+	local rl = Config.toLocal(o, root.Position)
 	local reach = Config.player(me.stats or {}, me).reach
 	local function flat(p: Vector3): number
-		return Vector3.new(p.X - root.Position.X, 0, p.Z - root.Position.Z).Magnitude
+		return Vector3.new(p.X - rl.X, 0, p.Z - rl.Z).Magnitude
 	end
-	local d = flat(bw)
-	if d > reach * 0.92 or s.p.Y < P.TOP - 0.6 then
+	if flat(s.p) > reach * 0.92 or s.p.Y < P.TOP - 0.6 then
 		return
 	end
 	-- 가장 좋은 때: 꼭대기를 지나 내려올 때, 아니면 곧 팔 밖으로 나가거나 몸을 지나칠 때
-	local soon = o + s.p + s.v * 0.08
-	local passing = (s.p.Z - (root.Position.Z - o.Z)) * sg > -0.6
+	local soon = s.p + s.v * 0.08
+	local passing = (s.p.Z - rl.Z) * sg > -0.6
 	if s.v.Y < 1.2 or flat(soon) > reach * 0.92 or passing or s.p.Y < P.TOP + 0.25 then
 		autoSentFor = b.launchN
 		swingAt(selShot)
 	end
 end
 
+-- 자동 이동: 손을 놓고 있으면 공 받을 자리 (초록 동그라미) 로 걸어간다. 누르면 바로 내 마음대로
+local autoMove = true
+local assistGoal: Vector3? = nil
+assistBtn.MouseButton1Click:Connect(function()
+	autoMove = not autoMove
+	assistBtn.Text = autoMove and "🦶 자동 이동: 켜짐" or "🦶 자동 이동: 꺼짐"
+	assistBtn.BackgroundColor3 = autoMove and Color3.fromRGB(40, 110, 70) or DARK
+end)
+------------------------------------------------------------------------
+-- 대시: Shift / Q (패드 B · 휴대폰 💨) — 누른 방향으로 짧게 확 달린다.
+--   경기 중 방향을 안 누르면 초록 동그라미 (공 받을 자리) 쪽으로
+------------------------------------------------------------------------
+local DASH_TIME, DASH_MUL, DASH_CD = 0.2, 2.6, 1.1
+local lastDash = -10
+local dashUntil = 0
+local dashDir = Vector3.zero
+local dashBoost: number? = nil -- 대시 중 걷기 빠르기 (끝나면 되돌린다)
+local dashBase = 0
+local function dashFx(root: BasePart, dir: Vector3)
+	playAt(root, "dash")
+	-- 뒤로 흩어지는 바람 줄기
+	for i = 1, 5 do
+		local off = Vector3.new((math.random() - 0.5) * 1.6, (math.random() - 0.2) * 2.2, (math.random() - 0.5) * 1.6)
+		local at = root.Position + off - dir * 0.6
+		local streak = new("Part", { Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Size = Vector3.new(0.08, 0.08, 1.6 + math.random()),
+			CFrame = CFrame.lookAt(at, at + dir), Color = Color3.fromRGB(200, 235, 255), Material = Enum.Material.Neon, Transparency = 0.25, Parent = ballFolder })
+		TweenService:Create(streak, TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { CFrame = streak.CFrame - dir * (2.5 + i * 0.4), Transparency = 1, Size = Vector3.new(0.02, 0.02, 2.6) }):Play()
+		Debris:AddItem(streak, 0.4)
+	end
+	-- 발밑 바람 고리
+	local ring = new("Part", { Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.04, 1.2, 1.2),
+		CFrame = CFrame.new(root.Position - Vector3.new(0, 2.9, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = Color3.fromRGB(170, 220, 255), Material = Enum.Material.Neon, Transparency = 0.3, Parent = ballFolder })
+	TweenService:Create(ring, TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = Vector3.new(0.04, 5, 5), Transparency = 1 }):Play()
+	Debris:AddItem(ring, 0.4)
+	-- 화면이 살짝 넓어졌다 돌아온다
+	local cam = workspace.CurrentCamera
+	TweenService:Create(cam, TweenInfo.new(0.1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { FieldOfView = 80 }):Play()
+	task.delay(0.12, function()
+		TweenService:Create(cam, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut), { FieldOfView = 70 }):Play()
+	end)
+end
+local function dashNow()
+	local c = player.Character
+	local hum = c and c:FindFirstChildOfClass("Humanoid")
+	local root = myRoot()
+	if not hum or not root or hum.Health <= 0 or hum.WalkSpeed <= 0 then
+		return
+	end
+	local nowC = os.clock()
+	if nowC - lastDash < DASH_CD or nowC < dashUntil then
+		return
+	end
+	local dir = Vector3.new(hum.MoveDirection.X, 0, hum.MoveDirection.Z)
+	local goal = assistGoal
+	if dir.Magnitude < 0.1 and goal then
+		local d = Vector3.new(goal.X - root.Position.X, 0, goal.Z - root.Position.Z)
+		if d.Magnitude > 0.6 then
+			dir = d
+		end
+	end
+	if dir.Magnitude < 0.1 then
+		local lv = root.CFrame.LookVector
+		dir = Vector3.new(lv.X, 0, lv.Z)
+	end
+	if dir.Magnitude < 0.1 then
+		return
+	end
+	dir = dir.Unit
+	lastDash = nowC
+	dashUntil = nowC + DASH_TIME
+	dashDir = dir
+	dashBase = hum.WalkSpeed
+	dashBoost = hum.WalkSpeed * DASH_MUL
+	hum.WalkSpeed = dashBoost :: number
+	dashFx(root, dir)
+end
+
+RunService:BindToRenderStep("PingAssist", Enum.RenderPriority.Input.Value + 1, function()
+	local c0 = player.Character
+	local hum0 = c0 and c0:FindFirstChildOfClass("Humanoid")
+	if dashBoost and hum0 then
+		if os.clock() < dashUntil then
+			-- 대시 중: 정한 방향으로 쭉 (누른 방향이 있으면 그쪽으로 살짝 꺾인다)
+			local mv = hum0.MoveDirection
+			local d = (mv.Magnitude > 0.1 and (dashDir * 0.7 + Vector3.new(mv.X, 0, mv.Z) * 0.3) or dashDir)
+			hum0:Move(d.Unit, false)
+			return
+		end
+		if hum0.WalkSpeed == dashBoost then
+			hum0.WalkSpeed = dashBase -- 서버가 그사이 바꿨으면 그대로 둔다
+		end
+		dashBoost = nil
+	end
+	local goal = assistGoal
+	if not goal or not autoMove then
+		return
+	end
+	local c = player.Character
+	local hum = c and c:FindFirstChildOfClass("Humanoid")
+	local root = myRoot()
+	if not hum or not root or rawMove().Magnitude > 0.1 then
+		return
+	end
+	local d = Vector3.new(goal.X - root.Position.X, 0, goal.Z - root.Position.Z)
+	if d.Magnitude > 0.6 then
+		hum:Move(d.Unit * math.clamp(d.Magnitude / 2, 0.35, 1), false)
+	end
+end)
+
 local serveBtn = button({ AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -24, 1, -150), Size = UDim2.new(0, 120, 0, 120), Text = "🏓\n서브", TextSize = 22, BackgroundColor3 = Color3.fromRGB(200, 50, 60), Visible = false, Parent = gui }, function()
 	serveNow()
 end)
 new("UICorner", { CornerRadius = UDim.new(1, 0), Parent = serveBtn })
+-- 대시 버튼 (휴대폰은 늘 보이고, 컴퓨터는 경기 중에만 작게)
+local dashBtn = button({ AnchorPoint = Vector2.new(1, 1), Position = touch and UDim2.new(1, -150, 1, -150) or UDim2.new(1, -24, 1, -24), Size = touch and UDim2.new(0, 96, 0, 96) or UDim2.new(0, 74, 0, 74),
+	Text = touch and "💨\n대시" or "💨\nShift", TextSize = touch and 18 or 14, BackgroundColor3 = Color3.fromRGB(40, 120, 190), Visible = touch, Parent = gui }, function()
+	dashNow()
+end)
+new("UICorner", { CornerRadius = UDim.new(1, 0), Parent = dashBtn })
+local dashCd = new("Frame", { AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.fromScale(1, 0), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.45, BorderSizePixel = 0, Parent = dashBtn })
+new("UICorner", { CornerRadius = UDim.new(1, 0), Parent = dashCd })
+RunService.RenderStepped:Connect(function()
+	local left = math.clamp(1 - (os.clock() - lastDash) / DASH_CD, 0, 1)
+	dashCd.Size = UDim2.fromScale(1, left)
+end)
 
 -- 내 몸을 반투명하게 (라켓은 그대로) · 경기 밖이면 되돌린다
 local seeThrough = false
@@ -3285,6 +4307,11 @@ UserInputService.InputBegan:Connect(function(input, processed)
 		serveNow()
 		return
 	end
+	-- 대시 (Shift 는 게임이 먼저 가져갈 수 있어서 processed 전에)
+	if (input.KeyCode == Enum.KeyCode.LeftShift or input.KeyCode == Enum.KeyCode.RightShift or input.KeyCode == Enum.KeyCode.Q or input.KeyCode == Enum.KeyCode.ButtonB) and not UserInputService:GetFocusedTextBox() then
+		dashNow()
+		return
+	end
 	if processed then
 		return
 	end
@@ -3294,7 +4321,9 @@ UserInputService.InputBegan:Connect(function(input, processed)
 		if key then
 			local list = barMode == "serve" and Config.Serves or Config.Shots
 			for _, d in ipairs(list) do
-				if d.key == key then
+				if d.key == key and not knows(d.id) then
+					toast("🔒 " .. d.name .. " — '기술' 에서 배우면 쓸 수 있어요")
+				elseif d.key == key then
 					if barMode == "serve" then
 						selServe = d.id
 					else
@@ -3348,21 +4377,23 @@ RunService.RenderStepped:Connect(function(dt)
 					b.bouncedMine = b.toMe
 				end
 				if ev == "table" or ev == "floor" or ev == "cord" then
-					bounceRing(o + s.p - Vector3.new(0, P.R - 0.02, 0), ev == "cord" and Color3.fromRGB(255, 80, 80) or Color3.fromRGB(255, 255, 255))
+					bounceRing(W(o, s.p - Vector3.new(0, P.R, 0)) + Vector3.new(0, 0.03, 0), ev == "cord" and Color3.fromRGB(255, 80, 80) or Color3.fromRGB(255, 255, 255))
+					playAt(b.part, "bounce")
 				end
 			end
 			-- 남은 짧은 시간만큼 앞으로 그려서 부드럽게
 			local frac = math.clamp(tn - b.simT, 0, Ball.DT)
-			b.part.Position = o + s.p + s.v * frac
+			b.part.Position = W(o, s.p + s.v * frac)
 		end
 	end
 	-- 내 경기
 	local t = myId and tstate[myId] or nil
 	local inMatch = t ~= nil and t.phase ~= "idle"
-	board.Visible = inMatch
+	board.Visible = inMatch and not dialogueActive()
 	leaveBtn.Visible = inMatch
 	lobbyHint.Visible = not inMatch
 	menu.Visible = not inMatch
+	menu2.Visible = not inMatch
 	info.Visible = true
 	local root = myRoot()
 	if inMatch and t and mySide then
@@ -3374,20 +4405,67 @@ RunService.RenderStepped:Connect(function(dt)
 		serveDotL.Text = t.server == mine and "🏓 내 서브" or ""
 		serveDotR.Text = t.server == opp and "🏓 상대 서브" or ""
 		local serving = t.phase == "ready" and t.server == mine
-		bar.Visible = t.phase ~= "waiting" and t.phase ~= "over"
+		local rally = t.phase == "toB" or t.phase == "hittable" or t.phase == "serve2" or t.phase == "serve1"
+		local talking = dialogueActive() or t.phase == "intro"
+		local dr = t.drill
+		if dr then
+			-- 기술 연습: 점수판 = 성공 수
+			nameR.Text = "🤖 공 기계"
+			scoreLbl.Text = string.format("%d / %d", dr.done, dr.need)
+			serveDotL.Text = "🎓 " .. skillDef(dr.id).name
+			serveDotR.Text = ""
+			local L = Config.lesson(dr.id)
+			if L and L.kind == "shot" then
+				selShot = dr.id
+			elseif L then
+				selServe = dr.id
+			end
+		end
+		-- 서브할 때는 서브 고르기만, 주고받을 때는 기술 막대만
+		bar.Visible = not talking and (serving or rally)
 		buildBar(serving and "serve" or "shot")
 		paintBar()
-		descLbl.Visible = bar.Visible
-		if t.phase == "waiting" then
-			hintLbl.Text = "건너편 발판에 상대가 서면 시작해요"
+		barTitle.Visible = bar.Visible
+		descLbl.Visible = false
+		servePrompt.Visible = serving and not talking
+		if serving then
+			spinLbl.Text = ""
+		end
+		if talking then
+			hintLbl.Text = ""
+		elseif t.phase == "waiting" then
+			hintLbl.Text = "⏳ 건너편 노란 동그라미에 상대가 서면 시작해요"
 		elseif serving then
-			hintLbl.Text = "서브 고르고 (1~5) → 방향키로 노리고 스페이스 (W 길게 · S 짧게 · A/D 구석)"
+			hintLbl.Text = touch and "서브 고르고 → 조이스틱으로 노릴 곳 (파란 동그라미)" or "1~5 서브 고르기 · W 길게 · S 짧게 · A/D 구석"
+		elseif dr and (t.phase == "ready" or t.phase == "starting") then
+			hintLbl.Text = "🤖 공 기계가 공을 줘요 — 초록 동그라미로!"
 		elseif t.phase == "ready" or t.phase == "toss" then
-			hintLbl.Text = "상대 서브 — 초록 동그라미로 가면 저절로 받아쳐요"
+			hintLbl.Text = "👀 상대 서브 — 공이 오면 초록 동그라미로"
+		elseif rally then
+			local b0 = balls[myId]
+			if b0 and b0.toMe then
+				hintLbl.Text = hitReady and "💥 지금! 누른 방향으로 날아가요" or "🟢 초록 동그라미로 가면 저절로 쳐요"
+			else
+				hintLbl.Text = "↩ 가운데로 돌아가 다음 공 준비"
+			end
 		else
-			hintLbl.Text = "공 쪽으로 가면 저절로 쳐요 · 치는 순간 누른 방향으로 보내요 (기술 1~6)"
+			hintLbl.Text = ""
+		end
+		hintBox.Visible = hintLbl.Text ~= ""
+		helpBtn.Visible = not talking
+		assistBtn.Visible = not talking
+		-- 자동 이동 목표: 공이 오면 초록 동그라미, 아니면 내 쪽 가운데
+		local bm = balls[myId]
+		local o0 = TABLE_POS[myId]
+		if rally and bm and bm.toMe and footGoal and footGoalN == bm.launchN and footMark.Transparency < 1 then
+			assistGoal = footGoal
+		elseif rally or (t.phase == "ready" and t.server ~= mine) or t.phase == "toss" then
+			assistGoal = W(o0, Vector3.new(0, 0, sideSign(mine) * (P.L / 2 + 1.6)))
+		else
+			assistGoal = nil
 		end
 		serveBtn.Visible = serving
+		dashBtn.Visible = not talking
 		autoHit()
 		setSeeThrough(true)
 		faceTable(t.phase ~= "over")
@@ -3404,9 +4482,8 @@ RunService.RenderStepped:Connect(function(dt)
 		local b = balls[myId]
 		hitReady = false
 		if b and b.sim and root and (t.phase == "hittable" or t.phase == "toB" or t.phase == "serve2") then
-			local o = TABLE_POS[myId]
-			local bw = o + b.sim.p
-			local d = Vector3.new(bw.X - root.Position.X, 0, bw.Z - root.Position.Z).Magnitude
+			local rl = Config.toLocal(TABLE_POS[myId], root.Position)
+			local d = Vector3.new(b.sim.p.X - rl.X, 0, b.sim.p.Z - rl.Z).Magnitude
 			local reach = Config.player(me.stats or {}, me).reach
 			hitReady = d <= reach and (b.sim.p.Z * sideSign(mine) > 0)
 		end
@@ -3418,9 +4495,11 @@ RunService.RenderStepped:Connect(function(dt)
 		local cam = workspace.CurrentCamera
 		local o = TABLE_POS[myId]
 		local sg = sideSign(mine)
-		local px = root and math.clamp((root.Position.X - o.X) * 0.45, -4, 4) or 0
-		local camPos = o + Vector3.new(px, P.TOP + 10.5, sg * (P.L / 2 + 13))
-		local look = o + Vector3.new(px * 0.25, P.TOP - 1, -sg * 0.5)
+		-- 탁구대가 커진 만큼 (세계 크기로) 더 높고 뒤에서
+		local TLw, TTw = P.L * Config.VIS_XZ, P.TOP * Config.VIS_Y
+		local px = root and math.clamp((root.Position.X - o.X) * 0.45, -6, 6) or 0
+		local camPos = o + Vector3.new(px, TTw + 13, sg * (TLw / 2 + 15))
+		local look = o + Vector3.new(px * 0.25, TTw - 2, -sg * 1)
 		local goal = CFrame.lookAt(camPos, look)
 		if not camWas then
 			cam.CameraType = Enum.CameraType.Scriptable
@@ -3431,10 +4510,21 @@ RunService.RenderStepped:Connect(function(dt)
 		end
 	else
 		bar.Visible = false
+		barTitle.Visible = false
 		descLbl.Visible = false
 		hintLbl.Text = ""
+		hintBox.Visible = false
+		servePrompt.Visible = false
+		helpBtn.Visible = false
+		assistBtn.Visible = false
+		howto.Visible = false
+		assistGoal = nil
+		if dialogueActive() and dlgSkip.Visible then
+			closeDialogue() -- 이야기 도중에 나갔다
+		end
 		spinLbl.Text = ""
 		serveBtn.Visible = false
+		dashBtn.Visible = touch
 		aimMark.Transparency = 1
 		setSeeThrough(false)
 		faceTable(false)

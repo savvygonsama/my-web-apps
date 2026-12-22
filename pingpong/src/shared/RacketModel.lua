@@ -115,7 +115,7 @@ function RacketModel.build(lo: any, anchored: boolean?): Model
 	local shine = mk("TapeShine", Vector3.new(W + 0.064, H + 0.064, 0.012), headCF, WHITE:Lerp(b.tape, 0.55), Enum.Material.SmoothPlastic, "oval")
 	shine.Reflectance = 0.3
 	mk("Ply", Vector3.new(W + 0.015, H + 0.015, 0.085), headCF, b.ply, b.carbon and Enum.Material.Foil or Enum.Material.Wood, "oval")
-	local blade = mk("Blade", Vector3.new(W, H, 0.11), headCF, b.wood, Enum.Material.Wood, "oval")
+	local blade = mk("Blade", Vector3.new(W, H, 0.11), headCF, b.wood, b.mat == "Metal" and Enum.Material.Metal or Enum.Material.Wood, "oval")
 
 	-- 러버 한 면 (sz = 1 앞 / -1 뒤): 스펀지 (옆에서 노란 줄) · 고무 · 돌기 · 로고
 	local function rubber(r: any, color: Color3, sz: number)
@@ -123,8 +123,23 @@ function RacketModel.build(lo: any, anchored: boolean?): Model
 		local faceId = sz > 0 and Enum.NormalId.Back or Enum.NormalId.Front
 		local spongeT = kind == "long" and 0.025 or (kind == "short" and 0.045 or 0.06)
 		mk("Sponge", Vector3.new(W - 0.025, H - 0.025, spongeT), headCF * CFrame.new(0, 0, sz * spongeT / 2), SPONGE, Enum.Material.SmoothPlastic, "oval")
-		local top = mk(sz > 0 and "Front" or "Back", Vector3.new(W - 0.045, H - 0.045, 0.07), headCF * CFrame.new(0, 0, sz * 0.04), color, Enum.Material.SmoothPlastic, "oval")
-		top.Reflectance = r.gloss or 0.03 -- 점착은 번들번들
+		-- 겉 재질: 사포는 까끌, 안티는 무광 천 같은, 나머지는 매끈 (점착은 번들번들)
+		local mat = kind == "sand" and Enum.Material.Sand or (kind == "anti" and Enum.Material.Fabric or Enum.Material.SmoothPlastic)
+		local top = mk(sz > 0 and "Front" or "Back", Vector3.new(W - 0.045, H - 0.045, 0.07), headCF * CFrame.new(0, 0, sz * 0.04), color, mat, "oval")
+		top.Reflectance = r.gloss or 0.03
+		if r.sparkle then
+			local sp = Instance.new("ParticleEmitter")
+			sp.Color = ColorSequence.new(r.sparkle, WHITE)
+			sp.LightEmission = 1
+			sp.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.4, 0.08), NumberSequenceKeypoint.new(1, 0) })
+			sp.Lifetime = NumberRange.new(0.3, 0.6)
+			sp.Rate = 10
+			sp.Speed = NumberRange.new(0, 0.2)
+			sp.Shape = Enum.ParticleEmitterShape.Box
+			sp.Parent = top
+			local rim = mk("SparkleRim", Vector3.new(W - 0.03, H - 0.03, 0.02), headCF * CFrame.new(0, 0, sz * 0.055), r.sparkle, Enum.Material.Neon, "oval")
+			rim.Transparency = 0.4
+		end
 		local a, bb = (W - 0.045) / 2, (H - 0.045) / 2
 		local function surfZ(x: number, y: number): number
 			return 0.04 + 0.035 * math.sqrt(math.max(0, 1 - (x / a) ^ 2 - (y / bb) ^ 2))

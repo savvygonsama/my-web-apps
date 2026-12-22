@@ -1,7 +1,7 @@
 -- 탁구 설정: 대 크기와 물리, 기술, 서브, 선수 능력, 라켓
 local Config = {}
 
-Config.VERSION = "0.3.0"
+Config.VERSION = "0.4.0"
 
 ------------------------------------------------------------------------
 -- 탁구대와 공 (칸 단위. 실제 비율 그대로, 시간은 조금 느리게 해서 받아칠 여유를 준다)
@@ -20,7 +20,21 @@ Config.Phys = {
 	SPIN_DECAY = 0.15,
 	E_FLOOR = 0.55,
 }
-Config.BALL_SIZE = 0.42 -- 보이는 공 크기 (잘 보이게 조금 크게)
+Config.BALL_SIZE = 0.6 -- 보이는 공 크기 (잘 보이게 크게)
+
+-- 보이는 크기: 물리는 위 칸 단위 그대로, 세계에 그릴 때만 가로세로 1.5배 · 높이 1.1배 (사람에 비해 탁구대가 크게)
+Config.VIS_XZ = 1.5
+Config.VIS_Y = 1.1
+function Config.toWorld(o: Vector3, p: Vector3): Vector3
+	return o + Vector3.new(p.X * Config.VIS_XZ, p.Y * Config.VIS_Y, p.Z * Config.VIS_XZ)
+end
+function Config.toLocal(o: Vector3, w: Vector3): Vector3
+	local d = w - o
+	return Vector3.new(d.X / Config.VIS_XZ, d.Y / Config.VIS_Y, d.Z / Config.VIS_XZ)
+end
+function Config.velWorld(v: Vector3): Vector3
+	return Vector3.new(v.X * Config.VIS_XZ, v.Y * Config.VIS_Y, v.Z * Config.VIS_XZ)
+end
 
 ------------------------------------------------------------------------
 -- 랠리 기술
@@ -81,50 +95,100 @@ end
 -- 포핸드는 앞면, 백핸드는 뒷면 러버로 친다 (서브는 앞면)
 -- 날 모양: wood 날 · ply 겹판 줄 · tape 테두리 · handle 손잡이 · accent 손잡이 무늬 · metal 손잡이 로고판
 --          grip 손잡이 모양 (flare 끝이 넓은 · straight 곧은 · anatomic 가운데 볼록) · head 날 크기 배율
+-- 등급
+Config.Tiers = {
+	{ name = "하급", color = Color3.fromRGB(150, 150, 150) },
+	{ name = "보통", color = Color3.fromRGB(230, 230, 230) },
+	{ name = "고급", color = Color3.fromRGB(110, 220, 120) },
+	{ name = "희귀", color = Color3.fromRGB(90, 170, 255) },
+	{ name = "전설", color = Color3.fromRGB(255, 170, 50) },
+	{ name = "신화", color = Color3.fromRGB(255, 80, 140) },
+}
+local function B(t: { [string]: any }): { [string]: any }
+	t.tape = t.tape or Color3.fromRGB(40, 40, 40)
+	t.handle = t.handle or t.wood
+	t.ply = t.ply or t.wood
+	t.accent = t.accent or t.ply
+	t.metal = t.metal or Color3.fromRGB(200, 200, 206)
+	t.grip = t.grip or "flare"
+	return t
+end
 Config.Blades = {
-	{ id = "basic", name = "연습용 5겹", price = 0, speed = 0, spin = 0, control = 2,
-		wood = Color3.fromRGB(214, 180, 132), ply = Color3.fromRGB(176, 136, 90), tape = Color3.fromRGB(40, 40, 40),
-		handle = Color3.fromRGB(205, 168, 118), accent = Color3.fromRGB(150, 110, 70), metal = Color3.fromRGB(190, 190, 196), grip = "straight", logo = "PRACTICE" },
-	{ id = "allround", name = "올라운드 5겹", price = 400, speed = 1, spin = 1, control = 2,
-		wood = Color3.fromRGB(226, 196, 150), ply = Color3.fromRGB(150, 96, 60), tape = Color3.fromRGB(200, 30, 40),
-		handle = Color3.fromRGB(236, 214, 176), accent = Color3.fromRGB(170, 40, 40), metal = Color3.fromRGB(210, 210, 216), grip = "flare", logo = "ALL-ROUND" },
-	{ id = "spinner", name = "편백 단판", price = 2000, speed = 2, spin = 3, control = 1,
-		wood = Color3.fromRGB(240, 214, 160), ply = Color3.fromRGB(240, 214, 160), tape = Color3.fromRGB(40, 70, 160),
-		handle = Color3.fromRGB(150, 96, 56), accent = Color3.fromRGB(60, 100, 200), metal = Color3.fromRGB(200, 205, 220), grip = "anatomic", logo = "HINOKI" },
-	{ id = "carbon", name = "카본 공격형", price = 2000, speed = 4, spin = 0, control = 0, carbon = true,
-		wood = Color3.fromRGB(198, 162, 112), ply = Color3.fromRGB(30, 30, 34), tape = Color3.fromRGB(20, 20, 22),
-		handle = Color3.fromRGB(30, 30, 34), accent = Color3.fromRGB(220, 30, 40), metal = Color3.fromRGB(230, 190, 80), grip = "flare", logo = "CARBON 5+2" },
-	{ id = "defender", name = "수비형 커트 (넓은 날)", price = 2000, speed = -1, spin = 2, control = 4, cutBonus = true, head = 1.08,
-		wood = Color3.fromRGB(236, 220, 186), ply = Color3.fromRGB(190, 160, 120), tape = Color3.fromRGB(30, 140, 80),
-		handle = Color3.fromRGB(240, 226, 196), accent = Color3.fromRGB(40, 140, 80), metal = Color3.fromRGB(200, 210, 200), grip = "straight", logo = "DEFENSE" },
-	{ id = "thunder", name = "번개 (아릴레이트 카본)", price = 9000, speed = 5, spin = 2, control = 2, carbon = true,
-		wood = Color3.fromRGB(40, 46, 70), ply = Color3.fromRGB(120, 180, 255), tape = Color3.fromRGB(110, 190, 255),
-		handle = Color3.fromRGB(26, 30, 52), accent = Color3.fromRGB(255, 220, 60), metal = Color3.fromRGB(255, 214, 90), grip = "flare", logo = "THUNDER",
-		glow = Color3.fromRGB(120, 190, 255) },
-	{ id = "phoenix", name = "불사조 (자일론 카본)", price = 25000, speed = 6, spin = 3, control = 3, carbon = true,
-		wood = Color3.fromRGB(70, 20, 14), ply = Color3.fromRGB(255, 170, 40), tape = Color3.fromRGB(255, 150, 30),
-		handle = Color3.fromRGB(56, 16, 12), accent = Color3.fromRGB(255, 190, 60), metal = Color3.fromRGB(255, 200, 90), grip = "anatomic", logo = "PHOENIX",
-		glow = Color3.fromRGB(255, 130, 40) },
+	-- 하급: 싸지만 나쁘다
+	B({ id = "toy", name = "문방구 라켓", tier = 1, price = 30, speed = -2, spin = -2, control = 0, grip = "straight", logo = "TOY",
+		wood = Color3.fromRGB(232, 206, 160), tape = Color3.fromRGB(232, 206, 160), handle = Color3.fromRGB(225, 200, 155), accent = Color3.fromRGB(200, 60, 60), metal = Color3.fromRGB(230, 230, 230) }),
+	B({ id = "plywood", name = "합판 주걱", tier = 1, price = 80, speed = -1, spin = -1, control = 1, head = 1.1, grip = "straight", logo = "PLY",
+		wood = Color3.fromRGB(176, 140, 96), ply = Color3.fromRGB(130, 100, 66), tape = Color3.fromRGB(120, 90, 60), handle = Color3.fromRGB(166, 130, 88) }),
+	-- 보통
+	B({ id = "basic", name = "연습용 5겹", tier = 2, price = 0, speed = 0, spin = 0, control = 2, grip = "straight", logo = "PRACTICE",
+		wood = Color3.fromRGB(214, 180, 132), ply = Color3.fromRGB(176, 136, 90), handle = Color3.fromRGB(205, 168, 118), accent = Color3.fromRGB(150, 110, 70), metal = Color3.fromRGB(190, 190, 196) }),
+	B({ id = "allround", name = "올라운드 5겹", tier = 2, price = 400, speed = 1, spin = 1, control = 2, logo = "ALL-ROUND",
+		wood = Color3.fromRGB(226, 196, 150), ply = Color3.fromRGB(150, 96, 60), tape = Color3.fromRGB(200, 30, 40), handle = Color3.fromRGB(236, 214, 176), accent = Color3.fromRGB(170, 40, 40), metal = Color3.fromRGB(210, 210, 216) }),
+	-- 고급
+	B({ id = "spinner", name = "편백 단판", tier = 3, price = 2000, speed = 2, spin = 3, control = 1, grip = "anatomic", logo = "HINOKI",
+		wood = Color3.fromRGB(240, 214, 160), tape = Color3.fromRGB(40, 70, 160), handle = Color3.fromRGB(150, 96, 56), accent = Color3.fromRGB(60, 100, 200), metal = Color3.fromRGB(200, 205, 220) }),
+	B({ id = "carbon", name = "카본 공격형", tier = 3, price = 2000, speed = 4, spin = 0, control = 0, carbon = true, logo = "CARBON 5+2",
+		wood = Color3.fromRGB(198, 162, 112), ply = Color3.fromRGB(30, 30, 34), tape = Color3.fromRGB(20, 20, 22), handle = Color3.fromRGB(30, 30, 34), accent = Color3.fromRGB(220, 30, 40), metal = Color3.fromRGB(230, 190, 80) }),
+	B({ id = "defender", name = "수비형 커트 (넓은 날)", tier = 3, price = 2000, speed = -1, spin = 2, control = 4, cutBonus = true, head = 1.08, grip = "straight", logo = "DEFENSE",
+		wood = Color3.fromRGB(236, 220, 186), ply = Color3.fromRGB(190, 160, 120), tape = Color3.fromRGB(30, 140, 80), handle = Color3.fromRGB(240, 226, 196), accent = Color3.fromRGB(40, 140, 80), metal = Color3.fromRGB(200, 210, 200) }),
+	B({ id = "balsa", name = "발사 경량 7겹", tier = 3, price = 3000, speed = 2, spin = 3, control = 3, grip = "anatomic", logo = "LIGHT 7",
+		wood = Color3.fromRGB(246, 232, 200), ply = Color3.fromRGB(200, 170, 120), tape = Color3.fromRGB(240, 240, 240), handle = Color3.fromRGB(244, 230, 196), accent = Color3.fromRGB(90, 170, 220), metal = Color3.fromRGB(220, 225, 235) }),
+	-- 희귀
+	B({ id = "koto", name = "고토 7겹 공격형", tier = 4, price = 5000, speed = 4, spin = 2, control = 2, logo = "KOTO 7",
+		wood = Color3.fromRGB(232, 200, 140), ply = Color3.fromRGB(120, 70, 36), tape = Color3.fromRGB(200, 150, 40), handle = Color3.fromRGB(120, 70, 36), accent = Color3.fromRGB(230, 180, 60), metal = Color3.fromRGB(240, 200, 90) }),
+	B({ id = "ebony", name = "흑단 공격형", tier = 4, price = 7000, speed = 5, spin = 3, control = 1, grip = "anatomic", logo = "EBONY",
+		wood = Color3.fromRGB(46, 34, 30), ply = Color3.fromRGB(150, 110, 70), tape = Color3.fromRGB(180, 150, 90), handle = Color3.fromRGB(40, 28, 24), accent = Color3.fromRGB(200, 170, 100), metal = Color3.fromRGB(230, 200, 120) }),
+	B({ id = "titanium", name = "티타늄 카본", tier = 4, price = 12000, speed = 6, spin = 2, control = 1, carbon = true, mat = "Metal", logo = "TI-CARBON",
+		wood = Color3.fromRGB(150, 156, 166), ply = Color3.fromRGB(40, 44, 52), tape = Color3.fromRGB(60, 64, 72), handle = Color3.fromRGB(60, 64, 72), accent = Color3.fromRGB(120, 200, 255), metal = Color3.fromRGB(220, 226, 236) }),
+	-- 전설
+	B({ id = "thunder", name = "번개 (아릴레이트 카본)", tier = 5, price = 20000, speed = 6, spin = 3, control = 3, carbon = true, logo = "THUNDER",
+		wood = Color3.fromRGB(40, 46, 70), ply = Color3.fromRGB(120, 180, 255), tape = Color3.fromRGB(110, 190, 255), handle = Color3.fromRGB(26, 30, 52), accent = Color3.fromRGB(255, 220, 60), metal = Color3.fromRGB(255, 214, 90),
+		glow = Color3.fromRGB(120, 190, 255) }),
+	B({ id = "phoenix", name = "불사조 (자일론 카본)", tier = 5, price = 35000, speed = 7, spin = 4, control = 3, carbon = true, grip = "anatomic", logo = "PHOENIX",
+		wood = Color3.fromRGB(70, 20, 14), ply = Color3.fromRGB(255, 170, 40), tape = Color3.fromRGB(255, 150, 30), handle = Color3.fromRGB(56, 16, 12), accent = Color3.fromRGB(255, 190, 60), metal = Color3.fromRGB(255, 200, 90),
+		glow = Color3.fromRGB(255, 130, 40) }),
+	-- 신화
+	B({ id = "galaxy", name = "은하수", tier = 6, price = 90000, speed = 8, spin = 6, control = 5, carbon = true, logo = "GALAXY",
+		wood = Color3.fromRGB(30, 20, 60), ply = Color3.fromRGB(180, 120, 255), tape = Color3.fromRGB(170, 110, 255), handle = Color3.fromRGB(24, 16, 50), accent = Color3.fromRGB(120, 230, 255), metal = Color3.fromRGB(230, 220, 255),
+		glow = Color3.fromRGB(170, 120, 255) }),
+	B({ id = "sunking", name = "태양왕", tier = 6, price = 160000, speed = 9, spin = 7, control = 6, carbon = true, grip = "anatomic", logo = "SUN KING",
+		wood = Color3.fromRGB(250, 210, 110), ply = Color3.fromRGB(255, 150, 30), tape = Color3.fromRGB(255, 220, 90), handle = Color3.fromRGB(120, 60, 20), accent = Color3.fromRGB(255, 240, 160), metal = Color3.fromRGB(255, 215, 80),
+		glow = Color3.fromRGB(255, 200, 60) }),
 }
 Config.Rackets = Config.Blades -- 예전 이름
 
--- 러버 종류: inverted 평면 (민러버) · tacky 점착 (끈적이) · short 숏핌플 · long 롱핌플
---   own = 내가 거는 회전 배율 · keep = 상대 회전을 그대로 돌려보내는 몫 (롱핌플: 윗회전이 아랫회전으로 돌아간다)
---   read = 상대 회전에 덜 휘둘림 · serve = 서브 회전 보탬
+-- 러버 종류. own = 내가 거는 회전 배율 · keep = 들어온 회전을 그대로 두는 몫 (방향이 바뀌니 윗회전이 아랫회전으로)
+--   read = 상대 회전에 덜 휘둘림 · serve = 서브 회전 보탬 · sparkle = 반짝이 (전설 이상)
 Config.RubberKinds = {
 	inverted = { name = "평면", desc = "고르게 빠르고 회전도 잘 걸린다" },
-	tacky = { name = "점착", desc = "끈적해서 회전이 아주 세다. 대신 조금 느리다" },
+	tacky = { name = "점착", desc = "끈적해서 회전이 아주 세다" },
 	short = { name = "숏핌플", desc = "돌기가 짧다. 빠르고 납작하게, 상대 회전에 덜 휘둘린다" },
 	long = { name = "롱핌플", desc = "돌기가 길다. 상대 회전을 거꾸로 돌려보낸다 (윗회전 → 아랫회전)" },
+	anti = { name = "안티", desc = "미끄러워서 회전이 거의 안 걸리고, 상대 회전도 죽인다. 느리다" },
+	sand = { name = "사포", desc = "옛날 러버. 까끌까끌, 회전도 빠르기도 약하다" },
 }
 Config.Rubbers = {
-	{ id = "flat", name = "기본 평면", kind = "inverted", price = 0, speed = 0, spin = 1, control = 2, gloss = 0.03, logo = "BASIC" },
-	{ id = "tension", name = "텐션 평면", kind = "inverted", price = 900, speed = 3, spin = 2, control = 0, gloss = 0.05, logo = "TENSION" },
-	{ id = "tacky", name = "점착 러버", kind = "tacky", price = 900, speed = -1, spin = 4, control = 1, serve = 0.12, gloss = 0.2, logo = "STICKY" },
-	{ id = "short", name = "숏핌플", kind = "short", price = 700, speed = 3, spin = 0, control = 1, own = 0.6, read = 0.1, gloss = 0.02, logo = "SHORT P" },
-	{ id = "long", name = "롱핌플", kind = "long", price = 1200, speed = -2, spin = 0, control = 0, own = 0.25, keep = 0.75, read = 0.2, gloss = 0.02, logo = "LONG P" },
-	{ id = "hitension", name = "하이텐션 평면", kind = "inverted", price = 5000, speed = 4, spin = 3, control = 1, gloss = 0.08, logo = "HYPER-T" },
-	{ id = "tackypro", name = "강점착 프로", kind = "tacky", price = 5000, speed = 1, spin = 6, control = 1, serve = 0.2, gloss = 0.26, logo = "STICKY PRO" },
+	-- 하급
+	{ id = "cheap", name = "문방구 고무", tier = 1, kind = "inverted", price = 20, speed = -1, spin = -1, control = 0, gloss = 0, logo = "RUBBER" },
+	{ id = "sand", name = "사포 러버", tier = 1, kind = "sand", price = 50, speed = -2, spin = -2, control = 3, own = 0.5, logo = "SAND" },
+	-- 보통
+	{ id = "flat", name = "기본 평면", tier = 2, kind = "inverted", price = 0, speed = 0, spin = 1, control = 2, gloss = 0.03, logo = "BASIC" },
+	{ id = "anti", name = "안티 러버", tier = 2, kind = "anti", price = 600, speed = -3, spin = 0, control = 3, own = 0.2, read = 0.3, gloss = 0, logo = "ANTI" },
+	-- 고급
+	{ id = "tension", name = "텐션 평면", tier = 3, kind = "inverted", price = 900, speed = 3, spin = 2, control = 0, gloss = 0.05, logo = "TENSION" },
+	{ id = "tacky", name = "점착 러버", tier = 3, kind = "tacky", price = 900, speed = -1, spin = 4, control = 1, serve = 0.12, gloss = 0.2, logo = "STICKY" },
+	{ id = "short", name = "숏핌플", tier = 3, kind = "short", price = 700, speed = 3, spin = 0, control = 1, own = 0.6, read = 0.1, gloss = 0.02, logo = "SHORT P" },
+	{ id = "long", name = "롱핌플", tier = 3, kind = "long", price = 1200, speed = -2, spin = 0, control = 0, own = 0.25, keep = 0.75, read = 0.2, gloss = 0.02, logo = "LONG P" },
+	-- 희귀
+	{ id = "hitension", name = "하이텐션 평면", tier = 4, kind = "inverted", price = 5000, speed = 4, spin = 3, control = 1, gloss = 0.08, logo = "HYPER-T" },
+	{ id = "tackypro", name = "강점착 프로", tier = 4, kind = "tacky", price = 5000, speed = 1, spin = 6, control = 1, serve = 0.2, gloss = 0.26, logo = "STICKY PRO" },
+	{ id = "shortpro", name = "숏핌플 프로", tier = 4, kind = "short", price = 4500, speed = 5, spin = 1, control = 2, own = 0.7, read = 0.15, gloss = 0.03, logo = "SHORT PRO" },
+	-- 전설
+	{ id = "storm", name = "폭풍 텐션", tier = 5, kind = "inverted", price = 30000, speed = 7, spin = 5, control = 2, gloss = 0.1, logo = "STORM", sparkle = Color3.fromRGB(255, 230, 90) },
+	{ id = "frost", name = "서리 점착", tier = 5, kind = "tacky", price = 30000, speed = 3, spin = 8, control = 2, serve = 0.3, gloss = 0.3, logo = "FROST", sparkle = Color3.fromRGB(150, 220, 255) },
+	{ id = "phantom", name = "유령 롱핌플", tier = 5, kind = "long", price = 25000, speed = 0, spin = 0, control = 3, own = 0.3, keep = 0.95, read = 0.3, gloss = 0.03, logo = "PHANTOM", sparkle = Color3.fromRGB(190, 140, 255) },
+	-- 신화
+	{ id = "divine", name = "신의 러버", tier = 6, kind = "inverted", price = 200000, speed = 8, spin = 9, control = 5, serve = 0.3, gloss = 0.15, logo = "DIVINE", sparkle = Color3.fromRGB(255, 220, 120) },
 }
 -- 러버 색 (양면 색은 달라야 한다)
 Config.RubberColors = {
@@ -136,23 +200,27 @@ Config.RubberColors = {
 	{ id = "purple", name = "보라", c = Color3.fromRGB(128, 60, 200) },
 }
 
-local function find(list: { any }, id: string?): any
+local function find(list: { any }, id: string?, default: string): any
+	local fallback = list[1]
 	for _, r in ipairs(list) do
 		if r.id == id then
 			return r
 		end
+		if r.id == default then
+			fallback = r
+		end
 	end
-	return list[1]
+	return fallback
 end
 function Config.blade(id: string?): any
-	return find(Config.Blades, id)
+	return find(Config.Blades, id, "basic")
 end
 Config.racket = Config.blade
 function Config.rubber(id: string?): any
-	return find(Config.Rubbers, id)
+	return find(Config.Rubbers, id, "flat")
 end
 function Config.rubberColor(id: string?): any
-	return find(Config.RubberColors, id)
+	return find(Config.RubberColors, id, "red")
 end
 
 -- 라켓 한 벌 (날 · 앞 · 뒤 · 색). lo 는 기록 (racket · front · back · fc · bc) 그대로
@@ -221,6 +289,115 @@ Config.LOSE_RATE = 0.4 -- 컴퓨터에게 져도 보상의 40%
 Config.Passes = {
 	{ id = "coins2x", gamepass = 0, price = 149, name = "코인 두 배", desc = "경기 코인 두 배" },
 	{ id = "xp2x", gamepass = 0, price = 199, name = "경험치 두 배", desc = "경기 경험치 두 배" },
+}
+
+
+------------------------------------------------------------------------
+-- 탁구장 배치 (서버 · 화면 같이 쓴다)
+------------------------------------------------------------------------
+Config.HALL_X, Config.HALL_Z, Config.HALL_H = 380, 230, 34
+Config.COURT_X, Config.COURT_Z = 36, 51 -- 탁구대마다 칸막이로 둘러싼 경기장 (세계 크기)
+Config.SPAWN = Vector3.new(0, 0.2, 2)
+Config.Tables = {
+	{ kind = "ai", ai = 1, pos = Vector3.new(-110, 0, -45) },
+	{ kind = "ai", ai = 2, pos = Vector3.new(-37, 0, -45) },
+	{ kind = "ai", ai = 3, pos = Vector3.new(37, 0, -45) },
+	{ kind = "ai", ai = 2, pos = Vector3.new(110, 0, -45) },
+	{ kind = "pvp", pos = Vector3.new(-73, 0, 50) },
+	{ kind = "pvp", pos = Vector3.new(0, 0, 50) },
+	{ kind = "pvp", pos = Vector3.new(73, 0, 50) },
+	{ kind = "train", pos = Vector3.new(-160, 0, -45) },
+	{ kind = "train", pos = Vector3.new(-160, 0, 50) },
+	{ kind = "story", pos = Vector3.new(160, 0, -45) },
+	{ kind = "story", pos = Vector3.new(160, 0, 50) },
+}
+
+------------------------------------------------------------------------
+-- 기술 배우기: 연습대에서 공 기계가 주는 공으로 정해진 만큼 성공하면 배운다
+--   feed = 기계가 주는 공 (speed · top 윗회전(-면 아랫회전) · depth 내 반쪽 깊이 · margin 네트 위 여유 · mix 회전 섞기)
+------------------------------------------------------------------------
+Config.START_SKILLS = { drive = true, block = true, pendulum = true }
+Config.Feeds = {
+	topspin = { speed = 15, top = 90, depth = 0.65, margin = 0.15 },
+	mixed = { speed = 13, top = 90, depth = 0.6, margin = 0.15, mix = true },
+	backspin = { speed = 11, top = -90, depth = 0.6, margin = 0.15 },
+	high = { speed = 8, top = 40, depth = 0.75, margin = 2.4 },
+	shortback = { speed = 7.5, top = -70, depth = 0.22, margin = 0.12 },
+	fast = { speed = 21, top = 110, depth = 0.7, margin = 0.15 },
+	smashed = { speed = 25, top = 20, depth = 0.75, margin = 0.2 },
+}
+Config.Lessons = {
+	{ id = "drive", kind = "shot", level = 1, price = 0, need = 5, feed = "mixed", tips = { "공이 튀어 올라 꼭대기를 지날 때 친다", "아래에서 위로 감아 올리듯 (윗회전)", "아랫회전 공도 드라이브면 걷어 올린다" } },
+	{ id = "block", kind = "shot", level = 1, price = 0, need = 5, feed = "fast", tips = { "빠른 윗회전 공을 짧게 대 준다", "상대 힘을 그대로 돌려보낸다", "아랫회전엔 약하니 조심" } },
+	{ id = "cut", kind = "shot", level = 2, price = 100, need = 5, feed = "backspin", tips = { "라켓을 눕혀 공 밑을 깎는다 (아랫회전)", "낮고 느리게 상대 쪽 깊숙이", "어떤 회전도 잘 받아낸다" } },
+	{ id = "smash", kind = "shot", level = 3, price = 150, need = 4, feed = "high", tips = { "높이 뜬 공을 위에서 내리친다", "공이 낮으면 잘 빗나간다", "W 를 누르고 치면 깊게 꽂힌다" } },
+	{ id = "lob", kind = "shot", level = 4, price = 200, need = 4, feed = "smashed", tips = { "뒤로 물러나 높이 띄워 버틴다", "스매시를 받아낼 때 쓴다", "깊이 띄울수록 안전하다" } },
+	{ id = "flick", kind = "shot", level = 5, price = 300, need = 4, feed = "shortback", tips = { "네트 앞 짧은 공을 손목으로 튕긴다", "옆회전이 섞여 휜다", "짧은 아랫회전 서브를 공격할 때" } },
+	{ id = "pendulum", kind = "serve", level = 1, price = 0, need = 4, tips = { "옆회전 서브. 상대 쪽에서 오른쪽으로 휜다", "S 를 누르면 짧게, W 는 길게", "스페이스로 서브" } },
+	{ id = "reverse", kind = "serve", level = 2, price = 120, need = 4, tips = { "펜듈럼과 반대로 휜다", "두 서브를 섞으면 상대가 헷갈린다" } },
+	{ id = "shortback", kind = "serve", level = 3, price = 150, need = 4, tips = { "네트 앞에 짧게 떨어지는 아랫회전", "상대가 공격하기 어렵다", "S 를 누르고 서브" } },
+	{ id = "fastlong", kind = "serve", level = 4, price = 250, need = 4, tips = { "끝줄까지 빠르게 찌르는 서브", "W 를 누르고 서브", "기습으로 쓴다" } },
+	{ id = "hightoss", kind = "serve", level = 6, price = 400, need = 4, tips = { "공을 아주 높이 띄워 떨어지는 힘으로", "회전이 가장 세다" } },
+}
+function Config.lesson(id: string?): any?
+	for _, l in ipairs(Config.Lessons) do
+		if l.id == id then
+			return l
+		end
+	end
+	return nil
+end
+
+------------------------------------------------------------------------
+-- 스토리: 동네 탁구장에서 전설까지. 이기면 다음 장이 열린다
+--   who: "them" 상대 · "me" 나 · "coach" 관장님
+------------------------------------------------------------------------
+Config.Story = {
+	{ name = "민수 형", title = "1장 · 골목 탁구장", shirt = Color3.fromRGB(90, 140, 90), statLv = 1,
+		walk = 9, reach = 3.5, err = 1.1, miss = 0.2, shots = { "block", "drive" }, serves = { "pendulum" },
+		lo = { racket = "toy", front = "cheap", back = "cheap", fc = "red", bc = "black" }, xp = 40, coins = 60,
+		intro = { { "coach", "여기가 우리 동네 탁구장이다. 오늘부터 넌 내 제자야." }, { "them", "관장님 새 제자? 문방구 라켓으로도 이길 수 있겠는데!" }, { "me", "…해 보자." } },
+		win = { "them", "헉… 진짜 잘하네. 다음엔 탁구부 주장한테 가 봐." }, lose = { "them", "하하! 연습 좀 더 하고 와!" } },
+	{ name = "하나", title = "2장 · 학교 탁구부", shirt = Color3.fromRGB(60, 120, 200), statLv = 4,
+		walk = 10.5, reach = 3.7, err = 0.85, miss = 0.13, shots = { "drive", "block", "cut" }, serves = { "pendulum", "reverse" },
+		lo = { racket = "allround", front = "flat", back = "flat", fc = "red", bc = "black" }, xp = 60, coins = 100,
+		intro = { { "them", "탁구부에 들어오고 싶다고? 나를 이기면 받아 줄게." }, { "coach", "주장은 커트를 섞는다. 파란 꼬리 = 아랫회전, 드라이브로 걷어 올려!" } },
+		win = { "them", "좋아, 넌 이제 탁구부야. 근데 다음 상대는… 끈적이 쓰는 애야." }, lose = { "them", "기본기부터 다시!" } },
+	{ name = "도윤", title = "3장 · 끈적이 회전왕", shirt = Color3.fromRGB(200, 60, 60), statLv = 7,
+		walk = 11, reach = 3.8, err = 0.7, miss = 0.1, shots = { "drive", "drive", "cut", "flick" }, serves = { "hightoss", "pendulum", "shortback" },
+		lo = { racket = "spinner", front = "tacky", back = "flat", fc = "red", bc = "black" }, xp = 80, coins = 150,
+		intro = { { "them", "내 점착 러버 회전, 받을 수 있겠어?" }, { "coach", "회전이 세다. 화면에 뜨는 회전 이름을 꼭 봐라." } },
+		win = { "them", "내 회전을 읽다니… 다음엔 진짜 이상한 사람이 기다려." }, lose = { "them", "회전 앞에 무릎 꿇어라!" } },
+	{ name = "순자 할머니", title = "4장 · 롱핌플의 벽", shirt = Color3.fromRGB(170, 90, 170), statLv = 10,
+		walk = 10, reach = 4.0, err = 0.55, miss = 0.08, shots = { "block", "block", "cut", "lob" }, serves = { "shortback", "pendulum" },
+		lo = { racket = "defender", front = "flat", back = "long", fc = "red", bc = "purple" }, xp = 100, coins = 200, gift = { rubber = "long" },
+		intro = { { "them", "호호, 젊은이. 이 할미 백핸드는 조심하게나." }, { "coach", "롱핌플이다! 네 드라이브(윗회전)가 아랫회전으로 돌아온다. 커트로 받아라!" } },
+		win = { "them", "허허, 대단하구먼. 이 롱핌플 하나 가져가게." }, lose = { "them", "호호, 회전이 거꾸로지?" } },
+	{ name = "지훈", title = "5장 · 숏핌플 속사포", shirt = Color3.fromRGB(240, 170, 40), statLv = 12,
+		walk = 12, reach = 4.0, err = 0.5, miss = 0.07, shots = { "drive", "smash", "block", "flick" }, serves = { "fastlong", "pendulum", "reverse" },
+		lo = { racket = "carbon", front = "tension", back = "short", fc = "red", bc = "black" }, xp = 120, coins = 260,
+		intro = { { "them", "내 공은 빠르고 납작해. 눈 깜빡이면 끝이야." }, { "coach", "빠른 상대엔 블록! 몸을 미리 옮겨 둬라." } },
+		win = { "them", "졌다… 시 대회에서 보자." }, lose = { "them", "너무 느려!" } },
+	{ name = "태오", title = "6장 · 커트의 벽", shirt = Color3.fromRGB(240, 240, 240), statLv = 14,
+		walk = 12, reach = 4.3, err = 0.42, miss = 0.06, shots = { "cut", "cut", "cut", "lob", "block" }, serves = { "shortback", "reverse" },
+		lo = { racket = "defender", front = "tackypro", back = "anti", fc = "red", bc = "black" }, xp = 150, coins = 320,
+		intro = { { "them", "나는 절대 먼저 실수하지 않아. 몇 번이든 받아 줄게." }, { "coach", "끈질긴 수비다. 높이 뜨면 스매시로 끝내라!" } },
+		win = { "them", "내 벽을 뚫다니. 넌 전국 대회에 나갈 자격이 있어." }, lose = { "them", "한 번 더?" } },
+	{ name = "레오", title = "7장 · 드라이브 괴물", shirt = Color3.fromRGB(30, 30, 30), statLv = 16,
+		walk = 13.5, reach = 4.4, err = 0.33, miss = 0.04, shots = { "drive", "drive", "drive", "smash", "flick" }, serves = { "hightoss", "fastlong", "shortback" },
+		lo = { racket = "koto", front = "hitension", back = "tension", fc = "red", bc = "black" }, xp = 190, coins = 420,
+		intro = { { "them", "전국 대회 8강. 여기서부터는 장난이 아니야." }, { "coach", "드라이브끼리 맞붙는다. 쳐낼 방향(A/D)을 꼭 섞어라." } },
+		win = { "them", "…강하다. 결승에서 서린을 만나게 될 거야." }, lose = { "them", "드라이브가 약해!" } },
+	{ name = "서린", title = "8장 · 전국 대회 결승", shirt = Color3.fromRGB(255, 120, 160), statLv = 18,
+		walk = 14, reach = 4.5, err = 0.26, miss = 0.03, shots = { "drive", "drive", "smash", "cut", "flick", "block" }, serves = { "hightoss", "shortback", "fastlong", "reverse" },
+		lo = { racket = "thunder", front = "storm", back = "hitension", fc = "red", bc = "black" }, xp = 260, coins = 700, gift = { blade = "thunder" },
+		intro = { { "them", "결승까지 왔네. 근데 우승은 내 거야." }, { "coach", "지금까지 배운 걸 다 써라. 넌 할 수 있다." } },
+		win = { "them", "축하해, 챔피언. 근데… '탁신' 얘기 들어 봤어?" }, lose = { "them", "다음 대회에서 다시 와." } },
+	{ name = "탁신", title = "9장 · 전설의 은둔 고수", shirt = Color3.fromRGB(255, 210, 80), statLv = 20,
+		walk = 15, reach = 4.7, err = 0.18, miss = 0.02, shots = { "drive", "smash", "cut", "flick", "block", "lob" }, serves = { "hightoss", "shortback", "fastlong", "reverse", "pendulum" },
+		lo = { racket = "sunking", front = "divine", back = "frost", fc = "red", bc = "black" }, xp = 400, coins = 1500, gift = { rubber = "frost" },
+		intro = { { "coach", "…저분이 탁신이다. 나도 한 번도 못 이겼지." }, { "them", "오랜만이군, 제자를 데려왔나. 덤벼 보거라." }, { "me", "전부 쏟아붓겠습니다!" } },
+		win = { "them", "…훌륭하다. 이제 네가 전설이다." }, lose = { "them", "아직 멀었다. 하지만 눈빛은 좋구나." } },
 }
 
 return Config

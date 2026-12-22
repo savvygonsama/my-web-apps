@@ -36,7 +36,8 @@
         "CameraMaxZoomDistance": 40,
         "CharacterWalkSpeed": 13,
         "CharacterUseJumpPower": false,
-        "CharacterJumpHeight": 3.5
+        "CharacterJumpHeight": 3.5,
+        "EnableMouseLockOption": false
       },
       "StarterPlayerScripts": {
         "PingClient": {
