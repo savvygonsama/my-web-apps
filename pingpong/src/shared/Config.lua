@@ -1,7 +1,7 @@
 -- 탁구 설정: 대 크기와 물리, 기술, 서브, 선수 능력, 라켓
 local Config = {}
 
-Config.VERSION = "0.5.0"
+Config.VERSION = "0.6.0"
 
 ------------------------------------------------------------------------
 -- 탁구대와 공 (칸 단위. 실제 비율 그대로, 시간은 조금 느리게 해서 받아칠 여유를 준다)
@@ -270,7 +270,9 @@ function Config.shoe(id: string?): any
 	end
 	return Config.Shoes[2]
 end
-Config.DASH_TIME, Config.DASH_MUL, Config.DASH_CD = 0.2, 2.6, 1.1
+Config.DASH_TIME, Config.DASH_MUL, Config.DASH_CD = 0.24, 2.0, 1.1
+-- 걷기 빠르기 전체 배율 (너무 빠르다는 의견으로 0.72)
+Config.WALK_SCALE = 0.72
 -- 신발 포함 대시 (배율, 대기 초)
 function Config.dash(shoeId: string?): (number, number)
 	local sh = Config.shoe(shoeId)
@@ -289,7 +291,7 @@ function Config.player(stats: { [string]: number }, lo: any?): { [string]: numbe
 		spinMul = math.max(0.5, 1 + 0.025 * s("spin") + 0.03 * (b.spin + rsp)),
 		err = math.max(0.15, 1.0 - 0.03 * s("acc") - 0.035 * (b.control + rc)), -- 빗나가는 반지름 (칸)
 		read = math.min(0.95, 0.02 * s("spin") + 0.02 * (b.control + rc) + rr), -- 회전 읽기 보탬
-		walk = 10 + 0.3 * s("foot") + Config.shoe(lo and lo.shoe).walk,
+		walk = (10 + 0.3 * s("foot") + Config.shoe(lo and lo.shoe).walk) * Config.WALK_SCALE,
 		reach = 2.6 + 0.06 * s("foot"),
 		serveSpin = 1 + 0.035 * s("serve") + 0.025 * (b.spin + f.spin) + (f.serve or 0),
 		serveErr = math.max(0.1, 0.6 - 0.022 * s("serve") - 0.025 * (b.control + f.control)),
@@ -315,7 +317,7 @@ end
 ------------------------------------------------------------------------
 -- 경기
 ------------------------------------------------------------------------
-Config.LOBBY_WALK = 13
+Config.LOBBY_WALK = 10
 Config.LOBBY_JUMP = 3.5 -- 원래 7.2
 Config.POINTS_TO_WIN = 11
 Config.SERVES_EACH = 2

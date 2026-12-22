@@ -272,7 +272,7 @@ return Ball
         <string name="Source"><![CDATA[-- 탁구 설정: 대 크기와 물리, 기술, 서브, 선수 능력, 라켓
 local Config = {}
 
-Config.VERSION = "0.5.0"
+Config.VERSION = "0.6.0"
 
 ------------------------------------------------------------------------
 -- 탁구대와 공 (칸 단위. 실제 비율 그대로, 시간은 조금 느리게 해서 받아칠 여유를 준다)
@@ -541,7 +541,9 @@ function Config.shoe(id: string?): any
 	end
 	return Config.Shoes[2]
 end
-Config.DASH_TIME, Config.DASH_MUL, Config.DASH_CD = 0.2, 2.6, 1.1
+Config.DASH_TIME, Config.DASH_MUL, Config.DASH_CD = 0.24, 2.0, 1.1
+-- 걷기 빠르기 전체 배율 (너무 빠르다는 의견으로 0.72)
+Config.WALK_SCALE = 0.72
 -- 신발 포함 대시 (배율, 대기 초)
 function Config.dash(shoeId: string?): (number, number)
 	local sh = Config.shoe(shoeId)
@@ -560,7 +562,7 @@ function Config.player(stats: { [string]: number }, lo: any?): { [string]: numbe
 		spinMul = math.max(0.5, 1 + 0.025 * s("spin") + 0.03 * (b.spin + rsp)),
 		err = math.max(0.15, 1.0 - 0.03 * s("acc") - 0.035 * (b.control + rc)), -- 빗나가는 반지름 (칸)
 		read = math.min(0.95, 0.02 * s("spin") + 0.02 * (b.control + rc) + rr), -- 회전 읽기 보탬
-		walk = 10 + 0.3 * s("foot") + Config.shoe(lo and lo.shoe).walk,
+		walk = (10 + 0.3 * s("foot") + Config.shoe(lo and lo.shoe).walk) * Config.WALK_SCALE,
 		reach = 2.6 + 0.06 * s("foot"),
 		serveSpin = 1 + 0.035 * s("serve") + 0.025 * (b.spin + f.spin) + (f.serve or 0),
 		serveErr = math.max(0.1, 0.6 - 0.022 * s("serve") - 0.025 * (b.control + f.control)),
@@ -586,7 +588,7 @@ end
 ------------------------------------------------------------------------
 -- 경기
 ------------------------------------------------------------------------
-Config.LOBBY_WALK = 13
+Config.LOBBY_WALK = 10
 Config.LOBBY_JUMP = 3.5 -- 원래 7.2
 Config.POINTS_TO_WIN = 11
 Config.SERVES_EACH = 2
@@ -2220,6 +2222,8 @@ local function doHit(t: Tbl, side: string, shotId: string, aim: Vector3, stAll: 
 	target += randDisc(errR)
 	-- 빠르기와 회전
 	local speed = shot.speed * st.speedMul
+	-- 랠리가 길어질수록 공이 빨라진다 (긴장감): 한 번 칠 때마다 +1.8%, 최대 +22%
+	speed *= 1 + math.min(0.22, 0.018 * t.rally)
 	if shot.useIncoming then
 		speed = math.clamp(vh.Magnitude * 0.85, 13, 28) * math.sqrt(st.speedMul)
 	end
@@ -2359,7 +2363,7 @@ local function makeAI(t: Tbl, side: string, def: any): Model
 	m.Name = def.id == "story" and def.name or ("컴퓨터 (" .. def.name .. ")")
 	local hum = m:FindFirstChildOfClass("Humanoid")
 	if hum then
-		hum.WalkSpeed = def.walk * Config.VIS_XZ -- 탁구대가 커진 만큼
+		hum.WalkSpeed = def.walk * Config.VIS_XZ * Config.WALK_SCALE -- 탁구대가 커진 만큼 · 전체 배율
 		hum.AutoRotate = false -- 늘 상대 쪽을 보고 옆걸음 (stand() 가 방향을 잡아 준다)
 		hum.JumpHeight = 0
 		hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.Viewer
@@ -3154,7 +3158,7 @@ end)
       <float name="CameraMaxZoomDistance">40</float>
       <float name="CharacterJumpHeight">3.5</float>
       <bool name="CharacterUseJumpPower">false</bool>
-      <float name="CharacterWalkSpeed">13</float>
+      <float name="CharacterWalkSpeed">10</float>
       <bool name="EnableMouseLockOption">false</bool>
     </Properties>
     <Item class="StarterPlayerScripts" referent="9">
@@ -4282,6 +4286,7 @@ local SOUNDS = {
 	bounce = { id = "rbxasset://sounds/clickfast.wav", speed = 1.7, vol = 0.45 },
 	win = { id = "rbxasset://sounds/victory.wav", speed = 1, vol = 0.5 },
 	dash = { id = "rbxasset://sounds/swoosh.wav", speed = 1.25, vol = 0.6 },
+	swing = { id = "rbxasset://sounds/swoosh.wav", speed = 1.7, vol = 0.45 },
 }
 local function playAt(parent: Instance, kind: string)
 	local d = SOUNDS[kind]
@@ -4416,6 +4421,181 @@ local function predict(id: number, side: string, s0: Ball.State)
 	end
 end
 
+------------------------------------------------------------------------
+-- 긴장감: 랠리 숫자 · 불붙는 공 · 매치 포인트 · 듀스 · 득점/실점 번쩍 · 화면 흔들림
+------------------------------------------------------------------------
+local camFx = { shake = 0 }
+local tensionOnLaunch: (number, string) -> ()
+local tensionOnMatch: (any) -> ()
+do
+	local rallyN = 0
+	local lastScore: { id: number, A: number, B: number }? = nil
+	local streak = { side = "", n = 0 }
+	local rallyLbl = label({ AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 122), Size = UDim2.new(0, 220, 0, 34), Font = Enum.Font.GothamBlack, TextSize = 26, TextStrokeTransparency = 0.2, Text = "", Parent = gui })
+	local rallyScale = new("UIScale", { Parent = rallyLbl })
+	-- 가운데 큰 글씨 (튀어나왔다 사라진다)
+	local banner = label({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.36), Size = UDim2.new(0, 700, 0, 70), Font = Enum.Font.GothamBlack, TextSize = 52, TextStrokeTransparency = 0, Text = "", TextTransparency = 1, TextStrokeColor3 = Color3.new(0, 0, 0), ZIndex = 12, Parent = gui })
+	local bannerScale = new("UIScale", { Parent = banner })
+	local bannerSeq = 0
+	local function showBanner(text: string, col: Color3, hold: number?)
+		bannerSeq += 1
+		local seq = bannerSeq
+		banner.Text = text
+		banner.TextColor3 = col
+		banner.TextTransparency = 0
+		banner.TextStrokeTransparency = 0
+		bannerScale.Scale = 1.8
+		TweenService:Create(bannerScale, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+		task.delay(hold or 1.1, function()
+			if seq == bannerSeq then
+				TweenService:Create(banner, TweenInfo.new(0.4), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
+			end
+		end)
+	end
+	-- 화면 가장자리 빛 (빨강 = 위기 · 초록 = 득점)
+	local vig = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 2, Parent = gui })
+	local edges: { Frame } = {}
+	for i, e in ipairs({ { UDim2.new(1, 0, 0.18, 0), UDim2.fromScale(0, 0), 90 }, { UDim2.new(1, 0, 0.18, 0), UDim2.fromScale(0, 0.82), -90 }, { UDim2.new(0.14, 0, 1, 0), UDim2.fromScale(0, 0), 0 }, { UDim2.new(0.14, 0, 1, 0), UDim2.fromScale(0.86, 0), 180 } }) do
+		local f = new("Frame", { Size = e[1], Position = e[2], BackgroundColor3 = Color3.new(1, 0, 0), BackgroundTransparency = 1, BorderSizePixel = 0, Parent = vig })
+		new("UIGradient", { Rotation = e[3], Transparency = NumberSequence.new(0, 1), Parent = f })
+		edges[i] = f
+	end
+	local vigPulse = false
+	local function flashEdges(col: Color3, strength: number, time: number)
+		for _, f in ipairs(edges) do
+			f.BackgroundColor3 = col
+			f.BackgroundTransparency = 1 - strength
+			TweenService:Create(f, TweenInfo.new(time, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { BackgroundTransparency = 1 }):Play()
+		end
+	end
+	-- 매치 포인트 동안 빨간 가장자리가 심장 뛰듯
+	task.spawn(function()
+		while true do
+			task.wait(0.9)
+			if vigPulse then
+				flashEdges(Color3.fromRGB(255, 40, 40), 0.45, 0.8)
+			end
+		end
+	end)
+	local function beep(pitch: number)
+		local snd = Instance.new("Sound")
+		snd.SoundId = "rbxasset://sounds/electronicpingshort.wav"
+		snd.PlaybackSpeed = pitch
+		snd.Volume = 0.5
+		snd.Parent = gui
+		snd:Play()
+		Debris:AddItem(snd, 2)
+	end
+
+	tensionOnLaunch = function(id: number, kind: string)
+		if id ~= myId or kind == "toss" then
+			return
+		end
+		rallyN += 1
+		local b = balls[id]
+		-- 랠리가 길수록 공 꼬리가 뜨거워진다
+		if b and rallyN >= 8 then
+			local hot = rallyN >= 14 and Color3.fromRGB(255, 60, 40) or Color3.fromRGB(255, 150, 40)
+			b.trail.Color = ColorSequence.new(Color3.fromRGB(255, 240, 160), hot)
+			b.trail.Lifetime = rallyN >= 14 and 0.4 or 0.3
+		elseif b then
+			b.trail.Lifetime = 0.22
+		end
+		if rallyN >= 3 then
+			rallyLbl.Text = "🔥 랠리 " .. rallyN
+			rallyLbl.TextColor3 = rallyN >= 14 and Color3.fromRGB(255, 80, 60) or (rallyN >= 8 and Color3.fromRGB(255, 160, 50) or Color3.fromRGB(255, 230, 140))
+			rallyScale.Scale = 1.35
+			TweenService:Create(rallyScale, TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+		end
+		if rallyN == 6 or rallyN == 10 or rallyN == 15 or rallyN == 20 or rallyN == 30 then
+			showBanner(rallyN >= 15 and ("🔥🔥 랠리 " .. rallyN .. "! 🔥🔥") or ("🔥 랠리 " .. rallyN .. "!"), Color3.fromRGB(255, 170, 60), 0.8)
+			beep(1 + rallyN * 0.02)
+		end
+		if rallyN >= 10 then
+			camFx.shake = math.max(camFx.shake, 0.12)
+		end
+	end
+
+	tensionOnMatch = function(d: any)
+		if d.id ~= myId or not mySide then
+			return
+		end
+		local mine = mySide :: string
+		local opp = mine == "A" and "B" or "A"
+		-- 누가 점수를 땄는지: 지난 점수와 비교
+		local sc = d.score or { A = 0, B = 0 }
+		local pointTo: string? = nil
+		if lastScore and lastScore.id == d.id then
+			if (sc.A or 0) > lastScore.A then
+				pointTo = "A"
+			elseif (sc.B or 0) > lastScore.B then
+				pointTo = "B"
+			end
+		end
+		lastScore = { id = d.id, A = sc.A or 0, B = sc.B or 0 }
+		if d.phase == "ready" or d.phase == "idle" or d.phase == "starting" then
+			rallyN = 0
+			rallyLbl.Text = ""
+		end
+		if d.phase == "over" then
+			vigPulse = false
+		end
+		if d.phase == "idle" then
+			vigPulse = false
+			streak.side, streak.n = "", 0
+			lastScore = nil
+			return
+		end
+		if d.drill then
+			vigPulse = false
+			if pointTo then
+				flashEdges(pointTo == mine and Color3.fromRGB(60, 255, 120) or Color3.fromRGB(255, 60, 60), 0.5, 0.6)
+			end
+			return
+		end
+		-- 점수가 났다
+		if pointTo then
+			local won = pointTo == mine
+			if streak.side == pointTo then
+				streak.n += 1
+			else
+				streak.side, streak.n = pointTo, 1
+			end
+			flashEdges(won and Color3.fromRGB(60, 255, 120) or Color3.fromRGB(255, 50, 50), won and 0.55 or 0.7, 0.7)
+			if not won then
+				camFx.shake = 0.5
+			end
+			local txt = won and "득점!" or "실점…"
+			if streak.n >= 3 then
+				txt = won and ("🔥 " .. streak.n .. "연속 득점!") or ("상대 " .. streak.n .. "연속 득점…")
+			end
+			showBanner(txt, won and Color3.fromRGB(110, 255, 150) or Color3.fromRGB(255, 110, 110), 0.9)
+		end
+		-- 다음 서브 전: 매치 포인트 · 듀스
+		if d.phase == "ready" and d.score then
+			local a, b = d.score[mine] or 0, d.score[opp] or 0
+			vigPulse = false
+			if a >= 10 and b >= 10 and a == b then
+				task.delay(0.9, function()
+					showBanner("⚡ 듀스! ⚡", Color3.fromRGB(255, 230, 90), 1.4)
+					beep(1.2)
+				end)
+			elseif a >= 10 and a > b then
+				task.delay(0.9, function()
+					showBanner("🏆 내 매치 포인트!", GOLD, 1.4)
+					beep(1.5)
+				end)
+			elseif b >= 10 and b > a then
+				vigPulse = true
+				task.delay(0.9, function()
+					showBanner("⚠ 상대 매치 포인트!", Color3.fromRGB(255, 90, 90), 1.4)
+					beep(0.8)
+				end)
+			end
+		end
+	end
+end
+
 LaunchEv.OnClientEvent:Connect(function(id: number, d)
 	local b = ballOf(id)
 	b.sim = { p = d.p, v = d.v, w = d.w }
@@ -4451,69 +4631,80 @@ LaunchEv.OnClientEvent:Connect(function(id: number, d)
 			spinLbl.Text = ""
 		end
 	end
+	tensionOnLaunch(id, d.kind)
 end)
 
 ------------------------------------------------------------------------
 -- 몸 동작 (R15 관절을 직접 돌린다. 서버는 누가 무슨 동작인지만 알린다)
 --   sh/ls = 오른팔/왼팔 어깨 (x 앞으로 들기, z 바깥으로), waist = 허리 (x 숙이기, y 왼쪽으로 틀기), roll/pitch = 손목
 ------------------------------------------------------------------------
-type Pose = { sh: { number }, ls: { number }, waist: { number }, roll: number, pitch: number }
+type Pose = { sh: { number }, ls: { number }, waist: { number }, roll: number, pitch: number, hip: number, step: number }
 type Key = { t: number, ease: string, pose: Pose }
-local function Po(sh: { number }, ls: { number }, waist: { number }, roll: number, pitch: number): Pose
-	return { sh = sh, ls = ls, waist = waist, roll = roll, pitch = pitch }
+-- hip = 골반째 몸 돌리기 (도, + 왼쪽) · step = 왼발 내딛기 (0 ~ 1, 크면 깊게 런지)
+local function Po(sh: { number }, ls: { number }, waist: { number }, roll: number, pitch: number, hip: number?, step: number?): Pose
+	return { sh = sh, ls = ls, waist = waist, roll = roll, pitch = pitch, hip = hip or 0, step = step or 0 }
 end
 local REST = Po({ 38, 0, 16 }, { 28, 0, -12 }, { 10, 0, 0 }, 0, 0) -- 준비 자세: 숙이고 라켓을 몸 앞 오른쪽에 세운다
+-- 크게 · 온몸으로: 뒤로 빼기 (골반까지 틀기) → 내딛으며 휘두르기 → 끝까지 마무리 → 준비 자세
 local ANIMS: { [string]: { dur: number, keys: { Key } } } = {
-	drive = { dur = 0.4, keys = { -- 포핸드 드라이브: 허리를 틀어 낮게 → 위로 감아 올린다
-		{ t = 0.28, ease = "windup", pose = Po({ 15, 0, 55 }, { 40, 0, -25 }, { 12, -40, 0 }, -25, 15) },
-		{ t = 0.45, ease = "strike", pose = Po({ 115, 0, -25 }, { 30, 0, -15 }, { 4, 30, 0 }, 0, -20) },
-		{ t = 0.62, ease = "follow", pose = Po({ 150, 0, -45 }, { 25, 0, -10 }, { 0, 42, 0 }, 10, -30) },
+	drive = { dur = 0.5, keys = { -- 포핸드 드라이브: 허리 · 골반을 틀어 낮게 → 왼발 내딛으며 위로 감아 올린다
+		{ t = 0.22, ease = "windup", pose = Po({ 5, 0, 70 }, { 55, 0, -30 }, { 18, -55, 0 }, -30, 20, -30, 0.2) },
+		{ t = 0.4, ease = "strike", pose = Po({ 125, 0, -30 }, { 35, 0, -20 }, { 4, 40, 0 }, 0, -25, 20, 0.9) },
+		{ t = 0.62, ease = "follow", pose = Po({ 165, 0, -55 }, { 25, 0, -10 }, { -2, 55, 0 }, 15, -35, 30, 0.8) },
 		{ t = 1, ease = "recover", pose = REST },
 	} },
-	back = { dur = 0.38, keys = { -- 백핸드: 몸 앞으로 당겼다가 밀어 낸다
-		{ t = 0.28, ease = "windup", pose = Po({ 55, 0, -65 }, { 30, 0, 20 }, { 8, 30, 0 }, 70, 0) },
-		{ t = 0.46, ease = "strike", pose = Po({ 95, 0, 30 }, { 25, 0, 0 }, { 4, -15, 0 }, 40, -15) },
-		{ t = 0.62, ease = "follow", pose = Po({ 110, 0, 45 }, { 20, 0, -5 }, { 2, -20, 0 }, 30, -20) },
+	back = { dur = 0.45, keys = { -- 백핸드: 몸 앞으로 당겼다가 튕기듯 밀어 낸다
+		{ t = 0.25, ease = "windup", pose = Po({ 45, 0, -80 }, { 40, 0, 25 }, { 12, 40, 0 }, 80, 0, 20, 0.2) },
+		{ t = 0.44, ease = "strike", pose = Po({ 100, 0, 40 }, { 30, 0, 0 }, { 4, -25, 0 }, 40, -20, -15, 0.7) },
+		{ t = 0.62, ease = "follow", pose = Po({ 120, 0, 60 }, { 25, 0, -5 }, { 2, -30, 0 }, 30, -25, -20, 0.6) },
 		{ t = 1, ease = "recover", pose = REST },
 	} },
-	smash = { dur = 0.42, keys = { -- 스매시: 높이 들었다가 내리꽂는다
-		{ t = 0.3, ease = "windup", pose = Po({ 170, 0, 40 }, { 90, 0, -30 }, { -8, -35, 0 }, -10, 0) },
-		{ t = 0.46, ease = "strike", pose = Po({ 60, 0, -30 }, { 30, 0, -15 }, { 20, 30, 0 }, 0, 25) },
-		{ t = 0.62, ease = "follow", pose = Po({ 35, 0, -45 }, { 25, 0, -10 }, { 22, 38, 0 }, 0, 30) },
+	smash = { dur = 0.55, keys = { -- 스매시: 높이 들고 몸을 젖혔다가 체중을 실어 내리꽂는다
+		{ t = 0.32, ease = "windup", pose = Po({ 175, 0, 50 }, { 110, 0, -35 }, { -12, -45, 0 }, -10, 0, -30, 0) },
+		{ t = 0.46, ease = "strike", pose = Po({ 50, 0, -40 }, { 30, 0, -15 }, { 28, 40, 0 }, 0, 30, 25, 1) },
+		{ t = 0.64, ease = "follow", pose = Po({ 25, 0, -55 }, { 20, 0, -10 }, { 30, 50, 0 }, 0, 35, 30, 0.9) },
 		{ t = 1, ease = "recover", pose = REST },
 	} },
-	cut = { dur = 0.4, keys = { -- 커트: 위에서 아래로 공 밑을 깎는다
-		{ t = 0.3, ease = "windup", pose = Po({ 110, 0, 20 }, { 30, 0, -15 }, { 4, -15, 0 }, 0, -45) },
-		{ t = 0.48, ease = "strike", pose = Po({ 55, 0, -10 }, { 25, 0, -10 }, { 14, 12, 0 }, 0, 35) },
-		{ t = 0.64, ease = "follow", pose = Po({ 45, 0, -20 }, { 25, 0, -10 }, { 16, 18, 0 }, 0, 40) },
+	cut = { dur = 0.5, keys = { -- 커트: 라켓을 눕혀 위에서 아래로 공 밑을 깎는다
+		{ t = 0.3, ease = "windup", pose = Po({ 125, 0, 30 }, { 35, 0, -15 }, { 4, -25, 0 }, 0, -50, -15, 0.1) },
+		{ t = 0.48, ease = "strike", pose = Po({ 45, 0, -15 }, { 25, 0, -10 }, { 20, 18, 0 }, 0, 40, 10, 0.7) },
+		{ t = 0.64, ease = "follow", pose = Po({ 35, 0, -25 }, { 25, 0, -10 }, { 22, 22, 0 }, 0, 45, 12, 0.6) },
 		{ t = 1, ease = "recover", pose = REST },
 	} },
-	block = { dur = 0.3, keys = { -- 블록: 짧게 대 준다
-		{ t = 0.3, ease = "windup", pose = Po({ 65, 0, 10 }, { 25, 0, -10 }, { 8, -5, 0 }, 0, 10) },
-		{ t = 0.5, ease = "strike", pose = Po({ 85, 0, -5 }, { 25, 0, -10 }, { 8, 5, 0 }, 0, 0) },
+	block = { dur = 0.36, keys = { -- 블록: 짧게 대 준다
+		{ t = 0.3, ease = "windup", pose = Po({ 70, 0, 15 }, { 25, 0, -10 }, { 10, -8, 0 }, 0, 12, -5, 0.2) },
+		{ t = 0.5, ease = "strike", pose = Po({ 95, 0, -10 }, { 25, 0, -10 }, { 10, 10, 0 }, 0, 0, 5, 0.5) },
 		{ t = 1, ease = "recover", pose = REST },
 	} },
-	flick = { dur = 0.34, keys = { -- 플릭: 손목으로 튕긴다
-		{ t = 0.3, ease = "windup", pose = Po({ 70, 0, -25 }, { 25, 0, -10 }, { 14, 10, 0 }, 70, 20) },
-		{ t = 0.5, ease = "strike", pose = Po({ 100, 0, 20 }, { 25, 0, -10 }, { 8, -10, 0 }, -10, -25) },
+	flick = { dur = 0.4, keys = { -- 플릭: 네트 앞으로 깊게 들어가 손목으로 튕긴다
+		{ t = 0.3, ease = "windup", pose = Po({ 75, 0, -30 }, { 25, 0, -10 }, { 18, 15, 0 }, 80, 25, 5, 0.6) },
+		{ t = 0.5, ease = "strike", pose = Po({ 110, 0, 25 }, { 25, 0, -10 }, { 10, -15, 0 }, -15, -30, -5, 0.8) },
 		{ t = 1, ease = "recover", pose = REST },
 	} },
-	lob = { dur = 0.46, keys = { -- 로브: 아래에서 크게 퍼 올린다
-		{ t = 0.3, ease = "windup", pose = Po({ 5, 0, 35 }, { 30, 0, -20 }, { 0, -25, 0 }, 0, 30) },
-		{ t = 0.5, ease = "strike", pose = Po({ 150, 0, 0 }, { 40, 0, -20 }, { -12, 10, 0 }, 0, -40) },
-		{ t = 0.66, ease = "follow", pose = Po({ 175, 0, -10 }, { 40, 0, -20 }, { -14, 15, 0 }, 0, -40) },
+	lob = { dur = 0.55, keys = { -- 로브: 뒤로 물러나 아래에서 크게 퍼 올린다
+		{ t = 0.3, ease = "windup", pose = Po({ 0, 0, 40 }, { 30, 0, -20 }, { 0, -30, 0 }, 0, 35, -20, 0) },
+		{ t = 0.5, ease = "strike", pose = Po({ 160, 0, 0 }, { 45, 0, -20 }, { -15, 12, 0 }, 0, -45, 10, 0.2) },
+		{ t = 0.66, ease = "follow", pose = Po({ 180, 0, -10 }, { 45, 0, -20 }, { -16, 18, 0 }, 0, -45, 15, 0.2) },
 		{ t = 1, ease = "recover", pose = REST },
 	} },
-	toss = { dur = 0.6, keys = { -- 서브 토스: 왼손으로 띄우고 라켓을 뒤로
-		{ t = 0.3, ease = "windup", pose = Po({ 35, 0, 55 }, { 150, 0, -5 }, { 4, -35, 0 }, -20, 0) },
-		{ t = 1, ease = "hold", pose = Po({ 45, 0, 60 }, { 120, 0, -5 }, { 6, -40, 0 }, -30, 0) },
+	toss = { dur = 0.6, keys = { -- 서브 토스: 왼손으로 띄우고 라켓 · 몸을 뒤로
+		{ t = 0.3, ease = "windup", pose = Po({ 35, 0, 55 }, { 150, 0, -5 }, { 4, -35, 0 }, -20, 0, -10, 0.1) },
+		{ t = 1, ease = "hold", pose = Po({ 45, 0, 65 }, { 125, 0, -5 }, { 8, -45, 0 }, -30, 0, -18, 0.15) },
 	} },
-	servehit = { dur = 0.38, keys = { -- 펜듈럼: 시계추처럼 몸 밖에서 안으로 쓸어 친다
-		{ t = 0.35, ease = "strike", pose = Po({ 80, 0, -40 }, { 60, 0, -10 }, { 10, 25, 0 }, -45, 10) },
-		{ t = 0.55, ease = "follow", pose = Po({ 90, 0, -55 }, { 40, 0, -10 }, { 8, 30, 0 }, -50, 5) },
+	servehit = { dur = 0.45, keys = { -- 펜듈럼: 시계추처럼 몸 밖에서 안으로 쓸어 친다
+		{ t = 0.35, ease = "strike", pose = Po({ 85, 0, -50 }, { 60, 0, -10 }, { 12, 30, 0 }, -50, 10, 15, 0.5) },
+		{ t = 0.55, ease = "follow", pose = Po({ 95, 0, -65 }, { 40, 0, -10 }, { 10, 35, 0 }, -55, 5, 20, 0.4) },
 		{ t = 1, ease = "recover", pose = REST },
+	} },
+	-- 공이 다가오면 미리 뒤로 빼고 기다린다 (치는 순간 여기서 바로 휘두른다)
+	prepF = { dur = 0.28, keys = {
+		{ t = 1, ease = "windup", pose = Po({ 15, 0, 60 }, { 50, 0, -28 }, { 16, -45, 0 }, -25, 15, -25, 0.15) },
+	} },
+	prepB = { dur = 0.28, keys = {
+		{ t = 1, ease = "windup", pose = Po({ 50, 0, -65 }, { 38, 0, 22 }, { 12, 32, 0 }, 65, 0, 15, 0.15) },
 	} },
 }
+local HOLD = { toss = true, prepF = true, prepB = true }
 local function ease(kind: string, a: number): number
 	if kind == "windup" then
 		return 0.5 - math.cos(a * math.pi) / 2
@@ -4530,13 +4721,14 @@ local function lerpPose(a: Pose, b: Pose, f: number): Pose
 	local function v(x: { number }, y: { number }): { number }
 		return { x[1] + (y[1] - x[1]) * f, x[2] + (y[2] - x[2]) * f, x[3] + (y[3] - x[3]) * f }
 	end
-	return Po(v(a.sh, b.sh), v(a.ls, b.ls), v(a.waist, b.waist), a.roll + (b.roll - a.roll) * f, a.pitch + (b.pitch - a.pitch) * f)
+	return Po(v(a.sh, b.sh), v(a.ls, b.ls), v(a.waist, b.waist), a.roll + (b.roll - a.roll) * f, a.pitch + (b.pitch - a.pitch) * f, a.hip + (b.hip - a.hip) * f, a.step + (b.step - a.step) * f)
 end
 
 type Rig = {
 	char: Model, rs: Motor6D?, lsm: Motor6D?, waist: Motor6D?, rh: Motor6D?, lh: Motor6D?, rkn: Motor6D?, lkn: Motor6D?, root: Motor6D?,
 	base: { [Motor6D]: CFrame }, start: number, anim: string, dur: number, from: Pose, cur: Pose, active: boolean,
 	inMatch: boolean, isAI: boolean, stance: number, stride: number,
+	prepN: number, whoosh: number, trail: Trail?, trailOn: boolean,
 }
 local rigs: { [Model]: Rig } = {}
 -- 라켓 쥐는 자리 · 방향 (서버의 RACKET_GRIP 과 같아야 한다)
@@ -4562,6 +4754,7 @@ local function rigOf(char: Model): Rig?
 		rkn = motor("RightLowerLeg", "RightKnee"), lkn = motor("LeftLowerLeg", "LeftKnee"), root = motor("LowerTorso", "Root"),
 		base = {}, start = 0, anim = "", dur = 0.4, from = REST, cur = REST, active = false,
 		inMatch = false, isAI = Players:GetPlayerFromCharacter(char) == nil, stance = 0, stride = 0,
+		prepN = -1, whoosh = 0, trail = nil, trailOn = false,
 	}
 	for _, m in ipairs({ nr.rs, nr.lsm, nr.waist, nr.rh, nr.lh, nr.rkn, nr.lkn, nr.root }) do
 		if m then
@@ -4583,11 +4776,14 @@ local function applyLegs(r: Rig)
 			m.C0 = r.base[m] * cf
 		end
 	end
-	set(r.rh, CFrame.Angles(rad(STANCE_HIP * k + sw * 28), 0, 0))
-	set(r.lh, CFrame.Angles(rad(STANCE_HIP * k - sw * 28), 0, 0))
-	set(r.rkn, CFrame.Angles(rad(STANCE_KNEE * k - math.max(0, -sw) * 25), 0, 0))
-	set(r.lkn, CFrame.Angles(rad(STANCE_KNEE * k - math.max(0, sw) * 25), 0, 0))
-	set(r.root, CFrame.new(0, -STANCE_DROP * k, 0))
+	-- 치는 동작의 내딛기 (왼발 앞 · 오른발 뒤로 뻗기) 와 골반 돌리기
+	local st = r.cur.step * k
+	local hip = r.cur.hip * k
+	set(r.rh, CFrame.Angles(rad(STANCE_HIP * k + sw * 28 - st * 18), 0, 0))
+	set(r.lh, CFrame.Angles(rad(STANCE_HIP * k - sw * 28 + st * 40), 0, 0))
+	set(r.rkn, CFrame.Angles(rad(STANCE_KNEE * k - math.max(0, -sw) * 25 + st * 14), 0, 0))
+	set(r.lkn, CFrame.Angles(rad(STANCE_KNEE * k - math.max(0, sw) * 25 - st * 22), 0, 0))
+	set(r.root, CFrame.new(0, -STANCE_DROP * k - st * 0.16, 0) * CFrame.Angles(0, rad(hip), 0))
 end
 
 local function applyPose(r: Rig, pose: Pose)
@@ -4652,9 +4848,63 @@ local function markMatchRigs()
 end
 
 
+-- 라켓 꼬리: 휘두를 때만 진하고 길게
+local function setSwingTrail(r: Rig, on: boolean)
+	if r.trailOn == on then
+		return
+	end
+	r.trailOn = on
+	if not r.trail or not r.trail.Parent then
+		local rk = r.char:FindFirstChild("Racket")
+		local tr = rk and rk:FindFirstChildWhichIsA("Trail", true)
+		r.trail = tr
+		if tr then
+			tr:SetAttribute("BaseT", tr.Transparency.Keypoints[1].Value)
+		end
+	end
+	local tr = r.trail
+	if tr then
+		local base = tr:GetAttribute("BaseT") or 0.7
+		tr.Transparency = NumberSequence.new(on and 0.05 or base, 1)
+		tr.Lifetime = on and 0.24 or 0.14
+		tr.WidthScale = NumberSequence.new(1, on and 0.3 or 1)
+	end
+end
+
+-- 공이 다가오면 받을 사람 (나 · 상대 · 컴퓨터) 이 미리 라켓을 뒤로 뺀다
+local function charOfUser(uid: number?): Model?
+	if not uid or uid == 0 then
+		return nil
+	end
+	local pl = Players:GetPlayerByUserId(uid)
+	return pl and pl.Character or nil
+end
+local function updatePreps()
+	for id, t in pairs(tstate) do
+		local b = balls[id]
+		if t.phase ~= "idle" and b and b.sim and b.kind ~= "toss" and b.hideAt == 0 then
+			local sim = b.sim :: Ball.State
+			local toSide = sim.v.Z > 0 and "B" or "A"
+			local ch = toSide == "A" and (t.aiA or charOfUser(t.userA)) or (t.aiB or charOfUser(t.userB))
+			local root = ch and ch:FindFirstChild("HumanoidRootPart")
+			local r = ch and rigOf(ch)
+			if r and root and root:IsA("BasePart") and r.prepN ~= b.launchN and not (r.active and not HOLD[r.anim]) then
+				local rl = Config.toLocal(TABLE_POS[id], root.Position)
+				local dd = Vector3.new(sim.p.X - rl.X, 0, sim.p.Z - rl.Z).Magnitude
+				if dd < 5.5 and sim.p.Z * sideSign(toSide) > -1 then
+					r.prepN = b.launchN
+					local rel = (sim.p.X - rl.X) * -sideSign(toSide)
+					playAnim(ch :: Model, rel > 0.4 and "prepB" or "prepF")
+				end
+			end
+		end
+	end
+end
+
 RunService.RenderStepped:Connect(function(dt)
 	local nowC = os.clock()
 	markMatchRigs()
+	updatePreps()
 	for char, r in pairs(rigs) do
 		if not char.Parent then
 			rigs[char] = nil
@@ -4676,11 +4926,31 @@ RunService.RenderStepped:Connect(function(dt)
 			local keys = ANIMS[r.anim].keys
 			if a >= 1 then
 				applyPose(r, keys[#keys].pose)
-				r.active = r.anim == "toss" -- 토스는 치는 동작이 올 때까지 그대로
+				-- 토스 · 미리 빼기는 치는 동작이 올 때까지 그대로 (미리 빼기는 1.4초까지만)
+				r.active = HOLD[r.anim] == true and not (r.anim ~= "toss" and nowC - r.start > 1.4)
 				if not r.active then
 					applyPose(r, restPose)
 				end
 			else
+				-- 휘두르는 동안: 라켓 꼬리를 진하게 + 휙 소리 (치는 구간에 들어설 때 한 번)
+				if not HOLD[r.anim] then
+					local strikeT = 0
+					for _, k in ipairs(keys) do
+						if k.ease == "strike" then
+							break
+						end
+						strikeT = k.t
+					end
+					setSwingTrail(r, a > strikeT * 0.8 and a < 0.75)
+					if a >= strikeT and r.whoosh ~= r.start then
+						r.whoosh = r.start
+						local rk = r.char:FindFirstChild("Racket")
+						local h = rk and rk:FindFirstChild("Handle")
+						if h then
+							playAt(h, "swing")
+						end
+					end
+				end
 				local prevT, prevPose = 0, r.from
 				for _, k in ipairs(keys) do
 					if a <= k.t then
@@ -4691,6 +4961,7 @@ RunService.RenderStepped:Connect(function(dt)
 				end
 			end
 		else
+			setSwingTrail(r, false)
 			applyPose(r, lerpPose(r.cur, restPose, math.clamp(dt * 8, 0, 1)))
 			if not r.inMatch and r.stance < 0.02 then
 				-- 경기 밖: 원래 관절로 돌려놓고 놓아준다
@@ -4725,6 +4996,7 @@ end
 
 MatchEv.OnClientEvent:Connect(function(d)
 	tstate[d.id] = d
+	task.defer(tensionOnMatch, d) -- 내 자리 (myId) 가 정해진 뒤에
 	local uid = player.UserId
 	if d.userA == uid then
 		myId, mySide = d.id, "A"
@@ -4853,6 +5125,9 @@ local function swingAt(kindShot: string)
 			end
 		end
 		playAnim(c, kind)
+		if kind == "smash" then
+			camFx.shake = math.max(camFx.shake, 0.35)
+		end
 	end
 	Request:FireServer("hit", kindShot, aim)
 end
@@ -4878,6 +5153,8 @@ end
 
 -- 매 프레임: 공이 내 쪽에 한 번 튀었고, 팔 닿는 곳이면 친다 (공마다 한 번). 거리는 탁구대 칸 단위로
 local autoSentFor = 0
+local autoDashN = 0 -- 저절로 대시한 공 번호
+local AUTO_DASH_DIST = 6 -- 이보다 멀면 (스터드) 저절로 대시
 local function autoHit()
 	if not myId or not mySide then
 		return
@@ -4926,6 +5203,10 @@ local dashUntil = 0
 local dashDir = Vector3.zero
 local dashBoost: number? = nil -- 대시 중 걷기 빠르기 (끝나면 되돌린다)
 local dashBase = 0
+-- 대시가 아닐 때의 걷기 빠르기 (서버가 정한 값). 대시는 늘 이 값에서 시작하고 이 값으로 돌아온다
+--   (예전: 대시 중 값을 다시 읽어 곱해서, 누를 때마다 점점 빨라지는 버그가 있었다)
+local normalSpeed = 0
+local dashChar: Model? = nil
 local function dashFx(root: BasePart, dir: Vector3)
 	playAt(root, "dash")
 	local sh = Config.shoe(me.shoe)
@@ -4961,7 +5242,7 @@ local function dashFx(root: BasePart, dir: Vector3)
 		TweenService:Create(cam, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut), { FieldOfView = 70 }):Play()
 	end)
 end
-local function dashNow()
+local function dashNow(toward: Vector3?)
 	local c = player.Character
 	local hum = c and c:FindFirstChildOfClass("Humanoid")
 	local root = myRoot()
@@ -4971,10 +5252,13 @@ local function dashNow()
 	local nowC = os.clock()
 	local mul, cd = Config.dash(me.shoe)
 	DASH_MUL, DASH_CD = mul, cd
-	if nowC - lastDash < DASH_CD or nowC < dashUntil then
+	if nowC - lastDash < DASH_CD or nowC < dashUntil or dashBoost ~= nil then
 		return
 	end
 	local dir = Vector3.new(hum.MoveDirection.X, 0, hum.MoveDirection.Z)
+	if toward then
+		dir = Vector3.new(toward.X - root.Position.X, 0, toward.Z - root.Position.Z)
+	end
 	local goal = assistGoal
 	if dir.Magnitude < 0.1 and goal then
 		local d = Vector3.new(goal.X - root.Position.X, 0, goal.Z - root.Position.Z)
@@ -4993,8 +5277,12 @@ local function dashNow()
 	lastDash = nowC
 	dashUntil = nowC + DASH_TIME
 	dashDir = dir
-	dashBase = hum.WalkSpeed
-	dashBoost = hum.WalkSpeed * DASH_MUL
+	if dashChar ~= c or normalSpeed <= 0 then
+		normalSpeed = hum.WalkSpeed
+		dashChar = c
+	end
+	dashBase = normalSpeed
+	dashBoost = normalSpeed * DASH_MUL
 	hum.WalkSpeed = dashBoost :: number
 	dashFx(root, dir)
 end
@@ -5010,10 +5298,14 @@ RunService:BindToRenderStep("PingAssist", Enum.RenderPriority.Input.Value + 1, f
 			hum0:Move(d.Unit, false)
 			return
 		end
-		if hum0.WalkSpeed == dashBoost then
-			hum0.WalkSpeed = dashBase -- 서버가 그사이 바꿨으면 그대로 둔다
+		-- 소수점 차이 때문에 == 로 비교하면 안 맞는다: 거의 같으면 되돌린다 (서버가 그사이 바꿨으면 그대로)
+		if math.abs(hum0.WalkSpeed - (dashBoost :: number)) < 0.05 then
+			hum0.WalkSpeed = dashBase
 		end
 		dashBoost = nil
+	elseif hum0 then
+		normalSpeed = hum0.WalkSpeed
+		dashChar = c0
 	end
 	local goal = assistGoal
 	if not goal or not autoMove then
@@ -5062,9 +5354,9 @@ local function setSeeThrough(on: boolean)
 	local rk = c:FindFirstChild("Racket")
 	for _, q in ipairs(c:GetDescendants()) do
 		if q:IsA("BasePart") and not (rk and q:IsDescendantOf(rk)) then
-			q.LocalTransparencyModifier = on and 0.6 or 0
+			q.LocalTransparencyModifier = on and 0.35 or 0
 		elseif q:IsA("Decal") then
-			q.LocalTransparencyModifier = on and 0.6 or 0
+			q.LocalTransparencyModifier = on and 0.35 or 0
 		end
 	end
 end
@@ -5250,6 +5542,12 @@ RunService.RenderStepped:Connect(function(dt)
 		local o0 = TABLE_POS[myId]
 		if rally and bm and bm.toMe and footGoal and footGoalN == bm.launchN and footMark.Transparency < 1 then
 			assistGoal = footGoal
+			-- 공이 멀리 오면 저절로 대시 (공 하나에 한 번)
+			local fg = footGoal :: Vector3
+			if root and autoDashN ~= bm.launchN and Vector3.new(fg.X - root.Position.X, 0, fg.Z - root.Position.Z).Magnitude > AUTO_DASH_DIST then
+				autoDashN = bm.launchN
+				dashNow(fg)
+			end
 		elseif rally or (t.phase == "ready" and t.server ~= mine) or t.phase == "toss" then
 			assistGoal = W(o0, Vector3.new(0, 0, sideSign(mine) * (P.L / 2 + 1.6)))
 		else
@@ -5298,6 +5596,12 @@ RunService.RenderStepped:Connect(function(dt)
 			camWas = true
 		else
 			cam.CFrame = cam.CFrame:Lerp(goal, math.clamp(dt * 6, 0, 1))
+		end
+		-- 흔들림 (실점 · 긴 랠리 · 스매시)
+		if camFx.shake > 0.01 then
+			local k = camFx.shake
+			cam.CFrame *= CFrame.new((math.random() - 0.5) * k, (math.random() - 0.5) * k, 0) * CFrame.Angles(0, 0, (math.random() - 0.5) * k * 0.03)
+			camFx.shake *= math.exp(-dt * 7)
 		end
 	else
 		bar.Visible = false

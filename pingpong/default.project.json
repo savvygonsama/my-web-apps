@@ -37,7 +37,7 @@
     "StarterPlayer": {
       "$properties": {
         "CameraMaxZoomDistance": 40,
-        "CharacterWalkSpeed": 13,
+        "CharacterWalkSpeed": 10,
         "CharacterUseJumpPower": false,
         "CharacterJumpHeight": 3.5,
         "EnableMouseLockOption": false

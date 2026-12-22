@@ -975,6 +975,8 @@ local function doHit(t: Tbl, side: string, shotId: string, aim: Vector3, stAll: 
 	target += randDisc(errR)
 	-- 빠르기와 회전
 	local speed = shot.speed * st.speedMul
+	-- 랠리가 길어질수록 공이 빨라진다 (긴장감): 한 번 칠 때마다 +1.8%, 최대 +22%
+	speed *= 1 + math.min(0.22, 0.018 * t.rally)
 	if shot.useIncoming then
 		speed = math.clamp(vh.Magnitude * 0.85, 13, 28) * math.sqrt(st.speedMul)
 	end
@@ -1114,7 +1116,7 @@ local function makeAI(t: Tbl, side: string, def: any): Model
 	m.Name = def.id == "story" and def.name or ("컴퓨터 (" .. def.name .. ")")
 	local hum = m:FindFirstChildOfClass("Humanoid")
 	if hum then
-		hum.WalkSpeed = def.walk * Config.VIS_XZ -- 탁구대가 커진 만큼
+		hum.WalkSpeed = def.walk * Config.VIS_XZ * Config.WALK_SCALE -- 탁구대가 커진 만큼 · 전체 배율
 		hum.AutoRotate = false -- 늘 상대 쪽을 보고 옆걸음 (stand() 가 방향을 잡아 준다)
 		hum.JumpHeight = 0
 		hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.Viewer
