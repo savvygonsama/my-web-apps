@@ -27,6 +27,9 @@
       },
       "ShoeModel": {
         "$path": "src/shared/ShoeModel.lua"
+      },
+      "Assets": {
+        "$path": "src/shared/Assets.lua"
       }
     },
     "ServerScriptService": {

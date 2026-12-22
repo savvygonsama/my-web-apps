@@ -1,7 +1,7 @@
 -- 탁구 설정: 대 크기와 물리, 기술, 서브, 선수 능력, 라켓
 local Config = {}
 
-Config.VERSION = "0.8.0"
+Config.VERSION = "0.9.0"
 
 ------------------------------------------------------------------------
 -- 탁구대와 공 (칸 단위. 실제 비율 그대로, 시간은 조금 느리게 해서 받아칠 여유를 준다)
@@ -144,21 +144,21 @@ Config.Blades = {
 		wood = Color3.fromRGB(232, 200, 140), ply = Color3.fromRGB(120, 70, 36), tape = Color3.fromRGB(200, 150, 40), handle = Color3.fromRGB(120, 70, 36), accent = Color3.fromRGB(230, 180, 60), metal = Color3.fromRGB(240, 200, 90) }),
 	B({ id = "ebony", layers = "나무 5겹 (흑단 겉판)", name = "흑단 공격형", tier = 4, price = 7000, speed = 5, spin = 3, control = 1, grip = "anatomic", logo = "EBONY",
 		wood = Color3.fromRGB(46, 34, 30), ply = Color3.fromRGB(150, 110, 70), tape = Color3.fromRGB(180, 150, 90), handle = Color3.fromRGB(40, 28, 24), accent = Color3.fromRGB(200, 170, 100), metal = Color3.fromRGB(230, 200, 120) }),
-	B({ id = "titanium", layers = "나무 5겹 + 티타늄 카본", name = "티타늄 카본", tier = 4, price = 12000, speed = 6, spin = 2, control = 1, carbon = true, mat = "Metal", logo = "TI-CARBON",
-		wood = Color3.fromRGB(150, 156, 166), ply = Color3.fromRGB(40, 44, 52), tape = Color3.fromRGB(60, 64, 72), handle = Color3.fromRGB(60, 64, 72), accent = Color3.fromRGB(120, 200, 255), metal = Color3.fromRGB(220, 226, 236) }),
+	B({ id = "titanium", layers = "나무 5겹 + 티타늄 카본", name = "티타늄 카본", tier = 4, price = 12000, speed = 6, spin = 2, control = 1, carbon = true, logo = "TI-CARBON",
+		wood = Color3.fromRGB(226, 206, 170), ply = Color3.fromRGB(40, 44, 52), tape = Color3.fromRGB(60, 64, 72), handle = Color3.fromRGB(60, 64, 72), accent = Color3.fromRGB(120, 200, 255), metal = Color3.fromRGB(220, 226, 236) }),
 	-- 전설
 	B({ id = "thunder", layers = "나무 5겹 + 아릴레이트 카본", name = "아릴레이트 카본 프로", tier = 5, price = 20000, speed = 6, spin = 3, control = 3, carbon = true, logo = "ALC PRO",
-		wood = Color3.fromRGB(40, 46, 70), ply = Color3.fromRGB(120, 180, 255), tape = Color3.fromRGB(110, 190, 255), handle = Color3.fromRGB(26, 30, 52), accent = Color3.fromRGB(255, 220, 60), metal = Color3.fromRGB(255, 214, 90),
+		wood = Color3.fromRGB(236, 214, 172), ply = Color3.fromRGB(120, 180, 255), tape = Color3.fromRGB(110, 190, 255), handle = Color3.fromRGB(26, 30, 52), accent = Color3.fromRGB(255, 220, 60), metal = Color3.fromRGB(255, 214, 90),
 		glow = Color3.fromRGB(120, 190, 255) }),
 	B({ id = "phoenix", layers = "나무 5겹 + 자일론 카본", name = "자일론 카본 프로", tier = 5, price = 35000, speed = 7, spin = 4, control = 3, carbon = true, grip = "anatomic", logo = "ZLC PRO",
-		wood = Color3.fromRGB(70, 20, 14), ply = Color3.fromRGB(255, 170, 40), tape = Color3.fromRGB(255, 150, 30), handle = Color3.fromRGB(56, 16, 12), accent = Color3.fromRGB(255, 190, 60), metal = Color3.fromRGB(255, 200, 90),
+		wood = Color3.fromRGB(240, 220, 178), ply = Color3.fromRGB(255, 170, 40), tape = Color3.fromRGB(255, 150, 30), handle = Color3.fromRGB(56, 16, 12), accent = Color3.fromRGB(255, 190, 60), metal = Color3.fromRGB(255, 200, 90),
 		glow = Color3.fromRGB(255, 130, 40) }),
 	-- 신화
 	B({ id = "galaxy", layers = "나무 5겹 + 슈퍼 자일론 카본", name = "슈퍼 자일론 (한정판)", tier = 6, price = 90000, speed = 8, spin = 6, control = 5, carbon = true, logo = "SUPER ZLC",
-		wood = Color3.fromRGB(30, 20, 60), ply = Color3.fromRGB(180, 120, 255), tape = Color3.fromRGB(170, 110, 255), handle = Color3.fromRGB(24, 16, 50), accent = Color3.fromRGB(120, 230, 255), metal = Color3.fromRGB(230, 220, 255),
+		wood = Color3.fromRGB(242, 228, 192), ply = Color3.fromRGB(180, 120, 255), tape = Color3.fromRGB(170, 110, 255), handle = Color3.fromRGB(24, 16, 50), accent = Color3.fromRGB(120, 230, 255), metal = Color3.fromRGB(230, 220, 255),
 		glow = Color3.fromRGB(170, 120, 255) }),
 	B({ id = "sunking", layers = "장인 수제 편백 7겹 + 자일론", name = "장인 수제 마스터", tier = 6, price = 160000, speed = 9, spin = 7, control = 6, carbon = true, grip = "anatomic", logo = "MASTER",
-		wood = Color3.fromRGB(250, 210, 110), ply = Color3.fromRGB(255, 150, 30), tape = Color3.fromRGB(255, 220, 90), handle = Color3.fromRGB(120, 60, 20), accent = Color3.fromRGB(255, 240, 160), metal = Color3.fromRGB(255, 215, 80),
+		wood = Color3.fromRGB(238, 206, 166), ply = Color3.fromRGB(255, 150, 30), tape = Color3.fromRGB(255, 220, 90), handle = Color3.fromRGB(120, 60, 20), accent = Color3.fromRGB(255, 240, 160), metal = Color3.fromRGB(255, 215, 80),
 		glow = Color3.fromRGB(255, 200, 60) }),
 }
 Config.Rackets = Config.Blades -- 예전 이름

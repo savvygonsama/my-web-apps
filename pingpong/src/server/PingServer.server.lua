@@ -237,6 +237,7 @@ end
 -- 라켓 (오른손에 붙인다. 날 앞면이 손바닥과 나란히: 셰이크핸드)
 ------------------------------------------------------------------------
 local RacketModel = require(ReplicatedStorage:WaitForChild("RacketModel"))
+RacketModel.preload()
 local ShoeModel = require(ReplicatedStorage:WaitForChild("ShoeModel"))
 -- 손잡이는 손바닥을 가로질러, 날은 손끝에서 110° 위로 세운다 (팔을 앞으로 들면 날이 몸 앞에 선다)
 -- 화면 쪽 (PingClient 의 GRIP) 과 같아야 한다

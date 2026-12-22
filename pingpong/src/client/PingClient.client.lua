@@ -8,6 +8,7 @@ local RunService = game:GetService("RunService")
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local Ball = require(ReplicatedStorage:WaitForChild("Ball"))
 local RacketModel = require(ReplicatedStorage:WaitForChild("RacketModel"))
+RacketModel.preload()
 local ShoeModel = require(ReplicatedStorage:WaitForChild("ShoeModel"))
 local P = Config.Phys
 local remotes = ReplicatedStorage:WaitForChild("Remotes")
@@ -190,9 +191,9 @@ RunService.RenderStepped:Connect(function()
 	end
 end)
 
-local function preview(parent: Instance, lo: any, pos: UDim2, size: number, face: string?): ViewportFrame
+local function preview(parent: Instance, lo: any, pos: UDim2, size: number, face: string?, bare: boolean?): ViewportFrame
 	local vp = new("ViewportFrame", { Position = pos, Size = UDim2.new(0, size, 0, size), BackgroundColor3 = Color3.fromRGB(22, 26, 38), Ambient = Color3.fromRGB(150, 150, 160), LightColor = Color3.fromRGB(255, 250, 240), LightDirection = Vector3.new(-0.4, -0.6, -1), Parent = parent }, { corner(8) })
-	local model = RacketModel.build(lo, true)
+	local model = RacketModel.build(lo, true, bare)
 	model.Parent = vp
 	local vcam = Instance.new("Camera")
 	vcam.FieldOfView = 30
@@ -523,7 +524,8 @@ do
 
 	-- 상품 한 개를 같은 꼴로
 	type Item = { id: string, name: string, tier: number, price: number, robux: boolean?, owned: boolean, using: string?, kind: string, desc: string,
-		stats: { { n: string, v: number, t: string } }, cmp: { number }?, show: (Instance, UDim2, number) -> ViewportFrame?, hot: boolean? }
+		stats: { { n: string, v: number, t: string } }, cmp: { number }?, show: (Instance, UDim2, number) -> ViewportFrame?, hot: boolean?,
+		pack: ((Instance, UDim2, number) -> Frame)? }
 	local function rate3(v: number): number
 		return (v + 3) / 13
 	end
@@ -538,7 +540,8 @@ do
 					stats = { { n = "스피드", v = rate3(b.speed), t = signed(b.speed) }, { n = "컨트롤", v = rate3(b.control), t = signed(b.control) }, { n = "무게", v = math.clamp((b.weight - 74) / 20, 0, 1), t = b.weight .. "g" } },
 					cmp = { rate3(cur.speed), rate3(cur.control), math.clamp((cur.weight - 74) / 20, 0, 1) }, hot = b.tier >= 5,
 					show = function(parent, pos, size)
-						return preview(parent, myLo({ racket = b.id }), pos, size)
+						-- 날은 러버 없이 나무 그대로 진열
+						return preview(parent, myLo({ racket = b.id }), pos, size, nil, true)
 					end })
 			end
 		elseif cat == "rubber" then
@@ -552,6 +555,10 @@ do
 					cmp = { rate3(cur.speed), rate3(cur.spin), rate3(cur.control) }, hot = r.tier >= 5,
 					show = function(parent, pos, size)
 						return preview(parent, myLo({ front = r.id }), pos, size, "front")
+					end,
+					-- 진열은 포장 상자 사진 (크게 보기는 라켓에 붙인 3D)
+					pack = function(parent, pos, size)
+						return RacketModel.packCard(parent, r.id, me.fc or "red", pos, size)
 					end })
 			end
 		elseif cat == "shoe" then
@@ -722,7 +729,12 @@ do
 		local halo = new("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 16), Size = UDim2.new(0, ps, 0, ps), BackgroundColor3 = tr.color, BackgroundTransparency = 0.82, Parent = detail }, { new("UICorner", { CornerRadius = UDim.new(1, 0) }) })
 		new("UIGradient", { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.2), NumberSequenceKeypoint.new(1, 1) }), Rotation = 90, Parent = halo })
 		new("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 16 + ps - 10), Size = UDim2.new(0, ps * 0.7, 0, 8), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.5, Parent = detail }, { new("UICorner", { CornerRadius = UDim.new(1, 0) }) })
-		local vp = it.show(detail, UDim2.new(0.5, -ps / 2, 0, 16), ps)
+		local vp: GuiObject? = nil
+		if it.pack then
+			vp = it.pack(detail, UDim2.new(0.5, -ps / 2, 0, 16), ps)
+		else
+			vp = it.show(detail, UDim2.new(0.5, -ps / 2, 0, 16), ps)
+		end
 		if vp then
 			vp.BackgroundTransparency = 1
 			-- 누르면 크게 보기
@@ -777,9 +789,13 @@ do
 		-- 진열 빛 + 미리보기
 		local halo = new("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 14), Size = UDim2.new(0, 112, 0, 112), BackgroundColor3 = tr.color, BackgroundTransparency = 0.86, Parent = card }, { new("UICorner", { CornerRadius = UDim.new(1, 0) }) })
 		local _ = halo
-		local vp = it.show(card, UDim2.new(0.5, -60, 0, 10), 120)
-		if vp then
-			vp.BackgroundTransparency = 1
+		if it.pack then
+			it.pack(card, UDim2.new(0.5, -60, 0, 10), 120)
+		else
+			local vp = it.show(card, UDim2.new(0.5, -60, 0, 10), 120)
+			if vp then
+				vp.BackgroundTransparency = 1
+			end
 		end
 		pill(card, "◆ " .. tr.name, tr.color:Lerp(Color3.new(0, 0, 0), 0.3), UDim2.new(0, 8, 0, 8))
 		if it.using then

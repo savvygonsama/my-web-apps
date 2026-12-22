@@ -44,6 +44,19 @@ rojo build -o pingpong.rbxlx default.project.json
 게임 패스 번호는 `src/shared/Config.lua` 의 `Config.Passes` 에.
 
 ## 기록
+### 0.9.0
+
+- 진짜 같은 라켓 · 러버를 위한 3D 모델 · 그림 파일 (`assets/`)
+  - head.obj (날 · 러버 판), handle_flare/straight/anatomic.obj (매끈한 손잡이 3종)
+  - wood.png (나뭇결), rubber.png (러버 겉면), pack_blue/red/green.png (러버 포장 그림)
+  - Studio 에서 올리고 번호를 `src/shared/Assets.lua` 에 넣으면 그때부터 쓴다. 0 이면 지금처럼 기본 부품 (게임은 그대로 된다)
+  - 파일은 `assets/make_assets.py` 로 다시 만들 수 있다
+- 날 앞면 인쇄: 우리 상표 PING PRO · 모델 로고 · SPEED/CONTROL 눈금 · 구조 (게임 안 라켓에 보인다)
+- 손잡이 무늬: 비스듬한 색 띠 + 금속 줄
+- 상점 러버: 포장 상자 사진 (상자 + 뒤에 러버 한 장 + 경도 °). 날: 러버 없이 나무 그대로 진열
+- 상위 날 겉판을 진짜 나무 색으로 (남색 · 보라 날 → 밝은 나무, 색은 손잡이에)
+- 미리보기: docs/real-mock.png
+
 ### 0.8.0
 
 - ⭕ 치는 방식이 바뀌었다 (자동 치기 → 타이밍 치기)
