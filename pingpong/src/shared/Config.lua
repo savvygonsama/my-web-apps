@@ -1,7 +1,7 @@
 -- 탁구 설정: 대 크기와 물리, 기술, 서브, 선수 능력, 라켓
 local Config = {}
 
-Config.VERSION = "0.6.0"
+Config.VERSION = "0.6.1"
 
 ------------------------------------------------------------------------
 -- 탁구대와 공 (칸 단위. 실제 비율 그대로, 시간은 조금 느리게 해서 받아칠 여유를 준다)
@@ -234,8 +234,8 @@ end
 
 -- 능력 + 라켓 → 실제 수치 (앞뒤 러버 평균. 칠 때는 Config.face 로 그 면 러버만)
 ------------------------------------------------------------------------
--- 탁구화: 걷기 빠르기 · 대시 힘 · 대시 다시 쓰기까지 시간
---   walk = 걷기 더하기 (탁구대 칸/초) · dash = 대시 배율 더하기 · cd = 대시 대기 (초) 더하기
+-- 탁구화: 걷기 빠르기 · 대시 도약 거리 · 대시 다시 쓰기까지 시간
+--   walk = 걷기 더하기 (탁구대 칸/초) · dash = 도약 거리 더하기 (×3 스터드) · cd = 대시 대기 (초) 더하기
 --   style: slipper 슬리퍼 · low 낮은 운동화 · high 발목 높은 운동화
 ------------------------------------------------------------------------
 Config.Shoes = {
@@ -270,13 +270,14 @@ function Config.shoe(id: string?): any
 	end
 	return Config.Shoes[2]
 end
-Config.DASH_TIME, Config.DASH_MUL, Config.DASH_CD = 0.24, 2.0, 1.1
+-- 대시 = 순간 도약: DASH_TIME 초 동안 DASH_DIST 스터드를 튀어 나가며 살짝 뜬다 (DASH_HOP = 위로 튀는 속도)
+Config.DASH_TIME, Config.DASH_DIST, Config.DASH_HOP, Config.DASH_CD = 0.14, 7, 15, 1.1
 -- 걷기 빠르기 전체 배율 (너무 빠르다는 의견으로 0.72)
 Config.WALK_SCALE = 0.72
--- 신발 포함 대시 (배율, 대기 초)
+-- 신발 포함 대시 (도약 거리 스터드, 대기 초)
 function Config.dash(shoeId: string?): (number, number)
 	local sh = Config.shoe(shoeId)
-	return Config.DASH_MUL + sh.dash, math.max(0.45, Config.DASH_CD + sh.cd)
+	return Config.DASH_DIST + sh.dash * 3, math.max(0.45, Config.DASH_CD + sh.cd)
 end
 
 function Config.player(stats: { [string]: number }, lo: any?): { [string]: number }

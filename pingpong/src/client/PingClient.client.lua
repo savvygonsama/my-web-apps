@@ -422,17 +422,17 @@ do
 			end
 		elseif cat == "shoe" then
 			local function rates(x: any): { number }
-				local mul, cd = Config.dash(x.id)
-				return { (x.walk + 1.5) / 5.5, (mul - 2.0) / 1.7, 1 - (cd - 0.4) / 1.1 }
+				local dist, cd = Config.dash(x.id)
+				return { (x.walk + 1.5) / 5.5, (dist - 5.2) / 5, 1 - (cd - 0.4) / 1.1 }
 			end
 			local cr = rates(Config.shoe(me.shoe))
 			for _, x in ipairs(Config.Shoes) do
-				local mul, cd = Config.dash(x.id)
+				local dist, cd = Config.dash(x.id)
 				local r = rates(x)
 				table.insert(out, { id = x.id, name = x.name, tier = x.tier, price = x.price, owned = me.shoes and me.shoes[x.id] == true, using = (me.shoe or "sneaker") == x.id and "신는 중" or nil,
 					kind = x.style == "high" and "하이컷" or (x.style == "slipper" and "슬리퍼" or "로우컷"),
 					desc = x.desc .. (x.flame and "\n🔥 대시하면 불꽃" or "") .. (x.wings and "\n🪽 발목 날개" or "") .. (x.glow and "\n✨ 빛나는 밑창" or ""),
-					stats = { { n = "걷기", v = r[1], t = signed(x.walk) }, { n = "대시", v = r[2], t = string.format("×%.1f", mul) }, { n = "재충전", v = r[3], t = string.format("%.2fs", cd) } },
+					stats = { { n = "걷기", v = r[1], t = signed(x.walk) }, { n = "도약", v = r[2], t = string.format("%.1f", dist) }, { n = "재충전", v = r[3], t = string.format("%.2fs", cd) } },
 					cmp = cr, hot = x.tier >= 5,
 					show = function(parent, pos, size)
 						return shoePreview(parent, x.id, pos, size)
@@ -2027,16 +2027,10 @@ end)
 -- 대시: Shift / Q (패드 B · 휴대폰 💨) — 누른 방향으로 짧게 확 달린다.
 --   경기 중 방향을 안 누르면 초록 동그라미 (공 받을 자리) 쪽으로
 ------------------------------------------------------------------------
-local DASH_TIME, DASH_MUL, DASH_CD = Config.DASH_TIME, Config.DASH_MUL, Config.DASH_CD
+-- 대시 = 순간 도약: 걷기 빠르기는 건드리지 않고, 몸을 짧게 확 밀어 살짝 띄운다
+local DASH_TIME, DASH_CD = Config.DASH_TIME, Config.DASH_CD
 local lastDash = -10
 local dashUntil = 0
-local dashDir = Vector3.zero
-local dashBoost: number? = nil -- 대시 중 걷기 빠르기 (끝나면 되돌린다)
-local dashBase = 0
--- 대시가 아닐 때의 걷기 빠르기 (서버가 정한 값). 대시는 늘 이 값에서 시작하고 이 값으로 돌아온다
---   (예전: 대시 중 값을 다시 읽어 곱해서, 누를 때마다 점점 빨라지는 버그가 있었다)
-local normalSpeed = 0
-local dashChar: Model? = nil
 local function dashFx(root: BasePart, dir: Vector3)
 	playAt(root, "dash")
 	local sh = Config.shoe(me.shoe)
@@ -2080,9 +2074,9 @@ local function dashNow(toward: Vector3?)
 		return
 	end
 	local nowC = os.clock()
-	local mul, cd = Config.dash(me.shoe)
-	DASH_MUL, DASH_CD = mul, cd
-	if nowC - lastDash < DASH_CD or nowC < dashUntil or dashBoost ~= nil then
+	local dist, cd = Config.dash(me.shoe)
+	DASH_CD = cd
+	if nowC - lastDash < DASH_CD or nowC < dashUntil then
 		return
 	end
 	local dir = Vector3.new(hum.MoveDirection.X, 0, hum.MoveDirection.Z)
@@ -2103,39 +2097,44 @@ local function dashNow(toward: Vector3?)
 	if dir.Magnitude < 0.1 then
 		return
 	end
+	-- 목표 (초록 동그라미) 쪽이면 지나치지 않게
+	if toward then
+		local m = Vector3.new(toward.X - root.Position.X, 0, toward.Z - root.Position.Z).Magnitude
+		dist = math.clamp(m - 0.8, 2, dist)
+	end
 	dir = dir.Unit
 	lastDash = nowC
 	dashUntil = nowC + DASH_TIME
-	dashDir = dir
-	if dashChar ~= c or normalSpeed <= 0 then
-		normalSpeed = hum.WalkSpeed
-		dashChar = c
+	local v = dir * (dist / DASH_TIME)
+	-- 옆 · 앞뒤 속도만 붙잡고 (위아래는 놓아 둔다: 살짝 떴다가 떨어진다)
+	local att = root:FindFirstChild("DashAtt")
+	if not att then
+		att = new("Attachment", { Name = "DashAtt", Parent = root })
 	end
-	dashBase = normalSpeed
-	dashBoost = normalSpeed * DASH_MUL
-	hum.WalkSpeed = dashBoost :: number
+	local lv = Instance.new("LinearVelocity")
+	lv.Attachment0 = att :: Attachment
+	lv.RelativeTo = Enum.ActuatorRelativeTo.World
+	lv.VelocityConstraintMode = Enum.VelocityConstraintMode.Plane
+	lv.PrimaryTangentAxis = Vector3.xAxis
+	lv.SecondaryTangentAxis = Vector3.zAxis
+	lv.PlaneVelocity = Vector2.new(v.X, v.Z)
+	lv.MaxForce = math.huge
+	lv.Parent = root
+	root.AssemblyLinearVelocity = Vector3.new(v.X, Config.DASH_HOP, v.Z)
+	task.delay(DASH_TIME, function()
+		lv:Destroy()
+		-- 착지: 남은 속도를 거의 죽여 미끄러지지 않게
+		if root.Parent then
+			local cv = root.AssemblyLinearVelocity
+			root.AssemblyLinearVelocity = Vector3.new(cv.X * 0.25, math.min(cv.Y, 0), cv.Z * 0.25)
+		end
+	end)
 	dashFx(root, dir)
 end
 
 RunService:BindToRenderStep("PingAssist", Enum.RenderPriority.Input.Value + 1, function()
-	local c0 = player.Character
-	local hum0 = c0 and c0:FindFirstChildOfClass("Humanoid")
-	if dashBoost and hum0 then
-		if os.clock() < dashUntil then
-			-- 대시 중: 정한 방향으로 쭉 (누른 방향이 있으면 그쪽으로 살짝 꺾인다)
-			local mv = hum0.MoveDirection
-			local d = (mv.Magnitude > 0.1 and (dashDir * 0.7 + Vector3.new(mv.X, 0, mv.Z) * 0.3) or dashDir)
-			hum0:Move(d.Unit, false)
-			return
-		end
-		-- 소수점 차이 때문에 == 로 비교하면 안 맞는다: 거의 같으면 되돌린다 (서버가 그사이 바꿨으면 그대로)
-		if math.abs(hum0.WalkSpeed - (dashBoost :: number)) < 0.05 then
-			hum0.WalkSpeed = dashBase
-		end
-		dashBoost = nil
-	elseif hum0 then
-		normalSpeed = hum0.WalkSpeed
-		dashChar = c0
+	if os.clock() < dashUntil then
+		return -- 도약 중에는 자동 이동이 끼어들지 않는다
 	end
 	local goal = assistGoal
 	if not goal or not autoMove then
