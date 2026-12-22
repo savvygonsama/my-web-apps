@@ -2,7 +2,7 @@
 -- 동네 탁구장 건물 (껍데기 · 소품 · 간판). 탁구대는 PingServer 가 따로 놓는다
 -- 오픈 월드로 키울 때: Config.CLUB_ORIGIN 만 바꾸면 건물 · 탁구대 · 시작 자리가 같이 옮겨진다
 --   Club.build(부모 폴더, 기준점) → 건물 Model
--- 분위기: 허름한 동네 탁구장 + 네온 조금. 낮은 천장 · 형광등 · 바랜 초록 페인트 · 얼룩진 벽 · 낡은 마루
+-- 분위기: 허름한 동네 탁구장 + 네온 조금. 낮은 천장 · 형광등 · 창문 없는 어두운 벽지 · 얼룩 · 낡은 마루 (탁구대 아래 매트 없음)
 --   네온은 딱 두 군데: 안쪽 벽 분홍 간판, 문 옆 OPEN. 옆벽엔 바랜 포스터 · 손글씨 안내문
 --   입구엔 카운터 · 소파 · 스피커 · 자판기 · 신발장. 색은 살짝 바래게, 빛 번짐은 약하게
 local Config = require(game:GetService("ReplicatedStorage"):WaitForChild("Config"))
@@ -99,16 +99,16 @@ function Club.build(parent: Instance, origin: Vector3): Model
 		p({ Name = "Worn", Size = Vector3.new(rnd:NextNumber(3, 9), 0.02, rnd:NextNumber(2, 6)), Position = Vector3.new(rnd:NextNumber(X0 + 4, X1 - 4), 0.01, rnd:NextNumber(Z0 + 4, Z1 - 4)), Color = W(160, 124, 86), Material = Enum.Material.Wood, Transparency = 0.55, CanCollide = false, CastShadow = false })
 	end
 
-	-- ── 벽: 아래는 바랜 초록 페인트 · 위는 얼룩진 누런 미장 · 사이에 짙은 띠. 경계선 안쪽으로 1 두께 (벽에 붙이는 것들은 경계 ± 1.0x 에) ──
+	-- ── 벽: 창문 없이 어두운 벽지. 아래는 짙은 국방색 칠 · 위는 어두운 갈색 벽지 · 사이에 검은 띠. 경계선 안쪽으로 1 두께 (벽에 붙이는 것들은 경계 ± 1.0x 에) ──
 	local LOW = 4.2
 	local function wall(a: Vector3, b: Vector3, face: Vector3)
 		-- a → b 를 따라 세운다. face = 안쪽 방향
 		local len = (b - a).Magnitude
 		local mid = (a + b) / 2
 		local cf = faceCF(mid, face)
-		p({ Name = "WallLow", Size = Vector3.new(len, LOW, 1), CFrame = cf * CFrame.new(0, LOW / 2, -0.5), Color = W(64, 98, 80), Material = Enum.Material.Plastic })
-		p({ Name = "WallBand", Size = Vector3.new(len, 0.14, 1.08), CFrame = cf * CFrame.new(0, LOW, -0.5), Color = W(40, 62, 50) })
-		p({ Name = "WallHigh", Size = Vector3.new(len, H - LOW, 1), CFrame = cf * CFrame.new(0, LOW + (H - LOW) / 2, -0.5), Color = W(204, 192, 164), Material = Enum.Material.Plaster })
+		p({ Name = "WallLow", Size = Vector3.new(len, LOW, 1), CFrame = cf * CFrame.new(0, LOW / 2, -0.5), Color = W(40, 48, 42), Material = Enum.Material.Plastic })
+		p({ Name = "WallBand", Size = Vector3.new(len, 0.14, 1.08), CFrame = cf * CFrame.new(0, LOW, -0.5), Color = W(22, 24, 22) })
+		p({ Name = "WallHigh", Size = Vector3.new(len, H - LOW, 1), CFrame = cf * CFrame.new(0, LOW + (H - LOW) / 2, -0.5), Color = W(68, 60, 52), Material = Enum.Material.Fabric })
 	end
 	wall(Vector3.new(X0, 0, Z0), Vector3.new(X1, 0, Z0), Vector3.new(0, 0, 1)) -- 안쪽 벽
 	wall(Vector3.new(X0, 0, Z0), Vector3.new(X0, 0, Z1), Vector3.new(1, 0, 0))
@@ -117,7 +117,7 @@ function Club.build(parent: Instance, origin: Vector3): Model
 	local DOOR = 7
 	wall(Vector3.new(X0, 0, Z1), Vector3.new(cx - DOOR / 2, 0, Z1), Vector3.new(0, 0, -1))
 	wall(Vector3.new(cx + DOOR / 2, 0, Z1), Vector3.new(X1, 0, Z1), Vector3.new(0, 0, -1))
-	p({ Name = "Lintel", Size = Vector3.new(DOOR, H - 8, 1), Position = Vector3.new(cx, 8 + (H - 8) / 2, Z1 - 0.5), Color = W(204, 192, 164), Material = Enum.Material.Plaster })
+	p({ Name = "Lintel", Size = Vector3.new(DOOR, H - 8, 1), Position = Vector3.new(cx, 8 + (H - 8) / 2, Z1 - 0.5), Color = W(68, 60, 52), Material = Enum.Material.Fabric })
 	-- 유리문 두 짝 (닫혀 있다) + 손잡이 + "영업중" 종이
 	for sx = -1, 1, 2 do
 		p({ Name = "DoorFrame", Size = Vector3.new(DOOR / 2, 8, 0.3), Position = Vector3.new(cx + sx * DOOR / 4, 4, Z1 - 0.5), Color = W(170, 172, 176), Material = Enum.Material.Metal })
@@ -131,19 +131,7 @@ function Club.build(parent: Instance, origin: Vector3): Model
 		local s = rnd:NextNumber(2, 5)
 		local pos = onX and Vector3.new(rnd:NextNumber() < 0.5 and X0 + 1.02 or X1 - 1.02, rnd:NextNumber(LOW + 2, H - 2), rnd:NextNumber(Z0 + 5, Z1 - 5))
 			or Vector3.new(rnd:NextNumber(X0 + 5, X1 - 5), rnd:NextNumber(LOW + 2, H - 2), Z0 + 1.02)
-		p({ Name = "Stain", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.02, s, s * 0.8), CFrame = CFrame.new(pos) * (onX and CFrame.identity or CFrame.Angles(0, math.rad(90), 0)), Color = W(170, 146, 104), Transparency = 0.6, CanCollide = false, CastShadow = false })
-	end
-
-	-- ── 옆벽 창문: 하얀 틀 + 반쯤 내린 블라인드 ──
-	for z = Z0 + 14, Z1 - 14, 20 do
-		for _, sx in ipairs({ -1, 1 }) do
-			local x = sx < 0 and X0 + 1 or X1 - 1
-			p({ Name = "WindowFrame", Size = Vector3.new(0.3, 4.4, 8.4), Position = Vector3.new(x + sx * 0.05, 9.6, z), Color = W(232, 232, 226) })
-			p({ Name = "WindowGlass", Size = Vector3.new(0.32, 4, 8), Position = Vector3.new(x + sx * 0.05, 9.6, z), Color = W(190, 220, 235), Material = Enum.Material.Glass, Transparency = 0.2 })
-			for k = 0, 5 do
-				p({ Name = "Blind", Size = Vector3.new(0.05, 0.28, 8), CFrame = CFrame.new(x - sx * 0.25, 11.6 - k * 0.34, z) * CFrame.Angles(0, 0, math.rad(sx * 35)), Color = W(226, 218, 196), CanCollide = false, CastShadow = false })
-			end
-		end
+		p({ Name = "Stain", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.02, s, s * 0.8), CFrame = CFrame.new(pos) * (onX and CFrame.identity or CFrame.Angles(0, math.rad(90), 0)), Color = W(36, 30, 24), Transparency = 0.55, CanCollide = false, CastShadow = false })
 	end
 
 	-- ── 천장: 낮은 텍스 판 + 줄눈 + 물 샌 자국 + 배관 ──

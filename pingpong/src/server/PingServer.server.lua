@@ -383,14 +383,7 @@ local function buildTable(origin: Vector3, label: string, color: Color3, id: num
 	end
 	local white = Color3.fromRGB(245, 245, 245)
 	local metal = Color3.fromRGB(46, 48, 54)
-	-- 빨간 경기 바닥
-	-- 경기 바닥: 오래 써서 색이 바랜 고무 매트
-	local courtCol = kind == "story" and Color3.fromRGB(52, 44, 66) or (kind == "train" and Color3.fromRGB(52, 98, 76) or Color3.fromRGB(138, 52, 48))
-	tp({ Name = "Court", Size = Vector3.new(COURT_X, 0.08, COURT_Z), Position = Vector3.new(0, 0.04, 0), Color = courtCol, Material = Enum.Material.SmoothPlastic, CanCollide = false })
-	-- 경기장 바닥 테두리 흰 줄
-	for _, e in ipairs({ { 0, COURT_Z / 2 - 0.6, COURT_X - 1, 0.15 }, { 0, -COURT_Z / 2 + 0.6, COURT_X - 1, 0.15 }, { COURT_X / 2 - 0.6, 0, 0.15, COURT_Z - 1 }, { -COURT_X / 2 + 0.6, 0, 0.15, COURT_Z - 1 } }) do
-		tp({ Name = "CourtLine", Size = Vector3.new(e[3], 0.02, e[4]), Position = Vector3.new(e[1], 0.09, e[2]), Color = Color3.fromRGB(240, 240, 240), CanCollide = false })
-	end
+	-- 바닥 매트 없음: 동네 탁구장처럼 마루 위에 탁구대만 놓는다
 	if kind == "story" then
 		-- 스토리 경기장: 금빛 테두리 · 조명탑 · 관중석
 		for sx = -1, 1, 2 do

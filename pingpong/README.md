@@ -44,6 +44,11 @@ rojo build -o pingpong.rbxlx default.project.json
 게임 패스 번호는 `src/shared/Config.lua` 의 `Config.Passes` 에.
 
 ## 기록
+### 0.14.2
+
+- 탁구대 아래 바닥 매트 · 흰 테두리 줄 다 뺌 (낡은 마루 위에 탁구대만)
+- 옆벽 창문 · 블라인드 없앰, 벽은 어두운 색 (아래 짙은 국방색 · 위 어두운 갈색 벽지 · 검은 띠, 얼룩도 어둡게)
+
 ### 0.14.1
 
 - 🏚 네온은 조금만, 허름한 느낌은 다시
