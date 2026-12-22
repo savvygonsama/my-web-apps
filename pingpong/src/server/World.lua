@@ -6,6 +6,7 @@
 --   글씨는 전부 영어 (한글은 손글씨 · 간판 글꼴이 안 된다). 가게 이름은 다 지어낸 것
 --   브랜드 매장 9곳 (Config.Brands): 걸어 들어갈 수 있다. 벽에 그 브랜드 라켓 · 러버 · 신발이 전부 진열 (이름표 · 가격)
 --   문 앞에서 "들어가기" → 그 브랜드 물건만 파는 상점이 열린다. 서버는 매장 근처에서만 팔아 준다
+--   계산대 뒤에 점원 (PingServer 가 ClerkSpot 자리에 세운다)
 --   길 오른쪽 끝은 작은 공원 (야외 탁구대 · 벤치 · 나무)
 local RS = game:GetService("ReplicatedStorage")
 local Config = require(RS:WaitForChild("Config"))
@@ -235,10 +236,15 @@ function World.build(parent: Instance, origin: Vector3): Model
 			t.Position = UDim2.fromScale(-1, 0.34)
 		end
 		-- 계산대 (오른쪽 벽 앞) + 금전등록기
-		local kx = x + (w / 2 - 0.6) - 1.4
-		p({ Name = "Counter", Size = Vector3.new(2.2, 3.4, 4.2), Position = Vector3.new(kx, 1.7, zi(D * 0.4)), Color = W(28, 28, 30), Material = Enum.Material.SmoothPlastic })
-		p({ Name = "CounterTop", Size = Vector3.new(2.4, 0.16, 4.4), Position = Vector3.new(kx, 3.48, zi(D * 0.4)), Color = bc:Lerp(W(240, 240, 240), 0.3), Material = Enum.Material.SmoothPlastic })
-		p({ Name = "Register", Size = Vector3.new(1.1, 0.8, 1), Position = Vector3.new(kx, 3.96, zi(D * 0.4 + 0.8)), Color = W(50, 50, 54), Material = Enum.Material.Metal })
+		local kx = x + w / 2 - 3.6
+		-- 점원 자리 (계산대 뒤, 가게 안쪽을 본다): 서버가 여기에 점원을 세운다
+		local spot = p({ Name = "ClerkSpot", Size = Vector3.new(1, 0.2, 1), Position = Vector3.new(x + w / 2 - 1.55, 0.1, zi(D * 0.4)), Transparency = 1, CanCollide = false, CastShadow = false })
+		spot.CanQuery = false
+		spot.CanTouch = false
+		spot:SetAttribute("Clerk", bid)
+		p({ Name = "Counter", Size = Vector3.new(2.2, 2.8, 4.2), Position = Vector3.new(kx, 1.4, zi(D * 0.4)), Color = W(28, 28, 30), Material = Enum.Material.SmoothPlastic })
+		p({ Name = "CounterTop", Size = Vector3.new(2.4, 0.16, 4.4), Position = Vector3.new(kx, 2.88, zi(D * 0.4)), Color = bc:Lerp(W(240, 240, 240), 0.3), Material = Enum.Material.SmoothPlastic })
+		p({ Name = "Register", Size = Vector3.new(1.1, 0.8, 1), Position = Vector3.new(kx, 3.36, zi(D * 0.4 + 0.8)), Color = W(50, 50, 54), Material = Enum.Material.Metal })
 
 		-- 진열: 이 브랜드 물건 전부 (등급 · 값 순)
 		local function mine(list: { any }, cat: string): { any }

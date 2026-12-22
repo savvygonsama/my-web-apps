@@ -370,6 +370,206 @@ do
 			brandDoors[bid] = d.Position
 		end
 	end
+	-- ── 매장 점원: 계산대 뒤에 서서, 손님이 오면 쳐다보고 손 흔들며 인사, 가끔 한마디 ──
+	local TS = game:GetService("TweenService")
+	local function clerk(bid: string, spotPos: Vector3)
+		local b = Config.Brands[bid]
+		local desc = Instance.new("HumanoidDescription")
+		local tones = { Color3.fromRGB(234, 192, 160), Color3.fromRGB(214, 170, 136), Color3.fromRGB(176, 124, 90), Color3.fromRGB(240, 204, 176) }
+		local skin = tones[(#bid % #tones) + 1]
+		desc.HeadColor, desc.LeftArmColor, desc.RightArmColor = skin, skin, skin
+		desc.TorsoColor = b.c
+		desc.LeftLegColor, desc.RightLegColor = Color3.fromRGB(34, 34, 40), Color3.fromRGB(34, 34, 40)
+		local ok, rig = pcall(function()
+			return Players:CreateHumanoidModelFromDescription(desc, Enum.HumanoidRigType.R15)
+		end)
+		if not ok or not rig then
+			return
+		end
+		local m = rig :: Model
+		m.Name = b.name .. " 점원"
+		local hum = m:FindFirstChildOfClass("Humanoid")
+		local root = m:FindFirstChild("HumanoidRootPart") :: BasePart?
+		local head = m:FindFirstChild("Head") :: BasePart?
+		local torso = m:FindFirstChild("UpperTorso") :: BasePart?
+		if not hum or not root or not head or not torso then
+			m:Destroy()
+			return
+		end
+		local anim = m:FindFirstChild("Animate")
+		if anim then
+			anim:Destroy()
+		end
+		hum.DisplayName = b.name .. " 점원"
+		hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.Viewer
+		hum.NameDisplayDistance = 30
+		hum.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
+		root.Anchored = true
+		local home = CFrame.lookAt(spotPos, spotPos - Vector3.xAxis)
+		local standY = hum.HipHeight + root.Size.Y / 2
+		local function at(look: Vector3): CFrame
+			local p0 = spotPos + Vector3.new(0, standY, 0)
+			local flat = Vector3.new(look.X, p0.Y, look.Z)
+			if (flat - p0).Magnitude < 0.1 then
+				return home + Vector3.new(0, standY, 0)
+			end
+			return CFrame.lookAt(p0, flat)
+		end
+		root.CFrame = home + Vector3.new(0, standY, 0)
+		-- 브랜드 모자 + 앞치마 (몸에 붙인다)
+		local function stick(name: string, size: Vector3, cf: CFrame, col: Color3, to: BasePart, shape: Enum.PartType?): BasePart
+			local q = Instance.new("Part")
+			q.Name = name
+			q.Size = size
+			if shape then
+				q.Shape = shape
+			end
+			q.Color = col
+			q.Material = Enum.Material.Fabric
+			q.CanCollide, q.CanQuery, q.CanTouch, q.Massless = false, false, false, true
+			q.CFrame = to.CFrame * cf
+			local wc = Instance.new("WeldConstraint")
+			wc.Part0, wc.Part1 = to, q
+			wc.Parent = q
+			q.Parent = m
+			return q
+		end
+		local dark = b.c:Lerp(Color3.new(0, 0, 0), 0.55)
+		stick("Cap", Vector3.new(0.5, 1.25, 1.25), CFrame.new(0, head.Size.Y * 0.38, 0) * CFrame.Angles(0, 0, math.rad(90)), b.c, head, Enum.PartType.Cylinder)
+		stick("CapBrim", Vector3.new(1.1, 0.08, 0.6), CFrame.new(0, head.Size.Y * 0.2, -0.75), dark, head)
+		local apron = stick("Apron", Vector3.new(torso.Size.X * 0.8, torso.Size.Y * 1.5, 0.06), CFrame.new(0, -torso.Size.Y * 0.3, -torso.Size.Z / 2 - 0.04), dark, torso)
+		local sg = Instance.new("SurfaceGui")
+		sg.Face = Enum.NormalId.Front
+		sg.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+		sg.PixelsPerStud = 60
+		sg.Parent = apron
+		local tl = Instance.new("TextLabel")
+		tl.BackgroundTransparency = 1
+		tl.Size = UDim2.fromScale(0.9, 0.22)
+		tl.Position = UDim2.fromScale(0.05, 0.12)
+		tl.TextScaled = true
+		tl.Font = (Enum.Font :: any)[b.font] or Enum.Font.Oswald
+		tl.Text = b.name
+		tl.TextColor3 = b.c:Lerp(Color3.new(1, 1, 1), 0.4)
+		tl.Parent = sg
+		-- 말풍선
+		local bb = Instance.new("BillboardGui")
+		bb.Size = UDim2.new(0, 250, 0, 58)
+		bb.StudsOffset = Vector3.new(0, 3.1, 0)
+		bb.MaxDistance = 40
+		bb.Enabled = false
+		bb.Parent = head
+		local bub = Instance.new("TextLabel")
+		bub.Size = UDim2.fromScale(1, 1)
+		bub.BackgroundColor3 = Color3.fromRGB(250, 250, 246)
+		bub.TextColor3 = Color3.fromRGB(24, 24, 28)
+		bub.Font = Enum.Font.GothamBold
+		bub.TextSize = 15
+		bub.TextWrapped = true
+		bub.Parent = bb
+		local cr = Instance.new("UICorner")
+		cr.CornerRadius = UDim.new(0, 10)
+		cr.Parent = bub
+		local bar = Instance.new("Frame")
+		bar.Size = UDim2.new(0, 5, 1, -12)
+		bar.Position = UDim2.new(0, 6, 0, 6)
+		bar.BackgroundColor3 = b.c
+		bar.BorderSizePixel = 0
+		bar.Parent = bub
+		local pad = Instance.new("UIPadding")
+		pad.PaddingLeft = UDim.new(0, 16)
+		pad.PaddingRight = UDim.new(0, 10)
+		pad.Parent = bub
+		local sayN = 0
+		local function say(text: string, dur: number)
+			sayN += 1
+			local n = sayN
+			bub.Text = text
+			bb.Enabled = true
+			task.delay(dur, function()
+				if n == sayN then
+					bb.Enabled = false
+				end
+			end)
+		end
+		-- 손 흔들기 (오른팔을 들어 좌우로)
+		local rArm = m:FindFirstChild("RightUpperArm")
+		local sh = rArm and rArm:FindFirstChild("RightShoulder") :: Motor6D?
+		local c0 = sh and sh.C0
+		local waving = false
+		local function wave()
+			if not sh or not c0 or waving then
+				return
+			end
+			waving = true
+			task.spawn(function()
+				local up = c0 * CFrame.Angles(math.rad(165), 0, 0)
+				TS:Create(sh, TweenInfo.new(0.22, Enum.EasingStyle.Quad), { C0 = up }):Play()
+				task.wait(0.24)
+				for i = 1, 4 do
+					TS:Create(sh, TweenInfo.new(0.18, Enum.EasingStyle.Sine), { C0 = up * CFrame.Angles(0, 0, math.rad(i % 2 == 0 and 22 or -22)) }):Play()
+					task.wait(0.19)
+				end
+				TS:Create(sh, TweenInfo.new(0.3, Enum.EasingStyle.Quad), { C0 = c0 }):Play()
+				task.wait(0.3)
+				waving = false
+			end)
+		end
+		-- 점원한테도 "구경하기" (문 앞과 같은 매장 화면이 열린다)
+		root:SetAttribute("BrandStore", bid)
+		local pr = Instance.new("ProximityPrompt")
+		pr.ActionText = "구경하기"
+		pr.ObjectText = b.name .. " 점원"
+		pr.HoldDuration = 0
+		pr.MaxActivationDistance = 9
+		pr.RequiresLineOfSight = false
+		pr.Parent = root
+		pr.Triggered:Connect(function()
+			say(b.lines[math.random(1, #b.lines)], 3.5)
+		end)
+		m.Parent = workspace
+		-- 가까이 온 손님 보기 · 처음 오면 인사 · 가끔 한마디
+		local greeted: { [Player]: number } = {}
+		local facing: Player? = nil
+		local nextLine = 0
+		task.spawn(function()
+			while m.Parent do
+				task.wait(0.35)
+				local best: Player?, bestD, bestPos = nil, 15, Vector3.zero
+				for _, pl in ipairs(Players:GetPlayers()) do
+					local r = pl.Character and pl.Character:FindFirstChild("HumanoidRootPart")
+					if r and r:IsA("BasePart") then
+						local d = (r.Position - spotPos).Magnitude
+						if d < bestD then
+							best, bestD, bestPos = pl, d, r.Position
+						end
+					end
+				end
+				local now = os.clock()
+				if best then
+					TS:Create(root, TweenInfo.new(0.35, Enum.EasingStyle.Quad), { CFrame = at(bestPos) }):Play()
+					if not greeted[best] or now - greeted[best] > 40 then
+						greeted[best] = now
+						say(b.hi, 4)
+						wave()
+						nextLine = now + 9
+					elseif now > nextLine then
+						say(b.lines[math.random(1, #b.lines)], 3.5)
+						nextLine = now + math.random(9, 14)
+					end
+				elseif facing then
+					TS:Create(root, TweenInfo.new(0.6, Enum.EasingStyle.Quad), { CFrame = home + Vector3.new(0, standY, 0) }):Play()
+				end
+				facing = best
+			end
+		end)
+	end
+	for _, d in ipairs(town:GetDescendants()) do
+		local cb = d:IsA("BasePart") and d:GetAttribute("Clerk")
+		if type(cb) == "string" and Config.Brands[cb] then
+			task.spawn(clerk, cb, d.Position)
+		end
+	end
 end
 -- 이 물건을 지금 이 자리에서 살 수 있나 (못 사면 이유를 알려 준다)
 local function storeOk(player: Player, cat: string, id: string): boolean

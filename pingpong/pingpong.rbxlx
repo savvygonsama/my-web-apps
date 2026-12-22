@@ -324,7 +324,7 @@ return Ball
         <string name="Source"><![CDATA[-- 탁구 설정: 대 크기와 물리, 기술, 서브, 선수 능력, 라켓
 local Config = {}
 
-Config.VERSION = "0.21.0"
+Config.VERSION = "0.22.0"
 
 ------------------------------------------------------------------------
 -- 탁구대와 공 (칸 단위. 실제 비율 그대로, 시간은 조금 느리게 해서 받아칠 여유를 준다)
@@ -709,15 +709,15 @@ Config.SERVES_EACH = 2
 --   name = 장비에 찍히는 이름 · tag = 한 줄 소개 · c = 상표 색 · font = 간판 글꼴 (Enum.Font 이름) · hi = 매장에 들어가면 점원 한마디
 --   PING PRO 는 탁구장 공식 상점 (메뉴의 상점) 에서, 나머지는 바깥 동네 자기 매장에서만 판다 (server/World.lua 가 매장을 세운다)
 Config.Brands = {
-	pingpro = { name = "PING PRO", tag = "동네 탁구장 기본 장비. 무난하고 튼튼하다", c = Color3.fromRGB(238, 234, 222), font = "Oswald", hi = "PING PRO 공식 상점. 산 장비는 여기서 언제든 바꿔 낄 수 있어요" },
-	dongne = { name = "DONGNE", tag = "문방구 · 시장표. 싸고 그만큼 대충이다", c = Color3.fromRGB(240, 200, 60), font = "PatrickHand", hi = "어서 와~ 싸게 줄게. 대신 환불은 없어" },
-	moku = { name = "MOKU WORKS", tag = "나무만 깎는 장인 공방. 손맛 · 회전 위주", c = Color3.fromRGB(196, 150, 96), font = "Garamond", hi = "나무는 거짓말을 안 하지. 천천히 골라 봐" },
-	kairo = { name = "KAIRO", tag = "카본 공격 전문. 빠르고 거칠다", c = Color3.fromRGB(230, 50, 50), font = "Michroma", hi = "느린 탁구는 안 팔아. 세게 칠 준비 됐어?" },
-	surge = { name = "SURGE", tag = "고탄성 러버. 맞으면 튀어 나간다", c = Color3.fromRGB(70, 160, 255), font = "Sarpanch", hi = "SURGE 붙이면 공이 알아서 날아가요. 진짜로" },
-	mochi = { name = "MOCHI", tag = "끈적한 점착 러버. 공이 붙었다 떨어진다", c = Color3.fromRGB(255, 120, 180), font = "FredokaOne", hi = "쫀득쫀득~ 손으로 만져 봐도 돼요. 붙어요" },
-	glitch = { name = "GLITCH", tag = "핌플 · 안티. 상대 회전을 엉망으로 만든다", c = Color3.fromRGB(212, 255, 64), font = "Arcade", hi = "상대가 화나는 러버만 있어요. 환영합니다" },
-	backcourt = { name = "BACKCOURT", tag = "실내 코트화. 미끄러지지 않고 버틴다", c = Color3.fromRGB(255, 140, 50), font = "Oswald", hi = "발이 버텨야 공이 산다. 신어 보고 골라" },
-	hopstep = { name = "HOPSTEP", tag = "가볍게 통통. 빠른 발 전문", c = Color3.fromRGB(80, 230, 220), font = "LuckiestGuy", hi = "통통! 신으면 몸이 가벼워져요" },
+	pingpro = { name = "PING PRO", tag = "동네 탁구장 기본 장비. 무난하고 튼튼하다", c = Color3.fromRGB(238, 234, 222), font = "Oswald", hi = "PING PRO 공식 상점. 산 장비는 여기서 언제든 바꿔 낄 수 있어요", lines = { "기본이 제일 오래가요", "산 장비는 메뉴 상점에서 바꿔 낄 수 있어요", "엘리트 ALC, 요즘 제일 잘 나가요" } },
+	dongne = { name = "DONGNE", tag = "문방구 · 시장표. 싸고 그만큼 대충이다", c = Color3.fromRGB(240, 200, 60), font = "PatrickHand", hi = "어서 와~ 싸게 줄게. 대신 환불은 없어", lines = { "그거 우리 할머니 때부터 팔던 거야", "깎아 달라고? …음, 안 돼", "어린이 라켓도 있어. 작아서 귀여워" } },
+	moku = { name = "MOKU WORKS", tag = "나무만 깎는 장인 공방. 손맛 · 회전 위주", c = Color3.fromRGB(196, 150, 96), font = "Garamond", hi = "나무는 거짓말을 안 하지. 천천히 골라 봐", lines = { "이 나무는 3년을 말렸어", "손잡이를 쥐어 봐. 다르지?", "천년 고목은… 아무한테나 안 팔아" } },
+	kairo = { name = "KAIRO", tag = "카본 공격 전문. 빠르고 거칠다", c = Color3.fromRGB(230, 50, 50), font = "Michroma", hi = "느린 탁구는 안 팔아. 세게 칠 준비 됐어?", lines = { "느리면 지는 거야", "인페르노 한번 쳐 봐. 손이 뜨거워져", "제로? 한정판이야. 서둘러" } },
+	surge = { name = "SURGE", tag = "고탄성 러버. 맞으면 튀어 나간다", c = Color3.fromRGB(70, 160, 255), font = "Sarpanch", hi = "SURGE 붙이면 공이 알아서 날아가요. 진짜로", lines = { "공이 튀어 나가요. 조심!", "볼트 붙이면 드라이브가 쭉 뻗어요", "플라즈마는 만지면 찌릿해요. 농담이에요" } },
+	mochi = { name = "MOCHI", tag = "끈적한 점착 러버. 공이 붙었다 떨어진다", c = Color3.fromRGB(255, 120, 180), font = "FredokaOne", hi = "쫀득쫀득~ 손으로 만져 봐도 돼요. 붙어요", lines = { "당고는 처음 쓰는 사람용이에요", "끈적함이 곧 회전이에요~", "달떡 붙이면 서브가 안 돌아와요" } },
+	glitch = { name = "GLITCH", tag = "핌플 · 안티. 상대 회전을 엉망으로 만든다", c = Color3.fromRGB(212, 255, 64), font = "Arcade", hi = "상대가 화나는 러버만 있어요. 환영합니다", lines = { "상대가 짜증 내면 성공이야", "렉 러버, 진짜 렉 걸린 것처럼 보여", "더 월 들면 다 받아 낸다" } },
+	backcourt = { name = "BACKCOURT", tag = "실내 코트화. 미끄러지지 않고 버틴다", c = Color3.fromRGB(255, 140, 50), font = "Oswald", hi = "발이 버텨야 공이 산다. 신어 보고 골라", lines = { "미끄러지면 끝이야", "생고무 밑창, 꽉 잡아 줘", "발이 버텨야 공이 산다" } },
+	hopstep = { name = "HOPSTEP", tag = "가볍게 통통. 빠른 발 전문", c = Color3.fromRGB(80, 230, 220), font = "LuckiestGuy", hi = "통통! 신으면 몸이 가벼워져요", lines = { "통통! 가볍죠?", "로켓 신으면 날아가요. 비유 아니고", "날개는 진짜 비싸요. 진짜로" } },
 }
 -- 장비 → 브랜드
 local BRAND_OF = {
@@ -758,7 +758,7 @@ function Config.brandIdOf(cat: string, id: string): string?
 	return m and m[id] or nil
 end
 -- 카테고리 (blade · rubber · shoe) 와 id 로 브랜드 찾기 (없으면 nil)
-function Config.brandOf(cat: string, id: string): { name: string, tag: string, c: Color3, font: string, hi: string }?
+function Config.brandOf(cat: string, id: string): { name: string, tag: string, c: Color3, font: string, hi: string, lines: { string } }?
 	local m = (BRAND_OF :: any)[cat]
 	local key = m and m[id]
 	return key and Config.Brands[key] or nil
@@ -2762,6 +2762,206 @@ do
 			brandDoors[bid] = d.Position
 		end
 	end
+	-- ── 매장 점원: 계산대 뒤에 서서, 손님이 오면 쳐다보고 손 흔들며 인사, 가끔 한마디 ──
+	local TS = game:GetService("TweenService")
+	local function clerk(bid: string, spotPos: Vector3)
+		local b = Config.Brands[bid]
+		local desc = Instance.new("HumanoidDescription")
+		local tones = { Color3.fromRGB(234, 192, 160), Color3.fromRGB(214, 170, 136), Color3.fromRGB(176, 124, 90), Color3.fromRGB(240, 204, 176) }
+		local skin = tones[(#bid % #tones) + 1]
+		desc.HeadColor, desc.LeftArmColor, desc.RightArmColor = skin, skin, skin
+		desc.TorsoColor = b.c
+		desc.LeftLegColor, desc.RightLegColor = Color3.fromRGB(34, 34, 40), Color3.fromRGB(34, 34, 40)
+		local ok, rig = pcall(function()
+			return Players:CreateHumanoidModelFromDescription(desc, Enum.HumanoidRigType.R15)
+		end)
+		if not ok or not rig then
+			return
+		end
+		local m = rig :: Model
+		m.Name = b.name .. " 점원"
+		local hum = m:FindFirstChildOfClass("Humanoid")
+		local root = m:FindFirstChild("HumanoidRootPart") :: BasePart?
+		local head = m:FindFirstChild("Head") :: BasePart?
+		local torso = m:FindFirstChild("UpperTorso") :: BasePart?
+		if not hum or not root or not head or not torso then
+			m:Destroy()
+			return
+		end
+		local anim = m:FindFirstChild("Animate")
+		if anim then
+			anim:Destroy()
+		end
+		hum.DisplayName = b.name .. " 점원"
+		hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.Viewer
+		hum.NameDisplayDistance = 30
+		hum.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
+		root.Anchored = true
+		local home = CFrame.lookAt(spotPos, spotPos - Vector3.xAxis)
+		local standY = hum.HipHeight + root.Size.Y / 2
+		local function at(look: Vector3): CFrame
+			local p0 = spotPos + Vector3.new(0, standY, 0)
+			local flat = Vector3.new(look.X, p0.Y, look.Z)
+			if (flat - p0).Magnitude < 0.1 then
+				return home + Vector3.new(0, standY, 0)
+			end
+			return CFrame.lookAt(p0, flat)
+		end
+		root.CFrame = home + Vector3.new(0, standY, 0)
+		-- 브랜드 모자 + 앞치마 (몸에 붙인다)
+		local function stick(name: string, size: Vector3, cf: CFrame, col: Color3, to: BasePart, shape: Enum.PartType?): BasePart
+			local q = Instance.new("Part")
+			q.Name = name
+			q.Size = size
+			if shape then
+				q.Shape = shape
+			end
+			q.Color = col
+			q.Material = Enum.Material.Fabric
+			q.CanCollide, q.CanQuery, q.CanTouch, q.Massless = false, false, false, true
+			q.CFrame = to.CFrame * cf
+			local wc = Instance.new("WeldConstraint")
+			wc.Part0, wc.Part1 = to, q
+			wc.Parent = q
+			q.Parent = m
+			return q
+		end
+		local dark = b.c:Lerp(Color3.new(0, 0, 0), 0.55)
+		stick("Cap", Vector3.new(0.5, 1.25, 1.25), CFrame.new(0, head.Size.Y * 0.38, 0) * CFrame.Angles(0, 0, math.rad(90)), b.c, head, Enum.PartType.Cylinder)
+		stick("CapBrim", Vector3.new(1.1, 0.08, 0.6), CFrame.new(0, head.Size.Y * 0.2, -0.75), dark, head)
+		local apron = stick("Apron", Vector3.new(torso.Size.X * 0.8, torso.Size.Y * 1.5, 0.06), CFrame.new(0, -torso.Size.Y * 0.3, -torso.Size.Z / 2 - 0.04), dark, torso)
+		local sg = Instance.new("SurfaceGui")
+		sg.Face = Enum.NormalId.Front
+		sg.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+		sg.PixelsPerStud = 60
+		sg.Parent = apron
+		local tl = Instance.new("TextLabel")
+		tl.BackgroundTransparency = 1
+		tl.Size = UDim2.fromScale(0.9, 0.22)
+		tl.Position = UDim2.fromScale(0.05, 0.12)
+		tl.TextScaled = true
+		tl.Font = (Enum.Font :: any)[b.font] or Enum.Font.Oswald
+		tl.Text = b.name
+		tl.TextColor3 = b.c:Lerp(Color3.new(1, 1, 1), 0.4)
+		tl.Parent = sg
+		-- 말풍선
+		local bb = Instance.new("BillboardGui")
+		bb.Size = UDim2.new(0, 250, 0, 58)
+		bb.StudsOffset = Vector3.new(0, 3.1, 0)
+		bb.MaxDistance = 40
+		bb.Enabled = false
+		bb.Parent = head
+		local bub = Instance.new("TextLabel")
+		bub.Size = UDim2.fromScale(1, 1)
+		bub.BackgroundColor3 = Color3.fromRGB(250, 250, 246)
+		bub.TextColor3 = Color3.fromRGB(24, 24, 28)
+		bub.Font = Enum.Font.GothamBold
+		bub.TextSize = 15
+		bub.TextWrapped = true
+		bub.Parent = bb
+		local cr = Instance.new("UICorner")
+		cr.CornerRadius = UDim.new(0, 10)
+		cr.Parent = bub
+		local bar = Instance.new("Frame")
+		bar.Size = UDim2.new(0, 5, 1, -12)
+		bar.Position = UDim2.new(0, 6, 0, 6)
+		bar.BackgroundColor3 = b.c
+		bar.BorderSizePixel = 0
+		bar.Parent = bub
+		local pad = Instance.new("UIPadding")
+		pad.PaddingLeft = UDim.new(0, 16)
+		pad.PaddingRight = UDim.new(0, 10)
+		pad.Parent = bub
+		local sayN = 0
+		local function say(text: string, dur: number)
+			sayN += 1
+			local n = sayN
+			bub.Text = text
+			bb.Enabled = true
+			task.delay(dur, function()
+				if n == sayN then
+					bb.Enabled = false
+				end
+			end)
+		end
+		-- 손 흔들기 (오른팔을 들어 좌우로)
+		local rArm = m:FindFirstChild("RightUpperArm")
+		local sh = rArm and rArm:FindFirstChild("RightShoulder") :: Motor6D?
+		local c0 = sh and sh.C0
+		local waving = false
+		local function wave()
+			if not sh or not c0 or waving then
+				return
+			end
+			waving = true
+			task.spawn(function()
+				local up = c0 * CFrame.Angles(math.rad(165), 0, 0)
+				TS:Create(sh, TweenInfo.new(0.22, Enum.EasingStyle.Quad), { C0 = up }):Play()
+				task.wait(0.24)
+				for i = 1, 4 do
+					TS:Create(sh, TweenInfo.new(0.18, Enum.EasingStyle.Sine), { C0 = up * CFrame.Angles(0, 0, math.rad(i % 2 == 0 and 22 or -22)) }):Play()
+					task.wait(0.19)
+				end
+				TS:Create(sh, TweenInfo.new(0.3, Enum.EasingStyle.Quad), { C0 = c0 }):Play()
+				task.wait(0.3)
+				waving = false
+			end)
+		end
+		-- 점원한테도 "구경하기" (문 앞과 같은 매장 화면이 열린다)
+		root:SetAttribute("BrandStore", bid)
+		local pr = Instance.new("ProximityPrompt")
+		pr.ActionText = "구경하기"
+		pr.ObjectText = b.name .. " 점원"
+		pr.HoldDuration = 0
+		pr.MaxActivationDistance = 9
+		pr.RequiresLineOfSight = false
+		pr.Parent = root
+		pr.Triggered:Connect(function()
+			say(b.lines[math.random(1, #b.lines)], 3.5)
+		end)
+		m.Parent = workspace
+		-- 가까이 온 손님 보기 · 처음 오면 인사 · 가끔 한마디
+		local greeted: { [Player]: number } = {}
+		local facing: Player? = nil
+		local nextLine = 0
+		task.spawn(function()
+			while m.Parent do
+				task.wait(0.35)
+				local best: Player?, bestD, bestPos = nil, 15, Vector3.zero
+				for _, pl in ipairs(Players:GetPlayers()) do
+					local r = pl.Character and pl.Character:FindFirstChild("HumanoidRootPart")
+					if r and r:IsA("BasePart") then
+						local d = (r.Position - spotPos).Magnitude
+						if d < bestD then
+							best, bestD, bestPos = pl, d, r.Position
+						end
+					end
+				end
+				local now = os.clock()
+				if best then
+					TS:Create(root, TweenInfo.new(0.35, Enum.EasingStyle.Quad), { CFrame = at(bestPos) }):Play()
+					if not greeted[best] or now - greeted[best] > 40 then
+						greeted[best] = now
+						say(b.hi, 4)
+						wave()
+						nextLine = now + 9
+					elseif now > nextLine then
+						say(b.lines[math.random(1, #b.lines)], 3.5)
+						nextLine = now + math.random(9, 14)
+					end
+				elseif facing then
+					TS:Create(root, TweenInfo.new(0.6, Enum.EasingStyle.Quad), { CFrame = home + Vector3.new(0, standY, 0) }):Play()
+				end
+				facing = best
+			end
+		end)
+	end
+	for _, d in ipairs(town:GetDescendants()) do
+		local cb = d:IsA("BasePart") and d:GetAttribute("Clerk")
+		if type(cb) == "string" and Config.Brands[cb] then
+			task.spawn(clerk, cb, d.Position)
+		end
+	end
 end
 -- 이 물건을 지금 이 자리에서 살 수 있나 (못 사면 이유를 알려 준다)
 local function storeOk(player: Player, cat: string, id: string): boolean
@@ -4709,6 +4909,7 @@ end)
 --   글씨는 전부 영어 (한글은 손글씨 · 간판 글꼴이 안 된다). 가게 이름은 다 지어낸 것
 --   브랜드 매장 9곳 (Config.Brands): 걸어 들어갈 수 있다. 벽에 그 브랜드 라켓 · 러버 · 신발이 전부 진열 (이름표 · 가격)
 --   문 앞에서 "들어가기" → 그 브랜드 물건만 파는 상점이 열린다. 서버는 매장 근처에서만 팔아 준다
+--   계산대 뒤에 점원 (PingServer 가 ClerkSpot 자리에 세운다)
 --   길 오른쪽 끝은 작은 공원 (야외 탁구대 · 벤치 · 나무)
 local RS = game:GetService("ReplicatedStorage")
 local Config = require(RS:WaitForChild("Config"))
@@ -4938,10 +5139,15 @@ function World.build(parent: Instance, origin: Vector3): Model
 			t.Position = UDim2.fromScale(-1, 0.34)
 		end
 		-- 계산대 (오른쪽 벽 앞) + 금전등록기
-		local kx = x + (w / 2 - 0.6) - 1.4
-		p({ Name = "Counter", Size = Vector3.new(2.2, 3.4, 4.2), Position = Vector3.new(kx, 1.7, zi(D * 0.4)), Color = W(28, 28, 30), Material = Enum.Material.SmoothPlastic })
-		p({ Name = "CounterTop", Size = Vector3.new(2.4, 0.16, 4.4), Position = Vector3.new(kx, 3.48, zi(D * 0.4)), Color = bc:Lerp(W(240, 240, 240), 0.3), Material = Enum.Material.SmoothPlastic })
-		p({ Name = "Register", Size = Vector3.new(1.1, 0.8, 1), Position = Vector3.new(kx, 3.96, zi(D * 0.4 + 0.8)), Color = W(50, 50, 54), Material = Enum.Material.Metal })
+		local kx = x + w / 2 - 3.6
+		-- 점원 자리 (계산대 뒤, 가게 안쪽을 본다): 서버가 여기에 점원을 세운다
+		local spot = p({ Name = "ClerkSpot", Size = Vector3.new(1, 0.2, 1), Position = Vector3.new(x + w / 2 - 1.55, 0.1, zi(D * 0.4)), Transparency = 1, CanCollide = false, CastShadow = false })
+		spot.CanQuery = false
+		spot.CanTouch = false
+		spot:SetAttribute("Clerk", bid)
+		p({ Name = "Counter", Size = Vector3.new(2.2, 2.8, 4.2), Position = Vector3.new(kx, 1.4, zi(D * 0.4)), Color = W(28, 28, 30), Material = Enum.Material.SmoothPlastic })
+		p({ Name = "CounterTop", Size = Vector3.new(2.4, 0.16, 4.4), Position = Vector3.new(kx, 2.88, zi(D * 0.4)), Color = bc:Lerp(W(240, 240, 240), 0.3), Material = Enum.Material.SmoothPlastic })
+		p({ Name = "Register", Size = Vector3.new(1.1, 0.8, 1), Position = Vector3.new(kx, 3.36, zi(D * 0.4 + 0.8)), Color = W(50, 50, 54), Material = Enum.Material.Metal })
 
 		-- 진열: 이 브랜드 물건 전부 (등급 · 값 순)
 		local function mine(list: { any }, cat: string): { any }
