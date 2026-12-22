@@ -2073,6 +2073,8 @@ local ANIMS: { [string]: { dur: number, keys: { Key } } } = {
 -- 치는 순간 발을 세게 디디는 기술 (운동화 삐익)
 local SQUEAK_SHOT = { drive = true, smash = true, cut = true, flick = true, lob = true }
 local HOLD = { toss = true, prepF = true, prepB = true }
+-- 맞는 순간 멈칫하는 시간 (초): 셀수록 길게
+local HITSTOP: { [string]: number } = { drive = 0.045, smash = 0.07, back = 0.035, cut = 0.03, flick = 0.03, lob = 0.03, servehit = 0.03 }
 local function ease(kind: string, a: number): number
 	if kind == "windup" then
 		return 0.5 - math.cos(a * math.pi) / 2
@@ -2130,6 +2132,7 @@ type Rig = {
 	inMatch: boolean, isAI: boolean, stance: number, stride: number,
 	prepN: number, whoosh: number, trail: Trail?, trailOn: boolean,
 	leanF: number, leanS: number, land: number, hp: number,
+	sp: { [string]: { number } }, dt: number, hs: number, -- 관절 용수철 (값 · 속도) · 이번 프레임 시간 · 멈칫한 동작
 }
 local rigs: { [Model]: Rig } = {}
 local warnedRig: { [Model]: boolean } = setmetatable({}, { __mode = "k" }) :: any
@@ -2170,7 +2173,7 @@ local function rigOf(char: Model): Rig?
 			neck = motor("Torso", "Neck"), lookY = 0, lookP = 0, tid = nil,
 			base = {}, start = 0, anim = "", dur = 0.4, from = REST, cur = REST, active = false,
 			inMatch = false, isAI = Players:GetPlayerFromCharacter(char) == nil, stance = 0, stride = 0,
-			prepN = -1, whoosh = 0, trail = nil, trailOn = false, leanF = 0, leanS = 0, land = 0, hp = 0,
+			prepN = -1, whoosh = 0, trail = nil, trailOn = false, leanF = 0, leanS = 0, land = 0, hp = 0, sp = {}, dt = 0, hs = 0,
 		}
 		for _, m in ipairs({ nr6.rs, nr6.lsm, nr6.neck }) do
 			if m then
@@ -2192,7 +2195,7 @@ local function rigOf(char: Model): Rig?
 		neck = motor("Head", "Neck"), lookY = 0, lookP = 0, tid = nil,
 		base = {}, start = 0, anim = "", dur = 0.4, from = REST, cur = REST, active = false,
 		inMatch = false, isAI = Players:GetPlayerFromCharacter(char) == nil, stance = 0, stride = 0,
-		prepN = -1, whoosh = 0, trail = nil, trailOn = false, leanF = 0, leanS = 0, land = 0, hp = 0,
+		prepN = -1, whoosh = 0, trail = nil, trailOn = false, leanF = 0, leanS = 0, land = 0, hp = 0, sp = {}, dt = 0, hs = 0,
 	}
 	for _, m in ipairs({ nr.rs, nr.lsm, nr.waist, nr.rh, nr.lh, nr.rkn, nr.lkn, nr.root, nr.rel, nr.lel, nr.rank, nr.lank, nr.neck }) do
 		if m then
@@ -2304,6 +2307,28 @@ local function applyLegs(r: Rig, lat: number, fwd: number, nowC: number)
 	set(r.root, CFrame.new(0, y, 0) * CFrame.Angles(0, rad(p.hip * k), 0) * CFrame.Angles(rad(-r.leanF * k), 0, rad(-(r.leanS + sway) * k)))
 end
 
+-- 용수철: 관절이 목표 각도를 살짝 지나쳤다 돌아온다 (휘두른 뒤 출렁 · 왼팔 · 허리가 한 박자 늦게 따라온다)
+--   k = 세기 (클수록 빨리 따라감) · z = 덜 출렁임 (1 이면 안 지나침)
+local function spring(r: Rig, key: string, target: number, k: number, z: number): number
+	local s = r.sp[key]
+	if not s then
+		s = { target, 0 }
+		r.sp[key] = s
+	end
+	local dt = r.dt
+	if dt <= 0 then
+		return s[1]
+	end
+	local n = math.ceil(dt / (1 / 240))
+	local h = dt / n
+	local c = 2 * z * math.sqrt(k)
+	for _ = 1, n do
+		s[2] += (k * (target - s[1]) - c * s[2]) * h
+		s[1] += s[2] * h
+	end
+	return s[1]
+end
+
 local function applyPose(r: Rig, pose: Pose)
 	local rad = math.rad
 	-- 통통 뛸 때 두 팔도 같이 들썩인다 (움직이면 더 크게, 휘두르는 중엔 라켓 팔은 그대로). 떠 있으면 왼팔을 벌려 균형
@@ -2311,21 +2336,31 @@ local function applyPose(r: Rig, pose: Pose)
 	local swingOn = r.active and not HOLD[r.anim]
 	local sn = math.sin(r.hp)
 	local airA = r.air * r.stance
+	-- 숨쉬기: 가만히 준비하고 있을 때 가슴 · 어깨가 천천히 오르내린다
+	local breath = r.inMatch and not swingOn and math.sin(os.clock() * 2.3) * (1 - r.mv) * r.stance or 0
 	local rsX = pose.sh[1] + (swingOn and 0 or pump * 8 * sn)
-	local lsX = pose.ls[1] + pump * 10 * sn - airA * 30
+	local lsX = pose.ls[1] + pump * 10 * sn - airA * 30 + breath * 2
 	local lsZ = pose.ls[3] - airA * 45
+	-- 몸통이 먼저 돌고 → 팔이 따라오고 → 손목이 마지막에 채찍처럼 (용수철 세기를 다르게)
+	local wX = spring(r, "wx", pose.waist[1] + breath * 1.5, 260, 0.62)
+	local wY = spring(r, "wy", pose.waist[2], 300, 0.5)
+	local rX = spring(r, "rx", rsX, 700, 0.6)
+	local rZ = spring(r, "rz", pose.sh[3], 700, 0.6)
+	local lX = spring(r, "lx", lsX, 160, 0.42)
+	local lZ = spring(r, "lz", lsZ, 160, 0.42)
+	local elR = spring(r, "el", pose.el * r.stance, 650, 0.55)
 	if r.rs and r.base[r.rs] then
-		jset(r.rs, jcf(r.base[r.rs], CFrame.Angles(rad(rsX), rad(pose.sh[2]), rad(pose.sh[3]))))
+		jset(r.rs, jcf(r.base[r.rs], CFrame.Angles(rad(rX), rad(pose.sh[2]), rad(rZ))))
 	end
 	if r.lsm and r.base[r.lsm] then
-		jset(r.lsm, jcf(r.base[r.lsm], CFrame.Angles(rad(lsX), rad(pose.ls[2]), rad(lsZ))))
+		jset(r.lsm, jcf(r.base[r.lsm], CFrame.Angles(rad(lX), rad(pose.ls[2]), rad(lZ))))
 	end
 	if r.waist and r.base[r.waist] then
-		jset(r.waist, jcf(r.base[r.waist], CFrame.Angles(-rad(pose.waist[1]), rad(pose.waist[2]), rad(pose.waist[3]))))
+		jset(r.waist, jcf(r.base[r.waist], CFrame.Angles(-rad(wX), rad(wY), rad(pose.waist[3]))))
 	end
 	-- 팔꿈치: 오른팔은 기술마다, 왼팔은 균형 잡게 굽혀 둔다
 	if r.rel and r.base[r.rel] then
-		jset(r.rel, jcf(r.base[r.rel], CFrame.Angles(rad(pose.el * r.stance), 0, 0)))
+		jset(r.rel, jcf(r.base[r.rel], CFrame.Angles(rad(elR), 0, 0)))
 	end
 	if r.lel and r.base[r.lel] then
 		jset(r.lel, jcf(r.base[r.lel], CFrame.Angles(rad(65 * r.stance), 0, 0)))
@@ -2334,8 +2369,11 @@ local function applyPose(r: Rig, pose: Pose)
 	local handle = rk and rk:FindFirstChild("Handle")
 	local weld = handle and handle:FindFirstChild("RacketWeld")
 	if weld and weld:IsA("Weld") then
-		weld.C0 = GRIP * CFrame.Angles(0, rad(pose.roll), 0) * CFrame.Angles(rad(pose.pitch), 0, 0)
+		local roll = spring(r, "roll", pose.roll, 520, 0.38)
+		local pitch = spring(r, "pitch", pose.pitch, 520, 0.38)
+		weld.C0 = GRIP * CFrame.Angles(0, rad(roll), 0) * CFrame.Angles(rad(pitch), 0, 0)
 	end
+	r.dt = 0 -- 한 프레임에 두 번 불려도 용수철은 한 번만 움직인다
 	r.cur = pose
 end
 
@@ -2479,6 +2517,7 @@ RunService.RenderStepped:Connect(function(dt)
 		end
 		-- 준비 자세로 들어가고 나오기
 		r.stance += ((r.inMatch and 1 or 0) - r.stance) * math.clamp(dt * 6, 0, 1)
+		r.dt = math.min(dt, 0.05)
 		-- 발놀림: 몸 기준 옆 (lat) · 앞 (fwd) 빠르기로 스텝 박자를 센다
 		local rootPart = char:FindFirstChild("HumanoidRootPart")
 		local lat, fwd = 0, 0
@@ -2560,12 +2599,19 @@ RunService.RenderStepped:Connect(function(dt)
 			else
 				-- 휘두르는 동안: 라켓 꼬리를 진하게 + 휙 소리 (치는 구간에 들어설 때 한 번)
 				if not HOLD[r.anim] then
-					local strikeT = 0
+					local strikeT, hitT = 0, 1
 					for _, k in ipairs(keys) do
 						if k.ease == "strike" then
+							hitT = k.t
 							break
 						end
 						strikeT = k.t
+					end
+					-- 맞는 순간 (휘두르기 끝) 아주 잠깐 멈칫 (타격감). 시작 시각을 미뤄 그 자세에 머문다
+					if a >= hitT and r.hs ~= r.start and r.whoosh == r.start then
+						r.start += HITSTOP[r.anim] or 0
+						r.whoosh = r.start
+						r.hs = r.start
 					end
 					setSwingTrail(r, a > strikeT * 0.8 and a < 0.75)
 					if a >= strikeT and r.whoosh ~= r.start then

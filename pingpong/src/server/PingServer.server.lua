@@ -356,7 +356,13 @@ end
 
 local HALL_H = Config.HALL_H
 -- 건물은 따로 (server/Club.lua): 동네 탁구장. 오픈 월드에선 Config.CLUB_ORIGIN 만 옮긴다
-require(script.Parent:WaitForChild("Club")).build(world, Config.CLUB_ORIGIN)
+local clubModel = require(script.Parent:WaitForChild("Club")).build(world, Config.CLUB_ORIGIN)
+-- 탁구장 밖 동네 (오픈 월드 1단계: 앞 골목길) + 가까이 가면 열리는 유리문
+do
+	local World = require(script.Parent:WaitForChild("World"))
+	World.build(world, Config.CLUB_ORIGIN)
+	World.doors(clubModel, Config.CLUB_ORIGIN)
+end
 do
 	-- 시작 자리: 입구 안쪽의 낡은 발판
 	local spawnLoc = Instance.new("SpawnLocation")

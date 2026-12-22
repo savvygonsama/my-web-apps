@@ -38,6 +38,9 @@
       },
       "Club": {
         "$path": "src/server/Club.lua"
+      },
+      "World": {
+        "$path": "src/server/World.lua"
       }
     },
     "StarterPlayer": {
