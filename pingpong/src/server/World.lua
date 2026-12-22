@@ -416,7 +416,7 @@ function World.build(parent: Instance, origin: Vector3): Model
 		{ X0 - 68, X0 - 30, 22, W(140, 106, 86), { kind = "brand", brand = "dongne" } },
 		{ X0 - 110, X0 - 68, 28, W(110, 108, 106), { kind = "brand", brand = "glitch" } },
 		{ X0 - 140, X0 - 110, 24, W(146, 120, 100), { kind = "shop", name = "CAFE MOON", col = WARM, neon = true, font = HAND } },
-		{ X0 - 176, X0 - 140, 30, W(122, 118, 112), { kind = "shutter", name = "for rent" } },
+		{ X0 - 171, X0 - 140, 30, W(122, 118, 112), { kind = "shutter", name = "for rent" } }, -- 왼쪽 5 스터드는 뒷골목 입구
 		{ X0 - 210, X0 - 176, 26, W(136, 128, 118), { kind = "shop", name = "PHARMACY", col = W(120, 255, 150), neon = true } },
 		{ -XE - 1, X0 - 210, 34, W(116, 110, 104), { kind = "shop", name = "FLOWERS", col = PINK, neon = true, font = HAND } },
 	}
@@ -638,6 +638,146 @@ function World.build(parent: Instance, origin: Vector3): Model
 		local mat = p({ Name = "LabMat", Size = Vector3.new(DW - 2, 0.05, 4), Position = Vector3.new(doorX, 0.08, za + 2.2), Color = BLACK, Material = Enum.Material.Fabric, CanCollide = false })
 		local mt = write(mat, Enum.NormalId.Top, "WELCOME", ACID, PRINT)
 		mt.Rotation = 180
+	end
+
+	-- ── 뒷골목 + 비밀 상점 BACKDOOR ──
+	--   PHARMACY 와 "for rent" 사이 좁은 골목 (폭 5, 입구는 쓰레기통이 반쯤 막음, 위에 검은 고양이)
+	--   골목 끝 건물 뒤 작은 마당, 왼쪽으로 꺾어 들어가야 보이는 문 (길에서는 안 보인다). 불은 문 위 깜빡이는 작은 "B." 하나
+	do
+		local ax0, ax1 = X0 - 176, X0 - 171 -- 골목 폭
+		local zIn = Z1 - 60 -- 건물 뒷면
+		local cz0 = zIn - 13 -- 마당 안쪽 끝
+		local sx0, sx1 = ax0 - 31, ax0 - 19 -- 가게 방 (x)
+		local DIRT = W(52, 50, 48)
+		local BRICK = W(92, 70, 60)
+		-- 골목 바닥 · 물웅덩이 · 마당 바닥 · 마당 담
+		p({ Name = "AlleyFloor", Size = Vector3.new(ax1 - ax0, 0.2, Z1 - zIn + 1), Position = Vector3.new((ax0 + ax1) / 2, -0.1, (Z1 + zIn) / 2), Color = DIRT, Material = Enum.Material.Concrete })
+		p({ Name = "Puddle", Size = Vector3.new(2.6, 0.02, 4), Position = Vector3.new(ax0 + 2.4, 0.01, zIn + 22), Color = W(30, 34, 40), Material = Enum.Material.Glass, Reflectance = 0.3, CanCollide = false })
+		p({ Name = "YardFloor", Size = Vector3.new(ax1 - sx0, 0.2, zIn - cz0), Position = Vector3.new((sx0 + ax1) / 2, -0.1, (zIn + cz0) / 2), Color = DIRT, Material = Enum.Material.Concrete })
+		p({ Name = "YardWall", Size = Vector3.new(ax1 - sx0 + 1, 14, 1), Position = Vector3.new((sx0 + ax1) / 2, 7, cz0 - 0.5), Color = BRICK, Material = Enum.Material.Brick })
+		p({ Name = "YardWall", Size = Vector3.new(1, 14, zIn - cz0), Position = Vector3.new(ax1 + 0.5, 7, (zIn + cz0) / 2), Color = BRICK, Material = Enum.Material.Brick })
+		p({ Name = "YardWall", Size = Vector3.new(1, 14, zIn - cz0), Position = Vector3.new(sx0 - 0.5, 7, (zIn + cz0) / 2), Color = BRICK, Material = Enum.Material.Brick })
+		-- 입구: 쓰레기통 (한쪽만 막는다) + 고양이 + 박스 · 낙서
+		p({ Name = "Dumpster", Size = Vector3.new(2, 3.4, 5), Position = Vector3.new(ax0 + 1, 1.7, Z1 - 4), Color = W(40, 70, 50), Material = Enum.Material.CorrodedMetal })
+		p({ Name = "DumpsterLid", Size = Vector3.new(2.2, 0.2, 5.2), Position = Vector3.new(ax0 + 1, 3.5, Z1 - 4), Color = W(30, 30, 32), Material = Enum.Material.Plastic })
+		local catC = W(18, 18, 20)
+		p({ Name = "CatBody", Shape = Enum.PartType.Ball, Size = Vector3.new(0.9, 0.8, 1.1), Position = Vector3.new(ax0 + 1, 3.95, Z1 - 3), Color = catC, Material = Enum.Material.Fabric, CanCollide = false })
+		p({ Name = "CatHead", Shape = Enum.PartType.Ball, Size = Vector3.new(0.6, 0.6, 0.6), Position = Vector3.new(ax0 + 1, 4.55, Z1 - 2.5), Color = catC, Material = Enum.Material.Fabric, CanCollide = false })
+		for k = -1, 1, 2 do
+			p({ Name = "CatEar", Size = Vector3.new(0.14, 0.24, 0.14), CFrame = CFrame.new(ax0 + 1 + k * 0.17, 4.9, Z1 - 2.5) * CFrame.Angles(0, 0, math.rad(-k * 15)), Color = catC, CanCollide = false })
+			p({ Name = "CatEye", Size = Vector3.new(0.09, 0.07, 0.03), Position = Vector3.new(ax0 + 1 + k * 0.12, 4.6, Z1 - 2.21), Color = W(150, 255, 120), Material = Enum.Material.Neon, CanCollide = false, CastShadow = false })
+		end
+		p({ Name = "CatTail", Size = Vector3.new(0.12, 0.12, 1.1), CFrame = CFrame.new(ax0 + 1.1, 3.8, Z1 - 4) * CFrame.Angles(math.rad(-50), 0, 0), Color = catC, CanCollide = false })
+		for i = 0, 2 do
+			p({ Name = "Box", Size = Vector3.new(1.8, 1.4, 1.8), CFrame = CFrame.new(ax0 + 1.1, 0.7 + (i == 2 and 1.4 or 0), Z1 - 9 - (i % 2) * 1.9) * CFrame.Angles(0, math.rad(i * 11), 0), Color = W(150, 120, 84), Material = Enum.Material.Cardboard })
+		end
+		local graf = p({ Name = "Graffiti", Size = Vector3.new(0.05, 1.4, 3.2), Position = Vector3.new(ax1 - 0.03, 3, zIn + 30), Color = W(0, 0, 0), Transparency = 1, CanCollide = false })
+		write(graf, Enum.NormalId.Left, "knock knock  <-", W(176, 36, 48), MARKER)
+		-- 가게 방 (마당 왼쪽): 앞벽에 문 하나, 쇠창살 작은 창
+		local sz0, sz1 = cz0, zIn
+		local RH = 9
+		local doorZ = sz1 - 3
+		local FRONT_C = BRICK:Lerp(W(30, 30, 30), 0.3)
+		p({ Name = "ShopRoof", Size = Vector3.new(sx1 - sx0 + 1, 0.6, sz1 - sz0), Position = Vector3.new((sx0 + sx1) / 2, RH + 0.3, (sz0 + sz1) / 2), Color = W(40, 36, 34), Material = Enum.Material.CorrodedMetal })
+		for _, seg in ipairs({ { sz0, doorZ - 1.8 }, { doorZ + 1.8, sz1 } }) do
+			p({ Name = "ShopFront", Size = Vector3.new(0.8, RH, seg[2] - seg[1]), Position = Vector3.new(sx1 + 0.4, RH / 2, (seg[1] + seg[2]) / 2), Color = FRONT_C, Material = Enum.Material.Brick })
+		end
+		p({ Name = "DoorHead", Size = Vector3.new(0.8, RH - 7, 3.6), Position = Vector3.new(sx1 + 0.4, 7 + (RH - 7) / 2, doorZ), Color = FRONT_C, Material = Enum.Material.Brick })
+		p({ Name = "DoorFrame", Size = Vector3.new(0.9, 0.3, 3.8), Position = Vector3.new(sx1 + 0.4, 7, doorZ), Color = W(26, 24, 24), Material = Enum.Material.Metal })
+		p({ Name = "Peephole", Size = Vector3.new(0.9, 0.6, 1.6), Position = Vector3.new(sx1 + 0.4, 4.6, sz0 + 4), Color = W(20, 10, 10), Material = Enum.Material.Neon, Transparency = 0.2 })
+		for k = -1, 1 do
+			p({ Name = "Bar", Size = Vector3.new(0.12, 0.7, 0.12), Position = Vector3.new(sx1 + 0.9, 4.6, sz0 + 4 + k * 0.5), Color = W(60, 60, 60), Material = Enum.Material.Metal, CanCollide = false })
+		end
+		local bSign = p({ Name = "SecretSign", Size = Vector3.new(0.2, 1.2, 1.2), Position = Vector3.new(sx1 + 0.95, 7.9, doorZ), Color = W(14, 12, 12), Material = Enum.Material.Metal, CanCollide = false })
+		local bText = write(bSign, Enum.NormalId.Right, "B.", W(220, 40, 50), Enum.Font.SpecialElite, { neon = true, fade = 0 })
+		local glow = Instance.new("PointLight")
+		glow.Range = 10
+		glow.Brightness = 0.9
+		glow.Color = W(255, 60, 60)
+		glow.Parent = bSign
+		task.spawn(function() -- 깜빡깜빡 (낡은 간판)
+			local rr = Random.new(7)
+			while bSign.Parent do
+				task.wait(rr:NextNumber(0.6, 3.2))
+				for _ = 1, rr:NextInteger(1, 3) do
+					bText.TextTransparency = 0.85
+					glow.Enabled = false
+					task.wait(rr:NextNumber(0.04, 0.12))
+					bText.TextTransparency = 0
+					glow.Enabled = true
+					task.wait(rr:NextNumber(0.04, 0.1))
+				end
+			end
+		end)
+		-- 안: 빨간 전구 하나 · 뒷벽 라켓 · 아래 선반 러버 · 나무 상자 계산대 + 신발 · 점원
+		p({ Name = "ShopFloorIn", Size = Vector3.new(sx1 - sx0, 0.22, sz1 - sz0), Position = Vector3.new((sx0 + sx1) / 2, -0.08, (sz0 + sz1) / 2), Color = W(46, 40, 38), Material = Enum.Material.WoodPlanks })
+		p({ Name = "BackBoard", Size = Vector3.new(0.2, RH - 1, sz1 - sz0 - 1), Position = Vector3.new(sx0 + 0.1, RH / 2, (sz0 + sz1) / 2), Color = W(40, 24, 26), Material = Enum.Material.Wood })
+		local bulb = p({ Name = "RedBulb", Shape = Enum.PartType.Ball, Size = Vector3.new(0.6, 0.6, 0.6), Position = Vector3.new((sx0 + sx1) / 2, RH - 1, (sz0 + sz1) / 2), Color = W(255, 90, 80), Material = Enum.Material.Neon, CanCollide = false, CastShadow = false })
+		p({ Name = "BulbWire", Size = Vector3.new(0.05, 0.8, 0.05), Position = Vector3.new((sx0 + sx1) / 2, RH - 0.3, (sz0 + sz1) / 2), Color = W(20, 20, 20), CanCollide = false })
+		local rl = Instance.new("PointLight")
+		rl.Range = 16
+		rl.Brightness = 1.4
+		rl.Color = W(255, 110, 96)
+		rl.Shadows = true
+		rl.Parent = bulb
+		local rot = CFrame.Angles(0, math.rad(90), 0) -- 물건 앞면이 +x (문 쪽)
+		local wallX = sx0 + 0.2
+		local function mine(list: { any }, cat: string): { any }
+			local out = {}
+			for _, it in ipairs(list) do
+				if Config.brandIdOf(cat, it.id) == "backdoor" then
+					table.insert(out, it)
+				end
+			end
+			return out
+		end
+		local zs = { sz0 + 5.4, sz0 + 7.6, sz0 + 9.8 }
+		for i, it in ipairs(mine(Config.Blades, "blade")) do
+			local z = zs[i] or (sz0 + 5.4 + (i - 1) * 2.2)
+			place(RacketModel.build({ racket = it.id }, true, true), CFrame.new(wallX + 0.45, 4.45, z) * rot)
+			p({ Name = "Holder", Size = Vector3.new(0.6, 0.12, 0.5), Position = Vector3.new(wallX + 0.4, 3.73, z), Color = W(120, 110, 100), Material = Enum.Material.Metal, CanCollide = false, CastShadow = false })
+			priceTag(it, wallX + 0.13, 3.33, z, 2, rot)
+		end
+		p({ Name = "Shelf", Size = Vector3.new(1.5, 0.15, 7.4), Position = Vector3.new(wallX + 0.75, 1.22, sz0 + 7.6), Color = W(70, 50, 40), Material = Enum.Material.Wood, CastShadow = false })
+		for i, it in ipairs(mine(Config.Rubbers, "rubber")) do
+			local z = zs[i] or (sz0 + 5.4 + (i - 1) * 2.2)
+			local cf = CFrame.new(wallX + 0.75, 2.12, z) * rot * CFrame.Angles(math.rad(-8), 0, 0)
+			local box = p({ Name = "RubberPack", Size = Vector3.new(1.3, 1.6, 0.14), CFrame = cf, Color = W(20, 20, 24), CanCollide = false, CastShadow = false })
+			local sg = Instance.new("SurfaceGui")
+			sg.Face = Enum.NormalId.Back
+			sg.SizingMode = Enum.SurfaceGuiSizingMode.FixedSize
+			sg.CanvasSize = Vector2.new(130, 160)
+			sg.LightInfluence = 0.6
+			sg.Parent = box
+			RacketModel.paintPack(sg, it.id, 130, 160)
+			priceTag(it, wallX + 1.55, 0.88, z, 1.8, rot)
+		end
+		-- 나무 상자 계산대 (점원 앞) + 그 위 신발
+		local kx, kz = sx0 + 4.2, sz0 + 2.4
+		p({ Name = "Crate", Size = Vector3.new(2, 2.6, 3.6), Position = Vector3.new(kx, 1.3, kz), Color = W(110, 80, 52), Material = Enum.Material.WoodPlanks })
+		for _, it in ipairs(mine(Config.Shoes, "shoe")) do
+			for s2 = -1, 1, 2 do
+				place(ShoeModel.build(it.id, 1, 1.4, true), CFrame.new(kx, 2.6, kz + s2 * 0.6) * CFrame.Angles(0, math.rad(-90), 0))
+			end
+			priceTag(it, kx + 1.03, 2.1, kz, 2.2, rot)
+		end
+		local spot = p({ Name = "ClerkSpot", Size = Vector3.new(1, 0.2, 1), Position = Vector3.new(sx0 + 1.9, 0.1, kz), Transparency = 1, CanCollide = false, CastShadow = false })
+		spot.CanQuery = false
+		spot.CanTouch = false
+		spot:SetAttribute("Clerk", "backdoor")
+		spot:SetAttribute("Look", Vector3.new(1, 0, 0))
+		-- 문 앞 "두드리기" (= 매장 들어가기)
+		local door = p({ Name = "BrandDoor", Size = Vector3.new(2, 7, 3.4), Position = Vector3.new(sx1 + 1.5, 3.5, doorZ), Transparency = 1, CanCollide = false, CastShadow = false })
+		door.CanQuery = false
+		door.CanTouch = false
+		door:SetAttribute("BrandStore", "backdoor")
+		local pr = Instance.new("ProximityPrompt")
+		pr.ActionText = "똑똑 두드리기"
+		pr.ObjectText = "???"
+		pr.HoldDuration = 0.6
+		pr.MaxActivationDistance = 12
+		pr.RequiresLineOfSight = false
+		pr.Parent = door
 	end
 
 	-- ── 공원 (탁구장 쪽 오른쪽 끝): 잔디 · 낮은 울타리 · 야외 콘크리트 탁구대 · 벤치 · 나무 · 뒤 담 ──

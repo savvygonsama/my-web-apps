@@ -1,7 +1,7 @@
 -- 탁구 설정: 대 크기와 물리, 기술, 서브, 선수 능력, 라켓
 local Config = {}
 
-Config.VERSION = "0.26.0"
+Config.VERSION = "0.27.0"
 
 ------------------------------------------------------------------------
 -- 탁구대와 공 (칸 단위. 실제 비율 그대로, 시간은 조금 느리게 해서 받아칠 여유를 준다)
@@ -257,6 +257,13 @@ Config.Blades = {
 		wood = Color3.fromRGB(248, 240, 222), ply = Color3.fromRGB(180, 230, 255), tape = Color3.fromRGB(250, 250, 255), handle = Color3.fromRGB(200, 240, 250), accent = Color3.fromRGB(80, 230, 220) }),
 	B({ id = "hsb_orbit", layers = "나무 5겹 + 슈퍼 자일론 카본", name = "HOPSTEP 오빗 (한정판)", tier = 6, price = 130000, speed = 9, spin = 5, control = 4, carbon = true, logo = "ORBIT",
 		wood = Color3.fromRGB(236, 228, 206), ply = Color3.fromRGB(80, 230, 220), tape = Color3.fromRGB(10, 30, 40), handle = Color3.fromRGB(10, 30, 40), accent = Color3.fromRGB(200, 255, 250), metal = Color3.fromRGB(200, 255, 250), glow = Color3.fromRGB(80, 240, 230) }),
+	-- ── BACKDOOR (뒷골목 비밀 상점) 전용 ──
+	B({ id = "bd_iron", layers = "녹슨 쇠판 1장", name = "BACKDOOR 녹슨 쇠판", tier = 4, price = 6666, speed = 6, spin = -1, control = 0, grip = "straight", logo = "IRON",
+		wood = Color3.fromRGB(120, 84, 66), tape = Color3.fromRGB(60, 40, 34), handle = Color3.fromRGB(50, 40, 36), accent = Color3.fromRGB(176, 36, 48), metal = Color3.fromRGB(140, 120, 110) }),
+	B({ id = "bd_shadow", layers = "흑단 7겹 + 카본", name = "BACKDOOR 그림자 7겹", tier = 5, price = 33333, speed = 6, spin = 5, control = 4, carbon = true, grip = "anatomic", logo = "SHADOW",
+		wood = Color3.fromRGB(36, 30, 34), ply = Color3.fromRGB(120, 60, 160), tape = Color3.fromRGB(20, 18, 22), handle = Color3.fromRGB(20, 18, 22), accent = Color3.fromRGB(150, 80, 200), metal = Color3.fromRGB(150, 120, 180), glow = Color3.fromRGB(130, 60, 200) }),
+	B({ id = "bd_master", layers = "??? (아무도 모른다)", name = "BACKDOOR 마스터키 (비밀)", tier = 6, price = 199999, speed = 9, spin = 8, control = 7, carbon = true, logo = "MASTER KEY",
+		wood = Color3.fromRGB(30, 24, 26), ply = Color3.fromRGB(176, 36, 48), tape = Color3.fromRGB(176, 36, 48), handle = Color3.fromRGB(14, 12, 14), accent = Color3.fromRGB(255, 200, 120), metal = Color3.fromRGB(220, 180, 120), glow = Color3.fromRGB(220, 40, 50) }),
 }
 Config.Rackets = Config.Blades -- 예전 이름
 
@@ -341,6 +348,10 @@ Config.Rubbers = {
 	{ id = "hsr_pop", name = "HOPSTEP 팝", tier = 1, kind = "inverted", price = 60, speed = 1, spin = -1, control = 0, gloss = 0.03, logo = "POP" },
 	{ id = "hsr_jet", name = "HOPSTEP 제트", tier = 4, kind = "inverted", price = 7200, speed = 5, spin = 2, control = 1, gloss = 0.07, logo = "JET" },
 	{ id = "hsr_orbit", name = "HOPSTEP 오빗 러버 (한정판)", tier = 6, kind = "inverted", price = 160000, speed = 9, spin = 5, control = 3, gloss = 0.11, logo = "ORBIT-R", sparkle = Color3.fromRGB(80, 240, 230) },
+	-- ── BACKDOOR (뒷골목 비밀 상점) 전용 ──
+	{ id = "bd_gum", name = "BACKDOOR 검은 껌", tier = 4, kind = "tacky", price = 6666, speed = 0, spin = 7, control = 1, serve = 0.25, gloss = 0.3, logo = "BLACK GUM" },
+	{ id = "bd_ghost", name = "BACKDOOR 유령 핌플", tier = 5, kind = "long", price = 33333, speed = 0, spin = 0, control = 4, own = 0.3, keep = 1.0, read = 0.45, gloss = 0.02, logo = "GHOST", sparkle = Color3.fromRGB(180, 160, 220) },
+	{ id = "bd_masterr", name = "BACKDOOR 마스터키 러버 (비밀)", tier = 6, kind = "inverted", price = 199999, speed = 9, spin = 9, control = 6, serve = 0.3, gloss = 0.14, logo = "MASTER-R", sparkle = Color3.fromRGB(220, 40, 50) },
 }
 -- 러버 색 (양면 색은 달라야 한다)
 Config.RubberColors = {
@@ -430,6 +441,8 @@ Config.Shoes = {
 		upper = Color3.fromRGB(255, 200, 220), sole = Color3.fromRGB(250, 250, 250), accent = Color3.fromRGB(80, 230, 220), desc = "가볍게 톡톡. 걷기가 빨라진다" },
 	{ id = "hs_pogo", name = "HOPSTEP 포고", tier = 3, price = 2200, walk = 1.2, dash = 0.45, cd = -0.1, style = "high",
 		upper = Color3.fromRGB(20, 60, 70), sole = Color3.fromRGB(80, 230, 220), accent = Color3.fromRGB(80, 230, 220), desc = "스프링 바닥. 대시가 멀리 튄다" },
+	{ id = "bd_cat", name = "BACKDOOR 고양이 발 (비밀)", tier = 5, price = 44444, walk = 3, dash = 0.6, cd = -0.5, style = "low",
+		upper = Color3.fromRGB(22, 20, 24), sole = Color3.fromRGB(40, 36, 40), accent = Color3.fromRGB(176, 36, 48), glow = Color3.fromRGB(120, 255, 120), desc = "발소리가 안 난다. 고양이처럼 빠르고 조용하게" },
 }
 function Config.shoe(id: string?): any
 	for _, x in ipairs(Config.Shoes) do
@@ -504,6 +517,9 @@ Config.Brands = {
 	glitch = { name = "GLITCH", tag = "핌플 · 안티. 상대 회전을 엉망으로 만든다", c = Color3.fromRGB(212, 255, 64), font = "Arcade", hi = "상대가 화나는 러버만 있어요. 환영합니다", lines = { "상대가 짜증 내면 성공이야", "렉 러버, 진짜 렉 걸린 것처럼 보여", "더 월 들면 다 받아 낸다" } },
 	backcourt = { name = "BACKCOURT", tag = "실내 코트화 · 버티는 수비 장비. 미끄러지지 않고 오래 친다", c = Color3.fromRGB(255, 140, 50), font = "Oswald", hi = "발이 버텨야 공이 산다. 신어 보고 골라", lines = { "미끄러지면 끝이야", "생고무 밑창, 꽉 잡아 줘", "발이 버텨야 공이 산다" } },
 	hopstep = { name = "HOPSTEP", tag = "가볍게 통통. 빠른 발 · 가벼운 라켓 전문", c = Color3.fromRGB(80, 230, 220), font = "LuckiestGuy", hi = "통통! 신으면 몸이 가벼워져요", lines = { "통통! 가볍죠?", "로켓 신으면 날아가요. 비유 아니고", "날개는 진짜 비싸요. 진짜로" } },
+	-- 비밀 상점: 뒷골목 끝, 길에서는 안 보이는 문. 메뉴 상점에는 안 나온다 (산 뒤에만 보인다)
+	backdoor = { name = "BACKDOOR", secret = true, tag = "뒷골목 비밀 상점. 어디서도 안 파는 물건", c = Color3.fromRGB(176, 36, 48), font = "SpecialElite",
+		hi = "…누가 알려 줬어? 아무한테도 말하지 마", lines = { "여기 있는 건 다른 데선 못 구해", "고양이가 길을 알려 줬구나", "값은 안 깎아. 대신 비밀은 지켜 줄게", "마스터키? 그건… 진짜 실력자만" } },
 }
 -- 장비 → 브랜드
 local BRAND_OF = {
@@ -521,6 +537,7 @@ local BRAND_OF = {
 		dn_pencil = "dongne", dn_bargain = "dongne", sgb_wave = "surge", sgb_supercell = "surge", mcb_mugwort = "mochi", mcb_sakura = "mochi",
 		glb_pixel = "glitch", glb_buffer = "glitch", glb_404 = "glitch", glb_void = "glitch",
 		bcb_warmup = "backcourt", bcb_endline = "backcourt", bcb_final = "backcourt", hsb_bunny = "hopstep", hsb_cloud = "hopstep", hsb_orbit = "hopstep",
+		bd_iron = "backdoor", bd_shadow = "backdoor", bd_master = "backdoor",
 	},
 	rubber = {
 		cheap = "dongne", sand = "dongne", flat = "pingpro", tension = "pingpro",
@@ -538,6 +555,7 @@ local BRAND_OF = {
 		dn_eraser = "dongne", dn_pips = "dongne", dn_yeot = "dongne", pp_eliteh = "pingpro", mkr_bark = "moku", mkr_root = "moku",
 		krr_spark = "kairo", krr_turbo = "kairo", bcr_chop = "backcourt", bcr_wall = "backcourt", bcr_final = "backcourt",
 		hsr_pop = "hopstep", hsr_jet = "hopstep", hsr_orbit = "hopstep",
+		bd_gum = "backdoor", bd_ghost = "backdoor", bd_masterr = "backdoor",
 	},
 	shoe = {
 		slipper = "dongne", sneaker = "pingpro", canvas = "pingpro",
@@ -545,6 +563,7 @@ local BRAND_OF = {
 		feather = "hopstep", lightning = "hopstep", cloud = "hopstep", rocket = "hopstep", wings = "hopstep",
 		dn_gomu = "dongne", pp_trainer = "pingpro", pp_elite = "pingpro",
 		bc_spider = "backcourt", bc_anchor = "backcourt", bc_final = "backcourt", hs_bunny = "hopstep", hs_pogo = "hopstep",
+		bd_cat = "backdoor",
 	},
 }
 for cat, list in pairs({ blade = Config.Blades, rubber = Config.Rubbers, shoe = Config.Shoes }) do

@@ -1245,7 +1245,10 @@ do
 		local list = itemsOf(shopCat)
 		local shown: { Item } = {}
 		for _, it in ipairs(list) do
-			if (shopTier == 0 or it.tier == shopTier) and (not shopBrand or Config.brandIdOf(shopCat, it.id) == shopBrand) then
+			local ib = Config.brandIdOf(shopCat, it.id)
+			-- 비밀 상점 물건은 그 상점 안에서만 보인다 (이미 산 건 어디서나)
+			local hidden = ib ~= nil and (Config.Brands :: any)[ib].secret == true and ib ~= shopBrand and not it.owned
+			if (shopTier == 0 or it.tier == shopTier) and (not shopBrand or ib == shopBrand) and not hidden then
 				table.insert(shown, it)
 			end
 		end
