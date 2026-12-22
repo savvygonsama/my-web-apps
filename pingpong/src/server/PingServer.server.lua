@@ -43,6 +43,7 @@ type Profile = {
 	-- 러버: 가진 것 · 앞면 · 뒷면 · 앞뒤 색
 	rubbers: { [string]: boolean }, front: string, back: string, fc: string, bc: string,
 	skills: { [string]: boolean }, story: number, -- 배운 기술 · 깬 스토리 장 수
+	shoes: { [string]: boolean }, shoe: string, -- 가진 탁구화 · 신은 것
 }
 local profiles: { [Player]: Profile } = {}
 local loaded: { [Player]: boolean } = {}
@@ -68,6 +69,7 @@ local function newProfile(): Profile
 		level = 1, xp = 0, points = 0, stats = st, coins = 0, rackets = { basic = true }, racket = "basic", wins = 0, losses = 0, owns = {},
 		rubbers = { flat = true }, front = "flat", back = "flat", fc = "red", bc = "black",
 		skills = table.clone(Config.START_SKILLS), story = 0,
+		shoes = { sneaker = true }, shoe = "sneaker",
 	}
 end
 
@@ -113,6 +115,16 @@ local function load(player: Player): Profile
 				end
 			end
 			p.story = num(data.story, 0, #Config.Story)
+			if type(data.shoes) == "table" then
+				for _, x in ipairs(Config.Shoes) do
+					if data.shoes[x.id] == true then
+						p.shoes[x.id] = true
+					end
+				end
+				if type(data.shoe) == "string" and p.shoes[data.shoe] then
+					p.shoe = data.shoe
+				end
+			end
 			if type(data.rubbers) == "table" then
 				for _, r in ipairs(Config.Rubbers) do
 					if data.rubbers[r.id] == true then
@@ -162,7 +174,7 @@ local function save(player: Player)
 			level = p.level, xp = p.xp, points = p.points, stats = p.stats, coins = p.coins,
 			rackets = p.rackets, racket = p.racket, wins = p.wins, losses = p.losses,
 			rubbers = p.rubbers, front = p.front, back = p.back, fc = p.fc, bc = p.bc,
-			skills = p.skills, story = p.story,
+			skills = p.skills, story = p.story, shoes = p.shoes, shoe = p.shoe,
 		})
 	end)
 end
@@ -176,7 +188,7 @@ local function pushState(player: Player)
 		level = p.level, xp = p.xp, xpNeed = Config.xpNeed(p.level), points = p.points, stats = p.stats,
 		coins = p.coins, rackets = p.rackets, racket = p.racket, wins = p.wins, losses = p.losses, owns = p.owns,
 		rubbers = p.rubbers, front = p.front, back = p.back, fc = p.fc, bc = p.bc,
-		skills = p.skills, story = p.story,
+		skills = p.skills, story = p.story, shoes = p.shoes, shoe = p.shoe,
 	})
 	local ls = player:FindFirstChild("leaderstats")
 	if ls then
@@ -221,6 +233,7 @@ end
 -- 라켓 (오른손에 붙인다. 날 앞면이 손바닥과 나란히: 셰이크핸드)
 ------------------------------------------------------------------------
 local RacketModel = require(ReplicatedStorage:WaitForChild("RacketModel"))
+local ShoeModel = require(ReplicatedStorage:WaitForChild("ShoeModel"))
 -- 손잡이는 손바닥을 가로질러, 날은 손끝에서 110° 위로 세운다 (팔을 앞으로 들면 날이 몸 앞에 선다)
 -- 화면 쪽 (PingClient 의 GRIP) 과 같아야 한다
 local RACKET_GRIP = CFrame.new(0, -0.2, -0.05) * CFrame.Angles(math.rad(-70), 0, 0)
@@ -245,6 +258,28 @@ local function attachRacket(char: Model, lo: any)
 	weld.C1 = CFrame.new(0, -0.12 * RacketModel.SCALE, 0) -- 손잡이 가운데보다 조금 아래를 쥔다
 	weld.Parent = handle
 	m.Parent = char
+end
+
+-- 탁구화 신기기 (양발)
+local function attachShoes(char: Model, shoeId: string?)
+	local old = char:FindFirstChild("Shoes")
+	if old then
+		old:Destroy()
+	end
+	local folder = Instance.new("Folder")
+	folder.Name = "Shoes"
+	for _, pair in ipairs({ { "LeftFoot", "Left Leg" }, { "RightFoot", "Right Leg" } }) do
+		local foot = char:FindFirstChild(pair[1])
+		local r6 = false
+		if not foot then
+			foot = char:FindFirstChild(pair[2])
+			r6 = true
+		end
+		if foot and foot:IsA("BasePart") then
+			ShoeModel.wear(shoeId, foot, r6).Parent = folder
+		end
+	end
+	folder.Parent = char
 end
 
 ------------------------------------------------------------------------
@@ -1086,6 +1121,7 @@ local function makeAI(t: Tbl, side: string, def: any): Model
 	end
 	m.Parent = workspace
 	attachRacket(m, def.lo)
+	attachShoes(m, def.lo and def.lo.shoe or "sneaker")
 	local s = def.statLv or AI_STATS[table.find(Config.AI, def) or 2]
 	local st = {}
 	for _, sd in ipairs(Config.Stats) do
@@ -1693,6 +1729,32 @@ Request.OnServerEvent:Connect(function(player, action, a1, a2)
 		end
 		pushState(player)
 		save(player)
+	elseif action == "shoe" then
+		-- 탁구화 사기 / 신기
+		if type(a1) ~= "string" or Config.shoe(a1).id ~= a1 then
+			return
+		end
+		local sh = Config.shoe(a1)
+		if not p.shoes[sh.id] then
+			if p.coins < sh.price then
+				ToastEv:FireClient(player, { text = "코인이 모자라요" })
+				return
+			end
+			p.coins -= sh.price
+			p.shoes[sh.id] = true
+			ToastEv:FireClient(player, { text = "👟 " .. sh.name .. " 샀어요!", big = true })
+		end
+		p.shoe = sh.id
+		if player.Character then
+			attachShoes(player.Character, p.shoe)
+		end
+		local t, side = seatOf(player)
+		if t and side then
+			(t.seats :: any)[side].stats = playerStats(player)
+			setWalk(player)
+		end
+		pushState(player)
+		save(player)
 	elseif action == "lesson" then
 		if type(a1) == "string" then
 			startLesson(player, a1)
@@ -1764,12 +1826,14 @@ Players.PlayerAdded:Connect(function(player)
 		local p = profiles[player]
 		if p then
 			attachRacket(c, p)
+			attachShoes(c, p.shoe)
 		end
 		-- 죽거나 다시 태어나면 경기에서 빠진다
 		leaveTable(player, nil)
 	end)
 	if player.Character and profiles[player] then
 		attachRacket(player.Character, profiles[player])
+		attachShoes(player.Character, profiles[player].shoe)
 	end
 	pushState(player)
 	-- 이미 진행 중인 탁구대 상태를 알려 준다

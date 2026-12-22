@@ -1,7 +1,7 @@
 -- 탁구 설정: 대 크기와 물리, 기술, 서브, 선수 능력, 라켓
 local Config = {}
 
-Config.VERSION = "0.4.0"
+Config.VERSION = "0.5.0"
 
 ------------------------------------------------------------------------
 -- 탁구대와 공 (칸 단위. 실제 비율 그대로, 시간은 조금 느리게 해서 받아칠 여유를 준다)
@@ -233,6 +233,50 @@ function Config.loadout(lo: any?): any
 end
 
 -- 능력 + 라켓 → 실제 수치 (앞뒤 러버 평균. 칠 때는 Config.face 로 그 면 러버만)
+------------------------------------------------------------------------
+-- 탁구화: 걷기 빠르기 · 대시 힘 · 대시 다시 쓰기까지 시간
+--   walk = 걷기 더하기 (탁구대 칸/초) · dash = 대시 배율 더하기 · cd = 대시 대기 (초) 더하기
+--   style: slipper 슬리퍼 · low 낮은 운동화 · high 발목 높은 운동화
+------------------------------------------------------------------------
+Config.Shoes = {
+	{ id = "slipper", name = "고무 슬리퍼", tier = 1, price = 30, walk = -1, dash = -0.4, cd = 0.3, style = "slipper",
+		upper = Color3.fromRGB(40, 90, 200), sole = Color3.fromRGB(30, 30, 34), accent = Color3.fromRGB(240, 240, 240), desc = "미끄러워요. 대시가 약하다" },
+	{ id = "sneaker", name = "기본 운동화", tier = 2, price = 0, walk = 0, dash = 0, cd = 0, style = "low",
+		upper = Color3.fromRGB(235, 235, 240), sole = Color3.fromRGB(70, 70, 76), accent = Color3.fromRGB(60, 120, 220), desc = "처음 신는 운동화" },
+	{ id = "canvas", name = "캔버스화", tier = 2, price = 300, walk = 0.5, dash = 0, cd = -0.05, style = "high",
+		upper = Color3.fromRGB(200, 40, 50), sole = Color3.fromRGB(245, 240, 225), accent = Color3.fromRGB(245, 240, 225), desc = "가볍고 발목을 잡아 준다" },
+	{ id = "court", name = "실내 코트화", tier = 3, price = 1500, walk = 1, dash = 0.2, cd = -0.1, style = "low",
+		upper = Color3.fromRGB(245, 245, 250), sole = Color3.fromRGB(180, 120, 60), accent = Color3.fromRGB(220, 50, 60), desc = "생고무 바닥. 잘 안 미끄러진다" },
+	{ id = "grip", name = "문어발 그립화", tier = 3, price = 2000, walk = 0.5, dash = 0.1, cd = -0.25, style = "low",
+		upper = Color3.fromRGB(40, 44, 54), sole = Color3.fromRGB(230, 120, 40), accent = Color3.fromRGB(230, 120, 40), desc = "착 붙는다. 대시를 자주 쓸 수 있다" },
+	{ id = "pro", name = "프로 탁구화", tier = 4, price = 6000, walk = 1.5, dash = 0.3, cd = -0.2, style = "low",
+		upper = Color3.fromRGB(20, 40, 110), sole = Color3.fromRGB(245, 245, 245), accent = Color3.fromRGB(255, 200, 40), desc = "선수들이 신는 가벼운 코트화" },
+	{ id = "feather", name = "깃털 경량화", tier = 4, price = 9000, walk = 2, dash = 0.2, cd = -0.15, style = "low",
+		upper = Color3.fromRGB(250, 250, 255), sole = Color3.fromRGB(200, 230, 255), accent = Color3.fromRGB(120, 200, 255), desc = "신은 줄도 모를 만큼 가볍다" },
+	{ id = "lightning", name = "번개 운동화", tier = 5, price = 25000, walk = 2.5, dash = 0.5, cd = -0.3, style = "high",
+		upper = Color3.fromRGB(30, 30, 40), sole = Color3.fromRGB(255, 220, 40), accent = Color3.fromRGB(255, 230, 60), glow = Color3.fromRGB(255, 230, 60), desc = "번쩍! 대시가 번개처럼" },
+	{ id = "cloud", name = "구름 운동화", tier = 5, price = 30000, walk = 2, dash = 0.7, cd = -0.35, style = "low",
+		upper = Color3.fromRGB(240, 245, 255), sole = Color3.fromRGB(255, 255, 255), accent = Color3.fromRGB(150, 200, 255), glow = Color3.fromRGB(180, 220, 255), desc = "폭신한 구름 바닥. 멀리 튄다" },
+	{ id = "rocket", name = "로켓 부스터", tier = 6, price = 100000, walk = 3, dash = 0.9, cd = -0.4, style = "high", flame = true,
+		upper = Color3.fromRGB(200, 40, 40), sole = Color3.fromRGB(60, 60, 66), accent = Color3.fromRGB(255, 150, 40), glow = Color3.fromRGB(255, 120, 30), desc = "뒤꿈치에 로켓. 대시하면 불꽃" },
+	{ id = "wings", name = "천사의 날개", tier = 6, price = 180000, walk = 3.5, dash = 1.0, cd = -0.5, style = "low", wings = true,
+		upper = Color3.fromRGB(255, 250, 235), sole = Color3.fromRGB(255, 215, 90), accent = Color3.fromRGB(255, 215, 90), glow = Color3.fromRGB(255, 235, 150), desc = "발목에 작은 날개. 거의 날아다닌다" },
+}
+function Config.shoe(id: string?): any
+	for _, x in ipairs(Config.Shoes) do
+		if x.id == id then
+			return x
+		end
+	end
+	return Config.Shoes[2]
+end
+Config.DASH_TIME, Config.DASH_MUL, Config.DASH_CD = 0.2, 2.6, 1.1
+-- 신발 포함 대시 (배율, 대기 초)
+function Config.dash(shoeId: string?): (number, number)
+	local sh = Config.shoe(shoeId)
+	return Config.DASH_MUL + sh.dash, math.max(0.45, Config.DASH_CD + sh.cd)
+end
+
 function Config.player(stats: { [string]: number }, lo: any?): { [string]: number }
 	local L = Config.loadout(lo)
 	local b, f, k = L.blade, L.front, L.back
@@ -245,7 +289,7 @@ function Config.player(stats: { [string]: number }, lo: any?): { [string]: numbe
 		spinMul = math.max(0.5, 1 + 0.025 * s("spin") + 0.03 * (b.spin + rsp)),
 		err = math.max(0.15, 1.0 - 0.03 * s("acc") - 0.035 * (b.control + rc)), -- 빗나가는 반지름 (칸)
 		read = math.min(0.95, 0.02 * s("spin") + 0.02 * (b.control + rc) + rr), -- 회전 읽기 보탬
-		walk = 10 + 0.3 * s("foot"),
+		walk = 10 + 0.3 * s("foot") + Config.shoe(lo and lo.shoe).walk,
 		reach = 2.6 + 0.06 * s("foot"),
 		serveSpin = 1 + 0.035 * s("serve") + 0.025 * (b.spin + f.spin) + (f.serve or 0),
 		serveErr = math.max(0.1, 0.6 - 0.022 * s("serve") - 0.025 * (b.control + f.control)),
@@ -278,7 +322,7 @@ Config.SERVES_EACH = 2
 Config.AI = {
 	{ id = "easy", name = "쉬움", lo = { racket = "basic", front = "flat", back = "flat", fc = "red", bc = "black" }, walk = 9, reach = 3.6, err = 1.0, miss = 0.18, shots = { "block", "drive", "cut" }, xp = 20, coins = 15 },
 	{ id = "normal", name = "보통", lo = { racket = "allround", front = "tacky", back = "flat", fc = "red", bc = "black" }, walk = 11.5, reach = 4.0, err = 0.6, miss = 0.08, shots = { "drive", "block", "cut", "flick" }, xp = 35, coins = 30 },
-	{ id = "hard", name = "어려움", lo = { racket = "carbon", front = "tension", back = "short", fc = "red", bc = "black" }, walk = 14, reach = 4.4, err = 0.32, miss = 0.03, shots = { "drive", "drive", "smash", "cut", "flick", "block" }, xp = 60, coins = 60 },
+	{ id = "hard", name = "어려움", lo = { racket = "carbon", front = "tension", back = "short", fc = "red", bc = "black", shoe = "pro" }, walk = 14, reach = 4.4, err = 0.32, miss = 0.03, shots = { "drive", "drive", "smash", "cut", "flick", "block" }, xp = 60, coins = 60 },
 }
 Config.PVP_REWARD = { winXp = 80, winCoins = 80, loseXp = 30, loseCoins = 25 }
 Config.LOSE_RATE = 0.4 -- 컴퓨터에게 져도 보상의 40%
@@ -355,7 +399,7 @@ end
 Config.Story = {
 	{ name = "민수 형", title = "1장 · 골목 탁구장", shirt = Color3.fromRGB(90, 140, 90), statLv = 1,
 		walk = 9, reach = 3.5, err = 1.1, miss = 0.2, shots = { "block", "drive" }, serves = { "pendulum" },
-		lo = { racket = "toy", front = "cheap", back = "cheap", fc = "red", bc = "black" }, xp = 40, coins = 60,
+		lo = { racket = "toy", front = "cheap", back = "cheap", fc = "red", bc = "black", shoe = "slipper" }, xp = 40, coins = 60,
 		intro = { { "coach", "여기가 우리 동네 탁구장이다. 오늘부터 넌 내 제자야." }, { "them", "관장님 새 제자? 문방구 라켓으로도 이길 수 있겠는데!" }, { "me", "…해 보자." } },
 		win = { "them", "헉… 진짜 잘하네. 다음엔 탁구부 주장한테 가 봐." }, lose = { "them", "하하! 연습 좀 더 하고 와!" } },
 	{ name = "하나", title = "2장 · 학교 탁구부", shirt = Color3.fromRGB(60, 120, 200), statLv = 4,
@@ -365,37 +409,37 @@ Config.Story = {
 		win = { "them", "좋아, 넌 이제 탁구부야. 근데 다음 상대는… 끈적이 쓰는 애야." }, lose = { "them", "기본기부터 다시!" } },
 	{ name = "도윤", title = "3장 · 끈적이 회전왕", shirt = Color3.fromRGB(200, 60, 60), statLv = 7,
 		walk = 11, reach = 3.8, err = 0.7, miss = 0.1, shots = { "drive", "drive", "cut", "flick" }, serves = { "hightoss", "pendulum", "shortback" },
-		lo = { racket = "spinner", front = "tacky", back = "flat", fc = "red", bc = "black" }, xp = 80, coins = 150,
+		lo = { racket = "spinner", front = "tacky", back = "flat", fc = "red", bc = "black", shoe = "court" }, xp = 80, coins = 150,
 		intro = { { "them", "내 점착 러버 회전, 받을 수 있겠어?" }, { "coach", "회전이 세다. 화면에 뜨는 회전 이름을 꼭 봐라." } },
 		win = { "them", "내 회전을 읽다니… 다음엔 진짜 이상한 사람이 기다려." }, lose = { "them", "회전 앞에 무릎 꿇어라!" } },
 	{ name = "순자 할머니", title = "4장 · 롱핌플의 벽", shirt = Color3.fromRGB(170, 90, 170), statLv = 10,
 		walk = 10, reach = 4.0, err = 0.55, miss = 0.08, shots = { "block", "block", "cut", "lob" }, serves = { "shortback", "pendulum" },
-		lo = { racket = "defender", front = "flat", back = "long", fc = "red", bc = "purple" }, xp = 100, coins = 200, gift = { rubber = "long" },
+		lo = { racket = "defender", front = "flat", back = "long", fc = "red", bc = "purple", shoe = "canvas" }, xp = 100, coins = 200, gift = { rubber = "long" },
 		intro = { { "them", "호호, 젊은이. 이 할미 백핸드는 조심하게나." }, { "coach", "롱핌플이다! 네 드라이브(윗회전)가 아랫회전으로 돌아온다. 커트로 받아라!" } },
 		win = { "them", "허허, 대단하구먼. 이 롱핌플 하나 가져가게." }, lose = { "them", "호호, 회전이 거꾸로지?" } },
 	{ name = "지훈", title = "5장 · 숏핌플 속사포", shirt = Color3.fromRGB(240, 170, 40), statLv = 12,
 		walk = 12, reach = 4.0, err = 0.5, miss = 0.07, shots = { "drive", "smash", "block", "flick" }, serves = { "fastlong", "pendulum", "reverse" },
-		lo = { racket = "carbon", front = "tension", back = "short", fc = "red", bc = "black" }, xp = 120, coins = 260,
+		lo = { racket = "carbon", front = "tension", back = "short", fc = "red", bc = "black", shoe = "grip" }, xp = 120, coins = 260,
 		intro = { { "them", "내 공은 빠르고 납작해. 눈 깜빡이면 끝이야." }, { "coach", "빠른 상대엔 블록! 몸을 미리 옮겨 둬라." } },
 		win = { "them", "졌다… 시 대회에서 보자." }, lose = { "them", "너무 느려!" } },
 	{ name = "태오", title = "6장 · 커트의 벽", shirt = Color3.fromRGB(240, 240, 240), statLv = 14,
 		walk = 12, reach = 4.3, err = 0.42, miss = 0.06, shots = { "cut", "cut", "cut", "lob", "block" }, serves = { "shortback", "reverse" },
-		lo = { racket = "defender", front = "tackypro", back = "anti", fc = "red", bc = "black" }, xp = 150, coins = 320,
+		lo = { racket = "defender", front = "tackypro", back = "anti", fc = "red", bc = "black", shoe = "pro" }, xp = 150, coins = 320,
 		intro = { { "them", "나는 절대 먼저 실수하지 않아. 몇 번이든 받아 줄게." }, { "coach", "끈질긴 수비다. 높이 뜨면 스매시로 끝내라!" } },
 		win = { "them", "내 벽을 뚫다니. 넌 전국 대회에 나갈 자격이 있어." }, lose = { "them", "한 번 더?" } },
 	{ name = "레오", title = "7장 · 드라이브 괴물", shirt = Color3.fromRGB(30, 30, 30), statLv = 16,
 		walk = 13.5, reach = 4.4, err = 0.33, miss = 0.04, shots = { "drive", "drive", "drive", "smash", "flick" }, serves = { "hightoss", "fastlong", "shortback" },
-		lo = { racket = "koto", front = "hitension", back = "tension", fc = "red", bc = "black" }, xp = 190, coins = 420,
+		lo = { racket = "koto", front = "hitension", back = "tension", fc = "red", bc = "black", shoe = "feather" }, xp = 190, coins = 420,
 		intro = { { "them", "전국 대회 8강. 여기서부터는 장난이 아니야." }, { "coach", "드라이브끼리 맞붙는다. 쳐낼 방향(A/D)을 꼭 섞어라." } },
 		win = { "them", "…강하다. 결승에서 서린을 만나게 될 거야." }, lose = { "them", "드라이브가 약해!" } },
 	{ name = "서린", title = "8장 · 전국 대회 결승", shirt = Color3.fromRGB(255, 120, 160), statLv = 18,
 		walk = 14, reach = 4.5, err = 0.26, miss = 0.03, shots = { "drive", "drive", "smash", "cut", "flick", "block" }, serves = { "hightoss", "shortback", "fastlong", "reverse" },
-		lo = { racket = "thunder", front = "storm", back = "hitension", fc = "red", bc = "black" }, xp = 260, coins = 700, gift = { blade = "thunder" },
+		lo = { racket = "thunder", front = "storm", back = "hitension", fc = "red", bc = "black", shoe = "lightning" }, xp = 260, coins = 700, gift = { blade = "thunder" },
 		intro = { { "them", "결승까지 왔네. 근데 우승은 내 거야." }, { "coach", "지금까지 배운 걸 다 써라. 넌 할 수 있다." } },
 		win = { "them", "축하해, 챔피언. 근데… '탁신' 얘기 들어 봤어?" }, lose = { "them", "다음 대회에서 다시 와." } },
 	{ name = "탁신", title = "9장 · 전설의 은둔 고수", shirt = Color3.fromRGB(255, 210, 80), statLv = 20,
 		walk = 15, reach = 4.7, err = 0.18, miss = 0.02, shots = { "drive", "smash", "cut", "flick", "block", "lob" }, serves = { "hightoss", "shortback", "fastlong", "reverse", "pendulum" },
-		lo = { racket = "sunking", front = "divine", back = "frost", fc = "red", bc = "black" }, xp = 400, coins = 1500, gift = { rubber = "frost" },
+		lo = { racket = "sunking", front = "divine", back = "frost", fc = "red", bc = "black", shoe = "wings" }, xp = 400, coins = 1500, gift = { rubber = "frost" },
 		intro = { { "coach", "…저분이 탁신이다. 나도 한 번도 못 이겼지." }, { "them", "오랜만이군, 제자를 데려왔나. 덤벼 보거라." }, { "me", "전부 쏟아붓겠습니다!" } },
 		win = { "them", "…훌륭하다. 이제 네가 전설이다." }, lose = { "them", "아직 멀었다. 하지만 눈빛은 좋구나." } },
 }

@@ -24,6 +24,9 @@
       },
       "RacketModel": {
         "$path": "src/shared/RacketModel.lua"
+      },
+      "ShoeModel": {
+        "$path": "src/shared/ShoeModel.lua"
       }
     },
     "ServerScriptService": {
