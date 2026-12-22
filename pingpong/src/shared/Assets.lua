@@ -9,6 +9,9 @@ return {
 	handleFlare = 0, -- handle_flare.obj: 끝이 넓은 손잡이 (FL)
 	handleStraight = 0, -- handle_straight.obj: 곧은 손잡이 (ST)
 	handleAnatomic = 0, -- handle_anatomic.obj: 가운데 볼록 손잡이 (AN)
+	shoeSole = 0, -- shoe_sole.obj: 탁구화 밑창
+	shoeLow = 0, -- shoe_low.obj: 탁구화 윗부분 (낮은)
+	shoeHigh = 0, -- shoe_high.obj: 탁구화 윗부분 (발목 높은)
 	-- 그림 (.png)
 	wood = 0, -- wood.png: 나뭇결 (날 색으로 물든다)
 	rubber = 0, -- rubber.png: 러버 겉면

@@ -10,6 +10,7 @@ local Ball = require(ReplicatedStorage:WaitForChild("Ball"))
 local RacketModel = require(ReplicatedStorage:WaitForChild("RacketModel"))
 RacketModel.preload()
 local ShoeModel = require(ReplicatedStorage:WaitForChild("ShoeModel"))
+ShoeModel.preload()
 local P = Config.Phys
 local remotes = ReplicatedStorage:WaitForChild("Remotes")
 local Request = remotes:WaitForChild("Request") :: RemoteEvent

@@ -161,6 +161,29 @@ function Ball.shot(p0: Vector3, target: Vector3, w: Vector3, speed: number, C: P
 	return v
 end
 
+-- 공 로봇이 주는 공: 진짜 로봇처럼 네트 위를 낮게 (margin ~ margin+0.3) 지나 target 에 떨어진다
+--   느린 공도 달처럼 높이 뜨지 않게, 너무 높으면 비행 시간을 줄여 낮춘다
+function Ball.feed(p0: Vector3, target: Vector3, w: Vector3, speed: number, C: Phys, margin: number): Vector3
+	local dist = Vector3.new(target.X - p0.X, 0, target.Z - p0.Z).Magnitude
+	local hi = math.max(0.2, dist / speed)
+	local v = Ball.flyTo(p0, target, w, hi, C)
+	local want = margin + 0.3
+	if Ball.netClear(p0, v, w, C) <= want + 0.15 then
+		return Ball.shot(p0, target, w, speed, C, margin)
+	end
+	local lo = 0.15
+	for _ = 1, 18 do
+		local mid = (lo + hi) / 2
+		local vm = Ball.flyTo(p0, target, w, mid, C)
+		if Ball.netClear(p0, vm, w, C) > want then
+			hi, v = mid, vm
+		else
+			lo = mid
+		end
+	end
+	return v
+end
+
 -- 처음부터 끝까지 (부딪힘 포함) 날려서 일어나는 일 목록 { kind, side, p, t }
 function Ball.trace(s0: State, C: Phys, maxT: number, maxEvents: number?): { any }
 	local s = Ball.copy(s0)

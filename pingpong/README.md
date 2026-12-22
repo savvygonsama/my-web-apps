@@ -44,6 +44,15 @@ rojo build -o pingpong.rbxlx default.project.json
 게임 패스 번호는 `src/shared/Config.lua` 의 `Config.Passes` 에.
 
 ## 기록
+### 0.12.0
+
+- 👟 신발 비율을 진짜 운동화처럼: 네모난 발 블록 (R15) 은 숨기고, 길고 좁게. 앞코는 낮게, 발목 쪽이 높게
+  - 매끈한 3D 모델 shoe_sole · shoe_low · shoe_high.obj 를 업로드 파일에 추가 (Assets.lua 의 shoeSole · shoeLow · shoeHigh)
+  - 번호가 없으면 얇은 조각으로 쌓은 신발 (가까이서 보면 줄이 보인다) · docs/shoes-mock.png, 모델: docs/shoes-mesh-mock.png
+- 🤖 탁구 로봇이 공을 이상하게 주던 것: 공이 로봇 입이 아니라 로봇 뒤에서 나왔고, 느린 공 (커트 · 짧은 공) 이 달처럼 높이 떴다
+  - 이제 로봇 입에서, 네트 위를 낮게 지나간다 (모든 공 500번씩 계산: 전부 내 쪽에 떨어짐)
+- 📖 스토리 부스 (스토리 전용 경기장 2개 · 안내판) 없앰. 스토리는 왼쪽 위 📖 스토리 버튼 → 빈 탁구 로봇 대에서 바로 경기
+
 ### 0.11.0
 
 - 🔧 치는 모션이 안 보이던 문제: 로블록스 새 관절 (AnimationConstraint, 아바타 관절 업그레이드) 도 움직인다. R6 몸도 팔 · 목은 움직인다. 관절을 못 찾으면 출력 창에 경고

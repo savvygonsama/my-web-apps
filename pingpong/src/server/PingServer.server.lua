@@ -239,6 +239,7 @@ end
 local RacketModel = require(ReplicatedStorage:WaitForChild("RacketModel"))
 RacketModel.preload()
 local ShoeModel = require(ReplicatedStorage:WaitForChild("ShoeModel"))
+ShoeModel.preload()
 -- 손잡이는 손바닥을 가로질러, 날은 손끝에서 110° 위로 세운다 (팔을 앞으로 들면 날이 몸 앞에 선다)
 -- 화면 쪽 (PingClient 의 GRIP) 과 같아야 한다
 local RACKET_GRIP = CFrame.new(0, -0.2, -0.05) * CFrame.Angles(math.rad(-70), 0, 0)
@@ -384,7 +385,6 @@ do
 		{ Vector3.new(0, 8, 9), "🤖 컴퓨터와 치기 ↑", Color3.fromRGB(26, 58, 140), Enum.NormalId.Back },
 		{ Vector3.new(0, 8, 9), "🏓 사람끼리 ↓", Color3.fromRGB(150, 40, 50), Enum.NormalId.Front },
 		{ Vector3.new(0, 6, 9), "← 🎓 기술 배우기", Color3.fromRGB(30, 130, 80), Enum.NormalId.Back },
-		{ Vector3.new(0, 6, 9), "📖 스토리 →", Color3.fromRGB(170, 120, 20), Enum.NormalId.Front },
 	}
 	for _, sgn in ipairs(signs) do
 		local b = part({ Name = "Sign", Size = Vector3.new(11, 1.6, 0.2), Position = Config.SPAWN + sgn[1] + Vector3.new(0, 0, sgn[4] == Enum.NormalId.Back and -0.35 or 0.35), Color = sgn[3] })
@@ -1500,6 +1500,9 @@ local function skillName(id: string): string
 	return id
 end
 
+-- 로봇 입 자리 (물리 좌표): buildTable 의 Nozzle 과 같은 곳
+local ROBOT_MOUTH = Vector3.new(0, (TT + 0.64) / Config.VIS_Y, (TL / 2 + 0.15 - 0.62) / Config.VIS_XZ)
+
 -- 공 기계가 내 쪽으로 공을 하나 준다
 local function feedBall(t: Tbl)
 	local dr = (t :: any).drill
@@ -1514,7 +1517,8 @@ local function feedBall(t: Tbl)
 		local L = Config.lesson(dr.id)
 		f = Config.Feeds[L.feed or "topspin"]
 	end
-	local p0 = Vector3.new((math.random() * 2 - 1) * 0.6, P.TOP + 0.45, P.L / 2 + 0.4)
+	-- 로봇 입 (Nozzle) 에서 나온다: 탁구대 끝 바로 위
+	local p0 = ROBOT_MOUTH
 	local depth = math.clamp(f.depth + (math.random() - 0.5) * 0.15, 0.12, 0.92)
 	local target = Vector3.new((math.random() * 2 - 1) * (P.W / 2 - 1.2), P.TOP, -depth * P.L / 2)
 	local top = f.top
@@ -1522,7 +1526,7 @@ local function feedBall(t: Tbl)
 		top = -top * 0.8
 	end
 	local w = spinVec(target - p0, top, 0)
-	local v = Ball.shot(p0, target, w, f.speed * speedMul, P, f.margin)
+	local v = Ball.feed(p0, target, w, f.speed * speedMul, P, f.margin)
 	t.hitter = "B"
 	t.phase = "toB"
 	t.netTouch = false
@@ -1744,13 +1748,14 @@ local function startStory(player: Player, idx: number)
 	end
 	local t: Tbl? = nil
 	for _, x in ipairs(tables) do
-		if x.kind == "story" and x.phase == "idle" and not x.seats.A then
+		-- 스토리 부스는 없앴다: 빈 탁구 로봇 대에서 바로 경기 (왼쪽 위 📖 스토리 버튼으로)
+		if (x.kind == "story" or x.kind == "robot") and x.phase == "idle" and not x.seats.A and not (x :: any).drill then
 			t = x
 			break
 		end
 	end
 	if not t then
-		ToastEv:FireClient(player, { text = "스토리 경기장이 다 찼어요. 잠깐 뒤에 다시" })
+		ToastEv:FireClient(player, { text = "빈 탁구대가 없어요. 잠깐 뒤에 다시" })
 		return
 	end
 	local tb = t :: Tbl
