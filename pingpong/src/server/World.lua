@@ -4,6 +4,7 @@
 -- 분위기: 해 질 녘의 낡은 동네. 2 ~ 4층 상가 · 셔터 내린 가게 · 전봇대와 전깃줄 · 가로등 · 네온 간판 조금
 --   좌표는 탁구장 기준 (Config.CLUB). 탁구장 정문은 z = z1 쪽, 길은 그 앞으로 지나간다
 --   글씨는 전부 영어 (한글은 손글씨 · 간판 글꼴이 안 된다). 가게 이름은 다 지어낸 것
+--   브랜드 매장 8곳 (Config.Brands): 문 앞에서 "들어가기" → 그 브랜드 물건만 파는 상점이 열린다. 서버는 매장 앞에서만 팔아 준다
 local Config = require(game:GetService("ReplicatedStorage"):WaitForChild("Config"))
 
 local World = {}
@@ -132,7 +133,22 @@ function World.build(parent: Instance, origin: Vector3): Model
 
 	-- ── 건물 하나: 몸통 · 층마다 창 (몇 개는 불이 켜짐) · 1층 가게 · 옥상 물탱크 ──
 	--   face = 길 쪽 (z 방향 +1 이면 탁구장 쪽 줄, -1 이면 건너편 줄)
-	type Shop = { kind: string, name: string?, col: Color3?, neon: boolean?, font: Enum.Font? }
+	type Shop = { kind: string, name: string?, col: Color3?, neon: boolean?, font: Enum.Font?, brand: string? }
+	-- 브랜드 매장 문 앞: 보이지 않는 판 + "들어가기" (손님 화면에서 그 브랜드 상점이 열린다)
+	local function brandDoor(brandId: string, x: number, zFront: number, face: number)
+		local b = Config.Brands[brandId]
+		local door = p({ Name = "BrandDoor", Size = Vector3.new(6, 7, 2), Position = Vector3.new(x, 3.5, zFront + face * 1.4), Transparency = 1, CanCollide = false, CastShadow = false })
+		door.CanQuery = false
+		door.CanTouch = false
+		door:SetAttribute("BrandStore", brandId)
+		local pr = Instance.new("ProximityPrompt")
+		pr.ActionText = "들어가기"
+		pr.ObjectText = b.name
+		pr.HoldDuration = 0
+		pr.MaxActivationDistance = 12
+		pr.RequiresLineOfSight = false
+		pr.Parent = door
+	end
 	local function building(xa: number, xb: number, zFront: number, depth: number, height: number, face: number, col: Color3, shop: Shop)
 		local w = xb - xa
 		local x = (xa + xb) / 2
@@ -167,7 +183,38 @@ function World.build(parent: Instance, origin: Vector3): Model
 		p({ Name = "Antenna", Size = Vector3.new(0.15, 5, 0.15), Position = Vector3.new(x - w / 3, height + 2.5, zc), Color = W(60, 60, 62), Material = Enum.Material.Metal, CanCollide = false })
 		-- 1층 가게
 		local sw = math.min(w - 3, 20)
-		if shop.kind == "shutter" then
+		if shop.kind == "brand" and shop.brand then
+			-- 브랜드 매장: 브랜드 색 기둥 · 환한 진열창 · 진열대 · 세로 깃발 · 네온 간판 + 한 줄 소개
+			local b = Config.Brands[shop.brand]
+			local bc = b.c
+			local glass = p({ Name = "ShopGlass", Size = Vector3.new(sw, 6, 0.2), Position = Vector3.new(x, 3.5, zf), Color = W(255, 240, 220), Material = Enum.Material.Neon, Transparency = 0.6, CanCollide = true, CastShadow = false })
+			light(glass, face > 0 and Enum.NormalId.Back or Enum.NormalId.Front, 20, 1.8, bc:Lerp(W(255, 255, 255), 0.6), 120)
+			for sx = -1, 1, 2 do
+				p({ Name = "BrandPillar", Size = Vector3.new(0.8, 7.4, 0.6), Position = Vector3.new(x + sx * (sw / 2 + 0.4), 3.7, zFront + face * 0.3), Color = bc:Lerp(W(20, 20, 20), 0.35), Material = Enum.Material.SmoothPlastic })
+			end
+			p({ Name = "BrandBand", Size = Vector3.new(sw + 1.6, 0.35, 0.5), Position = Vector3.new(x, 7.2, zFront + face * 0.3), Color = bc, Material = Enum.Material.Neon, CanCollide = false, CastShadow = false })
+			-- 진열대 (창 안쪽): 받침 + 브랜드 색 상자 셋
+			for k = -1, 1 do
+				p({ Name = "Display", Size = Vector3.new(2.2, 1.6 + (k + 1) * 0.5, 1.6), Position = Vector3.new(x + k * (sw / 4), 0.8 + (k + 1) * 0.25, zFront - face * 1.2), Color = W(30, 30, 32), Material = Enum.Material.SmoothPlastic })
+				p({ Name = "DisplayBox", Size = Vector3.new(1.4, 1.2, 1), Position = Vector3.new(x + k * (sw / 4), 2.2 + (k + 1) * 0.5, zFront - face * 1.2), Color = k == 0 and bc or bc:Lerp(W(240, 240, 240), 0.5), Material = Enum.Material.SmoothPlastic })
+			end
+			-- 세로 깃발 (가게 옆 기둥에 매달림)
+			local flag = p({ Name = "BrandFlag", Size = Vector3.new(0.1, 7, 2.4), Position = Vector3.new(x + sw / 2 + 2.2, 12, zFront + face * 1.6), Color = bc:Lerp(W(20, 20, 20), 0.2), Material = Enum.Material.Fabric, CanCollide = false })
+			p({ Name = "FlagArm", Size = Vector3.new(0.15, 0.15, 3), Position = Vector3.new(x + sw / 2 + 2.2, 15.6, zFront + face * 1.5), Color = W(60, 60, 62), Material = Enum.Material.Metal, CanCollide = false })
+			for _, fc in ipairs({ Enum.NormalId.Left, Enum.NormalId.Right }) do
+				local t = write(flag, fc, b.name, W(250, 250, 246), PRINT)
+				t.Rotation = 90
+				t.Size = UDim2.fromScale(3, 0.32)
+				t.Position = UDim2.fromScale(-1, 0.34)
+			end
+			-- 간판 (브랜드 글꼴 · 색 네온) + 아래 한 줄 소개
+			local sign = p({ Name = "ShopSign", Size = Vector3.new(math.min(w - 2, 20), 2.8, 0.4), Position = Vector3.new(x, 9, zFront + face * 0.35), Color = W(16, 16, 18), Material = Enum.Material.Metal })
+			local fnt = (Enum.Font :: any)[b.font] or PRINT
+			write(sign, face > 0 and Enum.NormalId.Back or Enum.NormalId.Front, b.name, bc, fnt, { neon = true, fade = 0 })
+			local tagP = p({ Name = "BrandTag", Size = Vector3.new(math.min(w - 2, 20), 0.8, 0.2), Position = Vector3.new(x, 7.75, zFront + face * 0.55), Color = W(16, 16, 18), Material = Enum.Material.Metal, CanCollide = false })
+			write(tagP, face > 0 and Enum.NormalId.Back or Enum.NormalId.Front, "OFFICIAL STORE", W(220, 216, 206), PRINT)
+			brandDoor(shop.brand, x, zFront, face)
+		elseif shop.kind == "shutter" then
 			-- 셔터 내린 가게 (낡은 철판 + 손글씨 종이)
 			p({ Name = "Shutter", Size = Vector3.new(sw, 7, 0.25), Position = Vector3.new(x, 3.5, zf), Color = W(140, 140, 136), Material = Enum.Material.CorrodedMetal })
 			for k = 0, 13 do
@@ -185,7 +232,7 @@ function World.build(parent: Instance, origin: Vector3): Model
 			p({ Name = "ShopFrame", Size = Vector3.new(sw + 0.4, 0.4, 0.4), Position = Vector3.new(x, 6.7, zFront + face * 0.2), Color = W(40, 40, 42), Material = Enum.Material.Metal })
 			p({ Name = "ShopDoorBar", Size = Vector3.new(0.3, 6, 0.35), Position = Vector3.new(x + sw / 4, 3.5, zFront + face * 0.2), Color = W(40, 40, 42), Material = Enum.Material.Metal, CanCollide = false })
 		end
-		if shop.kind ~= "shutter" and shop.name then
+		if shop.kind == "shop" and shop.name then
 			local sign = p({ Name = "ShopSign", Size = Vector3.new(math.min(w - 2, 18), 2.4, 0.4), Position = Vector3.new(x, 8.6, zFront + face * 0.35), Color = W(22, 22, 26), Material = Enum.Material.Metal })
 			write(sign, face > 0 and Enum.NormalId.Back or Enum.NormalId.Front, shop.name, shop.col or WARM, shop.font or PRINT, { neon = shop.neon == true, fade = 0 })
 		end
@@ -193,20 +240,20 @@ function World.build(parent: Instance, origin: Vector3): Model
 
 	-- 탁구장 쪽 줄 (탁구장 양옆, 정문 앞면 z = z1 에 맞춘다)
 	building(X1, X1 + 34, Z1, 60, 26, 1, W(150, 136, 118), { kind = "shop", name = "CORNER MART 24", col = CYAN, neon = true })
-	building(X1 + 34, X1 + 64, Z1, 60, 34, 1, W(132, 128, 122), { kind = "shutter", name = "FOR RENT\ncall 555-0142" })
-	building(X1 + 64, XE + 1, Z1, 60, 22, 1, W(124, 92, 78), { kind = "shop", name = "LAUNDRY", col = W(240, 240, 232) })
+	building(X1 + 34, X1 + 64, Z1, 60, 34, 1, W(132, 128, 122), { kind = "brand", brand = "hopstep" })
+	building(X1 + 64, XE + 1, Z1, 60, 22, 1, W(124, 92, 78), { kind = "brand", brand = "backcourt" })
 	building(X0 - 30, X0, Z1, 60, 30, 1, W(120, 112, 104), { kind = "shop", name = "NOODLE BAR", col = WARM, neon = true, font = MARKER })
-	building(X0 - 62, X0 - 30, Z1, 60, 22, 1, W(140, 106, 86), { kind = "shutter", name = "closed\nsee you monday" })
-	building(-XE - 1, X0 - 62, Z1, 60, 28, 1, W(110, 108, 106), { kind = "shop", name = "REPAIR", col = W(240, 220, 120) })
+	building(X0 - 62, X0 - 30, Z1, 60, 22, 1, W(140, 106, 86), { kind = "brand", brand = "dongne" })
+	building(-XE - 1, X0 - 62, Z1, 60, 28, 1, W(110, 108, 106), { kind = "brand", brand = "glitch" })
 	-- 건너편 줄
 	local across = {
-		{ -XE - 1, -122, 30, W(126, 120, 112), { kind = "shop", name = "PHARMACY", col = W(120, 255, 160), neon = true } },
+		{ -XE - 1, -122, 30, W(126, 120, 112), { kind = "brand", brand = "surge" } },
 		{ -122, -90, 22, W(150, 120, 96), { kind = "shutter", name = "back in 10 min" } },
 		{ -90, -52, 40, W(112, 112, 116), { kind = "shop", name = "KARAOKE", col = PINK, neon = true, font = MARKER } },
-		{ -52, -18, 26, W(140, 128, 110), { kind = "shop", name = "BAKERY", col = WARM } },
+		{ -52, -18, 26, W(140, 128, 110), { kind = "brand", brand = "mochi" } },
 		{ -18, 18, 34, W(118, 98, 84), { kind = "shop", name = "PC ROOM", col = CYAN, neon = true } },
-		{ 18, 52, 22, W(134, 132, 128), { kind = "shutter", name = "FOR RENT" } },
-		{ 52, 92, 44, W(104, 102, 100), { kind = "shop", name = "HOTPOT", col = W(255, 110, 70), neon = true } },
+		{ 18, 52, 22, W(134, 132, 128), { kind = "brand", brand = "moku" } },
+		{ 52, 92, 44, W(104, 102, 100), { kind = "brand", brand = "kairo" } },
 		{ 92, 128, 26, W(146, 118, 98), { kind = "shop", name = "BOOKS", col = W(236, 232, 220) } },
 		{ 128, XE + 1, 32, W(120, 116, 110), { kind = "shutter" } },
 	}
@@ -256,7 +303,7 @@ function World.build(parent: Instance, origin: Vector3): Model
 
 	-- ── 소품: 버스 정류장 · 주차된 차 · 스쿠터 · 쓰레기봉투 · 화분 나무 · 고깔 ──
 	do -- 버스 정류장 (건너편)
-		local bx, bz = cx + 40, SW2 + 6
+		local bx, bz = cx + 110, SW2 + 6
 		p({ Name = "ShelterRoof", Size = Vector3.new(10, 0.3, 4), Position = Vector3.new(bx, 8, bz), Color = W(60, 64, 66), Material = Enum.Material.Metal })
 		p({ Name = "ShelterBack", Size = Vector3.new(10, 6, 0.15), Position = Vector3.new(bx, 4.2, bz + 1.8), Color = W(180, 200, 205), Material = Enum.Material.Glass, Transparency = 0.6 })
 		for sx = -1, 1, 2 do
@@ -281,7 +328,7 @@ function World.build(parent: Instance, origin: Vector3): Model
 		end
 	end
 	car(cx - 42, SW1 + 4, W(150, 60, 54), 90)
-	car(cx + 86, SW2 - 4, W(190, 190, 184), -90)
+	car(cx + 140, SW2 - 4, W(190, 190, 184), -90)
 	do -- 탁구장 앞 스쿠터
 		local sx, sz = cx + 13, Z1 + 6
 		p({ Name = "ScooterBody", Size = Vector3.new(1.2, 1.6, 4), Position = Vector3.new(sx, 1.6, sz), Color = W(90, 150, 140), Material = Enum.Material.SmoothPlastic })
@@ -294,7 +341,7 @@ function World.build(parent: Instance, origin: Vector3): Model
 	for i = 1, 5 do -- 쓰레기봉투 (편의점 옆)
 		p({ Name = "TrashBag", Shape = Enum.PartType.Ball, Size = Vector3.new(2.2, 2.2, 2.2) * rnd:NextNumber(0.8, 1.1), Position = Vector3.new(X1 + 2 + i * 1.6, 0.9, Z1 + 1.8 + (i % 2) * 1.2), Color = W(28, 28, 30), Material = Enum.Material.Plastic })
 	end
-	for _, x in ipairs({ cx - 70, cx - 20, cx + 30, cx + 110 }) do -- 건너편 화분 나무
+	for _, x in ipairs({ cx - 106, cx - 70, cx + 2, cx + 150 }) do -- 건너편 화분 나무 (매장 앞은 비운다)
 		p({ Name = "Planter", Size = Vector3.new(3.6, 1.6, 3.6), Position = Vector3.new(x, 0.8, SW2 + 3), Color = W(120, 118, 112), Material = Enum.Material.Concrete })
 		p({ Name = "Trunk", Size = Vector3.new(0.7, 7, 0.7), Position = Vector3.new(x, 5, SW2 + 3), Color = W(88, 66, 48), Material = Enum.Material.Wood })
 		p({ Name = "Leaves", Size = Vector3.new(5, 3.6, 5), Position = Vector3.new(x, 9.5, SW2 + 3), Color = W(76, 110, 62), Material = Enum.Material.Grass, CanCollide = false })

@@ -358,10 +358,31 @@ local HALL_H = Config.HALL_H
 -- 건물은 따로 (server/Club.lua): 동네 탁구장. 오픈 월드에선 Config.CLUB_ORIGIN 만 옮긴다
 local clubModel = require(script.Parent:WaitForChild("Club")).build(world, Config.CLUB_ORIGIN)
 -- 탁구장 밖 동네 (오픈 월드 1단계: 앞 골목길) + 가까이 가면 열리는 유리문
+-- 브랜드 매장 문 자리 (PING PRO 말고는 자기 매장 앞에서만 판다)
+local brandDoors: { [string]: Vector3 } = {}
 do
 	local World = require(script.Parent:WaitForChild("World"))
-	World.build(world, Config.CLUB_ORIGIN)
+	local town = World.build(world, Config.CLUB_ORIGIN)
 	World.doors(clubModel, Config.CLUB_ORIGIN)
+	for _, d in ipairs(town:GetDescendants()) do
+		local bid = d:IsA("BasePart") and d:GetAttribute("BrandStore")
+		if type(bid) == "string" then
+			brandDoors[bid] = d.Position
+		end
+	end
+end
+-- 이 물건을 지금 이 자리에서 살 수 있나 (못 사면 이유를 알려 준다)
+local function storeOk(player: Player, cat: string, id: string): boolean
+	local bid = Config.brandIdOf(cat, id)
+	if not bid or bid == "pingpro" or not brandDoors[bid] then
+		return true
+	end
+	local r = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	if r and r:IsA("BasePart") and (r.Position - brandDoors[bid]).Magnitude < 30 then
+		return true
+	end
+	ToastEv:FireClient(player, { text = Config.Brands[bid].name .. " 매장에서만 팔아요. 상점에서 '길 안내' 를 눌러 보세요" })
+	return false
 end
 do
 	-- 시작 자리: 입구 안쪽의 낡은 발판
@@ -2054,6 +2075,9 @@ Request.OnServerEvent:Connect(function(player, action, a1, a2, a3)
 			end
 			local b = Config.blade(a1)
 			if not p.rackets[b.id] then
+				if not storeOk(player, "blade", b.id) then
+					return
+				end
 				if p.coins < b.price then
 					ToastEv:FireClient(player, { text = "코인이 모자라요" })
 					return
@@ -2069,6 +2093,9 @@ Request.OnServerEvent:Connect(function(player, action, a1, a2, a3)
 			end
 			local r = Config.rubber(a1)
 			if not p.rubbers[r.id] then
+				if not storeOk(player, "rubber", r.id) then
+					return
+				end
 				if p.coins < r.price then
 					ToastEv:FireClient(player, { text = "코인이 모자라요" })
 					return
@@ -2105,6 +2132,9 @@ Request.OnServerEvent:Connect(function(player, action, a1, a2, a3)
 		end
 		local sh = Config.shoe(a1)
 		if not p.shoes[sh.id] then
+			if not storeOk(player, "shoe", sh.id) then
+				return
+			end
 			if p.coins < sh.price then
 				ToastEv:FireClient(player, { text = "코인이 모자라요" })
 				return

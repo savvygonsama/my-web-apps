@@ -1,7 +1,7 @@
 -- 탁구 설정: 대 크기와 물리, 기술, 서브, 선수 능력, 라켓
 local Config = {}
 
-Config.VERSION = "0.19.0"
+Config.VERSION = "0.20.0"
 
 ------------------------------------------------------------------------
 -- 탁구대와 공 (칸 단위. 실제 비율 그대로, 시간은 조금 느리게 해서 받아칠 여유를 준다)
@@ -329,17 +329,18 @@ Config.LOBBY_JUMP = 3.5 -- 원래 7.2
 Config.POINTS_TO_WIN = 11
 Config.SERVES_EACH = 2
 -- ── 가상 브랜드 (전부 이 게임에서 만든 것. 실제 회사 · 상표와 관계없음) ──
---   name = 장비에 찍히는 이름 · tag = 한 줄 소개 · c = 상표 색
+--   name = 장비에 찍히는 이름 · tag = 한 줄 소개 · c = 상표 색 · font = 간판 글꼴 (Enum.Font 이름) · hi = 매장에 들어가면 점원 한마디
+--   PING PRO 는 탁구장 공식 상점 (메뉴의 상점) 에서, 나머지는 바깥 동네 자기 매장에서만 판다 (server/World.lua 가 매장을 세운다)
 Config.Brands = {
-	pingpro = { name = "PING PRO", tag = "동네 탁구장 기본 장비. 무난하고 튼튼하다", c = Color3.fromRGB(238, 234, 222) },
-	dongne = { name = "DONGNE", tag = "문방구 · 시장표. 싸고 그만큼 대충이다", c = Color3.fromRGB(240, 200, 60) },
-	moku = { name = "MOKU WORKS", tag = "나무만 깎는 장인 공방. 손맛 · 회전 위주", c = Color3.fromRGB(196, 150, 96) },
-	kairo = { name = "KAIRO", tag = "카본 공격 전문. 빠르고 거칠다", c = Color3.fromRGB(230, 50, 50) },
-	surge = { name = "SURGE", tag = "고탄성 러버. 맞으면 튀어 나간다", c = Color3.fromRGB(70, 160, 255) },
-	mochi = { name = "MOCHI", tag = "끈적한 점착 러버. 공이 붙었다 떨어진다", c = Color3.fromRGB(255, 120, 180) },
-	glitch = { name = "GLITCH", tag = "핌플 · 안티. 상대 회전을 엉망으로 만든다", c = Color3.fromRGB(212, 255, 64) },
-	backcourt = { name = "BACKCOURT", tag = "실내 코트화. 미끄러지지 않고 버틴다", c = Color3.fromRGB(255, 140, 50) },
-	hopstep = { name = "HOPSTEP", tag = "가볍게 통통. 빠른 발 전문", c = Color3.fromRGB(80, 230, 220) },
+	pingpro = { name = "PING PRO", tag = "동네 탁구장 기본 장비. 무난하고 튼튼하다", c = Color3.fromRGB(238, 234, 222), font = "Oswald", hi = "PING PRO 공식 상점. 산 장비는 여기서 언제든 바꿔 낄 수 있어요" },
+	dongne = { name = "DONGNE", tag = "문방구 · 시장표. 싸고 그만큼 대충이다", c = Color3.fromRGB(240, 200, 60), font = "PatrickHand", hi = "어서 와~ 싸게 줄게. 대신 환불은 없어" },
+	moku = { name = "MOKU WORKS", tag = "나무만 깎는 장인 공방. 손맛 · 회전 위주", c = Color3.fromRGB(196, 150, 96), font = "Garamond", hi = "나무는 거짓말을 안 하지. 천천히 골라 봐" },
+	kairo = { name = "KAIRO", tag = "카본 공격 전문. 빠르고 거칠다", c = Color3.fromRGB(230, 50, 50), font = "Michroma", hi = "느린 탁구는 안 팔아. 세게 칠 준비 됐어?" },
+	surge = { name = "SURGE", tag = "고탄성 러버. 맞으면 튀어 나간다", c = Color3.fromRGB(70, 160, 255), font = "Sarpanch", hi = "SURGE 붙이면 공이 알아서 날아가요. 진짜로" },
+	mochi = { name = "MOCHI", tag = "끈적한 점착 러버. 공이 붙었다 떨어진다", c = Color3.fromRGB(255, 120, 180), font = "FredokaOne", hi = "쫀득쫀득~ 손으로 만져 봐도 돼요. 붙어요" },
+	glitch = { name = "GLITCH", tag = "핌플 · 안티. 상대 회전을 엉망으로 만든다", c = Color3.fromRGB(212, 255, 64), font = "Arcade", hi = "상대가 화나는 러버만 있어요. 환영합니다" },
+	backcourt = { name = "BACKCOURT", tag = "실내 코트화. 미끄러지지 않고 버틴다", c = Color3.fromRGB(255, 140, 50), font = "Oswald", hi = "발이 버텨야 공이 산다. 신어 보고 골라" },
+	hopstep = { name = "HOPSTEP", tag = "가볍게 통통. 빠른 발 전문", c = Color3.fromRGB(80, 230, 220), font = "LuckiestGuy", hi = "통통! 신으면 몸이 가벼워져요" },
 }
 -- 장비 → 브랜드
 local BRAND_OF = {
@@ -367,8 +368,13 @@ for cat, list in pairs({ blade = Config.Blades, rubber = Config.Rubbers, shoe = 
 		it.brandName = b.name
 	end
 end
+-- 카테고리와 id 로 브랜드 이름표 (없으면 nil)
+function Config.brandIdOf(cat: string, id: string): string?
+	local m = (BRAND_OF :: any)[cat]
+	return m and m[id] or nil
+end
 -- 카테고리 (blade · rubber · shoe) 와 id 로 브랜드 찾기 (없으면 nil)
-function Config.brandOf(cat: string, id: string): { name: string, tag: string, c: Color3 }?
+function Config.brandOf(cat: string, id: string): { name: string, tag: string, c: Color3, font: string, hi: string }?
 	local m = (BRAND_OF :: any)[cat]
 	local key = m and m[id]
 	return key and Config.Brands[key] or nil
