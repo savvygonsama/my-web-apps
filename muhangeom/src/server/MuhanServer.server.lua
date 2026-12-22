@@ -3,7 +3,6 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local DataStoreService = game:GetService("DataStoreService")
 local MarketplaceService = game:GetService("MarketplaceService")
-local TweenService = game:GetService("TweenService")
 local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
@@ -24,6 +23,7 @@ local Request = remote("Request") -- 사람 → 서버 (swing · rebirth · auto
 local StateEv = remote("State") -- 서버 → 사람 (내 기록)
 local HitEv = remote("Hit") -- 서버 → 사람 (때린 것 · 얻은 힘)
 local ToastEv = remote("Toast") -- 서버 → 사람 (알림)
+local SwingEv = remote("Swing") -- 서버 → 모두 (누가 몇 번째 베기를 했나: 몸 동작은 각자 화면에서 그린다)
 
 ------------------------------------------------------------------------
 -- 기록
@@ -307,8 +307,8 @@ end
 ------------------------------------------------------------------------
 -- 무기 (손에 붙인다. 힘이 오르면 다시 만든다)
 ------------------------------------------------------------------------
-local weapons: { [Player]: { model: Model, weld: Weld, len: number, form: number, swinging: boolean } } = {}
-local REST = CFrame.Angles(math.rad(-50), 0, 0)
+local weapons: { [Player]: { model: Model, weld: Weld, len: number, form: number } } = {}
+local REST = CFrame.Angles(math.rad(-80), 0, 0) -- 팔을 내리면 칼끝이 앞을 본다
 
 local function makeWeapon(player: Player)
 	local p = profiles[player]
@@ -491,8 +491,9 @@ local function makeWeapon(player: Player)
 	weld.Part1 = grip
 	weld.C0 = CFrame.new(0, -0.2, 0) * REST
 	weld.C1 = CFrame.new(0, -gripLen / 2 + 0.3, 0)
+	weld.Name = "GripWeld"
 	weld.Parent = grip
-	weapons[player] = { model = m, weld = weld, len = L, form = formIdx, swinging = false }
+	weapons[player] = { model = m, weld = weld, len = L, form = formIdx }
 end
 
 local function refreshWeapon(player: Player)
@@ -511,30 +512,11 @@ local function refreshWeapon(player: Player)
 	end
 end
 
--- 휘두르는 모습 (서버에서 손목을 돌려 모두에게 보인다)
-local function swingAnim(player: Player)
-	local wpn = weapons[player]
-	if not wpn or wpn.swinging or not wpn.weld.Parent then
-		return
-	end
-	wpn.swinging = true
-	local base = CFrame.new(0, -0.2, 0)
-	local up = TweenService:Create(wpn.weld, TweenInfo.new(0.08, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { C0 = base * CFrame.Angles(math.rad(40), 0, 0) })
-	local down = TweenService:Create(wpn.weld, TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { C0 = base * CFrame.Angles(math.rad(-140), 0, 0) })
-	local back = TweenService:Create(wpn.weld, TweenInfo.new(0.15, Enum.EasingStyle.Sine), { C0 = base * REST })
-	up:Play()
-	up.Completed:Wait()
-	down:Play()
-	down.Completed:Wait()
-	back:Play()
-	back.Completed:Wait()
-	wpn.swinging = false
-end
-
 ------------------------------------------------------------------------
 -- 휘두르기
 ------------------------------------------------------------------------
 local lastSwing: { [Player]: number } = {}
+local comboOf: { [Player]: number } = {}
 
 local function swing(player: Player, isAuto: boolean?)
 	local p = profiles[player]
@@ -549,8 +531,10 @@ local function swing(player: Player, isAuto: boolean?)
 	if now - (lastSwing[player] or 0) < cd - 0.05 then
 		return
 	end
+	local combo = (now - (lastSwing[player] or 0) < 1.0) and ((comboOf[player] or 0) % 3 + 1) or 1
+	comboOf[player] = combo
 	lastSwing[player] = now
-	task.spawn(swingAnim, player)
+	SwingEv:FireAllClients(player, combo, Config.formIndex(p.best))
 	local reach = Config.reach(p.best)
 	local pos = root.Position
 	local look = root.CFrame.LookVector
@@ -745,6 +729,7 @@ Players.PlayerRemoving:Connect(function(player)
 	loaded[player] = nil
 	weapons[player] = nil
 	lastSwing[player] = nil
+	comboOf[player] = nil
 end)
 
 game:BindToClose(function()

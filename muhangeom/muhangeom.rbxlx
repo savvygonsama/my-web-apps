@@ -17,7 +17,7 @@
         <string name="Source"><![CDATA[-- 무한검: 휘두를수록 무기가 커진다. 막대기에서 시작해 행성을 가르는 검까지
 local Config = {}
 
-Config.VERSION = "0.1.0"
+Config.VERSION = "0.1.1"
 
 ------------------------------------------------------------------------
 -- 힘과 무기
@@ -189,7 +189,6 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local DataStoreService = game:GetService("DataStoreService")
 local MarketplaceService = game:GetService("MarketplaceService")
-local TweenService = game:GetService("TweenService")
 local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
@@ -210,6 +209,7 @@ local Request = remote("Request") -- 사람 → 서버 (swing · rebirth · auto
 local StateEv = remote("State") -- 서버 → 사람 (내 기록)
 local HitEv = remote("Hit") -- 서버 → 사람 (때린 것 · 얻은 힘)
 local ToastEv = remote("Toast") -- 서버 → 사람 (알림)
+local SwingEv = remote("Swing") -- 서버 → 모두 (누가 몇 번째 베기를 했나: 몸 동작은 각자 화면에서 그린다)
 
 ------------------------------------------------------------------------
 -- 기록
@@ -493,8 +493,8 @@ end
 ------------------------------------------------------------------------
 -- 무기 (손에 붙인다. 힘이 오르면 다시 만든다)
 ------------------------------------------------------------------------
-local weapons: { [Player]: { model: Model, weld: Weld, len: number, form: number, swinging: boolean } } = {}
-local REST = CFrame.Angles(math.rad(-50), 0, 0)
+local weapons: { [Player]: { model: Model, weld: Weld, len: number, form: number } } = {}
+local REST = CFrame.Angles(math.rad(-80), 0, 0) -- 팔을 내리면 칼끝이 앞을 본다
 
 local function makeWeapon(player: Player)
 	local p = profiles[player]
@@ -677,8 +677,9 @@ local function makeWeapon(player: Player)
 	weld.Part1 = grip
 	weld.C0 = CFrame.new(0, -0.2, 0) * REST
 	weld.C1 = CFrame.new(0, -gripLen / 2 + 0.3, 0)
+	weld.Name = "GripWeld"
 	weld.Parent = grip
-	weapons[player] = { model = m, weld = weld, len = L, form = formIdx, swinging = false }
+	weapons[player] = { model = m, weld = weld, len = L, form = formIdx }
 end
 
 local function refreshWeapon(player: Player)
@@ -697,30 +698,11 @@ local function refreshWeapon(player: Player)
 	end
 end
 
--- 휘두르는 모습 (서버에서 손목을 돌려 모두에게 보인다)
-local function swingAnim(player: Player)
-	local wpn = weapons[player]
-	if not wpn or wpn.swinging or not wpn.weld.Parent then
-		return
-	end
-	wpn.swinging = true
-	local base = CFrame.new(0, -0.2, 0)
-	local up = TweenService:Create(wpn.weld, TweenInfo.new(0.08, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { C0 = base * CFrame.Angles(math.rad(40), 0, 0) })
-	local down = TweenService:Create(wpn.weld, TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { C0 = base * CFrame.Angles(math.rad(-140), 0, 0) })
-	local back = TweenService:Create(wpn.weld, TweenInfo.new(0.15, Enum.EasingStyle.Sine), { C0 = base * REST })
-	up:Play()
-	up.Completed:Wait()
-	down:Play()
-	down.Completed:Wait()
-	back:Play()
-	back.Completed:Wait()
-	wpn.swinging = false
-end
-
 ------------------------------------------------------------------------
 -- 휘두르기
 ------------------------------------------------------------------------
 local lastSwing: { [Player]: number } = {}
+local comboOf: { [Player]: number } = {}
 
 local function swing(player: Player, isAuto: boolean?)
 	local p = profiles[player]
@@ -735,8 +717,10 @@ local function swing(player: Player, isAuto: boolean?)
 	if now - (lastSwing[player] or 0) < cd - 0.05 then
 		return
 	end
+	local combo = (now - (lastSwing[player] or 0) < 1.0) and ((comboOf[player] or 0) % 3 + 1) or 1
+	comboOf[player] = combo
 	lastSwing[player] = now
-	task.spawn(swingAnim, player)
+	SwingEv:FireAllClients(player, combo, Config.formIndex(p.best))
 	local reach = Config.reach(p.best)
 	local pos = root.Position
 	local look = root.CFrame.LookVector
@@ -931,6 +915,7 @@ Players.PlayerRemoving:Connect(function(player)
 	loaded[player] = nil
 	weapons[player] = nil
 	lastSwing[player] = nil
+	comboOf[player] = nil
 end)
 
 game:BindToClose(function()
@@ -1182,50 +1167,221 @@ refresh()
 ------------------------------------------------------------------------
 -- 휘두르기 입력 (누르고 있으면 계속)
 ------------------------------------------------------------------------
--- 검기: 앞으로 뻗는 초승달 빛 (단계가 오를수록 길고 화려하게)
-local function slashWave()
-	local char = player.Character
-	local root = char and char:FindFirstChild("HumanoidRootPart")
+-- 베기 동작: 서버가 "누가 몇 번째 베기" 만 알려 주고, 몸은 각자 화면에서 관절을 돌려 그린다
+-- 세 번 이어 베기: 1 사선 내려베기 → 2 가로 되베기 → 3 두 손 내려찍기
+--   sh/ls = 오른팔/왼팔 어깨 (x 앞으로 들기, z 바깥으로 벌리기), waist = 허리 (x 숙이기, y 왼쪽으로 틀기)
+--   roll/pitch = 손목 (칼을 눕히거나 숙이기)
+type Pose = { sh: { number }, ls: { number }, waist: { number }, roll: number, pitch: number }
+type Key = { t: number, ease: string, pose: Pose }
+local function P(sh: { number }, ls: { number }, waist: { number }, roll: number, pitch: number): Pose
+	return { sh = sh, ls = ls, waist = waist, roll = roll, pitch = pitch }
+end
+local REST_POSE = P({ 0, 0, 0 }, { 0, 0, 0 }, { 0, 0, 0 }, 0, 0)
+local SWING_TIME = 0.38
+local COMBOS: { { Key } } = {
+	{ -- 1 사선 내려베기: 오른쪽 위에서 왼쪽 아래로
+		{ t = 0.30, ease = "windup", pose = P({ 165, 0, 35 }, { 40, 0, -20 }, { -4, -28, 0 }, 0, 0) },
+		{ t = 0.46, ease = "strike", pose = P({ 35, 0, -45 }, { 20, 0, -10 }, { 10, 30, 0 }, 0, 30) },
+		{ t = 0.62, ease = "follow", pose = P({ 22, 0, -55 }, { 15, 0, -8 }, { 12, 36, 0 }, 0, 35) },
+		{ t = 1.00, ease = "recover", pose = REST_POSE },
+	},
+	{ -- 2 가로 되베기: 왼쪽에서 오른쪽으로 칼을 눕혀 쓸기
+		{ t = 0.30, ease = "windup", pose = P({ 95, 0, -75 }, { 30, 0, 30 }, { 0, 40, 0 }, 90, 0) },
+		{ t = 0.46, ease = "strike", pose = P({ 95, 0, 70 }, { 25, 0, -20 }, { 6, -38, 0 }, 90, 0) },
+		{ t = 0.62, ease = "follow", pose = P({ 90, 0, 85 }, { 20, 0, -25 }, { 6, -45, 0 }, 80, 0) },
+		{ t = 1.00, ease = "recover", pose = REST_POSE },
+	},
+	{ -- 3 두 손 내려찍기: 크게 들었다가 숙이며 내려친다
+		{ t = 0.36, ease = "windup", pose = P({ 175, 0, 5 }, { 165, 0, -10 }, { -10, 0, 0 }, 0, 0) },
+		{ t = 0.52, ease = "strike", pose = P({ 55, 0, 0 }, { 50, 0, -15 }, { 18, 0, 0 }, 0, 25) },
+		{ t = 0.68, ease = "follow", pose = P({ 45, 0, 0 }, { 42, 0, -15 }, { 22, 0, 0 }, 0, 30) },
+		{ t = 1.00, ease = "recover", pose = REST_POSE },
+	},
+}
+local function ease(kind: string, a: number): number
+	if kind == "windup" then
+		return 0.5 - math.cos(a * math.pi) / 2 -- 천천히 들었다가 멈칫
+	elseif kind == "strike" then
+		return 1 - (1 - a) ^ 4 -- 확 나갔다가 끝에서 버틴다
+	elseif kind == "follow" then
+		return 1 - (1 - a) ^ 2
+	end
+	return a * a * (3 - 2 * a) -- recover
+end
+local function lerpPose(a: Pose, b: Pose, f: number): Pose
+	local function v(x: { number }, y: { number }): { number }
+		return { x[1] + (y[1] - x[1]) * f, x[2] + (y[2] - x[2]) * f, x[3] + (y[3] - x[3]) * f }
+	end
+	return P(v(a.sh, b.sh), v(a.ls, b.ls), v(a.waist, b.waist), a.roll + (b.roll - a.roll) * f, a.pitch + (b.pitch - a.pitch) * f)
+end
+
+type Rig = { char: Model, rs: Motor6D?, lsm: Motor6D?, waist: Motor6D?, base: { [Motor6D]: CFrame }, start: number, combo: number, from: Pose, cur: Pose }
+local rigs: { [Model]: Rig } = {}
+local WEAPON_BASE = CFrame.new(0, -0.2, 0)
+local WEAPON_REST = CFrame.Angles(math.rad(-80), 0, 0) -- 서버의 REST 와 같아야 한다
+
+local function rigOf(char: Model): Rig?
+	local r = rigs[char]
+	if r and r.char.Parent then
+		return r
+	end
+	local function motor(partName: string, name: string): Motor6D?
+		local prt = char:FindFirstChild(partName)
+		local m = prt and prt:FindFirstChild(name)
+		return (m and m:IsA("Motor6D")) and m or nil
+	end
+	local rs = motor("RightUpperArm", "RightShoulder")
+	if not rs then
+		return nil -- R15 만 몸 동작 (R6 는 칼만 따라간다)
+	end
+	local nr: Rig = { char = char, rs = rs, lsm = motor("LeftUpperArm", "LeftShoulder"), waist = motor("UpperTorso", "Waist"), base = {}, start = -1, combo = 1, from = REST_POSE, cur = REST_POSE }
+	for _, m in ipairs({ nr.rs, nr.lsm, nr.waist }) do
+		if m then
+			nr.base[m] = m.C0
+		end
+	end
+	rigs[char] = nr
+	return nr
+end
+
+local function applyPose(r: Rig, pose: Pose)
+	local rad = math.rad
+	if r.rs then
+		r.rs.C0 = r.base[r.rs] * CFrame.Angles(rad(pose.sh[1]), rad(pose.sh[2]), rad(pose.sh[3]))
+	end
+	if r.lsm then
+		r.lsm.C0 = r.base[r.lsm] * CFrame.Angles(rad(pose.ls[1]), rad(pose.ls[2]), rad(pose.ls[3]))
+	end
+	if r.waist then
+		r.waist.C0 = r.base[r.waist] * CFrame.Angles(-rad(pose.waist[1]), rad(pose.waist[2]), rad(pose.waist[3]))
+	end
+	local wpn = r.char:FindFirstChild("MuhanWeapon")
+	local grip = wpn and wpn:FindFirstChild("Grip")
+	local weld = grip and grip:FindFirstChild("GripWeld")
+	if weld and weld:IsA("Weld") then
+		weld.C0 = WEAPON_BASE * CFrame.Angles(0, rad(pose.roll), 0) * CFrame.Angles(rad(pose.pitch), 0, 0) * WEAPON_REST
+	end
+	r.cur = pose
+end
+
+-- 검기: 베는 방향을 따라 그려지는 빛의 호 (단계가 오를수록 두껍고 길다)
+local function slashArc(char: Model, combo: number, tier: number)
+	local root = char:FindFirstChild("HumanoidRootPart")
 	if not root or not root:IsA("BasePart") then
 		return
 	end
-	local tier = Config.formIndex(state.best)
-	local form = Config.Forms[tier]
+	local form = Config.Forms[tier] or Config.Forms[1]
 	local col = form.glow or form.blade
-	local reach = Config.reach(state.best)
-	local n = 5 + tier
-	local base = root.CFrame * CFrame.new(0, 0.5, 0)
-	local parts = {}
-	for i = 0, n - 1 do
-		local a = math.rad(-70 + 140 * i / (n - 1))
-		local r = reach * 0.6
-		local seg = new("Part", {
-			Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false,
-			Material = Enum.Material.Neon, Color = col,
-			Size = Vector3.new(0.25 + tier * 0.04, 0.6 + tier * 0.12, r * 0.25),
-			Transparency = tier >= 5 and 0.15 or 0.45,
-			CFrame = base * CFrame.Angles(0, a, 0) * CFrame.new(0, 0, -r) * CFrame.Angles(0, math.rad(90), 0),
-			Parent = workspace,
-		})
-		table.insert(parts, seg)
-		local goal = base * CFrame.Angles(0, a, 0) * CFrame.new(0, 0, -reach) * CFrame.Angles(0, math.rad(90), 0)
-		TweenService:Create(seg, TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { CFrame = goal, Transparency = 1 }):Play()
+	local reach = Config.reach(Config.Forms[tier] and Config.Forms[tier].at or 0)
+	-- 호가 놓이는 면: 1 사선 · 2 가로 · 3 세로, 그리고 쓸어 가는 방향
+	local tilt = ({ -40, 0, 90 })[combo] or 0
+	local from, to = 80, -80
+	if combo == 2 then
+		from, to = -80, 80
 	end
-	task.delay(0.25, function()
-		for _, q in ipairs(parts) do
-			q:Destroy()
+	local plane = root.CFrame * CFrame.new(0, 1, 0) * CFrame.Angles(0, 0, math.rad(tilt))
+	local n = 7 + tier
+	local r = reach * 0.6
+	local thick = 0.15 + tier * 0.05
+	for i = 0, n - 1 do
+		local f = i / (n - 1)
+		task.delay(SWING_TIME * 0.16 * f + SWING_TIME * 0.3, function()
+			local ang = math.rad(from + (to - from) * f)
+			local segLen = r * math.rad(math.abs(to - from)) / n * 1.3
+			-- 가운데가 두껍고 양 끝이 가는 초승달
+			local w = thick * (0.35 + 0.65 * math.sin(f * math.pi))
+			local seg = new("Part", {
+				Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false,
+				Material = Enum.Material.Neon, Color = col,
+				Size = Vector3.new(segLen, w * 4, w),
+				Transparency = tier >= 5 and 0.1 or 0.35,
+				CFrame = plane * CFrame.Angles(0, ang, 0) * CFrame.new(0, 0, -r),
+				Parent = workspace,
+			})
+			local out = plane * CFrame.Angles(0, ang, 0) * CFrame.new(0, 0, -r - reach * 0.35)
+			TweenService:Create(seg, TweenInfo.new(0.28, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { CFrame = out, Transparency = 1, Size = Vector3.new(segLen * 1.4, w * 0.5, w * 0.3) }):Play()
+			task.delay(0.3, function()
+				seg:Destroy()
+			end)
+		end)
+	end
+end
+
+local function playSwing(char: Model, combo: number, tier: number)
+	local r = rigOf(char)
+	if r then
+		r.from = r.cur -- 앞 동작이 덜 끝났으면 그 자리에서 바로 이어 간다
+		r.start = os.clock()
+		r.combo = combo
+	end
+	slashArc(char, combo, tier)
+end
+
+RunService.RenderStepped:Connect(function()
+	local now = os.clock()
+	for char, r in pairs(rigs) do
+		if not char.Parent then
+			rigs[char] = nil
+		elseif r.start >= 0 then
+			local a = (now - r.start) / SWING_TIME
+			if a >= 1 then
+				applyPose(r, REST_POSE)
+				r.start = -1
+			else
+				local keys = COMBOS[r.combo]
+				local prevT, prevPose = 0, r.from
+				for _, k in ipairs(keys) do
+					if a <= k.t then
+						applyPose(r, lerpPose(prevPose, k.pose, ease(k.ease, (a - prevT) / (k.t - prevT))))
+						break
+					end
+					prevT, prevPose = k.t, k.pose
+				end
+			end
 		end
-	end)
+	end
+end)
+
+local SwingEv = remotes:WaitForChild("Swing") :: RemoteEvent
+SwingEv.OnClientEvent:Connect(function(who: Player, combo: number, tier: number)
+	if who == player then
+		return -- 내 동작은 누르는 순간 이미 그렸다
+	end
+	local char = who.Character
+	if char then
+		playSwing(char, combo, tier)
+	end
+end)
+
+-- 내 화면: 맞히면 살짝 흔들린다
+local shakeUntil, shakePower = 0, 0
+RunService:BindToRenderStep("MuhanShake", Enum.RenderPriority.Camera.Value + 1, function()
+	local left = shakeUntil - os.clock()
+	if left > 0 then
+		local cam = workspace.CurrentCamera
+		local m = shakePower * left / 0.12
+		cam.CFrame = cam.CFrame * CFrame.Angles(math.rad((math.random() - 0.5) * m), math.rad((math.random() - 0.5) * m), 0)
+	end
+end)
+local function shake(power: number)
+	shakeUntil = os.clock() + 0.12
+	shakePower = power
 end
 
 local holding = false
 local lastSent = 0
+local myCombo, myLast = 0, 0
 local function trySwing()
 	local now = os.clock()
 	if now - lastSent >= Config.SWING_CD then
 		lastSent = now
 		Request:FireServer("swing")
-		slashWave()
+		myCombo = (now - myLast < 1.0) and (myCombo % 3 + 1) or 1
+		myLast = now
+		local char = player.Character
+		if char then
+			playSwing(char, myCombo, Config.formIndex(state.best))
+		end
 	end
 end
 UserInputService.InputBegan:Connect(function(input, processed)
@@ -1313,6 +1469,14 @@ local function showBar(model: Instance, hp: number, max: number, size: number)
 	end)
 end
 HitEv.OnClientEvent:Connect(function(hits)
+	task.wait(0.1) -- 칼이 실제로 닿는 순간에 맞춰 보여 준다
+	if #hits > 0 then
+		local anyBroke = false
+		for _, h in ipairs(hits) do
+			anyBroke = anyBroke or h.broke
+		end
+		shake(anyBroke and 1.6 or 0.7)
+	end
 	for _, h in ipairs(hits) do
 		popNumber(h.pos, h.gain, h.size)
 		if h.broke then
