@@ -998,7 +998,14 @@ local function swingFx(t: Tbl, side: string, kind: string, ballX: number?)
 end
 
 -- side 가 지금 공을 친다
-local function doHit(t: Tbl, side: string, shotId: string, aim: Vector3, stAll: { [string]: number }, lo: any?)
+-- 타이밍 판정 (사람만): 빗나감 · 빠르기 · 회전 배율
+local QUALITY = {
+	perfect = { err = 0.3, speed = 1.1, spin = 1.15 },
+	good = { err = 0.75, speed = 1, spin = 1 },
+	ok = { err = 1.6, speed = 0.9, spin = 0.85 },
+}
+local function doHit(t: Tbl, side: string, shotId: string, aim: Vector3, stAll: { [string]: number }, lo: any?, quality: string?)
+	local qm = QUALITY[quality or ""] or QUALITY.good
 	local s = t.sim
 	if not s then
 		return
@@ -1030,16 +1037,18 @@ local function doHit(t: Tbl, side: string, shotId: string, aim: Vector3, stAll: 
 	if shot.needHigh and p0.Y < P.TOP + 1.5 then
 		errR *= 2.6 -- 낮은 공 스매시
 	end
+	errR *= qm.err
 	local r = Config.blade(lo and lo.racket)
 	target += randDisc(errR)
 	-- 빠르기와 회전
 	local speed = shot.speed * st.speedMul
 	-- 랠리가 길어질수록 공이 빨라진다 (긴장감): 한 번 칠 때마다 +1.8%, 최대 +22%
 	speed *= 1 + math.min(0.22, 0.018 * t.rally)
+	speed *= qm.speed
 	if shot.useIncoming then
 		speed = math.clamp(vh.Magnitude * 0.85, 13, 28) * math.sqrt(st.speedMul)
 	end
-	local top = shot.top * st.spinMul
+	local top = shot.top * st.spinMul * qm.spin
 	if shot.id == "cut" and r.cutBonus then
 		top *= 1.25
 	end
@@ -1785,7 +1794,7 @@ local function asVec(v: any): Vector3?
 	return nil
 end
 
-Request.OnServerEvent:Connect(function(player, action, a1, a2)
+Request.OnServerEvent:Connect(function(player, action, a1, a2, a3)
 	local p = profiles[player]
 	if not p then
 		return
@@ -1827,7 +1836,7 @@ Request.OnServerEvent:Connect(function(player, action, a1, a2)
 			return -- 헛스윙 (벌은 없음)
 		end
 		local shotId = p.skills[a1] and a1 or "drive" -- 안 배운 기술은 드라이브로
-		doHit(t, side, shotId, toLocal(t, aimW), st, p)
+		doHit(t, side, shotId, toLocal(t, aimW), st, p, (a3 == "perfect" or a3 == "ok") and a3 or "good")
 	elseif action == "serve" then
 		local t, side = seatOf(player)
 		local aimW = asVec(a2)

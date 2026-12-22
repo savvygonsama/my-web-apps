@@ -1,7 +1,7 @@
 -- 탁구 설정: 대 크기와 물리, 기술, 서브, 선수 능력, 라켓
 local Config = {}
 
-Config.VERSION = "0.7.0"
+Config.VERSION = "0.8.0"
 
 ------------------------------------------------------------------------
 -- 탁구대와 공 (칸 단위. 실제 비율 그대로, 시간은 조금 느리게 해서 받아칠 여유를 준다)
@@ -114,13 +114,16 @@ local function B(t: { [string]: any }): { [string]: any }
 	t.accent = t.accent or t.ply
 	t.metal = t.metal or Color3.fromRGB(200, 200, 206)
 	t.grip = t.grip or "flare"
+	-- 날은 회전을 정하지 않는다 (회전은 러버가). 대신 무게 (g) · 구조를 보여 준다
+	t.weight = t.weight or math.floor(80 + t.speed * 1.2 + (t.carbon and 3 or 0) + (t.head and t.head > 1 and 4 or 0) + 0.5)
+	t.layers = t.layers or (t.carbon and "나무 5겹 + 카본 2겹" or "나무 5겹")
 	return t
 end
 Config.Blades = {
 	-- 하급: 싸지만 나쁘다
-	B({ id = "toy", name = "문방구 라켓", tier = 1, price = 30, speed = -2, spin = -2, control = 0, grip = "straight", logo = "TOY",
+	B({ id = "toy", layers = "합판 1장", name = "문방구 라켓", tier = 1, price = 30, speed = -2, spin = -2, control = 0, grip = "straight", logo = "TOY",
 		wood = Color3.fromRGB(232, 206, 160), tape = Color3.fromRGB(232, 206, 160), handle = Color3.fromRGB(225, 200, 155), accent = Color3.fromRGB(200, 60, 60), metal = Color3.fromRGB(230, 230, 230) }),
-	B({ id = "plywood", name = "합판 주걱", tier = 1, price = 80, speed = -1, spin = -1, control = 1, head = 1.1, grip = "straight", logo = "PLY",
+	B({ id = "plywood", layers = "합판 3겹", name = "합판 연습채", tier = 1, price = 80, speed = -1, spin = -1, control = 1, head = 1.1, grip = "straight", logo = "PLY",
 		wood = Color3.fromRGB(176, 140, 96), ply = Color3.fromRGB(130, 100, 66), tape = Color3.fromRGB(120, 90, 60), handle = Color3.fromRGB(166, 130, 88) }),
 	-- 보통
 	B({ id = "basic", name = "연습용 5겹", tier = 2, price = 0, speed = 0, spin = 0, control = 2, grip = "straight", logo = "PRACTICE",
@@ -128,33 +131,33 @@ Config.Blades = {
 	B({ id = "allround", name = "올라운드 5겹", tier = 2, price = 400, speed = 1, spin = 1, control = 2, logo = "ALL-ROUND",
 		wood = Color3.fromRGB(226, 196, 150), ply = Color3.fromRGB(150, 96, 60), tape = Color3.fromRGB(200, 30, 40), handle = Color3.fromRGB(236, 214, 176), accent = Color3.fromRGB(170, 40, 40), metal = Color3.fromRGB(210, 210, 216) }),
 	-- 고급
-	B({ id = "spinner", name = "편백 단판", tier = 3, price = 2000, speed = 2, spin = 3, control = 1, grip = "anatomic", logo = "HINOKI",
+	B({ id = "spinner", layers = "편백 단판", name = "편백 단판", tier = 3, price = 2000, speed = 2, spin = 3, control = 1, grip = "anatomic", logo = "HINOKI",
 		wood = Color3.fromRGB(240, 214, 160), tape = Color3.fromRGB(40, 70, 160), handle = Color3.fromRGB(150, 96, 56), accent = Color3.fromRGB(60, 100, 200), metal = Color3.fromRGB(200, 205, 220) }),
 	B({ id = "carbon", name = "카본 공격형", tier = 3, price = 2000, speed = 4, spin = 0, control = 0, carbon = true, logo = "CARBON 5+2",
 		wood = Color3.fromRGB(198, 162, 112), ply = Color3.fromRGB(30, 30, 34), tape = Color3.fromRGB(20, 20, 22), handle = Color3.fromRGB(30, 30, 34), accent = Color3.fromRGB(220, 30, 40), metal = Color3.fromRGB(230, 190, 80) }),
-	B({ id = "defender", name = "수비형 커트 (넓은 날)", tier = 3, price = 2000, speed = -1, spin = 2, control = 4, cutBonus = true, head = 1.08, grip = "straight", logo = "DEFENSE",
+	B({ id = "defender", layers = "나무 5겹 (수비용 넓은 날)", name = "수비형 커트 (넓은 날)", tier = 3, price = 2000, speed = -1, spin = 2, control = 4, cutBonus = true, head = 1.08, grip = "straight", logo = "DEFENSE",
 		wood = Color3.fromRGB(236, 220, 186), ply = Color3.fromRGB(190, 160, 120), tape = Color3.fromRGB(30, 140, 80), handle = Color3.fromRGB(240, 226, 196), accent = Color3.fromRGB(40, 140, 80), metal = Color3.fromRGB(200, 210, 200) }),
-	B({ id = "balsa", name = "발사 경량 7겹", tier = 3, price = 3000, speed = 2, spin = 3, control = 3, grip = "anatomic", logo = "LIGHT 7",
+	B({ id = "balsa", layers = "발사 + 나무 7겹", name = "발사 경량 7겹", tier = 3, price = 3000, speed = 2, spin = 3, control = 3, grip = "anatomic", logo = "LIGHT 7",
 		wood = Color3.fromRGB(246, 232, 200), ply = Color3.fromRGB(200, 170, 120), tape = Color3.fromRGB(240, 240, 240), handle = Color3.fromRGB(244, 230, 196), accent = Color3.fromRGB(90, 170, 220), metal = Color3.fromRGB(220, 225, 235) }),
 	-- 희귀
-	B({ id = "koto", name = "고토 7겹 공격형", tier = 4, price = 5000, speed = 4, spin = 2, control = 2, logo = "KOTO 7",
+	B({ id = "koto", layers = "나무 7겹 (고토 겉판)", name = "고토 7겹 공격형", tier = 4, price = 5000, speed = 4, spin = 2, control = 2, logo = "KOTO 7",
 		wood = Color3.fromRGB(232, 200, 140), ply = Color3.fromRGB(120, 70, 36), tape = Color3.fromRGB(200, 150, 40), handle = Color3.fromRGB(120, 70, 36), accent = Color3.fromRGB(230, 180, 60), metal = Color3.fromRGB(240, 200, 90) }),
-	B({ id = "ebony", name = "흑단 공격형", tier = 4, price = 7000, speed = 5, spin = 3, control = 1, grip = "anatomic", logo = "EBONY",
+	B({ id = "ebony", layers = "나무 5겹 (흑단 겉판)", name = "흑단 공격형", tier = 4, price = 7000, speed = 5, spin = 3, control = 1, grip = "anatomic", logo = "EBONY",
 		wood = Color3.fromRGB(46, 34, 30), ply = Color3.fromRGB(150, 110, 70), tape = Color3.fromRGB(180, 150, 90), handle = Color3.fromRGB(40, 28, 24), accent = Color3.fromRGB(200, 170, 100), metal = Color3.fromRGB(230, 200, 120) }),
-	B({ id = "titanium", name = "티타늄 카본", tier = 4, price = 12000, speed = 6, spin = 2, control = 1, carbon = true, mat = "Metal", logo = "TI-CARBON",
+	B({ id = "titanium", layers = "나무 5겹 + 티타늄 카본", name = "티타늄 카본", tier = 4, price = 12000, speed = 6, spin = 2, control = 1, carbon = true, mat = "Metal", logo = "TI-CARBON",
 		wood = Color3.fromRGB(150, 156, 166), ply = Color3.fromRGB(40, 44, 52), tape = Color3.fromRGB(60, 64, 72), handle = Color3.fromRGB(60, 64, 72), accent = Color3.fromRGB(120, 200, 255), metal = Color3.fromRGB(220, 226, 236) }),
 	-- 전설
-	B({ id = "thunder", name = "번개 (아릴레이트 카본)", tier = 5, price = 20000, speed = 6, spin = 3, control = 3, carbon = true, logo = "THUNDER",
+	B({ id = "thunder", layers = "나무 5겹 + 아릴레이트 카본", name = "아릴레이트 카본 프로", tier = 5, price = 20000, speed = 6, spin = 3, control = 3, carbon = true, logo = "ALC PRO",
 		wood = Color3.fromRGB(40, 46, 70), ply = Color3.fromRGB(120, 180, 255), tape = Color3.fromRGB(110, 190, 255), handle = Color3.fromRGB(26, 30, 52), accent = Color3.fromRGB(255, 220, 60), metal = Color3.fromRGB(255, 214, 90),
 		glow = Color3.fromRGB(120, 190, 255) }),
-	B({ id = "phoenix", name = "불사조 (자일론 카본)", tier = 5, price = 35000, speed = 7, spin = 4, control = 3, carbon = true, grip = "anatomic", logo = "PHOENIX",
+	B({ id = "phoenix", layers = "나무 5겹 + 자일론 카본", name = "자일론 카본 프로", tier = 5, price = 35000, speed = 7, spin = 4, control = 3, carbon = true, grip = "anatomic", logo = "ZLC PRO",
 		wood = Color3.fromRGB(70, 20, 14), ply = Color3.fromRGB(255, 170, 40), tape = Color3.fromRGB(255, 150, 30), handle = Color3.fromRGB(56, 16, 12), accent = Color3.fromRGB(255, 190, 60), metal = Color3.fromRGB(255, 200, 90),
 		glow = Color3.fromRGB(255, 130, 40) }),
 	-- 신화
-	B({ id = "galaxy", name = "은하수", tier = 6, price = 90000, speed = 8, spin = 6, control = 5, carbon = true, logo = "GALAXY",
+	B({ id = "galaxy", layers = "나무 5겹 + 슈퍼 자일론 카본", name = "슈퍼 자일론 (한정판)", tier = 6, price = 90000, speed = 8, spin = 6, control = 5, carbon = true, logo = "SUPER ZLC",
 		wood = Color3.fromRGB(30, 20, 60), ply = Color3.fromRGB(180, 120, 255), tape = Color3.fromRGB(170, 110, 255), handle = Color3.fromRGB(24, 16, 50), accent = Color3.fromRGB(120, 230, 255), metal = Color3.fromRGB(230, 220, 255),
 		glow = Color3.fromRGB(170, 120, 255) }),
-	B({ id = "sunking", name = "태양왕", tier = 6, price = 160000, speed = 9, spin = 7, control = 6, carbon = true, grip = "anatomic", logo = "SUN KING",
+	B({ id = "sunking", layers = "장인 수제 편백 7겹 + 자일론", name = "장인 수제 마스터", tier = 6, price = 160000, speed = 9, spin = 7, control = 6, carbon = true, grip = "anatomic", logo = "MASTER",
 		wood = Color3.fromRGB(250, 210, 110), ply = Color3.fromRGB(255, 150, 30), tape = Color3.fromRGB(255, 220, 90), handle = Color3.fromRGB(120, 60, 20), accent = Color3.fromRGB(255, 240, 160), metal = Color3.fromRGB(255, 215, 80),
 		glow = Color3.fromRGB(255, 200, 60) }),
 }
@@ -187,11 +190,11 @@ Config.Rubbers = {
 	{ id = "tackypro", name = "강점착 프로", tier = 4, kind = "tacky", price = 5000, speed = 1, spin = 6, control = 1, serve = 0.2, gloss = 0.26, logo = "STICKY PRO" },
 	{ id = "shortpro", name = "숏핌플 프로", tier = 4, kind = "short", price = 4500, speed = 5, spin = 1, control = 2, own = 0.7, read = 0.15, gloss = 0.03, logo = "SHORT PRO" },
 	-- 전설
-	{ id = "storm", name = "폭풍 텐션", tier = 5, kind = "inverted", price = 30000, speed = 7, spin = 5, control = 2, gloss = 0.1, logo = "STORM", sparkle = Color3.fromRGB(255, 230, 90) },
-	{ id = "frost", name = "서리 점착", tier = 5, kind = "tacky", price = 30000, speed = 3, spin = 8, control = 2, serve = 0.3, gloss = 0.3, logo = "FROST", sparkle = Color3.fromRGB(150, 220, 255) },
-	{ id = "phantom", name = "유령 롱핌플", tier = 5, kind = "long", price = 25000, speed = 0, spin = 0, control = 3, own = 0.3, keep = 0.95, read = 0.3, gloss = 0.03, logo = "PHANTOM", sparkle = Color3.fromRGB(190, 140, 255) },
+	{ id = "storm", name = "하이텐션 투어", tier = 5, kind = "inverted", price = 30000, speed = 7, spin = 5, control = 2, gloss = 0.1, logo = "TOUR-H", sparkle = Color3.fromRGB(255, 230, 90) },
+	{ id = "frost", name = "점착 투어", tier = 5, kind = "tacky", price = 30000, speed = 3, spin = 8, control = 2, serve = 0.3, gloss = 0.3, logo = "TOUR-S", sparkle = Color3.fromRGB(150, 220, 255) },
+	{ id = "phantom", name = "롱핌플 OX 투어", tier = 5, kind = "long", price = 25000, speed = 0, spin = 0, control = 3, own = 0.3, keep = 0.95, read = 0.3, gloss = 0.03, logo = "LONG OX", sparkle = Color3.fromRGB(190, 140, 255) },
 	-- 신화
-	{ id = "divine", name = "신의 러버", tier = 6, kind = "inverted", price = 200000, speed = 8, spin = 9, control = 5, serve = 0.3, gloss = 0.15, logo = "DIVINE", sparkle = Color3.fromRGB(255, 220, 120) },
+	{ id = "divine", name = "마스터 투어", tier = 6, kind = "inverted", price = 200000, speed = 8, spin = 9, control = 5, serve = 0.3, gloss = 0.15, logo = "MASTER", sparkle = Color3.fromRGB(255, 220, 120) },
 }
 -- 러버 색 (양면 색은 달라야 한다)
 Config.RubberColors = {
@@ -292,12 +295,12 @@ function Config.player(stats: { [string]: number }, lo: any?): { [string]: numbe
 	local rs, rsp, rc, rr = (f.speed + k.speed) / 2, (f.spin + k.spin) / 2, (f.control + k.control) / 2, ((f.read or 0) + (k.read or 0)) / 2
 	return {
 		speedMul = 1 + 0.018 * s("power") + 0.02 * (b.speed + rs),
-		spinMul = math.max(0.5, 1 + 0.025 * s("spin") + 0.03 * (b.spin + rsp)),
+		spinMul = math.max(0.5, 1 + 0.025 * s("spin") + 0.03 * rsp),
 		err = math.max(0.15, 1.0 - 0.03 * s("acc") - 0.035 * (b.control + rc)), -- 빗나가는 반지름 (칸)
 		read = math.min(0.95, 0.02 * s("spin") + 0.02 * (b.control + rc) + rr), -- 회전 읽기 보탬
 		walk = (10 + 0.3 * s("foot") + Config.shoe(lo and lo.shoe).walk) * Config.WALK_SCALE,
 		reach = 2.6 + 0.06 * s("foot"),
-		serveSpin = 1 + 0.035 * s("serve") + 0.025 * (b.spin + f.spin) + (f.serve or 0),
+		serveSpin = 1 + 0.035 * s("serve") + 0.025 * f.spin + (f.serve or 0),
 		serveErr = math.max(0.1, 0.6 - 0.022 * s("serve") - 0.025 * (b.control + f.control)),
 	}
 end
