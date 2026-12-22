@@ -44,6 +44,13 @@ rojo build -o pingpong.rbxlx default.project.json
 게임 패스 번호는 `src/shared/Config.lua` 의 `Config.Passes` 에.
 
 ## 기록
+### 0.9.1
+
+- 타이밍 치기를 더 쉽게
+  - 판정이 넓어졌다: PERFECT ±0.08초 · GOOD ±0.17초 · OK 빠르게 0.3초 / 늦게 0.26초
+  - 미리 누르기: 너무 일찍 눌러도 헛스윙이 아니다. 기억해 두었다가 가장 좋은 때 자동으로 휘두른다 (OK)
+  - 팔 닿는 거리 판정도 넉넉하게 (서버 판정과 같게)
+
 ### 0.9.0
 
 - 진짜 같은 라켓 · 러버를 위한 3D 모델 · 그림 파일 (`assets/`)

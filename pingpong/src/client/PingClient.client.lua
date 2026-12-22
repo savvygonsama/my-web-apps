@@ -2213,7 +2213,8 @@ end
 ------------------------------------------------------------------------
 local autoDashN = 0 -- 저절로 대시한 공 번호
 local AUTO_DASH_DIST = 6 -- 이보다 멀면 (스터드) 저절로 대시
-local TIMING = { perfect = 0.06, good = 0.13, ok = 0.22, early = 0.45 }
+-- 판정 (초). 넉넉하게: 빠르게 누르면 미리 눌러 둔 것으로 치고 가장 좋은 때 자동으로 휘두른다 (OK)
+local TIMING = { perfect = 0.08, good = 0.17, ok = 0.3, late = 0.26, early = 0.75 }
 local timing = { n = -1, ideal = 0, swung = false }
 local combo = 0
 local ringBB = new("BillboardGui", { Name = "TimingRing", Size = UDim2.fromOffset(170, 170), AlwaysOnTop = true, LightInfluence = 0, Enabled = false, ResetOnSpawn = false, Parent = player:WaitForChild("PlayerGui") })
@@ -2291,7 +2292,7 @@ local function updateTiming()
 		timing.ideal = os.clock() + (ideal :: number)
 	end
 	local left = timing.ideal - os.clock()
-	if timing.swung or left < -TIMING.ok then
+	if timing.swung or left < -TIMING.late then
 		if not timing.swung then
 			timing.swung = true
 			combo = 0
@@ -2330,13 +2331,16 @@ local function pressHit(): boolean
 	local q: string? = nil
 	local miss = ""
 	local ad = math.abs(dt)
+	local buffered = false
 	if dt < -TIMING.ok then
-		miss = "MISS · 너무 빨라요"
+		-- 미리 누름: 기억해 두었다가 가장 좋은 때 휘두른다 (OK)
+		q = "ok"
+		buffered = true
 	elseif ad <= TIMING.perfect then
 		q = "perfect"
 	elseif ad <= TIMING.good then
 		q = "good"
-	elseif ad <= TIMING.ok then
+	elseif dt <= TIMING.late then
 		q = "ok"
 	end
 	-- 팔이 닿나
@@ -2345,7 +2349,7 @@ local function pressHit(): boolean
 		local rl = Config.toLocal(TABLE_POS[myId], root.Position)
 		local s = b.sim :: Ball.State
 		local reach = Config.player(me.stats or {}, me).reach
-		if Vector3.new(s.p.X - rl.X, 0, s.p.Z - rl.Z).Magnitude > reach * 1.15 then
+		if not buffered and Vector3.new(s.p.X - rl.X, 0, s.p.Z - rl.Z).Magnitude > reach + 1 then
 			q = nil
 			miss = "MISS · 팔이 안 닿아요 (초록 동그라미로!)"
 		end
@@ -2368,6 +2372,19 @@ local function pressHit(): boolean
 		combo = 0
 		showJudge("GOOD", Color3.fromRGB(120, 255, 150))
 		judgeBeep(1.15)
+	elseif buffered then
+		combo = 0
+		showJudge("OK · 미리 누름", Color3.new(1, 1, 1))
+		judgeBeep(1)
+		-- 가장 좋은 때 휘두른다 (그 사이 다른 공이면 취소)
+		local n, shotNow = timing.n, selShot
+		task.delay(math.max(0, timing.ideal - os.clock()), function()
+			local nb = myId and balls[myId]
+			if nb and nb.launchN == n and nb.toMe then
+				swingAt(shotNow, "ok")
+			end
+		end)
+		return true
 	else
 		combo = 0
 		showJudge("OK", Color3.new(1, 1, 1))
