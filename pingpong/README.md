@@ -44,6 +44,17 @@ rojo build -o pingpong.rbxlx default.project.json
 게임 패스 번호는 `src/shared/Config.lua` 의 `Config.Passes` 에.
 
 ## 기록
+### 0.14.0
+
+- 😎 탁구장을 지하 스트리트 클럽 느낌으로 (낡은 건 그대로)
+  - 맨 콘크리트 벽 · 바닥 (가장자리에 페인트 튄 자국), 아래는 검은 칠 + 벽을 한 바퀴 도는 하늘색 네온 줄
+  - 안쪽 벽: 분홍 네온 간판 "TABLE TENNIS CLUB" (네온 테두리 + 벽에 번지는 빛), 그래피티 벽화 (물감 · 흘러내림 · 큰 라켓 · 공 · "PING!" 태그)
+  - 옆벽 포스터 4장 (NIGHT LEAGUE · SPIN IT · 11 · NO MERCY), 칸막이는 검은 천
+  - 입구: 네온 라켓 그림 · OPEN 네온 · 소파 양옆 스피커 · 카운터 아래 보라 네온, 바깥 간판도 네온
+  - 어둑한 조명 + 빛 번짐 (Bloom) + 진한 색감
+- 🔧 벽에 붙인 종이 · 창문이 벽에서 1칸 떠 있던 것 (벽 두께를 안쪽으로)
+- 그림: docs/club-inside-mock.png · docs/club-lobby-mock.png (미리보기엔 빛 번짐이 없어서 실제보다 밋밋)
+
 ### 0.13.2
 
 - 간판은 그냥 "TABLE TENNIS CLUB". 장난스러운 안내문 문구도 담백하게
