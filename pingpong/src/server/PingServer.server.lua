@@ -44,6 +44,7 @@ type Profile = {
 	rubbers: { [string]: boolean }, front: string, back: string, fc: string, bc: string,
 	skills: { [string]: boolean }, story: number, -- 배운 기술 · 깬 스토리 장 수
 	shoes: { [string]: boolean }, shoe: string, -- 가진 탁구화 · 신은 것
+	tut: number, -- 튜토리얼: 끝낸 단계 수 (99 = 끝 · 건너뜀)
 }
 local profiles: { [Player]: Profile } = {}
 local loaded: { [Player]: boolean } = {}
@@ -69,7 +70,7 @@ local function newProfile(): Profile
 		level = 1, xp = 0, points = 0, stats = st, coins = 0, rackets = { basic = true }, racket = "basic", wins = 0, losses = 0, owns = {},
 		rubbers = { flat = true }, front = "flat", back = "flat", fc = "red", bc = "black",
 		skills = table.clone(Config.START_SKILLS), story = 0,
-		shoes = { sneaker = true }, shoe = "sneaker",
+		shoes = { sneaker = true }, shoe = "sneaker", tut = 0,
 	}
 end
 
@@ -119,6 +120,12 @@ local function load(player: Player): Profile
 				end
 			end
 			p.story = num(data.story, 0, #Config.Story)
+			-- 튜토리얼 기록이 없는 예전 사람: 이미 쳐 본 사람이면 끝난 걸로
+			if data.tut ~= nil then
+				p.tut = num(data.tut, 0, 99)
+			elseif p.level > 1 or p.wins + p.losses > 0 then
+				p.tut = 99
+			end
 			if type(data.shoes) == "table" then
 				for _, x in ipairs(Config.Shoes) do
 					if data.shoes[x.id] == true then
@@ -178,7 +185,7 @@ local function save(player: Player)
 			level = p.level, xp = p.xp, points = p.points, stats = p.stats, coins = p.coins,
 			rackets = p.rackets, racket = p.racket, wins = p.wins, losses = p.losses,
 			rubbers = p.rubbers, front = p.front, back = p.back, fc = p.fc, bc = p.bc,
-			skills = p.skills, story = p.story, shoes = p.shoes, shoe = p.shoe,
+			skills = p.skills, story = p.story, shoes = p.shoes, shoe = p.shoe, tut = p.tut,
 		})
 	end)
 end
@@ -216,7 +223,7 @@ local function pushState(player: Player)
 		level = p.level, xp = p.xp, xpNeed = Config.xpNeed(p.level), points = p.points, stats = p.stats,
 		coins = p.coins, rackets = p.rackets, racket = p.racket, wins = p.wins, losses = p.losses, owns = p.owns,
 		rubbers = p.rubbers, front = p.front, back = p.back, fc = p.fc, bc = p.bc,
-		skills = p.skills, story = p.story, shoes = p.shoes, shoe = p.shoe,
+		skills = p.skills, story = p.story, shoes = p.shoes, shoe = p.shoe, tut = p.tut,
 		admin = isAdmin(player), adminSpeed = adminMul(player),
 	})
 	local ls = player:FindFirstChild("leaderstats")
@@ -583,7 +590,7 @@ end
 -- 이 물건을 지금 이 자리에서 살 수 있나 (못 사면 이유를 알려 준다)
 local function storeOk(player: Player, cat: string, id: string): boolean
 	local bid = Config.brandIdOf(cat, id)
-	if not bid or bid == "pingpro" or not brandDoors[bid] then
+	if not bid or not brandDoors[bid] then
 		return true
 	end
 	local r = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
@@ -2112,6 +2119,18 @@ local lastDashFx: { [Player]: number } = setmetatable({}, { __mode = "k" }) :: a
 Request.OnServerEvent:Connect(function(player, action, a1, a2, a3)
 	local p = profiles[player]
 	if not p then
+		return
+	end
+	if action == "tut" then
+		-- 튜토리얼 단계 (앞으로만). 공 치기 단계 (3) 를 처음 넘기면 800 코인
+		local n = num(a1, 0, 99)
+		if n > p.tut then
+			if p.tut < 3 and n >= 3 and n < 99 then
+				p.coins += 800
+			end
+			p.tut = n
+			pushState(player)
+		end
 		return
 	end
 	if action == "hit" then

@@ -202,7 +202,7 @@ function World.build(parent: Instance, origin: Vector3): Model
 		p({ Name = "BackStripe", Size = Vector3.new(w - 1.2, 0.14, 0.1), Position = Vector3.new(x, GF - 0.5, zi(D - 0.34)), Color = bc, Material = Enum.Material.Neon, CanCollide = false, CastShadow = false })
 		for _, dz in ipairs({ 0.3, 0.72 }) do
 			local strip = p({ Name = "CeilLight", Size = Vector3.new(sw - 2, 0.12, 0.5), Position = Vector3.new(x, GF - 0.06, zi(D * dz)), Color = W(255, 248, 236), Material = Enum.Material.Neon, CanCollide = false, CastShadow = false })
-			light(strip, Enum.NormalId.Bottom, 14, 1.25, W(255, 244, 226), 130)
+			light(strip, Enum.NormalId.Bottom, 18, 1.7, W(255, 244, 226), 130)
 		end
 		-- 앞: 브랜드 기둥 · 유리 두 장 (가운데는 문, 열려 있다) · 문틀 · 네온 띠 · OPEN 판
 		for sx = -1, 1, 2 do
@@ -294,6 +294,8 @@ function World.build(parent: Instance, origin: Vector3): Model
 			local tz = zi(D - 0.3 - sd - 0.03) -- 선반 앞 모서리 (이름표 자리)
 			if not hang then -- 선반 판
 				p({ Name = "Shelf", Size = Vector3.new(usable + 0.6, 0.15, sd), Position = Vector3.new(x - 2.2, yBase - 0.08, zi(D - 0.3 - sd / 2)), Color = bc:Lerp(W(240, 240, 240), 0.55), Material = Enum.Material.SmoothPlastic, CastShadow = false })
+				-- 선반 앞 모서리 아래 얇은 빛 줄 (브랜드 색)
+				p({ Name = "ShelfLED", Size = Vector3.new(usable + 0.4, 0.04, 0.05), Position = Vector3.new(x - 2.2, yBase - 0.18, zi(D - 0.3 - sd + 0.06)), Color = bc, Material = Enum.Material.Neon, CanCollide = false, CastShadow = false })
 			end
 			local total = 0
 			for _, e in ipairs(items) do
@@ -335,6 +337,105 @@ function World.build(parent: Instance, origin: Vector3): Model
 		end
 		row(top, #blades > 0 and 3.75 or 4.05, #blades > 0)
 		row(low, 1.3, false)
+
+		-- ── 매장 꾸미기 ──
+		-- 뒷벽 진열을 비추는 천장 레일 조명 (기울어진 작은 등 · 아래로 빛)
+		local rz = zi(D - 3.2)
+		p({ Name = "TrackRail", Size = Vector3.new(usable, 0.1, 0.14), Position = Vector3.new(x - 2.2, GF - 0.25, rz), Color = W(30, 30, 32), Material = Enum.Material.Metal, CanCollide = false, CastShadow = false })
+		local nSpot = math.max(3, math.floor(usable / 5))
+		for i = 1, nSpot do
+			local sx2 = x - 2.2 - usable / 2 + (i - 0.5) * usable / nSpot
+			local can = p({ Name = "TrackSpot", Size = Vector3.new(0.32, 0.5, 0.32), CFrame = CFrame.new(sx2, GF - 0.55, rz) * CFrame.Angles(math.rad(face * 38), 0, 0), Color = W(26, 26, 28), Material = Enum.Material.Metal, CanCollide = false, CastShadow = false })
+			local sl = Instance.new("SpotLight")
+			sl.Face = Enum.NormalId.Bottom
+			sl.Angle = 50
+			sl.Range = 10
+			sl.Brightness = 1.6
+			sl.Color = W(255, 240, 220)
+			sl.Parent = can
+		end
+		-- 가운데 진열대: 이 브랜드 최고급 날 하나를 유리 상자 안에 세워 둔다 + 위에 펜던트 등 두 개
+		local ix0, iz0 = x - 3, zi(D * 0.52)
+		local IW = 4.6
+		local plinthC = bc:Lerp(W(20, 20, 22), 0.75)
+		p({ Name = "Plinth", Size = Vector3.new(IW, 1.1, 2), Position = Vector3.new(ix0, 0.55, iz0), Color = plinthC, Material = Enum.Material.SmoothPlastic })
+		p({ Name = "PlinthTop", Size = Vector3.new(IW + 0.1, 0.08, 2.1), Position = Vector3.new(ix0, 1.14, iz0), Color = bc:Lerp(W(245, 245, 245), 0.7), Material = Enum.Material.Marble })
+		p({ Name = "PlinthLED", Size = Vector3.new(IW - 0.2, 0.05, 0.05), Position = Vector3.new(ix0, 0.1, zi(D * 0.52 - 1.02)), Color = bc, Material = Enum.Material.Neon, CanCollide = false, CastShadow = false })
+		local best = blades[#blades]
+		if best then
+			local caseX = ix0 - IW / 2 + 1.05
+			p({ Name = "Vitrine", Size = Vector3.new(1.7, 3.5, 1.6), Position = Vector3.new(caseX, 1.18 + 1.75, iz0), Color = W(210, 230, 236), Material = Enum.Material.Glass, Transparency = 0.82, CastShadow = false })
+			p({ Name = "VitrineCap", Size = Vector3.new(1.8, 0.12, 1.7), Position = Vector3.new(caseX, 1.18 + 3.56, iz0), Color = W(30, 30, 32), Material = Enum.Material.Metal })
+			local hl = RacketModel.HANDLE_L * RacketModel.SCALE
+			place(RacketModel.build({ racket = best.id }, true, true), CFrame.new(caseX, 1.2 + hl / 2 + 0.12, iz0) * rot * CFrame.Angles(0, math.rad(25), 0))
+			local glowP = p({ Name = "VitrineGlow", Size = Vector3.new(1.2, 0.04, 1.2), Position = Vector3.new(caseX, 1.2, iz0), Color = bc, Material = Enum.Material.Neon, Transparency = 0.5, CanCollide = false, CastShadow = false })
+			local pl = Instance.new("PointLight")
+			pl.Range = 6
+			pl.Brightness = 1.2
+			pl.Color = bc:Lerp(W(255, 255, 255), 0.5)
+			pl.Parent = glowP
+			priceTag(best, caseX, 1.45, zi(D * 0.52 - 0.82), 1.7, rot)
+			local badge = p({ Name = "FeaturedSign", Size = Vector3.new(1.6, 0.4, 0.05), Position = Vector3.new(caseX, 3.9, zi(D * 0.52 - 0.82)), Color = W(14, 14, 16), CanCollide = false, CastShadow = false })
+			write(badge, faceN, "BEST", bc, Enum.Font.GothamBlack, { neon = true, fade = 0 })
+		end
+		-- 진열대 나머지: 러버 포장 세 장 (눕혀 펼침) + 공 한 통
+		local rubs = mine(Config.Rubbers, "rubber")
+		for i = 1, math.min(3, #rubs) do
+			local it = rubs[#rubs - i + 1]
+			local bx = ix0 - IW / 2 + 2.3 + (i - 1) * 0.85
+			local box = p({ Name = "RubberPack", Size = Vector3.new(0.75, 0.92, 0.08), CFrame = CFrame.new(bx, 1.26, iz0 + face * 0.05 * i) * rot * CFrame.Angles(math.rad(-72), 0, math.rad((i - 2) * 9)), Color = W(20, 20, 24), CanCollide = false, CastShadow = false })
+			local sg = Instance.new("SurfaceGui")
+			sg.Face = Enum.NormalId.Back
+			sg.SizingMode = Enum.SurfaceGuiSizingMode.FixedSize
+			sg.CanvasSize = Vector2.new(130, 160)
+			sg.LightInfluence = 0.6
+			sg.Parent = box
+			RacketModel.paintPack(sg, it.id, 130, 160)
+		end
+		p({ Name = "BallTube", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.9, 0.42, 0.42), CFrame = CFrame.new(ix0 + IW / 2 - 0.45, 1.63, iz0) * CFrame.Angles(0, 0, math.rad(90)), Color = bc:Lerp(W(255, 255, 255), 0.4), Material = Enum.Material.Glass, Transparency = 0.35, CastShadow = false })
+		for k = 0, 2 do
+			p({ Name = "Ball", Shape = Enum.PartType.Ball, Size = Vector3.new(0.3, 0.3, 0.3), Position = Vector3.new(ix0 + IW / 2 - 0.45, 1.36 + k * 0.29, iz0), Color = W(250, 248, 240), CanCollide = false, CastShadow = false })
+		end
+		for _, px in ipairs({ ix0 + 0.2, ix0 + 1.7 }) do
+			p({ Name = "PendantCord", Size = Vector3.new(0.04, 1.6, 0.04), Position = Vector3.new(px, GF - 0.8, iz0), Color = W(20, 20, 20), CanCollide = false, CastShadow = false })
+			p({ Name = "PendantShade", Shape = Enum.PartType.Ball, Size = Vector3.new(0.9, 0.9, 0.9), Position = Vector3.new(px, GF - 1.9, iz0), Color = bc:Lerp(W(30, 30, 30), 0.3), Material = Enum.Material.SmoothPlastic, CanCollide = false, CastShadow = false })
+			local bulb = p({ Name = "PendantBulb", Shape = Enum.PartType.Ball, Size = Vector3.new(0.4, 0.4, 0.4), Position = Vector3.new(px, GF - 2.25, iz0), Color = W(255, 236, 200), Material = Enum.Material.Neon, CanCollide = false, CastShadow = false })
+			local pl = Instance.new("PointLight")
+			pl.Range = 11
+			pl.Brightness = 1.1
+			pl.Color = W(255, 226, 180)
+			pl.Parent = bulb
+		end
+		-- 왼쪽 벽: 큰 브랜드 포스터 (브랜드 글꼴 · 한 줄 소개) + 거울 · 신어 보는 의자
+		local lx = x - w / 2 + 0.6
+		local poster = p({ Name = "BrandPoster", Size = Vector3.new(0.06, 3.6, 5), Position = Vector3.new(lx + 0.03, 4.3, zi(D * 0.58)), Color = bc:Lerp(W(16, 16, 18), 0.82), Material = Enum.Material.SmoothPlastic, CanCollide = false, CastShadow = false })
+		write(poster, Enum.NormalId.Right, b.name, bc, (Enum.Font :: any)[b.font] or PRINT, { neon = true, fade = 0 })
+		local posterSub = p({ Name = "PosterSub", Size = Vector3.new(0.07, 0.5, 4.4), Position = Vector3.new(lx + 0.04, 2.85, zi(D * 0.58)), Color = W(0, 0, 0), Transparency = 1, CanCollide = false, CastShadow = false })
+		write(posterSub, Enum.NormalId.Right, b.tag, W(226, 222, 212), PRINT)
+		p({ Name = "PosterFrame", Size = Vector3.new(0.05, 3.8, 5.2), Position = Vector3.new(lx + 0.01, 4.3, zi(D * 0.58)), Color = W(24, 24, 26), Material = Enum.Material.Metal, CanCollide = false, CastShadow = false })
+		p({ Name = "Mirror", Size = Vector3.new(0.08, 4, 1.7), Position = Vector3.new(lx + 0.04, 2.6, zi(2.8)), Color = W(200, 214, 220), Material = Enum.Material.Glass, Reflectance = 0.55, Transparency = 0.05, CastShadow = false })
+		p({ Name = "MirrorFrame", Size = Vector3.new(0.06, 4.2, 1.9), Position = Vector3.new(lx + 0.01, 2.6, zi(2.8)), Color = W(24, 24, 26), Material = Enum.Material.Metal, CanCollide = false, CastShadow = false })
+		p({ Name = "TryBench", Size = Vector3.new(1.3, 0.55, 2.6), Position = Vector3.new(lx + 1.1, 0.75, zi(4.6)), Color = bc:Lerp(W(40, 40, 40), 0.45), Material = Enum.Material.Fabric })
+		for k = -1, 1, 2 do
+			p({ Name = "BenchLeg", Size = Vector3.new(1.1, 0.5, 0.12), Position = Vector3.new(lx + 1.1, 0.25, zi(4.6 + k * 1.1)), Color = W(26, 26, 28), Material = Enum.Material.Metal })
+		end
+		-- 화분 (앞 오른쪽 구석) · 들어오는 곳 깔개
+		local pX, pZ = x + w / 2 - 1.3, zi(1.3)
+		p({ Name = "Pot", Shape = Enum.PartType.Cylinder, Size = Vector3.new(1.1, 1, 1), CFrame = CFrame.new(pX, 0.55, pZ) * CFrame.Angles(0, 0, math.rad(90)), Color = W(232, 228, 220), Material = Enum.Material.SmoothPlastic })
+		for k = 0, 4 do
+			local a = k * 1.26
+			p({ Name = "Leaf", Shape = Enum.PartType.Ball, Size = Vector3.new(0.9, 1.2, 0.9), Position = Vector3.new(pX + math.cos(a) * 0.32, 1.65 + (k % 2) * 0.45, pZ + math.sin(a) * 0.32), Color = k % 2 == 0 and W(58, 110, 60) or W(78, 132, 70), Material = Enum.Material.Grass, CanCollide = false, CastShadow = false })
+		end
+		p({ Name = "EntryMat", Size = Vector3.new(4.4, 0.04, 1.6), Position = Vector3.new(x, 0.07, zi(1.1)), Color = W(26, 26, 28), Material = Enum.Material.Fabric, CanCollide = false })
+		p({ Name = "EntryMatStripe", Size = Vector3.new(4.4, 0.045, 0.18), Position = Vector3.new(x, 0.07, zi(1.7)), Color = bc, Material = Enum.Material.Fabric, CanCollide = false })
+		-- 가게 전체를 고르게 밝히는 불 하나 (어두운 구석 없게)
+		local fill = p({ Name = "StoreFill", Size = Vector3.new(0.2, 0.2, 0.2), Position = Vector3.new(x, GF - 1, zi(D * 0.5)), Transparency = 1, CanCollide = false, CastShadow = false })
+		local fl = Instance.new("PointLight")
+		fl.Range = 22
+		fl.Brightness = 0.9
+		fl.Color = W(255, 246, 232)
+		fl.Shadows = false
+		fl.Parent = fill
 		brandDoor(bid, x, zFront, face)
 	end
 	local function building(xa: number, xb: number, zFront: number, depth: number, height: number, face: number, col: Color3, shop: Shop)

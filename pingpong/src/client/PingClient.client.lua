@@ -393,7 +393,7 @@ RunService.RenderStepped:Connect(function()
 end)
 
 local function preview(parent: Instance, lo: any, pos: UDim2, size: number, face: string?, bare: boolean?): ViewportFrame
-	local vp = new("ViewportFrame", { Position = pos, Size = UDim2.new(0, size, 0, size), BackgroundColor3 = Color3.fromRGB(22, 26, 38), Ambient = Color3.fromRGB(150, 150, 160), LightColor = Color3.fromRGB(255, 250, 240), LightDirection = Vector3.new(-0.4, -0.6, -1), Parent = parent }, { corner(8) })
+	local vp = new("ViewportFrame", { Position = pos, Size = UDim2.new(0, size, 0, size), BackgroundColor3 = Color3.fromRGB(22, 26, 38), Ambient = Color3.fromRGB(108, 106, 112), LightColor = Color3.fromRGB(255, 250, 242), LightDirection = Vector3.new(-0.4, -0.6, -1), Parent = parent }, { corner(8) })
 	local model = RacketModel.build(lo, true, bare)
 	model.Parent = vp
 	local vcam = Instance.new("Camera")
@@ -522,7 +522,7 @@ RunService.RenderStepped:Connect(function()
 	end
 end)
 local function shoePreview(parent: Instance, id: string, pos: UDim2, size: number): ViewportFrame
-	local vp = new("ViewportFrame", { Position = pos, Size = UDim2.new(0, size, 0, size), BackgroundColor3 = Color3.fromRGB(22, 26, 38), Ambient = Color3.fromRGB(150, 150, 160), LightColor = Color3.fromRGB(255, 250, 240), LightDirection = Vector3.new(-0.4, -0.8, -0.6), Parent = parent }, { corner(8) })
+	local vp = new("ViewportFrame", { Position = pos, Size = UDim2.new(0, size, 0, size), BackgroundColor3 = Color3.fromRGB(22, 26, 38), Ambient = Color3.fromRGB(108, 106, 112), LightColor = Color3.fromRGB(255, 250, 242), LightDirection = Vector3.new(-0.4, -0.8, -0.6), Parent = parent }, { corner(8) })
 	local pair = Instance.new("Model")
 	for sx = -1, 1, 2 do
 		local one = ShoeModel.build(id, 0.8, 1.1, true)
@@ -558,6 +558,7 @@ do
 	local yaw, pitch, zoom = 0.5, 0.15, 1
 	local dragging = false
 	local lastPos = Vector2.zero
+	local lastTouch = 0 -- 마지막으로 손댄 때 (가만히 두면 천천히 돈다)
 	local function apply()
 		if not model or not cam then
 			return
@@ -578,6 +579,7 @@ do
 	for _, bt in ipairs({ { "앞", 0, 0.1 }, { "옆", math.pi / 2, 0.1 }, { "뒤", math.pi, 0.1 }, { "위", 0, 1.2 } }) do
 		button({ Size = UDim2.new(0, 64, 1, 0), Text = bt[1], ZIndex = 43, Parent = bar }, function()
 			yaw, pitch = bt[2], bt[3]
+			lastTouch = os.clock()
 			apply()
 		end)
 	end
@@ -611,6 +613,7 @@ do
 			local p = Vector2.new(input.Position.X, input.Position.Y)
 			local d = p - lastPos
 			lastPos = p
+			lastTouch = os.clock()
 			yaw += d.X * 0.012
 			pitch = math.clamp(pitch + d.Y * 0.008, -1.3, 1.3)
 			apply()
@@ -619,6 +622,12 @@ do
 	UserInputService.InputEnded:Connect(function(input)
 		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
 			dragging = false
+		end
+	end)
+	RunService.Heartbeat:Connect(function(dt)
+		if insp.Visible and model and not dragging and os.clock() - lastTouch > 2.5 then
+			yaw += dt * 0.55
+			apply()
 		end
 	end)
 	UserInputService.TouchPinch:Connect(function(_, scale, _, state)
@@ -658,15 +667,18 @@ do
 			end
 			if model and cam then
 				model:PivotTo(CFrame.new())
-				local cf = model:GetBoundingBox()
+				local cf, sz = model:GetBoundingBox()
 				target = cf.Position
 				local camPos = cam.CFrame.Position
 				if isRacket or (camPos - target).Magnitude < 0.5 then
-					camPos = target + Vector3.new(0, 0, RacketModel.SCALE * 5.4)
+					camPos = target + Vector3.new(0, 0, 1)
 				end
 				baseDir = (camPos - target).Unit
-				baseDist = (camPos - target).Magnitude
-				yaw, pitch, zoom = 0.5, 0.12, 1.15
+				-- 어느 쪽으로 돌려도 화면 안에 다 들어오게: 모형을 감싸는 공이 화면에 꼭 맞는 거리 (+ 여유)
+				local r = sz.Magnitude / 2
+				baseDist = r / math.sin(math.rad(cam.FieldOfView / 2)) * 1.08
+				yaw, pitch, zoom = 0.6, 0.14, 1
+				lastTouch = 0
 				apply()
 			end
 		end)
@@ -1150,10 +1162,10 @@ do
 			subLbl.Text = bd.tag .. "  ·  OFFICIAL STORE"
 			headLine.BackgroundColor3 = bd.c
 		else
-			logo.Text = "PING PRO SHOP"
+			logo.Text = "MY GEAR"
 			logo.TextColor3 = Color3.fromRGB(238, 234, 222)
 			logo.FontFace = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold)
-			subLbl.Text = "PING PRO 공식 상점 · 산 장비 바꿔 끼기 · 다른 브랜드는 바깥 동네 매장에서"
+			subLbl.Text = "내 장비 바꿔 끼기 · 새 장비는 바깥 동네 브랜드 매장에서만 팔아요"
 			headLine.BackgroundColor3 = Color3.fromRGB(70, 70, 66)
 		end
 		-- 브랜드 매장: 그 브랜드 물건이 있는 분류만
@@ -1248,6 +1260,10 @@ do
 			local ib = Config.brandIdOf(shopCat, it.id)
 			-- 비밀 상점 물건은 그 상점 안에서만 보인다 (이미 산 건 어디서나)
 			local hidden = ib ~= nil and (Config.Brands :: any)[ib].secret == true and ib ~= shopBrand and not it.owned
+			-- 메뉴에서 여는 장비 화면 = 내 장비만 (사는 건 바깥 브랜드 매장에서)
+			if not shopBrand and (shopCat == "blade" or shopCat == "rubber" or shopCat == "shoe") and not it.owned then
+				hidden = true
+			end
 			if (shopTier == 0 or it.tier == shopTier) and (not shopBrand or ib == shopBrand) and not hidden then
 				table.insert(shown, it)
 			end
@@ -1262,6 +1278,35 @@ do
 			return a.price < b.price
 		end)
 		local selItem: Item? = nil
+		if not shopBrand and (shopCat == "blade" or shopCat == "rubber" or shopCat == "shoe") then
+			-- 맨 끝 카드: 새 장비 사러 가기 (가장 가까운 매장 길 안내)
+			local buy = new("TextButton", { Text = "", AutoButtonColor = true, BackgroundColor3 = Color3.fromRGB(24, 24, 22), LayoutOrder = 99999, Parent = grid }, { corner(12) })
+			local st = stroke(Color3.fromRGB(212, 255, 64), 2)
+			st.Parent = buy
+			label({ Position = UDim2.new(0, 0, 0.18, 0), Size = UDim2.new(1, 0, 0, 56), TextSize = 46, Font = Enum.Font.GothamBlack, TextColor3 = Color3.fromRGB(212, 255, 64), Text = "+", Parent = buy })
+			label({ Position = UDim2.new(0, 10, 0.46, 0), Size = UDim2.new(1, -20, 0, 24), TextSize = 17, Font = Enum.Font.GothamBlack, Text = "새 장비 사러 가기", Parent = buy })
+			label({ Position = UDim2.new(0, 14, 0.58, 0), Size = UDim2.new(1, -28, 0, 44), TextSize = 12, TextWrapped = true, TextColor3 = Color3.fromRGB(190, 190, 184),
+				Text = "장비는 바깥 동네 브랜드 매장에서만 팔아요. 누르면 가장 가까운 매장까지 길을 알려 줘요", Parent = buy })
+			buy.Activated:Connect(function()
+				local c = player.Character
+				local root = c and c:FindFirstChild("HumanoidRootPart") :: BasePart?
+				local best, bd = nil, math.huge
+				for _, d in ipairs(workspace:GetDescendants()) do
+					local id = d:GetAttribute("BrandStore")
+					if d:IsA("BasePart") and type(id) == "string" and Config.Brands[id] and not (Config.Brands :: any)[id].secret then
+						local dist = root and (d.Position - root.Position).Magnitude or 0
+						if dist < bd then
+							best, bd = id, dist
+						end
+					end
+				end
+				if best then
+					guideTo(best)
+				else
+					toast("매장을 못 찾았어요")
+				end
+			end)
+		end
 		for i, it in ipairs(shown) do
 			makeCard(it, i)
 			if shopSel[shopCat] == it.id then
@@ -1311,6 +1356,17 @@ do
 			renderShop()
 		end
 	end)
+	-- 화면 ZIndex 는 전체 기준 (Global): 상점 안 모든 것을 어두운 막 (30) 위로 올린다. 나중에 생기는 카드도
+	local function lift(o: Instance)
+		if o:IsA("GuiObject") and not o:GetAttribute("Lifted") then
+			o:SetAttribute("Lifted", true)
+			o.ZIndex += 30
+		end
+	end
+	for _, d in ipairs(shop:GetDescendants()) do
+		lift(d)
+	end
+	shop.DescendantAdded:Connect(lift)
 end
 
 local function renderPanel()
@@ -1884,7 +1940,7 @@ do
 				popIn(w)
 			end
 			shop.BackgroundTransparency = 1
-			TweenService:Create(shop, TweenInfo.new(0.2), { BackgroundTransparency = 0.45 }):Play()
+			TweenService:Create(shop, TweenInfo.new(0.2), { BackgroundTransparency = 0.6 }):Play()
 		end
 	end)
 	-- 숫자가 바뀌면 톡 튀어나왔다 돌아온다
@@ -3004,6 +3060,8 @@ local function swingAt(kindShot: string, quality: string?)
 		end)
 	end
 	Request:FireServer("hit", kindShot, aim, quality)
+	local fxa: any = FX
+	fxa.hits = (fxa.hits or 0) + 1
 end
 
 local function serveNow()
@@ -3694,4 +3752,191 @@ RunService.RenderStepped:Connect(function(dt)
 			camWas = false
 		end
 	end
+end)
+
+------------------------------------------------------------------------
+-- 튜토리얼 (처음 온 사람만): 왼쪽 카드 한 장 + 갈 곳까지 빛나는 줄
+--   1 걸어 보기 → 2 로봇 탁구대 앉기 → 3 공 5번 치기 (보상 800 코인) → 4 PING PRO 매장에서 장비 사기 → 5 동네 구경
+--   어느 단계든 "건너뛰기". 진행은 서버 기록 (me.tut: 끝낸 단계 수, 99 = 끝)
+------------------------------------------------------------------------
+task.spawn(function() -- 함수 안: 위쪽 지역 변수 칸 (200) 을 쓰지 않는다
+	local ACID = Color3.fromRGB(212, 255, 64)
+	local STEPS = {
+		{ t = "걸어 보기", b = touch and "왼쪽 조이스틱으로 걸어요. 여기선 평소에 빨리 걸어요" or "W A S D 로 걸어요. 여기선 평소에 빨리 걸어요" },
+		{ t = "로봇 탁구대로", b = "빛나는 줄을 따라가서 로봇 탁구대에 앉아요 (E / 누르기)" },
+		{ t = "공 5번 치기", b = touch and "흰 링이 초록 링에 겹칠 때 치기 버튼! 다 치면 800 코인" or "흰 링이 초록 링에 겹칠 때 스페이스 · 클릭 · F! 다 치면 800 코인" },
+		{ t = "첫 장비 사기", b = "받은 코인으로 PING PRO 매장에서 장비를 사요. 메뉴의 장비 화면엔 산 것만 보여요" },
+		{ t = "동네 구경", b = "길 건너 SPIN LAB 에이스 '진' 에게 도전하거나 다른 브랜드 매장도 둘러봐요. 뒷골목엔 소문이 하나 있대요" },
+	}
+	local card = new("Frame", { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 16, 0.42, 0), Size = UDim2.new(0, 300, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundColor3 = Color3.fromRGB(17, 17, 17), BackgroundTransparency = 0.04, Visible = false, ZIndex = 12, Parent = gui }, { corner(4) })
+	new("UIPadding", { PaddingLeft = UDim.new(0, 16), PaddingRight = UDim.new(0, 14), PaddingTop = UDim.new(0, 12), PaddingBottom = UDim.new(0, 12), Parent = card })
+	new("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder, Parent = card })
+	new("Frame", { Position = UDim2.new(0, -16, 0, -12), Size = UDim2.new(0, 5, 1, 24), BackgroundColor3 = ACID, BorderSizePixel = 0, ZIndex = 13, Parent = card })
+	local stepLbl = label({ Size = UDim2.new(1, 0, 0, 16), TextSize = 12, TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = ACID, Text = "", LayoutOrder = 1, ZIndex = 13, Parent = card })
+	local titleLbl = label({ Size = UDim2.new(1, 0, 0, 28), TextSize = 24, Font = Enum.Font.GothamBlack, TextXAlignment = Enum.TextXAlignment.Left, Text = "", LayoutOrder = 2, ZIndex = 13, Parent = card })
+	local bodyLbl = label({ Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, TextSize = 14, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = Color3.fromRGB(220, 218, 210), Text = "", LayoutOrder = 3, ZIndex = 13, Parent = card })
+	local barBg = new("Frame", { Size = UDim2.new(1, 0, 0, 4), BackgroundColor3 = Color3.fromRGB(50, 50, 48), BorderSizePixel = 0, LayoutOrder = 4, ZIndex = 13, Parent = card })
+	local barFill = new("Frame", { Size = UDim2.new(0, 0, 1, 0), BackgroundColor3 = ACID, BorderSizePixel = 0, ZIndex = 14, Parent = barBg })
+	local row = new("Frame", { Size = UDim2.new(1, 0, 0, 34), BackgroundTransparency = 1, LayoutOrder = 5, ZIndex = 13, Parent = card })
+	local done = 99 -- 끝낸 단계 수 (서버 값이 오기 전엔 숨김)
+	local started = false
+	local function save(n: number)
+		done = n
+		Request:FireServer("tut", n)
+	end
+	local skipBtn = button({ Position = UDim2.new(0, 0, 0, 2), Size = UDim2.new(0, 96, 0, 30), Text = "건너뛰기", TextSize = 13, BackgroundColor3 = Color3.fromRGB(40, 40, 38), ZIndex = 14, Parent = row }, function()
+		save(99)
+		toast("튜토리얼을 건너뛰었어요")
+	end)
+	local nextBtn = button({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, 2), Size = UDim2.new(0, 110, 0, 30), Text = "끝내기", TextSize = 14, BackgroundColor3 = ACID, TextColor3 = Color3.fromRGB(17, 17, 17), Visible = false, ZIndex = 14, Parent = row }, function()
+		save(99)
+		toast("튜토리얼 끝! 이제 마음껏 쳐요", true)
+	end)
+	local _ = skipBtn
+	-- 빛나는 줄 (내 몸 → 목표)
+	local guide: { Instance } = {}
+	local guideFor: Instance? = nil
+	local function clear()
+		for _, g in ipairs(guide) do
+			g:Destroy()
+		end
+		table.clear(guide)
+		guideFor = nil
+	end
+	local function point(target: BasePart?, tag: string)
+		local c = player.Character
+		local root = c and c:FindFirstChild("HumanoidRootPart")
+		if not target or not root then
+			clear()
+			return
+		end
+		if guideFor == target and guide[1] and (guide[1] :: any).Parent == root then
+			return
+		end
+		clear()
+		guideFor = target
+		local a0 = new("Attachment", { Parent = root })
+		local a1 = new("Attachment", { Position = Vector3.new(0, 1, 0), Parent = target })
+		local beam = new("Beam", { Attachment0 = a0, Attachment1 = a1, Width0 = 0.4, Width1 = 0.4, FaceCamera = true, LightEmission = 1, LightInfluence = 0, Segments = 1,
+			Color = ColorSequence.new(ACID), Transparency = NumberSequence.new(0.25), TextureSpeed = 1, Parent = root })
+		local bb = new("BillboardGui", { Size = UDim2.new(0, 180, 0, 44), StudsOffset = Vector3.new(0, 7, 0), AlwaysOnTop = true, LightInfluence = 0, Parent = target })
+		local tl = new("TextLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = tag, TextColor3 = ACID, TextScaled = true, TextStrokeTransparency = 0, Parent = bb })
+		tl.FontFace = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold)
+		guide = { a0, a1, beam, bb }
+	end
+	-- 목표 찾기: 이름표 (ProximityPrompt 글자) 로 가장 가까운 탁구대 · 매장 문
+	local function nearestPrompt(text: string): BasePart?
+		local c = player.Character
+		local root = c and c:FindFirstChild("HumanoidRootPart") :: BasePart?
+		local best, bd = nil, math.huge
+		for _, d in ipairs(workspace:GetDescendants()) do
+			if d:IsA("ProximityPrompt") and d.ActionText == text and d.Parent and d.Parent:IsA("BasePart") then
+				local pp = d.Parent :: BasePart
+				local dist = root and (pp.Position - root.Position).Magnitude or 0
+				if dist < bd then
+					best, bd = pp, dist
+				end
+			end
+		end
+		return best
+	end
+	local function storeDoor(bid: string): BasePart?
+		for _, d in ipairs(workspace:GetDescendants()) do
+			if d:IsA("BasePart") and d:GetAttribute("BrandStore") == bid then
+				return d
+			end
+		end
+		return nil
+	end
+	local function gearCount(): number
+		local n = 0
+		for _, t in ipairs({ me.rackets or {}, me.rubbers or {}, me.shoes or {} }) do
+			for _ in pairs(t) do
+				n += 1
+			end
+		end
+		return n
+	end
+	local startPos: Vector3? = nil
+	local hits0 = 0
+	local gear0 = 0
+	local lastStep = -1
+	local scan = 0
+	RunService.Heartbeat:Connect(function(dt)
+		if not started then
+			if type(me.tut) ~= "number" then
+				return -- 서버 기록이 아직 안 왔다
+			end
+			started = true
+			done = me.tut
+		end
+		if done >= #STEPS + 1 or done >= 99 then
+			if card.Visible then
+				card.Visible = false
+				clear()
+			end
+			return
+		end
+		local c = player.Character
+		local root = c and c:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if not root then
+			return
+		end
+		local step = done + 1
+		if step ~= lastStep then
+			lastStep = step
+			local s = STEPS[step]
+			stepLbl.Text = string.format("TUTORIAL  %d / %d", step, #STEPS)
+			titleLbl.Text = s.t
+			bodyLbl.Text = s.b
+			barFill.Size = UDim2.new((step - 1) / #STEPS, 0, 1, 0)
+			nextBtn.Visible = step == #STEPS
+			startPos = root.Position
+			hits0 = (FX :: any).hits or 0
+			gear0 = gearCount()
+			clear()
+			card.Visible = true
+			FX.pop(card)
+		end
+		card.Visible = not shop.Visible
+		scan -= dt
+		local look = scan <= 0
+		if look then
+			scan = 1
+		end
+		if step == 1 then
+			if startPos and (root.Position - startPos).Magnitude > 14 then
+				save(1)
+			end
+		elseif step == 2 then
+			if myId then
+				save(2)
+			elseif look then
+				point(nearestPrompt("로봇 메뉴"), "로봇 탁구대")
+			end
+		elseif step == 3 then
+			local n = ((FX :: any).hits or 0) - hits0
+			bodyLbl.Text = STEPS[3].b .. string.format("   (%d / 5)", math.min(n, 5))
+			if n >= 5 then
+				save(3)
+				toast("잘했어요! 800 코인 받았어요", true)
+			elseif not myId and look then
+				point(nearestPrompt("로봇 메뉴"), "로봇 탁구대")
+			elseif myId then
+				clear()
+			end
+		elseif step == 4 then
+			if gearCount() > gear0 then
+				save(4)
+				toast("첫 장비! 메뉴의 장비 화면에서 언제든 바꿔 낄 수 있어요", true)
+			elseif look and not shop.Visible then
+				point(storeDoor("pingpro"), "PING PRO 매장")
+			end
+		elseif step == 5 then
+			if look then
+				point(nearestPrompt("에이스에게 도전"), "SPIN LAB 에이스")
+			end
+		end
+	end)
 end)

@@ -329,7 +329,13 @@ function RacketModel.build(lo: any, anchored: boolean?, bare: boolean?): Model
 	for _, z in ipairs({ -0.02, 0, 0.02 }) do
 		disc("Ply", 0.004, z == 0 and 0.012 or 0.008, z, z == 0 and b.ply or b.ply:Lerp(b.wood, 0.5), (b.carbon and z == 0) and Enum.Material.Foil or Enum.Material.Wood)
 	end
-	disc("Tape", 0.028, BT + 0.03, 0, b.tape, Enum.Material.SmoothPlastic)
+	local smooth = TEMPL.head == nil -- 올린 날 모델이 없으면: 원판 두 개 겹친 테두리가 울퉁불퉁 → 매끈한 타원 판을 덧댄다
+	disc("Tape", smooth and 0.014 or 0.028, BT + 0.03, 0, b.tape, Enum.Material.SmoothPlastic)
+	if smooth then
+		-- 옆 테이프: 날 둘레를 감싸는 매끈한 타원 (앞에서 보면 테두리가 깔끔한 계란형)
+		--   가운데가 볼록한 렌즈 모양이라 두께는 고무 · 나무 겉면보다 얇게 (가운데가 뚫고 나오지 않게)
+		mk("TapeRim", Vector3.new(W + 0.036, H + 0.036, bare and BT - 0.004 or BT + 0.02), headCF, b.tape, Enum.Material.SmoothPlastic, "oval")
+	end
 
 	-- 러버 한 면 (sz = 1 앞 / -1 뒤)
 	local function rubber(r: any, color: Color3, sz: number)
@@ -343,6 +349,11 @@ function RacketModel.build(lo: any, anchored: boolean?, bare: boolean?): Model
 		local zt = BT / 2 + spongeT + sheetT -- 고무 윗면
 		local top = disc(sz > 0 and "Front" or "Back", 0.002, sheetT, sz * (zt - sheetT / 2), color, mat)
 		top.Reflectance = math.min(0.12, r.gloss or 0.03)
+		if smooth then
+			-- 고무 겉면: 날 모양 그대로 매끈한 타원 한 장 (테두리 울퉁불퉁 가림)
+			local cap = mk(sz > 0 and "FrontCap" or "BackCap", Vector3.new(W + 0.018, H + 0.018, 0.008), headCF * CFrame.new(0, 0, sz * (zt + 0.002)), color, mat, "oval")
+			cap.Reflectance = top.Reflectance
+		end
 		local rubImg = img("rubber")
 		if rubImg and kind ~= "sand" then
 			top.Material = Enum.Material.SmoothPlastic
@@ -374,10 +385,10 @@ function RacketModel.build(lo: any, anchored: boolean?, bare: boolean?): Model
 		local ink = (color.R + color.G + color.B > 2.2) and INK_DARK or WHITE
 		local lift = kind == "long" and 0.075 or (kind == "short" and 0.03 or 0)
 		local ly = -H / 2 + 0.2
-		local logo = mk("RubberLogo", Vector3.new(W * 0.5, 0.11, 0.002), headCF * CFrame.new(0, ly, sz * (zt + 0.003 + lift)), WHITE, Enum.Material.SmoothPlastic)
+		local logo = mk("RubberLogo", Vector3.new(W * 0.5, 0.11, 0.002), headCF * CFrame.new(0, ly, sz * (zt + 0.008 + lift)), WHITE, Enum.Material.SmoothPlastic)
 		logo.Transparency = 1
 		text(logo, faceId, r.logo or "", ink)
-		local tag = mk("KindTag", Vector3.new(W * 0.26, 0.05, 0.002), headCF * CFrame.new(0, ly - 0.085, sz * (zt + 0.003 + lift)), WHITE, Enum.Material.SmoothPlastic)
+		local tag = mk("KindTag", Vector3.new(W * 0.26, 0.05, 0.002), headCF * CFrame.new(0, ly - 0.085, sz * (zt + 0.008 + lift)), WHITE, Enum.Material.SmoothPlastic)
 		tag.Transparency = 1
 		text(tag, faceId, string.upper(kind), ink)
 	end
