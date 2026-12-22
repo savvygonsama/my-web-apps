@@ -89,6 +89,169 @@ end
 local gui = new("ScreenGui", { Name = "Ping", ResetOnSpawn = false, IgnoreGuiInset = true, Parent = player:WaitForChild("PlayerGui") })
 local touch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
 
+------------------------------------------------------------------------
+-- 화면 꾸미기 (한 곳에서 전체): 길거리 포스터 느낌
+--   거의 검은 판 · 모서리 각지게 · 굵은 검은 테두리 · 강조는 형광 연두 하나 · 좁고 굵은 포스터 글꼴 · 이모지 없음
+--   모든 글자 · 판이 화면에 붙는 순간 여기서 바꾼다 (나중에 글자 · 색이 바뀌어도 다시)
+------------------------------------------------------------------------
+do
+	local UI_INK = Color3.fromRGB(17, 17, 17)
+	local BONE = Color3.fromRGB(238, 234, 222)
+	local ACID = Color3.fromRGB(212, 255, 64)
+	local POSTER = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold)
+	local POSTER_MED = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Medium)
+	local function near(a: Color3, b: Color3, d: number): boolean
+		return math.abs(a.R - b.R) + math.abs(a.G - b.G) + math.abs(a.B - b.B) < d
+	end
+	local function lum(c: Color3): number
+		return 0.3 * c.R + 0.59 * c.G + 0.11 * c.B
+	end
+	-- 색 바꾸기 (두 번 해도 같다)
+	local function mapBg(c: Color3): Color3
+		if near(c, UI_INK, 0.02) or near(c, ACID, 0.02) or near(c, BONE, 0.02) then
+			return c
+		end
+		local mx, mn = math.max(c.R, c.G, c.B), math.min(c.R, c.G, c.B)
+		if lum(c) < 0.24 and mx - mn < 0.16 then
+			return UI_INK -- 어두운 회색 · 남색 판은 다 먹색
+		end
+		if near(c, Color3.fromRGB(255, 214, 110), 0.2) then
+			return ACID
+		end
+		if mx - mn > 0.25 then
+			return c:Lerp(UI_INK, 0.3) -- 쨍한 버튼 색은 한 톤 죽인다
+		end
+		return c
+	end
+	local function mapText(c: Color3): Color3
+		if near(c, Color3.fromRGB(255, 214, 110), 0.2) then
+			return ACID
+		end
+		if lum(c) > 0.92 then
+			return BONE
+		end
+		return c
+	end
+	-- 이모지 빼기: 자리를 차지하는 몇 개만 글자로 바꾸고 나머지는 지운다
+	local EMOJI_SWAP = { ["➕"] = "+", ["➖"] = "-", ["❓"] = "?", ["🔺"] = "+", ["🔻"] = "-", ["💰"] = "$", ["⭐"] = "XP" }
+	-- 글자 전체가 이모지 하나뿐인 칸 (아이콘 자리)
+	local WHOLE_SWAP = { ["🔒"] = "X", ["💎"] = "PASS" }
+	local function cleanText(t: string): string
+		if t == "" then
+			return t
+		end
+		local trimmed = t:gsub("^%s+", ""):gsub("%s+$", "")
+		if WHOLE_SWAP[trimmed] then
+			return WHOLE_SWAP[trimmed]
+		end
+		local out = {}
+		for _, cp in utf8.codes(t) do
+			local ch = utf8.char(cp)
+			local swap = EMOJI_SWAP[ch]
+			if swap then
+				table.insert(out, swap)
+			elseif (cp >= 0x1F000 and cp <= 0x1FAFF) or (cp >= 0x2600 and cp <= 0x27BF) or (cp >= 0x2B00 and cp <= 0x2BFF)
+				or (cp >= 0x2190 and cp <= 0x21FF) or (cp >= 0x2300 and cp <= 0x23FF) or (cp >= 0x25A0 and cp <= 0x25FF)
+				or cp == 0xFE0F or cp == 0x200D or cp == 0x20E3 then
+				-- 지움
+			else
+				table.insert(out, ch)
+			end
+		end
+		local r = table.concat(out)
+		r = r:gsub("^[%s]+", ""):gsub("[%s]+$", ""):gsub("  +", " "):gsub("\n ", "\n"):gsub(" \n", "\n")
+		return r
+	end
+	local function hasPanelBehind(o: Instance): boolean
+		local q = o.Parent
+		while q and q ~= gui do
+			if q:IsA("GuiObject") and q.BackgroundTransparency < 0.5 then
+				return true
+			end
+			q = q.Parent
+		end
+		return false
+	end
+	local function themeText(o: any)
+		local tt = cleanText(o.Text)
+		if tt ~= o.Text then
+			o.Text = tt
+		end
+	end
+	local function theme(o: Instance)
+		if o:GetAttribute("Themed") then
+			return
+		end
+		o:SetAttribute("Themed", true)
+		if o:IsA("GuiObject") then
+			if o.BackgroundTransparency < 1 then
+				local orig = o.BackgroundColor3
+				o.BackgroundColor3 = mapBg(orig)
+				if near(orig, DARK, 0.03) and o.BackgroundTransparency < 0.4 then
+					o.BackgroundTransparency = 0.04 -- 반투명 대신 꽉 찬 판
+				end
+				o:GetPropertyChangedSignal("BackgroundColor3"):Connect(function()
+					local m = mapBg(o.BackgroundColor3)
+					if m ~= o.BackgroundColor3 then
+						o.BackgroundColor3 = m
+					end
+				end)
+			end
+			if o:IsA("TextLabel") or o:IsA("TextButton") or o:IsA("TextBox") then
+				local tx = o :: any
+				local big = tx.TextSize >= 20 or tx.Font == Enum.Font.GothamBlack
+				tx.FontFace = big and POSTER or POSTER_MED
+				if not tx.TextScaled then
+					tx.TextSize = math.floor(tx.TextSize * 1.12 + 0.5) -- 좁은 글꼴이라 조금 키운다
+				end
+				tx.TextColor3 = mapText(tx.TextColor3)
+				if hasPanelBehind(o) then
+					tx.TextStrokeTransparency = 1 -- 판 위 글자는 테두리 없이 깔끔하게
+				elseif tx.TextStrokeTransparency < 1 then
+					tx.TextStrokeColor3 = UI_INK
+					tx.TextStrokeTransparency = 0 -- 화면 위에 바로 뜨는 글자는 진한 검은 테두리
+				end
+				themeText(tx)
+				tx:GetPropertyChangedSignal("Text"):Connect(function()
+					themeText(tx)
+				end)
+				tx:GetPropertyChangedSignal("TextColor3"):Connect(function()
+					local m = mapText(tx.TextColor3)
+					if m ~= tx.TextColor3 then
+						tx.TextColor3 = m
+					end
+				end)
+			end
+		elseif o:IsA("UICorner") then
+			if o.CornerRadius.Scale < 0.5 then
+				o.CornerRadius = UDim.new(0, 2) -- 각지게 (동그란 버튼은 그대로)
+			end
+		elseif o:IsA("UIStroke") then
+			if o.ApplyStrokeMode == Enum.ApplyStrokeMode.Border then
+				local par = o.Parent
+				local onDark = par and par:IsA("GuiObject") and lum(par.BackgroundColor3) < 0.25
+				o.Color = onDark and Color3.fromRGB(70, 70, 66) or UI_INK
+				if near(o.Color, GOLD, 0.2) then
+					o.Color = ACID
+				end
+				o.Thickness = math.max(2, o.Thickness)
+				o.Transparency = 0
+			end
+		elseif o:IsA("UIGradient") then
+			o.Enabled = false -- 그라데이션은 빼고 단색으로 (흰 판 위에 칠한 그라데이션이면 그 끝 색을 판 색으로)
+			local par = o.Parent
+			if par and par:IsA("GuiObject") then
+				local ks = o.Color.Keypoints
+				par.BackgroundColor3 = mapBg(ks[#ks].Value)
+			end
+		end
+	end
+	gui.DescendantAdded:Connect(function(o)
+		-- 속성은 붙기 전에 다 들어가 있지만, 같은 프레임에 이어서 바꾸는 것까지 받도록 한 박자 뒤에
+		task.defer(theme, o)
+	end)
+end
+
 -- 알림
 local toastLbl = label({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.26, 0), Size = UDim2.new(0, 640, 0, 44), Font = Enum.Font.GothamBlack, TextSize = 26, TextColor3 = GOLD, TextStrokeTransparency = 0, TextTransparency = 1, Parent = gui })
 local toastSeq = 0
@@ -115,7 +278,7 @@ end)
 local info = new("Frame", { Position = UDim2.new(0, 12, 0, 56), Size = UDim2.new(0, 230, 0, 62), BackgroundColor3 = DARK, BackgroundTransparency = 0.25, Parent = gui }, { corner(12) })
 local infoTop = label({ Position = UDim2.new(0, 12, 0, 6), Size = UDim2.new(1, -24, 0, 24), TextXAlignment = Enum.TextXAlignment.Left, TextSize = 18, Font = Enum.Font.GothamBlack, Text = "Lv 1", Parent = info })
 local xpBg = new("Frame", { Position = UDim2.new(0, 12, 0, 36), Size = UDim2.new(1, -24, 0, 14), BackgroundColor3 = Color3.fromRGB(50, 55, 70), Parent = info }, { corner(7) })
-local xpFill = new("Frame", { Size = UDim2.new(0, 0, 1, 0), BackgroundColor3 = Color3.fromRGB(110, 200, 255), Parent = xpBg }, { corner(7) })
+local xpFill = new("Frame", { Size = UDim2.new(0, 0, 1, 0), BackgroundColor3 = Color3.fromRGB(212, 255, 64), Parent = xpBg }, { corner(7) })
 local xpLbl = label({ Size = UDim2.fromScale(1, 1), TextSize = 11, Text = "", Parent = xpBg })
 
 local menu = new("Frame", { Position = UDim2.new(0, 12, 0, 126), Size = UDim2.new(0, 230, 0, 40), BackgroundTransparency = 1, Parent = gui })
