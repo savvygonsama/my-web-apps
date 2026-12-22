@@ -3940,3 +3940,163 @@ task.spawn(function() -- 함수 안: 위쪽 지역 변수 칸 (200) 을 쓰지 �
 		end
 	end)
 end)
+
+------------------------------------------------------------------------
+-- 살아 있는 동네: 걷는 사람들 · 달리는 차 (서버는 만들어만 두고 여기서 부드럽게 움직인다)
+--   사람: 인도를 따라 걷다가 가끔 가게 쪽을 보고 멈춤 · 방향 바꾸기 (로블록스 기본 걷기 · 서 있기 동작)
+--   차: 찻길 양쪽으로 계속 지나간다. 앞에 사람이 있으면 서서 기다린다
+------------------------------------------------------------------------
+task.spawn(function()
+	local IDLE, WALK = "rbxassetid://507766666", "rbxassetid://913402848"
+	type W = { m: Model, root: BasePart, lane: Vector3, half: number, side: number, x: number, z: number, dir: number, spd: number,
+		wait: number, nextStop: number, walk: AnimationTrack?, idle: AnimationTrack?, yaw: number, y: number, rng: Random }
+	local ws: { W } = {}
+	local function track(hum: Humanoid, id: string): AnimationTrack?
+		local an = hum:FindFirstChildOfClass("Animator")
+		if not an then
+			return nil
+		end
+		local a = Instance.new("Animation")
+		a.AnimationId = id
+		local ok, t = pcall(function()
+			return an:LoadAnimation(a)
+		end)
+		return ok and t or nil
+	end
+	local function add(m: Instance)
+		if not m:IsA("Model") then
+			return
+		end
+		local root = m:WaitForChild("HumanoidRootPart", 10) :: BasePart?
+		local hum = m:FindFirstChildOfClass("Humanoid")
+		local lane = m:GetAttribute("Lane")
+		if not root or not hum or typeof(lane) ~= "Vector3" then
+			return
+		end
+		local rng = Random.new((tonumber(m:GetAttribute("Seed")) or 1) * 31 + 7)
+		local w: W = { m = m, root = root, lane = lane, half = m:GetAttribute("Half") or 100, side = m:GetAttribute("ShopSide") or 1,
+			x = root.Position.X, z = root.Position.Z, dir = rng:NextNumber() < 0.5 and -1 or 1, spd = rng:NextNumber(5.5, 8),
+			wait = 0, nextStop = rng:NextNumber(20, 60), walk = track(hum, WALK), idle = track(hum, IDLE), yaw = 0, y = root.Position.Y, rng = rng }
+		w.yaw = w.dir > 0 and -math.pi / 2 or math.pi / 2
+		if w.walk then
+			w.walk.Looped = true
+			w.walk:Play(0.2)
+			w.walk:AdjustSpeed(w.spd / 9)
+		end
+		if w.idle then
+			w.idle.Looped = true
+		end
+		table.insert(ws, w)
+	end
+	local folder = workspace:WaitForChild("Walkers", 30)
+	if folder then
+		for _, m in ipairs(folder:GetChildren()) do
+			task.spawn(add, m)
+		end
+		folder.ChildAdded:Connect(function(m)
+			task.spawn(add, m)
+		end)
+	end
+	local cars: { { m: Model, base: CFrame, dir: number, spd: number, top: number, x: number, span: number, cx: number } } = {}
+	task.spawn(function()
+		local tf: Instance? = nil
+		for _ = 1, 60 do
+			tf = workspace:FindFirstChild("Traffic", true)
+			if tf then
+				break
+			end
+			task.wait(0.5)
+		end
+		if not tf then
+			return
+		end
+		task.wait(1)
+		for _, cm in ipairs(tf:GetChildren()) do
+			if cm:IsA("Model") then
+				local piv = cm:GetPivot()
+				table.insert(cars, { m = cm, base = piv, dir = cm:GetAttribute("Dir") or 1, spd = 0, top = cm:GetAttribute("Speed") or 30,
+					x = cm:GetAttribute("Start") or 0, span = cm:GetAttribute("Span") or 340, cx = cm:GetAttribute("CX") or 0 })
+			end
+		end
+	end)
+	RunService.Heartbeat:Connect(function(dt)
+		dt = math.min(dt, 0.1)
+		-- 사람
+		for _, w in ipairs(ws) do
+			if not w.m.Parent then
+				continue
+			end
+			if w.wait > 0 then
+				w.wait -= dt
+				if w.wait <= 0 then
+					if w.rng:NextNumber() < 0.3 then
+						w.dir = -w.dir
+					end
+					if w.idle then
+						w.idle:Stop(0.3)
+					end
+					if w.walk then
+						w.walk:Play(0.3)
+						w.walk:AdjustSpeed(w.spd / 9)
+					end
+				end
+			else
+				w.x += w.dir * w.spd * dt
+				w.nextStop -= w.spd * dt
+				local lo, hi = w.lane.X - w.half, w.lane.X + w.half
+				if w.x < lo or w.x > hi then
+					w.x = math.clamp(w.x, lo, hi)
+					w.dir = -w.dir
+				end
+				if w.nextStop <= 0 then
+					-- 멈춰서 가게 쪽을 잠깐 본다
+					w.nextStop = w.rng:NextNumber(30, 80)
+					w.wait = w.rng:NextNumber(2.5, 6)
+					if w.walk then
+						w.walk:Stop(0.3)
+					end
+					if w.idle then
+						w.idle:Play(0.3)
+					end
+				end
+			end
+			local want = w.wait > 0 and (w.side > 0 and math.pi or 0) or (w.dir > 0 and -math.pi / 2 or math.pi / 2)
+			local d = (want - w.yaw + math.pi) % (2 * math.pi) - math.pi
+			w.yaw += d * math.clamp(dt * 6, 0, 1)
+			w.root.CFrame = CFrame.new(w.x, w.y, w.z) * CFrame.Angles(0, w.yaw, 0)
+		end
+		-- 차: 앞 16 스터드 안 찻길에 사람이 있으면 선다
+		if #cars > 0 then
+			local people: { Vector3 } = {}
+			for _, pl in ipairs(Players:GetPlayers()) do
+				local r = pl.Character and pl.Character:FindFirstChild("HumanoidRootPart")
+				if r and r:IsA("BasePart") then
+					table.insert(people, r.Position)
+				end
+			end
+			for _, c in ipairs(cars) do
+				if not c.m.Parent then
+					continue
+				end
+				local wx = c.cx + c.x
+				local lz = c.base.Position.Z
+				local block = false
+				for _, pp in ipairs(people) do
+					local ahead = (pp.X - wx) * c.dir
+					if ahead > 2 and ahead < 18 and math.abs(pp.Z - lz) < 5 then
+						block = true
+					end
+				end
+				local target = block and 0 or c.top
+				c.spd += (target - c.spd) * math.clamp(dt * (block and 3.5 or 0.8), 0, 1)
+				c.x += c.dir * c.spd * dt
+				if c.x > c.span then
+					c.x = -c.span
+				elseif c.x < -c.span then
+					c.x = c.span
+				end
+				c.m:PivotTo(CFrame.new(wx - c.base.Position.X, 0, 0) * c.base)
+			end
+		end
+	end)
+end)

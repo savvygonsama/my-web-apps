@@ -616,6 +616,47 @@ function World.build(parent: Instance, origin: Vector3): Model
 	car(cx + 206, SW2 - 4, W(190, 190, 184), -90)
 	car(cx - 150, SW1 + 4, W(60, 80, 120), 90)
 	car(cx - 270, SW2 - 4, W(220, 200, 90), -90)
+	-- ── 달리는 차 (손님 화면이 움직인다: 서버는 만들어만 둔다) · 걷는 사람 길 ──
+	do
+		local traffic = Instance.new("Folder")
+		traffic.Name = "Traffic"
+		traffic.Parent = m
+		local cols = { W(180, 40, 44), W(236, 236, 232), W(30, 34, 40), W(60, 110, 170), W(230, 190, 60), W(90, 140, 100) }
+		for i = 1, 6 do
+			local dir = i % 2 == 0 and 1 or -1
+			local laneZ = mid - dir * 3 -- 오른쪽 통행 · 주차된 차와 안 겹치게 가운데 쪽
+			local before = {}
+			for _, c in ipairs(m:GetChildren()) do
+				before[c] = true
+			end
+			car(0, laneZ, cols[i], dir > 0 and -90 or 90)
+			local cm = Instance.new("Model")
+			cm.Name = "MovingCar"
+			for _, c in ipairs(m:GetChildren()) do
+				if not before[c] and c:IsA("BasePart") then
+					c.CanCollide = false
+					c.CanQuery = false
+					c.CanTouch = false
+					c.Parent = cm
+				end
+			end
+			cm.WorldPivot = CFrame.new(origin + Vector3.new(0, 0, laneZ)) * CFrame.Angles(0, math.rad(dir > 0 and -90 or 90), 0)
+			pcall(function() -- 조금 작게 (주차된 차와 안 겹치게)
+				cm:ScaleTo(0.85)
+			end)
+			cm:SetAttribute("Dir", dir)
+			cm:SetAttribute("Speed", rnd:NextNumber(26, 36))
+			cm:SetAttribute("Start", -XE + (i - 1) * (2 * XE / 6) + rnd:NextNumber(-20, 20))
+			cm:SetAttribute("Span", XE + 12)
+			cm:SetAttribute("CX", origin.X + cx) -- Start · Span 은 이 x 기준
+			cm.Parent = traffic
+		end
+		-- 걷는 길: 양쪽 인도 가운데쯤 (가로등 · 나무 · 정류장 · 가게 문 피함)
+		for _, ln in ipairs({ { Z1 + 15, -1 }, { SW2 + 9.5, 1 } }) do
+			local lane = p({ Name = "WalkLane", Size = Vector3.new(2 * XE - 50, 0.2, 1), Position = Vector3.new(cx, 0.05, ln[1]), Transparency = 1, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false })
+			lane:SetAttribute("ShopSide", ln[2]) -- 가게가 있는 쪽 (z 방향)
+		end
+	end
 	do -- 탁구장 앞 스쿠터
 		local sx, sz = cx + 13, Z1 + 6
 		p({ Name = "ScooterBody", Size = Vector3.new(1.2, 1.6, 4), Position = Vector3.new(sx, 1.6, sz), Color = W(90, 150, 140), Material = Enum.Material.SmoothPlastic })

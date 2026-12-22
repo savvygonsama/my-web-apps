@@ -538,6 +538,23 @@ do
 			say(b.lines[math.random(1, #b.lines)], 3.5)
 		end)
 		m.Parent = workspace
+		-- 가만히 있을 때도 숨 쉬고 몸을 살짝 움직인다 (로블록스 기본 서 있기 동작) + 가끔 두리번
+		local animator = hum:FindFirstChildOfClass("Animator") or Instance.new("Animator")
+		animator.Parent = hum
+		local function loadAnim(id: string): AnimationTrack?
+			local a = Instance.new("Animation")
+			a.AnimationId = "rbxassetid://" .. id
+			local okA, tr = pcall(function()
+				return animator:LoadAnimation(a)
+			end)
+			return okA and tr or nil
+		end
+		local idle = loadAnim("507766666")
+		local look2 = loadAnim("507766951")
+		if idle then
+			idle.Looped = true
+			idle:Play(0.4)
+		end
 		-- 가까이 온 손님 보기 · 처음 오면 인사 · 가끔 한마디
 		local greeted: { [Player]: number } = {}
 		local facing: Player? = nil
@@ -569,10 +586,85 @@ do
 					end
 				elseif facing then
 					TS:Create(root, TweenInfo.new(0.6, Enum.EasingStyle.Quad), { CFrame = home + Vector3.new(0, standY, 0) }):Play()
+				elseif now > nextLine then
+					-- 손님이 없을 땐: 가끔 고개 돌려 둘러보거나 몸을 살짝 튼다
+					nextLine = now + math.random(6, 11)
+					if look2 and math.random() < 0.5 then
+						look2:Play(0.3)
+					else
+						local yaw = math.rad(math.random(-28, 28))
+						TS:Create(root, TweenInfo.new(0.9, Enum.EasingStyle.Sine), { CFrame = (home + Vector3.new(0, standY, 0)) * CFrame.Angles(0, yaw, 0) }):Play()
+					end
 				end
 				facing = best
 			end
 		end)
+	end
+	-- ── 걷는 동네 사람들: 서버는 몸만 만들어 두고, 걷기는 손님 화면이 (부드럽게) 움직인다 ──
+	do
+		local walkers = Instance.new("Folder")
+		walkers.Name = "Walkers"
+		walkers.Parent = workspace
+		local lanes = {}
+		for _, d in ipairs(town:GetDescendants()) do
+			if d:IsA("BasePart") and d.Name == "WalkLane" then
+				table.insert(lanes, d)
+			end
+		end
+		local rr = Random.new(77)
+		local tones = { Color3.fromRGB(234, 192, 160), Color3.fromRGB(214, 170, 136), Color3.fromRGB(176, 124, 90), Color3.fromRGB(240, 204, 176), Color3.fromRGB(120, 84, 60) }
+		local tops = { Color3.fromRGB(230, 230, 226), Color3.fromRGB(30, 30, 34), Color3.fromRGB(180, 50, 50), Color3.fromRGB(60, 90, 150), Color3.fromRGB(212, 255, 64),
+			Color3.fromRGB(240, 170, 60), Color3.fromRGB(120, 120, 124), Color3.fromRGB(70, 120, 80), Color3.fromRGB(200, 120, 170) }
+		local legs = { Color3.fromRGB(34, 34, 40), Color3.fromRGB(50, 70, 110), Color3.fromRGB(150, 140, 120), Color3.fromRGB(70, 70, 74) }
+		for i = 1, #lanes * 5 do
+			local lane = lanes[(i % #lanes) + 1]
+			local desc = Instance.new("HumanoidDescription")
+			local skin = tones[rr:NextInteger(1, #tones)]
+			desc.HeadColor, desc.LeftArmColor, desc.RightArmColor = skin, skin, skin
+			desc.TorsoColor = tops[rr:NextInteger(1, #tops)]
+			local lc = legs[rr:NextInteger(1, #legs)]
+			desc.LeftLegColor, desc.RightLegColor = lc, lc
+			desc.HeightScale = rr:NextNumber(0.92, 1.06)
+			desc.WidthScale = rr:NextNumber(0.9, 1.05)
+			local ok, rig = pcall(function()
+				return Players:CreateHumanoidModelFromDescription(desc, Enum.HumanoidRigType.R15)
+			end)
+			if ok and rig then
+				local wm = rig :: Model
+				wm.Name = "Walker"
+				local hum = wm:FindFirstChildOfClass("Humanoid")
+				local root = wm:FindFirstChild("HumanoidRootPart") :: BasePart?
+				local anim = wm:FindFirstChild("Animate")
+				if anim then
+					anim:Destroy()
+				end
+				if hum and root then
+					hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+					hum.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
+					if not hum:FindFirstChildOfClass("Animator") then
+						Instance.new("Animator").Parent = hum
+					end
+					for _, q in ipairs(wm:GetDescendants()) do
+						if q:IsA("BasePart") then
+							q.CanCollide = false
+							q.CanQuery = false
+							q.CanTouch = false
+						end
+					end
+					root.Anchored = true
+					local half = lane.Size.X / 2
+					local x = lane.Position.X + rr:NextNumber(-half, half)
+					root.CFrame = CFrame.new(x, lane.Position.Y + hum.HipHeight + root.Size.Y / 2, lane.Position.Z + rr:NextNumber(-1.5, 1.5))
+					wm:SetAttribute("Lane", lane.Position)
+					wm:SetAttribute("Half", half)
+					wm:SetAttribute("ShopSide", lane:GetAttribute("ShopSide") or 1)
+					wm:SetAttribute("Seed", i)
+					wm.Parent = walkers
+				else
+					wm:Destroy()
+				end
+			end
+		end
 	end
 	for _, d in ipairs(town:GetDescendants()) do
 		local cb = d:IsA("BasePart") and d:GetAttribute("Clerk")
