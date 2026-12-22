@@ -11,7 +11,9 @@ local Club = {}
 local W = Color3.fromRGB
 local PAPER = W(242, 236, 218)
 local INK = W(52, 52, 58)
-local HAND = Enum.Font.PatrickHand -- 손글씨 (한글은 기본 글꼴로 나온다)
+local HAND = Enum.Font.PatrickHand -- 손글씨 (그래서 건물 안 글씨는 영어: 한글은 손글씨 글꼴이 안 된다)
+local MARKER = Enum.Font.PermanentMarker -- 매직으로 칠한 간판
+local PRINT = Enum.Font.Oswald -- 인쇄된 현수막 · 바깥 간판
 
 function Club.build(parent: Instance, origin: Vector3): Model
 	local C = Config.CLUB
@@ -108,7 +110,7 @@ function Club.build(parent: Instance, origin: Vector3): Model
 		p({ Name = "DoorGlass", Size = Vector3.new(DOOR / 2 - 0.5, 7.4, 0.32), Position = Vector3.new(cx + sx * DOOR / 4, 4.05, Z1 + 0.5), Color = W(150, 190, 200), Material = Enum.Material.Glass, Transparency = 0.55 })
 		p({ Name = "DoorHandle", Size = Vector3.new(0.12, 1.6, 0.5), Position = Vector3.new(cx + sx * 0.4, 4, Z1 + 0.2), Color = W(200, 200, 205), Material = Enum.Material.Metal })
 	end
-	paper(Vector3.new(cx - 1.8, 5.2, Z1 + 0.3), Vector3.new(0, 0, -1), 1.6, 1.1, "영업중\n밤 11시까지", -3)
+	paper(Vector3.new(cx - 1.8, 5.2, Z1 + 0.3), Vector3.new(0, 0, -1), 1.6, 1.1, "OPEN\ntill 11 pm", -3)
 	-- 얼룩 (벽 위쪽 누런 자국)
 	for _ = 1, 10 do
 		local onX = rnd:NextNumber() < 0.5
@@ -161,9 +163,9 @@ function Club.build(parent: Instance, origin: Vector3): Model
 	-- ── 안쪽 벽: 손으로 칠한 간판 · 대회 현수막 · 시계 · 트로피 선반 ──
 	local back = Z0 + 1.05
 	local sign = p({ Name = "ClubSign", Size = Vector3.new(26, 3.6, 0.25), CFrame = CFrame.new(cx, H - 3.4, back + 0.1) * CFrame.Angles(0, 0, math.rad(0.6)), Color = W(236, 226, 196), Material = Enum.Material.Wood })
-	write(sign, Enum.NormalId.Back, C.name, W(168, 40, 36), nil, { fade = 0.12 })
+	write(sign, Enum.NormalId.Back, C.name, W(168, 40, 36), MARKER, { fade = 0.12 })
 	local ban = p({ Name = "Banner", Size = Vector3.new(30, 2.6, 0.06), CFrame = CFrame.new(cx, 8.2, back + 0.05) * CFrame.Angles(0, 0, math.rad(-0.8)), Color = W(238, 238, 232), Material = Enum.Material.Fabric, CanCollide = false })
-	write(ban, Enum.NormalId.Back, "제7회 구청장배 생활체육 탁구대회", W(30, 60, 130), nil, { fade = 0.25 })
+	write(ban, Enum.NormalId.Back, "7th District Cup  -  Table Tennis Open", W(30, 60, 130), PRINT, { fade = 0.25 })
 	-- 시계
 	local clock = p({ Name = "Clock", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.3, 2.2, 2.2), CFrame = CFrame.new(cx + 18, H - 3.6, back + 0.15) * CFrame.Angles(0, math.rad(90), 0), Color = W(244, 244, 240) })
 	clock.Name = "Clock"
@@ -183,14 +185,14 @@ function Club.build(parent: Instance, origin: Vector3): Model
 		end
 	end
 	-- 오른쪽: 규칙 · 회비 안내 종이
-	paper(Vector3.new(cx + 26, 7.4, back + 0.06), Vector3.new(0, 0, 1), 3, 3.6, "경기 규칙\n- 한 게임 11점\n- 10:10 부터는 2점 차\n- 서브는 2개씩 번갈아", 2)
-	paper(Vector3.new(cx + 30, 6.8, back + 0.06), Vector3.new(0, 0, 1), 2.6, 3, "월 회비\n성인 5만원\n학생 3만원\n(카운터 문의)", -3)
+	paper(Vector3.new(cx + 26, 7.4, back + 0.06), Vector3.new(0, 0, 1), 3, 3.6, "HOUSE RULES\n- games to 11\n- 10-10? win by 2\n- 2 serves each", 2)
+	paper(Vector3.new(cx + 30, 6.8, back + 0.06), Vector3.new(0, 0, 1), 2.6, 3, "Monthly fee\nadults 50,000\nstudents 30,000\n(ask at desk)", -3)
 
 	-- ── 옆벽: 안내문 몇 장 ──
-	paper(Vector3.new(X0 + 1.06, 6.6, cz - 20), Vector3.new(1, 0, 0), 2.6, 2.2, "실내화 신고\n들어오세요!!", -2)
-	paper(Vector3.new(X0 + 1.06, 6.4, cz + 30), Vector3.new(1, 0, 0), 2.8, 2.4, "다 친 공은\n바구니에 넣어 주세요\n- 관장 -", 3)
-	paper(Vector3.new(X1 - 1.06, 6.8, cz - 10), Vector3.new(-1, 0, 0), 2.8, 2.2, "로봇 고장나면\n카운터에\n말해 주세요", -1.5)
-	paper(Vector3.new(X1 - 1.06, 6.3, cz + 34), Vector3.new(-1, 0, 0), 2.6, 2, "주말 리그전\n참가 신청 받아요", 2.5, W(250, 238, 160))
+	paper(Vector3.new(X0 + 1.06, 6.6, cz - 20), Vector3.new(1, 0, 0), 2.6, 2.2, "INDOOR SHOES\nONLY!!", -2)
+	paper(Vector3.new(X0 + 1.06, 6.4, cz + 30), Vector3.new(1, 0, 0), 2.8, 2.4, "put your balls\nback in the basket\n- the boss", 3)
+	paper(Vector3.new(X1 - 1.06, 6.8, cz - 10), Vector3.new(-1, 0, 0), 2.8, 2.2, "robot broken?\ntell the desk.\ndon't kick it", -1.5)
+	paper(Vector3.new(X1 - 1.06, 6.3, cz + 34), Vector3.new(-1, 0, 0), 2.6, 2, "Weekend league\nsign up at desk", 2.5, W(250, 238, 160))
 
 	-- ── 입구 (앞쪽) 소품 ──
 	local front = Z1 - 1
@@ -200,7 +202,7 @@ function Club.build(parent: Instance, origin: Vector3): Model
 	p({ Name = "CounterTop", Size = Vector3.new(12.4, 0.2, 3), Position = Vector3.new(cX, 3.5, front - 7), Color = W(196, 178, 146), Material = Enum.Material.Wood })
 	p({ Name = "Monitor", Size = Vector3.new(1.6, 1.3, 1.2), Position = Vector3.new(cX + 3, 4.25, front - 6.6), Color = W(196, 190, 176) })
 	p({ Name = "BallBox", Size = Vector3.new(1.6, 0.8, 1), Position = Vector3.new(cX - 3, 4, front - 7), Color = W(230, 120, 40), Material = Enum.Material.Cardboard })
-	local cs = paper(Vector3.new(cX, 2.3, front - 8.32), Vector3.new(0, 0, -1), 3, 1.2, "카운터", 0)
+	local cs = paper(Vector3.new(cX, 2.3, front - 8.32), Vector3.new(0, 0, -1), 3, 1.2, "DESK", 0)
 	cs.Name = "CounterSign"
 	-- 소파 (왼쪽, 벽에 붙여서 안쪽을 본다)
 	local sX = cx - 20
@@ -223,7 +225,7 @@ function Club.build(parent: Instance, origin: Vector3): Model
 	local vX = X1 - 4
 	p({ Name = "Vending", Size = Vector3.new(4, 7, 2.6), Position = Vector3.new(vX, 3.5, front - 1.5), Color = W(176, 46, 44) })
 	local vg = p({ Name = "VendingGlass", Size = Vector3.new(2.6, 4, 0.1), Position = Vector3.new(vX - 0.4, 4.4, front - 2.83), Color = W(220, 236, 230), Material = Enum.Material.Neon, Transparency = 0.35 })
-	write(vg, Enum.NormalId.Front, "음료", W(40, 40, 40), nil, { fade = 0.3 })
+	write(vg, Enum.NormalId.Front, "DRINKS", W(40, 40, 40), PRINT, { fade = 0.3 })
 	-- 선풍기 (옆벽 쪽)
 	for _, fx in ipairs({ X0 + 4, X1 - 9 }) do
 		local fz = Z1 - 14
@@ -241,7 +243,7 @@ function Club.build(parent: Instance, origin: Vector3): Model
 
 	-- ── 바깥: 문 위 간판 + 앞 인도 (나중에 동네를 붙일 자리) ──
 	local out = p({ Name = "OutsideSign", Size = Vector3.new(22, 3, 0.8), Position = Vector3.new(cx, 10, Z1 + 1.5), Color = W(240, 240, 236) })
-	write(out, Enum.NormalId.Back, C.name, W(26, 70, 150), nil, { fade = 0 })
+	write(out, Enum.NormalId.Back, C.name, W(26, 70, 150), PRINT, { fade = 0 })
 	p({ Name = "Sidewalk", Size = Vector3.new(SX + 20, 0.6, 24), Position = Vector3.new(cx, -0.3, Z1 + 13), Color = W(150, 150, 146), Material = Enum.Material.Concrete })
 
 	-- ── 실내 빛: 조금 누렇고 어둑하게 ──

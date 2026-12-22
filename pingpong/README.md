@@ -44,6 +44,12 @@ rojo build -o pingpong.rbxlx default.project.json
 게임 패스 번호는 `src/shared/Config.lua` 의 `Config.Passes` 에.
 
 ## 기록
+### 0.13.1
+
+- ✍ 건물 안 글씨를 영어 손글씨로 (한글은 로블록스가 손글씨 글꼴로 못 그려서)
+  - 간판 "HANMAUM TABLE TENNIS CLUB" (매직 글씨), 대회 현수막, 안내문 (HOUSE RULES · INDOOR SHOES ONLY!! 등), 탁구대 판 "Robot #2" · "Free Play #6" · "Lessons #8"
+  - 메뉴 · 화면 글씨는 그대로 한국어. 미리보기: docs/signs-mock.png
+
 ### 0.13.0
 
 - 🏚 체육관 → 허름한 동네 탁구장 "한마음 탁구클럽" (server/Club.lua 로 따로 뗐다)

@@ -554,11 +554,11 @@ local function buildTable(origin: Vector3, label: string, color: Color3, id: num
 	end
 	-- 이름판 (매달린 표지)
 	-- 매달린 판: 하얀 판에 손으로 쓴 글씨 (살짝 비뚤게)
-	local plain = ({ robot = "로봇 연습대", pvp = "자유 대결", train = "레슨대", story = "시합대", ai = "연습대" } :: any)[kind] or label
+	local plain = ({ robot = "Robot", pvp = "Free Play", train = "Lessons", story = "Match", ai = "Practice" } :: any)[kind] or label
 	local sign = tp({ Name = "Sign", Size = Vector3.new(6, 1.4, 0.12), Position = Vector3.new(0, HALL_H - 4.5, 0), Color = Color3.fromRGB(238, 234, 222), CanCollide = false })
 	sign.CFrame = sign.CFrame * CFrame.Angles(0, 0, math.rad((id % 3 - 1) * 1.5))
 	for _, fc in ipairs({ Enum.NormalId.Front, Enum.NormalId.Back }) do
-		local t = surfaceText(sign, fc, plain .. " " .. id, Color3.fromRGB(46, 46, 52), Enum.Font.PatrickHand)
+		local t = surfaceText(sign, fc, plain .. " #" .. id, Color3.fromRGB(46, 46, 52), Enum.Font.PermanentMarker)
 		t.TextTransparency = 0.08
 	end
 	for sx = -1, 1, 2 do

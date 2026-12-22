@@ -1,7 +1,7 @@
 -- 탁구 설정: 대 크기와 물리, 기술, 서브, 선수 능력, 라켓
 local Config = {}
 
-Config.VERSION = "0.13.0"
+Config.VERSION = "0.13.1"
 
 ------------------------------------------------------------------------
 -- 탁구대와 공 (칸 단위. 실제 비율 그대로, 시간은 조금 느리게 해서 받아칠 여유를 준다)
@@ -351,7 +351,7 @@ Config.Passes = {
 -- 탁구장 건물: 동네 탁구장 하나 (server/Club.lua 가 짓는다)
 --   오픈 월드로 키울 때는 CLUB_ORIGIN 만 옮기면 건물 · 탁구대 · 시작 자리가 같이 간다
 Config.CLUB_ORIGIN = Vector3.new(0, 0, 0)
-Config.CLUB = { name = "한마음 탁구클럽", x0 = -60, x1 = 60, z0 = -82, z1 = 102, h = 16 }
+Config.CLUB = { name = "HANMAUM TABLE TENNIS CLUB", x0 = -60, x1 = 60, z0 = -82, z1 = 102, h = 16 }
 Config.HALL_H = Config.CLUB.h -- 천장 높이 (탁구대 등 높이에 쓴다)
 Config.COURT_X, Config.COURT_Z = 36, 51 -- 탁구대마다 칸막이로 둘러싼 경기장 (세계 크기)
 local O = Config.CLUB_ORIGIN
