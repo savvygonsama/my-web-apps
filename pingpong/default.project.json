@@ -35,6 +35,9 @@
     "ServerScriptService": {
       "PingServer": {
         "$path": "src/server/PingServer.server.lua"
+      },
+      "Club": {
+        "$path": "src/server/Club.lua"
       }
     },
     "StarterPlayer": {

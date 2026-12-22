@@ -329,67 +329,23 @@ local function surfaceText(p: BasePart, face: Enum.NormalId, text: string, color
 	return t
 end
 
-local HALL_X, HALL_Z, HALL_H = Config.HALL_X, Config.HALL_Z, Config.HALL_H
-part({ Name = "Floor", Size = Vector3.new(HALL_X, 2, HALL_Z), Position = Vector3.new(0, -1, 0), Color = Color3.fromRGB(190, 140, 92), Material = Enum.Material.WoodPlanks })
--- 벽: 아래는 짙은 남색, 위는 밝은 회색, 높은 창
-for _, w in ipairs({ { 0, HALL_Z / 2, HALL_X, 2 }, { 0, -HALL_Z / 2, HALL_X, 2 }, { HALL_X / 2, 0, 2, HALL_Z }, { -HALL_X / 2, 0, 2, HALL_Z } }) do
-	part({ Name = "WallLow", Size = Vector3.new(w[3], 9, w[4]), Position = Vector3.new(w[1], 4.5, w[2]), Color = Color3.fromRGB(28, 42, 78), Material = Enum.Material.SmoothPlastic })
-	part({ Name = "WallHigh", Size = Vector3.new(w[3], HALL_H - 9, w[4]), Position = Vector3.new(w[1], 9 + (HALL_H - 9) / 2, w[2]), Color = Color3.fromRGB(214, 218, 226), Material = Enum.Material.SmoothPlastic })
-	part({ Name = "Stripe", Size = Vector3.new(math.max(w[3], 2.2), 0.6, math.max(w[4], 2.2)), Position = Vector3.new(w[1], 9.3, w[2]), Color = Color3.fromRGB(220, 40, 50), Material = Enum.Material.SmoothPlastic })
-end
--- 긴 벽의 창 (하늘빛 유리)
-for i = -7, 7 do
-	for _, zz in ipairs({ HALL_Z / 2 - 0.6, -HALL_Z / 2 + 0.6 }) do
-		part({ Name = "Window", Size = Vector3.new(14, 5, 0.3), Position = Vector3.new(i * 24, 24, zz), Color = Color3.fromRGB(170, 215, 255), Material = Enum.Material.Glass, Transparency = 0.15, Reflectance = 0.2 })
-	end
-end
--- 현수막
-local BANNERS = {
-	{ Vector3.new(0, 15, -HALL_Z / 2 + 1.2), Enum.NormalId.Back, "🏓 핑퐁 클럽", Color3.fromRGB(220, 40, 50) },
-	{ Vector3.new(0, 15, HALL_Z / 2 - 1.2), Enum.NormalId.Front, "SPIN · SPEED · CONTROL", Color3.fromRGB(30, 70, 160) },
-	{ Vector3.new(-HALL_X / 2 + 1.2, 15, 0), Enum.NormalId.Right, "회전을 읽어라", Color3.fromRGB(240, 170, 30) },
-	{ Vector3.new(HALL_X / 2 - 1.2, 15, 0), Enum.NormalId.Left, "11점 · 2점 차", Color3.fromRGB(40, 150, 90) },
-}
-for _, b in ipairs(BANNERS) do
-	local along = (b[2] == Enum.NormalId.Back or b[2] == Enum.NormalId.Front)
-	local ban = part({ Name = "Banner", Size = along and Vector3.new(56, 8, 0.2) or Vector3.new(0.2, 8, 56), Position = b[1], Color = b[4], Material = Enum.Material.Fabric })
-	surfaceText(ban, b[2], b[3], Color3.new(1, 1, 1))
-end
--- 천장
-part({ Name = "Ceiling", Size = Vector3.new(HALL_X, 1, HALL_Z), Position = Vector3.new(0, HALL_H + 0.5, 0), Color = Color3.fromRGB(70, 74, 82), Material = Enum.Material.Metal })
-for i = -9, 9 do
-	part({ Name = "Beam", Size = Vector3.new(1.2, 1.6, HALL_Z), Position = Vector3.new(i * 20, HALL_H - 0.8, 0), Color = Color3.fromRGB(90, 96, 106), Material = Enum.Material.Metal })
-end
--- 실내 빛
+local HALL_H = Config.HALL_H
+-- 건물은 따로 (server/Club.lua): 동네 탁구장. 오픈 월드에선 Config.CLUB_ORIGIN 만 옮긴다
+require(script.Parent:WaitForChild("Club")).build(world, Config.CLUB_ORIGIN)
 do
-	local L = game:GetService("Lighting")
-	L.Ambient = Color3.fromRGB(120, 120, 130)
-	L.OutdoorAmbient = Color3.fromRGB(140, 140, 150)
-	L.Brightness = 1
-	L.EnvironmentDiffuseScale = 0.5
-	L.EnvironmentSpecularScale = 0.4
-end
-do
+	-- 시작 자리: 입구 안쪽의 낡은 발판
 	local spawnLoc = Instance.new("SpawnLocation")
 	spawnLoc.Anchored = true
-	spawnLoc.Size = Vector3.new(12, 0.4, 12)
+	spawnLoc.Size = Vector3.new(7, 0.2, 4.5)
 	spawnLoc.Position = Config.SPAWN
-	spawnLoc.Color = Color3.fromRGB(240, 200, 90)
-	spawnLoc.Material = Enum.Material.SmoothPlastic
+	spawnLoc.Color = Color3.fromRGB(78, 86, 74)
+	spawnLoc.Material = Enum.Material.Fabric
 	spawnLoc.Duration = 0
-	spawnLoc.Parent = world
-	-- 입구 안내판
-	-- 가운데 길의 안내 기둥: 네 방향 표지
-	part({ Name = "SignPost", Size = Vector3.new(0.6, 9, 0.6), Position = Config.SPAWN + Vector3.new(0, 4.5, 9), Color = Color3.fromRGB(40, 44, 54), Material = Enum.Material.Metal })
-	local signs = {
-		{ Vector3.new(0, 8, 9), "🤖 컴퓨터와 치기 ↑", Color3.fromRGB(26, 58, 140), Enum.NormalId.Back },
-		{ Vector3.new(0, 8, 9), "🏓 사람끼리 ↓", Color3.fromRGB(150, 40, 50), Enum.NormalId.Front },
-		{ Vector3.new(0, 6, 9), "← 🎓 기술 배우기", Color3.fromRGB(30, 130, 80), Enum.NormalId.Back },
-	}
-	for _, sgn in ipairs(signs) do
-		local b = part({ Name = "Sign", Size = Vector3.new(11, 1.6, 0.2), Position = Config.SPAWN + sgn[1] + Vector3.new(0, 0, sgn[4] == Enum.NormalId.Back and -0.35 or 0.35), Color = sgn[3] })
-		surfaceText(b, sgn[4], sgn[2], Color3.new(1, 1, 1))
+	local dec = spawnLoc:FindFirstChildOfClass("Decal")
+	if dec then
+		dec:Destroy()
 	end
+	spawnLoc.Parent = world
 end
 
 ------------------------------------------------------------------------
@@ -428,7 +384,8 @@ local function buildTable(origin: Vector3, label: string, color: Color3, id: num
 	local white = Color3.fromRGB(245, 245, 245)
 	local metal = Color3.fromRGB(46, 48, 54)
 	-- 빨간 경기 바닥
-	local courtCol = kind == "story" and Color3.fromRGB(40, 30, 60) or (kind == "train" and Color3.fromRGB(30, 100, 70) or Color3.fromRGB(156, 36, 40))
+	-- 경기 바닥: 오래 써서 색이 바랜 고무 매트
+	local courtCol = kind == "story" and Color3.fromRGB(52, 44, 66) or (kind == "train" and Color3.fromRGB(52, 98, 76) or Color3.fromRGB(138, 52, 48))
 	tp({ Name = "Court", Size = Vector3.new(COURT_X, 0.08, COURT_Z), Position = Vector3.new(0, 0.04, 0), Color = courtCol, Material = Enum.Material.SmoothPlastic, CanCollide = false })
 	-- 경기장 바닥 테두리 흰 줄
 	for _, e in ipairs({ { 0, COURT_Z / 2 - 0.6, COURT_X - 1, 0.15 }, { 0, -COURT_Z / 2 + 0.6, COURT_X - 1, 0.15 }, { COURT_X / 2 - 0.6, 0, 0.15, COURT_Z - 1 }, { -COURT_X / 2 + 0.6, 0, 0.15, COURT_Z - 1 } }) do
@@ -550,9 +507,12 @@ local function buildTable(origin: Vector3, label: string, color: Color3, id: num
 			local pos = alongX and Vector3.new(cx + off, 0.42, cz) or Vector3.new(cx, 0.42, cz + off)
 			local size = alongX and Vector3.new(len / n - 0.08, 0.84, 0.12) or Vector3.new(0.12, 0.84, len / n - 0.08)
 			local b = tp({ Name = "Barrier", Size = size, Position = pos, Color = color, Material = Enum.Material.Fabric, CanCollide = false })
-			if i % 2 == 0 then
+			if i % 4 == 1 then
 				local face = alongX and (cz > 0 and Enum.NormalId.Back or Enum.NormalId.Front) or (cx > 0 and Enum.NormalId.Right or Enum.NormalId.Left)
-				surfaceText(b, face, "PING PONG", Color3.fromRGB(235, 240, 255), Enum.Font.GothamBold)
+				local t = surfaceText(b, face, "PING PRO", Color3.fromRGB(225, 225, 215), Enum.Font.Oswald)
+				t.TextTransparency = 0.45
+				t.Size = UDim2.fromScale(0.6, 0.6)
+				t.Position = UDim2.fromScale(0.2, 0.2)
 			end
 		end
 	end
@@ -564,10 +524,10 @@ local function buildTable(origin: Vector3, label: string, color: Color3, id: num
 	local sbx = TW / 2 + 4.5
 	tp({ Name = "SBLeg", Size = Vector3.new(0.15, 2, 0.15), Position = Vector3.new(sbx, 1, 0), Color = metal, Material = Enum.Material.Metal })
 	tp({ Name = "SBFoot", Size = Vector3.new(0.9, 0.1, 0.9), Position = Vector3.new(sbx, 0.05, 0), Color = metal, Material = Enum.Material.Metal })
-	local sb = tp({ Name = "Scoreboard", Size = Vector3.new(0.25, 1.5, 3), Position = Vector3.new(sbx, 2.6, 0), Color = Color3.fromRGB(20, 22, 30) })
+	local sb = tp({ Name = "Scoreboard", Size = Vector3.new(0.25, 1.5, 3), Position = Vector3.new(sbx, 2.6, 0), Color = Color3.fromRGB(236, 234, 226) })
 	local labels = {}
 	for _, face in ipairs({ Enum.NormalId.Left, Enum.NormalId.Right }) do
-		local t = surfaceText(sb, face, "0 : 0", Color3.fromRGB(255, 220, 90), Enum.Font.GothamBlack)
+		local t = surfaceText(sb, face, "0 : 0", Color3.fromRGB(28, 28, 32), Enum.Font.Oswald)
 		table.insert(labels, t)
 	end
 	scoreboards[id] = labels
@@ -579,7 +539,9 @@ local function buildTable(origin: Vector3, label: string, color: Color3, id: num
 	tp({ Name = "TowelBox", Size = Vector3.new(0.9, 1.1, 0.9), Position = Vector3.new(COURT_X / 2 - 1.2, 0.55, COURT_Z / 2 - 1.2), Color = Color3.fromRGB(30, 60, 130), Material = Enum.Material.SmoothPlastic })
 	-- 천장 조명 두 줄
 	for sz = -1, 1, 2 do
-		local lamp = tp({ Name = "Lamp", Size = Vector3.new(1.4, 0.3, 14), Position = Vector3.new(sz * 5, HALL_H - 2, 0), Color = Color3.fromRGB(255, 252, 240), Material = Enum.Material.Neon, CanCollide = false })
+		-- 형광등: 하얀 갓 + 아래 관 (하나는 살짝 누렇게 바랬다)
+		tp({ Name = "LampHousing", Size = Vector3.new(1.2, 0.25, 10), Position = Vector3.new(sz * 5, HALL_H - 1.85, 0), Color = Color3.fromRGB(226, 226, 220), CanCollide = false })
+		local lamp = tp({ Name = "Lamp", Size = Vector3.new(0.35, 0.18, 9.4), Position = Vector3.new(sz * 5, HALL_H - 2.05, 0), Color = sz > 0 and Color3.fromRGB(236, 246, 240) or Color3.fromRGB(246, 240, 218), Material = Enum.Material.Neon, CanCollide = false })
 		local sl = Instance.new("SurfaceLight")
 		sl.Face = Enum.NormalId.Bottom
 		sl.Range = 34
@@ -591,9 +553,17 @@ local function buildTable(origin: Vector3, label: string, color: Color3, id: num
 		tp({ Name = "LampWire", Size = Vector3.new(0.05, 2, 0.05), Position = Vector3.new(sz * 5, HALL_H - 1, 6), Color = metal, CanCollide = false })
 	end
 	-- 이름판 (매달린 표지)
-	local sign = tp({ Name = "Sign", Size = Vector3.new(10, 1.8, 0.2), Position = Vector3.new(0, 13, 0), Color = Color3.fromRGB(18, 22, 34), CanCollide = false })
-	surfaceText(sign, Enum.NormalId.Front, label, Color3.new(1, 1, 1))
-	surfaceText(sign, Enum.NormalId.Back, label, Color3.new(1, 1, 1))
+	-- 매달린 판: 하얀 판에 손으로 쓴 글씨 (살짝 비뚤게)
+	local plain = ({ robot = "로봇 연습대", pvp = "자유 대결", train = "레슨대", story = "시합대", ai = "연습대" } :: any)[kind] or label
+	local sign = tp({ Name = "Sign", Size = Vector3.new(6, 1.4, 0.12), Position = Vector3.new(0, HALL_H - 4.5, 0), Color = Color3.fromRGB(238, 234, 222), CanCollide = false })
+	sign.CFrame = sign.CFrame * CFrame.Angles(0, 0, math.rad((id % 3 - 1) * 1.5))
+	for _, fc in ipairs({ Enum.NormalId.Front, Enum.NormalId.Back }) do
+		local t = surfaceText(sign, fc, plain .. " " .. id, Color3.fromRGB(46, 46, 52), Enum.Font.PatrickHand)
+		t.TextTransparency = 0.08
+	end
+	for sx = -1, 1, 2 do
+		tp({ Name = "SignWire", Size = Vector3.new(0.04, 3.8, 0.04), Position = Vector3.new(sx * 2.6, HALL_H - 1.9, 0), Color = metal, CanCollide = false })
+	end
 	f.Parent = world
 	return f
 end
@@ -603,7 +573,7 @@ local TABLE_DEFS = Config.Tables
 local startMatch, leaveTable -- 아래에서 채운다
 
 local KIND_LABEL = { pvp = "🏓 사람끼리 대결", train = "🎓 기술 연습대", story = "📖 스토리 경기장", robot = "🤖 탁구 로봇" }
-local KIND_COLOR = { ai = Color3.fromRGB(26, 58, 140), robot = Color3.fromRGB(26, 58, 140), pvp = Color3.fromRGB(26, 40, 90), train = Color3.fromRGB(20, 90, 60), story = Color3.fromRGB(120, 80, 10) }
+local KIND_COLOR = { ai = Color3.fromRGB(44, 62, 96), robot = Color3.fromRGB(44, 62, 96), pvp = Color3.fromRGB(70, 48, 52), train = Color3.fromRGB(44, 80, 62), story = Color3.fromRGB(96, 76, 40) } -- 바랜 천 칸막이
 for i, d in ipairs(TABLE_DEFS) do
 	local aiDef = d.ai and Config.AI[d.ai] or nil
 	local label = d.kind == "ai" and ("🤖 컴퓨터 · " .. aiDef.name) or KIND_LABEL[d.kind]
@@ -1886,7 +1856,7 @@ Request.OnServerEvent:Connect(function(player, action, a1, a2, a3)
 				end
 				p.coins -= b.price
 				p.rackets[b.id] = true
-				ToastEv:FireClient(player, { text = "🪵 " .. b.name .. " 샀어요!", big = true })
+				ToastEv:FireClient(player, { text = "🌲 " .. b.name .. " 샀어요!", big = true })
 			end
 			p.racket = b.id
 		elseif action == "rubber" then

@@ -124,7 +124,7 @@ new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = U
 -- 가운데 창 (능력 · 라켓)
 local panel = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(0, 460, 0, 420), BackgroundColor3 = DARK, BackgroundTransparency = 0.05, Visible = false, Parent = gui }, { corner(16), stroke(GOLD, 2) })
 local panelTitle = label({ Position = UDim2.new(0, 16, 0, 10), Size = UDim2.new(1, -70, 0, 30), TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.GothamBlack, TextSize = 22, TextColor3 = GOLD, Text = "", Parent = panel })
-button({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 0, 10), Size = UDim2.new(0, 36, 0, 32), Text = "✕", Parent = panel }, function()
+button({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 0, 10), Size = UDim2.new(0, 36, 0, 32), Text = "X", Parent = panel }, function()
 	panel.Visible = false
 end)
 local body = new("ScrollingFrame", { Position = UDim2.new(0, 12, 0, 50), Size = UDim2.new(1, -24, 1, -62), BackgroundTransparency = 1, ScrollBarThickness = 6, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, Parent = panel })
@@ -238,7 +238,7 @@ end
 -- 🎓 기술 배우기
 local function renderSkills()
 	clearBody()
-	panelTitle.Text = string.format("🎓 기술 배우기  (🪙 %d)", me.coins)
+	panelTitle.Text = string.format("🎓 기술 배우기  (💰 %d)", me.coins)
 	label({ Size = UDim2.new(1, -8, 0, 36), TextWrapped = true, TextSize = 13, TextColor3 = Color3.fromRGB(200, 210, 230), TextXAlignment = Enum.TextXAlignment.Left,
 		Text = "연습대에서 🤖 공 기계가 공을 줘요. 정해진 횟수만큼 성공하면 그 기술을 경기에서 쓸 수 있어요. 배운 기술도 다시 연습할 수 있어요.", Parent = body })
 	for _, kind in ipairs({ "shot", "serve" }) do
@@ -259,7 +259,7 @@ local function renderSkills()
 				elseif has then
 					txt, col = "연습하기", Color3.fromRGB(60, 120, 180)
 				else
-					txt, col = L.price > 0 and ("배우기\n🪙 " .. L.price) or "배우기", me.coins >= L.price and Color3.fromRGB(60, 140, 80) or Color3.fromRGB(90, 60, 60)
+					txt, col = L.price > 0 and ("배우기\n💰 " .. L.price) or "배우기", me.coins >= L.price and Color3.fromRGB(60, 140, 80) or Color3.fromRGB(90, 60, 60)
 				end
 				button({ AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0), Size = UDim2.new(0, 92, 0, 50), Text = txt, TextSize = 14, BackgroundColor3 = col, Parent = rw }, function()
 					if canLv then
@@ -296,7 +296,7 @@ local function renderStory()
 		local bl = Config.blade(ch.lo.racket)
 		local gift = ch.gift and (ch.gift.rubber and Config.rubber(ch.gift.rubber).name or (ch.gift.blade and Config.blade(ch.gift.blade).name)) or nil
 		label({ Position = UDim2.new(0, 80, 0, 50), Size = UDim2.new(1, -190, 0, 30), TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, TextWrapped = true, TextSize = 12, TextColor3 = Color3.fromRGB(190, 200, 220),
-			Text = open and string.format("라켓 %s · 🪙 %d · ⭐ %d%s", bl.name, ch.coins, ch.xp, gift and ("  🎁 " .. gift) or "") or "앞 장을 깨면 열려요", Parent = rw })
+			Text = open and string.format("라켓 %s · 💰 %d · ⭐ %d%s", bl.name, ch.coins, ch.xp, gift and ("  🎁 " .. gift) or "") or "앞 장을 깨면 열려요", Parent = rw })
 		button({ AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0), Size = UDim2.new(0, 92, 0, 46), Text = not open and "🔒" or (done and "다시 도전" or "⚔ 도전"), TextSize = 15,
 			BackgroundColor3 = not open and Color3.fromRGB(60, 60, 70) or (done and Color3.fromRGB(60, 120, 180) or Color3.fromRGB(200, 80, 50)), Parent = rw }, function()
 			if open then
@@ -372,7 +372,7 @@ do
 		end
 		vp, model, cam = nil, nil, nil
 	end
-	button({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -14, 0, 14), Size = UDim2.new(0, 46, 0, 46), Text = "✕", TextSize = 22, ZIndex = 42, Parent = insp }, close)
+	button({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -14, 0, 14), Size = UDim2.new(0, 46, 0, 46), Text = "X", TextSize = 22, ZIndex = 42, Parent = insp }, close)
 	local bar = new("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -16), Size = UDim2.new(0, 0, 0, 44), AutomaticSize = Enum.AutomaticSize.X, BackgroundTransparency = 1, ZIndex = 42, Parent = insp })
 	new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 8), Parent = bar })
 	for _, bt in ipairs({ { "앞", 0, 0.1 }, { "옆", math.pi / 2, 0.1 }, { "뒤", math.pi, 0.1 }, { "위", 0, 1.2 } }) do
@@ -518,7 +518,7 @@ do
 		local tcol = Color3.fromRGB(220, 226, 240)
 		if cmp and math.abs(v - cmp) > 0.001 then
 			tcol = v > cmp and UPC or DOWNC
-			txt ..= v > cmp and " ▲" or " ▼"
+			txt ..= v > cmp and " 🔺" or " 🔻"
 		end
 		label({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, y), Size = UDim2.new(0, big and 66 or 32, 0, big and 18 or 14), TextXAlignment = Enum.TextXAlignment.Right, TextSize = big and 13 or 11, Font = Enum.Font.GothamBold, TextColor3 = tcol, Text = txt, Parent = parent })
 	end
@@ -573,7 +573,7 @@ do
 				local r = rates(x)
 				table.insert(out, { id = x.id, name = x.name, tier = x.tier, price = x.price, owned = me.shoes and me.shoes[x.id] == true, using = (me.shoe or "sneaker") == x.id and "신는 중" or nil,
 					kind = x.style == "high" and "하이컷" or (x.style == "slipper" and "슬리퍼" or "로우컷"),
-					desc = x.desc .. (x.flame and "\n🔥 대시하면 불꽃" or "") .. (x.wings and "\n🪽 발목 날개" or "") .. (x.glow and "\n✨ 빛나는 밑창" or ""),
+					desc = x.desc .. (x.flame and "\n🔥 대시하면 불꽃" or "") .. (x.wings and "\n🕊 발목 날개" or "") .. (x.glow and "\n✨ 빛나는 밑창" or ""),
 					stats = { { n = "걷기", v = r[1], t = signed(x.walk) }, { n = "도약", v = r[2], t = string.format("%.1f", dist) }, { n = "재충전", v = r[3], t = string.format("%.2fs", cd) } },
 					cmp = cr, hot = x.tier >= 5,
 					show = function(parent, pos, size)
@@ -618,11 +618,11 @@ do
 	gradient(logo, Color3.fromRGB(255, 236, 170), Color3.fromRGB(230, 150, 40), 90)
 	label({ Position = UDim2.new(0, 22, 0, 38), Size = UDim2.new(0, 400, 0, 16), TextXAlignment = Enum.TextXAlignment.Left, TextSize = 12, TextColor3 = MUTED, Text = "탁구 용품 전문관 — 블레이드 · 러버 · 탁구화", Parent = head })
 	local coinPill = label({ AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -66, 0.5, 0), Size = UDim2.new(0, 0, 0, 34), AutomaticSize = Enum.AutomaticSize.X, BackgroundTransparency = 0, BackgroundColor3 = Color3.fromRGB(40, 36, 22),
-		TextSize = 17, Font = Enum.Font.GothamBlack, TextColor3 = GOLD, Text = "🪙 0", Parent = head })
+		TextSize = 17, Font = Enum.Font.GothamBlack, TextColor3 = GOLD, Text = "💰 0", Parent = head })
 	corner(17).Parent = coinPill
 	stroke(Color3.fromRGB(150, 120, 40), 1).Parent = coinPill
 	new("UIPadding", { PaddingLeft = UDim.new(0, 14), PaddingRight = UDim.new(0, 14), Parent = coinPill })
-	button({ AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -14, 0.5, 0), Size = UDim2.new(0, 40, 0, 40), Text = "✕", TextSize = 18, Parent = head }, function()
+	button({ AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -14, 0.5, 0), Size = UDim2.new(0, 40, 0, 40), Text = "X", TextSize = 18, Parent = head }, function()
 		shop.Visible = false
 	end)
 	new("Frame", { Position = UDim2.new(0, 16, 0, 62), Size = UDim2.new(1, -32, 0, 1), BackgroundColor3 = Color3.fromRGB(70, 60, 36), BorderSizePixel = 0, Parent = win })
@@ -640,7 +640,7 @@ do
 	local detail = new("Frame", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 74), Size = UDim2.new(0, 304, 1, -86), BackgroundColor3 = Color3.new(1, 1, 1), Parent = win }, { corner(14), stroke(Color3.fromRGB(60, 64, 84), 1) })
 	gradient(detail, Color3.fromRGB(32, 36, 52), Color3.fromRGB(18, 20, 30), 90)
 
-	local CATS = { { "blade", "🪵", "블레이드" }, { "rubber", "🟥", "러버" }, { "shoe", "👟", "탁구화" }, { "color", "🎨", "러버 색" }, { "pass", "💎", "패스" } }
+	local CATS = { { "blade", "🌲", "블레이드" }, { "rubber", "🟥", "러버" }, { "shoe", "👟", "탁구화" }, { "color", "🎨", "러버 색" }, { "pass", "💎", "패스" } }
 
 	local function doBuy(it: Item, face: string?)
 		if shopCat == "pass" then
@@ -653,7 +653,7 @@ do
 		end
 		if not it.owned and it.price > 0 then
 			if me.coins < it.price then
-				toast("🪙 " .. comma(it.price - me.coins) .. " 더 모아야 해요")
+				toast("💰 " .. comma(it.price - me.coins) .. " 더 모아야 해요")
 				return
 			end
 			local key = it.id .. (face or "")
@@ -690,17 +690,17 @@ do
 			inUse = (face == "front" and (shopCat == "rubber" and me.front or me.fc) == it.id) or (face == "back" and (shopCat == "rubber" and me.back or me.bc) == it.id)
 		end
 		if inUse then
-			txt, col = "✓ " .. label0 .. " 사용 중", Color3.fromRGB(56, 60, 76)
+			txt, col = "✅ " .. label0 .. " 사용 중", Color3.fromRGB(56, 60, 76)
 		elseif it.robux then
 			txt, col = it.owned and "보유 중" or ("R$ " .. it.price .. " 구매"), it.owned and Color3.fromRGB(56, 60, 76) or Color3.fromRGB(0, 150, 90)
 		elseif it.owned or it.price == 0 then
 			txt, col = label0, Color3.fromRGB(50, 110, 200)
 		elseif me.coins < it.price then
-			txt, col = "🪙 " .. comma(it.price - me.coins) .. " 부족", Color3.fromRGB(90, 56, 60)
+			txt, col = "💰 " .. comma(it.price - me.coins) .. " 부족", Color3.fromRGB(90, 56, 60)
 		elseif confirmId == key then
-			txt, col = "한 번 더 눌러 구매 ✔", Color3.fromRGB(220, 120, 30)
+			txt, col = "한 번 더 눌러 구매 ✅", Color3.fromRGB(220, 120, 30)
 		else
-			txt, col = "🪙 " .. comma(it.price) .. "  구매 · " .. label0, Color3.fromRGB(40, 150, 80)
+			txt, col = "💰 " .. comma(it.price) .. "  구매 · " .. label0, Color3.fromRGB(40, 150, 80)
 		end
 		local b = button({ Position = UDim2.new(0, 14, 1, y), Size = UDim2.new(1, -28, 0, 42), Text = txt, TextSize = 15, BackgroundColor3 = col, Parent = parent }, function()
 			if not inUse and not (it.robux and it.owned) then
@@ -748,7 +748,7 @@ do
 				Font = Enum.Font.GothamBold, TextSize = 12, Text = " 🔍 크게 보기 ", Parent = detail })
 		end
 		local y = 24 + ps
-		pill(detail, "◆ " .. tr.name, tr.color:Lerp(Color3.new(0, 0, 0), 0.25), UDim2.new(0, 14, 0, y))
+		pill(detail, "• " .. tr.name, tr.color:Lerp(Color3.new(0, 0, 0), 0.25), UDim2.new(0, 14, 0, y))
 		if it.using then
 			pill(detail, it.using, Color3.fromRGB(170, 120, 20), UDim2.new(1, -14, 0, y), Vector2.new(1, 0))
 		elseif it.owned and not it.robux then
@@ -798,7 +798,7 @@ do
 				vp.BackgroundTransparency = 1
 			end
 		end
-		pill(card, "◆ " .. tr.name, tr.color:Lerp(Color3.new(0, 0, 0), 0.3), UDim2.new(0, 8, 0, 8))
+		pill(card, "• " .. tr.name, tr.color:Lerp(Color3.new(0, 0, 0), 0.3), UDim2.new(0, 8, 0, 8))
 		if it.using then
 			pill(card, it.using, Color3.fromRGB(170, 120, 20), UDim2.new(1, -8, 0, 8), Vector2.new(1, 0))
 		elseif it.owned and not it.robux and it.price > 0 then
@@ -818,9 +818,9 @@ do
 		if it.robux then
 			priceTxt = it.owned and "보유 중" or ("R$ " .. it.price)
 		elseif it.owned or it.price == 0 then
-			priceTxt = it.using and "✓ 사용 중" or "보유함"
+			priceTxt = it.using and "✅ 사용 중" or "보유함"
 		else
-			priceTxt = "🪙 " .. comma(it.price)
+			priceTxt = "💰 " .. comma(it.price)
 		end
 		label({ AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 10, 1, -6), Size = UDim2.new(1, -20, 0, 18), TextXAlignment = Enum.TextXAlignment.Left, TextSize = 15, Font = Enum.Font.GothamBlack,
 			TextColor3 = (it.owned or it.price == 0) and MUTED or (me.coins >= it.price and GOLD or Color3.fromRGB(200, 120, 110)), Text = priceTxt, Parent = card })
@@ -844,7 +844,7 @@ do
 	renderShop = function()
 		table.clear(previews)
 		table.clear(shoePvs)
-		coinPill.Text = "🪙 " .. comma(me.coins)
+		coinPill.Text = "💰 " .. comma(me.coins)
 		-- 화면이 좁으면 카드 2줄 · 자세히 칸 좁게
 		local ww = win.AbsoluteSize.X
 		local dW = ww < 820 and 236 or 304
@@ -898,12 +898,12 @@ do
 				renderShop()
 			end)
 			for t, tr in ipairs(Config.Tiers) do
-				chip(t, "◆ " .. tr.name, shopTier == t, tr.color, function()
+				chip(t, "• " .. tr.name, shopTier == t, tr.color, function()
 					shopTier = shopTier == t and 0 or t
 					renderShop()
 				end)
 			end
-			chip(99, shopSort == "tier" and "↕ 등급순" or "↕ 가격순", true, Color3.fromRGB(110, 120, 150), function()
+			chip(99, shopSort == "tier" and "등급순" or "가격순", true, Color3.fromRGB(110, 120, 150), function()
 				shopSort = shopSort == "tier" and "price" or "tier"
 				renderShop()
 			end)
@@ -1000,7 +1000,7 @@ do
 	local tableId = 0
 	label({ Position = UDim2.new(0, 20, 0, 12), Size = UDim2.new(1, -80, 0, 40), Font = Enum.Font.GothamBlack, TextSize = 28, TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = Color3.fromRGB(120, 255, 180), Text = "🤖 탁구 로봇", ZIndex = 21, Parent = robotMenu })
 	label({ Position = UDim2.new(0, 22, 0, 50), Size = UDim2.new(1, -44, 0, 20), Font = Enum.Font.Gotham, TextSize = 14, TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = Color3.fromRGB(190, 200, 215), Text = "무엇을 할까요? 경기도 연습도 여기서", ZIndex = 21, Parent = robotMenu })
-	button({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 12), Size = UDim2.new(0, 40, 0, 40), Text = "✕", TextSize = 20, ZIndex = 21, Parent = robotMenu }, function()
+	button({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 12), Size = UDim2.new(0, 40, 0, 40), Text = "X", TextSize = 20, ZIndex = 21, Parent = robotMenu }, function()
 		robotMenu.Visible = false
 	end)
 	local function pick(mode: string)
@@ -1021,7 +1021,7 @@ do
 	for i, lv in ipairs(levels) do
 		local def = Config.AI[i]
 		button({ Size = UDim2.new(1 / 3, -7, 1, 0), BackgroundColor3 = lv[3], BackgroundTransparency = 0.05, TextSize = 18, ZIndex = 22, Parent = r1,
-			Text = string.format("%s %s\n🪙 %d · ⭐ %d", lv[2], def.name, def.coins, def.xp) }, function()
+			Text = string.format("%s %s\n💰 %d · ⭐ %d", lv[2], def.name, def.coins, def.xp) }, function()
 			pick(lv[1])
 		end)
 	end
@@ -1074,7 +1074,7 @@ local rebuildBarRef: (() -> ())? = nil
 local selShot = "drive"
 local selServe = "basic"
 local function refreshMe()
-	infoTop.Text = string.format("🏓 Lv %d   🪙 %d   🏆 %d", me.level, me.coins, me.wins)
+	infoTop.Text = string.format("🏓 Lv %d   💰 %d   🏆 %d", me.level, me.coins, me.wins)
 	xpFill.Size = UDim2.new(math.clamp(me.xp / math.max(1, me.xpNeed), 0, 1), 0, 1, 0)
 	xpLbl.Text = string.format("경험치 %d / %d", me.xp, me.xpNeed)
 	statsBtn.Text = me.points > 0 and string.format("📊 선수 (+%d)", me.points) or "📊 선수"
@@ -1211,10 +1211,10 @@ do
 	local dlgTitle = label({ AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 18), Size = UDim2.new(0, 600, 0, 40), TextSize = 30, Font = Enum.Font.GothamBlack, TextColor3 = GOLD, TextStrokeTransparency = 0.2, Text = "", ZIndex = 22, Parent = dlg })
 	local dlgSeq = 0
 	local dlgAdvance: BindableEvent = Instance.new("BindableEvent")
-	local _dlgNext = button({ AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -12, 1, -10), Size = UDim2.new(0, 96, 0, 30), Text = "▶ 다음", TextSize = 14, ZIndex = 23, Parent = dlgBox }, function()
+	local _dlgNext = button({ AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -12, 1, -10), Size = UDim2.new(0, 96, 0, 30), Text = "다음", TextSize = 14, ZIndex = 23, Parent = dlgBox }, function()
 		dlgAdvance:Fire()
 	end)
-	dlgSkip = button({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -16, 0, 14), Size = UDim2.new(0, 110, 0, 34), Text = "건너뛰기 ⏭", TextSize = 14, ZIndex = 23, Parent = dlg }, function()
+	dlgSkip = button({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -16, 0, 14), Size = UDim2.new(0, 110, 0, 34), Text = "건너뛰기", TextSize = 14, ZIndex = 23, Parent = dlg }, function()
 		dlgAdvance:Fire("skip")
 	end)
 	dialogueActive = function(): boolean
@@ -1400,7 +1400,7 @@ local function spinText(ts: number, sd: number): string
 		table.insert(parts, "🔻 아랫회전")
 	end
 	if math.abs(sd) > 60 then
-		table.insert(parts, "↪ 옆회전")
+		table.insert(parts, "옆회전")
 	end
 	if #parts == 0 then
 		return "회전 적음"

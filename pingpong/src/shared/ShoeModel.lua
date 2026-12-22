@@ -49,7 +49,7 @@ function ShoeModel.build(shoeId: string?, fx: number, fz: number, anchored: bool
 	local m = Instance.new("Model")
 	m.Name = "Shoe"
 	-- 진짜 운동화 비율: 발 블록보다 길고 좁게 (발 블록은 신발을 신으면 숨긴다)
-	local W = fx * 0.8
+	local W = fx * 0.9 -- 다리 (발목) 가 신발 옆으로 삐져나오지 않을 만큼
 	local L = fz * 1.7
 	local zc = -fz * 0.12 -- 발끝 쪽으로 길게
 	local SOLE = math.max(0.05, fz * 0.065) -- 바깥 밑창 두께
