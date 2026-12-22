@@ -20,7 +20,7 @@ local ToastEv = remotes:WaitForChild("Toast") :: RemoteEvent
 local OpenEv = remotes:WaitForChild("Open") :: RemoteEvent
 
 local player = Players.LocalPlayer
-local me: any = { level = 1, xp = 0, xpNeed = 100, points = 0, stats = {}, coins = 0, rackets = { basic = true }, racket = "basic", wins = 0, losses = 0, owns = {}, rubbers = { flat = true }, front = "flat", back = "flat", fc = "red", bc = "black", skills = { drive = true, block = true, pendulum = true }, story = 0, shoes = { sneaker = true }, shoe = "sneaker" }
+local me: any = { level = 1, xp = 0, xpNeed = 100, points = 0, stats = {}, coins = 0, rackets = { basic = true }, racket = "basic", wins = 0, losses = 0, owns = {}, rubbers = { flat = true }, front = "flat", back = "flat", fc = "red", bc = "black", skills = { drive = true, block = true, basic = true }, story = 0, shoes = { sneaker = true }, shoe = "sneaker" }
 
 local function now(): number
 	return workspace:GetServerTimeNow()
@@ -828,7 +828,68 @@ local function openPanel(mode: string, force: boolean?)
 	panel.Visible = true
 	renderPanel()
 end
-OpenEv.OnClientEvent:Connect(function(mode)
+------------------------------------------------------------------------
+-- 탁구 로봇 메뉴: 경기 (쉬움 · 보통 · 어려움) · 연습 (서브 · 서브 받기 · 로봇 랠리)
+------------------------------------------------------------------------
+local openRobot: (number) -> ()
+local robotMenu: Frame
+do
+	robotMenu = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(0.94, 0, 0.86, 0), BackgroundColor3 = Color3.fromRGB(14, 18, 28), BackgroundTransparency = 0.04, Visible = false, ZIndex = 20, Parent = gui },
+		{ corner(18), stroke(Color3.fromRGB(110, 255, 190), 2) })
+	new("UISizeConstraint", { MaxSize = Vector2.new(620, 470), Parent = robotMenu })
+	new("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(40, 60, 80), Color3.fromRGB(14, 18, 28)), Parent = robotMenu })
+	local tableId = 0
+	label({ Position = UDim2.new(0, 20, 0, 12), Size = UDim2.new(1, -80, 0, 40), Font = Enum.Font.GothamBlack, TextSize = 28, TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = Color3.fromRGB(120, 255, 180), Text = "🤖 탁구 로봇", ZIndex = 21, Parent = robotMenu })
+	label({ Position = UDim2.new(0, 22, 0, 50), Size = UDim2.new(1, -44, 0, 20), Font = Enum.Font.Gotham, TextSize = 14, TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = Color3.fromRGB(190, 200, 215), Text = "무엇을 할까요? 경기도 연습도 여기서", ZIndex = 21, Parent = robotMenu })
+	button({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 12), Size = UDim2.new(0, 40, 0, 40), Text = "✕", TextSize = 20, ZIndex = 21, Parent = robotMenu }, function()
+		robotMenu.Visible = false
+	end)
+	local function pick(mode: string)
+		robotMenu.Visible = false
+		Request:FireServer("robot", tableId, mode)
+	end
+	local function section(y: number, text: string)
+		label({ Position = UDim2.new(0, 22, 0, y), Size = UDim2.new(1, -44, 0, 24), Font = Enum.Font.GothamBlack, TextSize = 17, TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = GOLD, Text = text, ZIndex = 21, Parent = robotMenu })
+	end
+	local function row(y: number, h: number): Frame
+		local f = new("Frame", { Position = UDim2.new(0, 18, 0, y), Size = UDim2.new(1, -36, 0, h), BackgroundTransparency = 1, ZIndex = 21, Parent = robotMenu })
+		new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 10), HorizontalAlignment = Enum.HorizontalAlignment.Center, Parent = f })
+		return f
+	end
+	section(80, "⚔ 로봇과 경기  (11점 내기)")
+	local r1 = row(108, 96)
+	local levels = { { "easy", "🟢", Color3.fromRGB(40, 120, 70) }, { "normal", "🟡", Color3.fromRGB(150, 120, 30) }, { "hard", "🔴", Color3.fromRGB(150, 40, 45) } }
+	for i, lv in ipairs(levels) do
+		local def = Config.AI[i]
+		button({ Size = UDim2.new(1 / 3, -7, 1, 0), BackgroundColor3 = lv[3], BackgroundTransparency = 0.05, TextSize = 18, ZIndex = 22, Parent = r1,
+			Text = string.format("%s %s\n🪙 %d · ⭐ %d", lv[2], def.name, def.coins, def.xp) }, function()
+			pick(lv[1])
+		end)
+	end
+	section(218, "🎯 연습  (점수 없이 성공 수만)")
+	local r2 = row(246, 150)
+	for _, pr in ipairs(Config.Practice) do
+		local b = button({ Size = UDim2.new(1 / 3, -7, 1, 0), BackgroundColor3 = Color3.fromRGB(28, 50, 70), BackgroundTransparency = 0.05, Text = "", ZIndex = 22, Parent = r2 }, function()
+			pick(pr.id)
+		end)
+		label({ Position = UDim2.new(0, 8, 0, 8), Size = UDim2.new(1, -16, 0, 34), TextSize = 28, Text = pr.icon, ZIndex = 23, Parent = b })
+		label({ Position = UDim2.new(0, 8, 0, 44), Size = UDim2.new(1, -16, 0, 22), Font = Enum.Font.GothamBlack, TextSize = 16, Text = pr.name, ZIndex = 23, Parent = b })
+		label({ Position = UDim2.new(0, 8, 0, 68), Size = UDim2.new(1, -16, 1, -74), Font = Enum.Font.Gotham, TextSize = 12, TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top, TextColor3 = Color3.fromRGB(190, 205, 220), Text = pr.desc, ZIndex = 23, Parent = b })
+	end
+	label({ Position = UDim2.new(0, 22, 1, -40), Size = UDim2.new(1, -44, 0, 24), Font = Enum.Font.Gotham, TextSize = 13, TextColor3 = Color3.fromRGB(150, 165, 185), Text = "연습 중에 그만두려면 위의 '나가기'", ZIndex = 21, Parent = robotMenu })
+	openRobot = function(id: number)
+		tableId = id
+		panel.Visible = false
+		shop.Visible = false
+		robotMenu.Visible = true
+	end
+end
+OpenEv.OnClientEvent:Connect(function(mode, arg)
+	if mode == "robot" then
+		openRobot(tonumber(arg) or 0)
+		return
+	end
+	robotMenu.Visible = false
 	openPanel(mode, true)
 end)
 local statsBtn = button({ Size = UDim2.new(0, 111, 1, 0), Text = "📊 선수", Parent = menu }, function()
@@ -852,7 +913,7 @@ end)
 
 local rebuildBarRef: (() -> ())? = nil
 local selShot = "drive"
-local selServe = "pendulum"
+local selServe = "basic"
 local function refreshMe()
 	infoTop.Text = string.format("🏓 Lv %d   🪙 %d   🏆 %d", me.level, me.coins, me.wins)
 	xpFill.Size = UDim2.new(math.clamp(me.xp / math.max(1, me.xpNeed), 0, 1), 0, 1, 0)
@@ -872,7 +933,7 @@ StateEv.OnClientEvent:Connect(function(s)
 		selShot = "drive"
 	end
 	if not knows(selServe) then
-		selServe = "pendulum"
+		selServe = "basic"
 	end
 	refreshMe()
 	if rebuildBarRef then
@@ -1521,6 +1582,11 @@ local ANIMS: { [string]: { dur: number, keys: { Key } } } = {
 		{ t = 0.3, ease = "windup", pose = Po({ 35, 0, 55 }, { 150, 0, -5 }, { 4, -35, 0 }, -20, 0, -10, 0.1) },
 		{ t = 1, ease = "hold", pose = Po({ 45, 0, 65 }, { 125, 0, -5 }, { 8, -45, 0 }, -30, 0, -18, 0.15) },
 	} },
+	servebasic = { dur = 0.4, keys = { -- 기본 서브: 라켓을 살짝 뒤로 뺐다가 앞으로 밀어 친다
+		{ t = 0.35, ease = "strike", pose = Po({ 70, 0, 0 }, { 50, 0, -10 }, { 10, 10, 0 }, 0, -5, 5, 0.3) },
+		{ t = 0.55, ease = "follow", pose = Po({ 90, 0, -15 }, { 35, 0, -10 }, { 8, 15, 0 }, 0, -10, 8, 0.3) },
+		{ t = 1, ease = "recover", pose = REST },
+	} },
 	servehit = { dur = 0.45, keys = { -- 펜듈럼: 시계추처럼 몸 밖에서 안으로 쓸어 친다
 		{ t = 0.35, ease = "strike", pose = Po({ 85, 0, -50 }, { 60, 0, -10 }, { 12, 30, 0 }, -50, 10, 15, 0.5) },
 		{ t = 0.55, ease = "follow", pose = Po({ 95, 0, -65 }, { 40, 0, -10 }, { 10, 35, 0 }, -55, 5, 20, 0.4) },
@@ -1809,7 +1875,7 @@ SwingEv.OnClientEvent:Connect(function(char: Model, kind: string, dur: number?)
 		return
 	end
 	-- 내 랠리 동작은 누르는 순간 이미 그렸다 (서브 토스 · 서브 치기는 서버 박자에 맞춘다)
-	if char == player.Character and kind ~= "toss" and kind ~= "servehit" then
+	if char == player.Character and kind ~= "toss" and kind ~= "servehit" and kind ~= "servebasic" then
 		return
 	end
 	playAnim(char, kind, kind == "toss" and dur or nil)
@@ -2320,7 +2386,14 @@ RunService.RenderStepped:Connect(function(dt)
 		local rally = t.phase == "toB" or t.phase == "hittable" or t.phase == "serve2" or t.phase == "serve1"
 		local talking = dialogueActive() or t.phase == "intro"
 		local dr = t.drill
-		if dr then
+		if dr and dr.practice then
+			-- 로봇 연습: 점수판 = 성공 / 해 본 수
+			local pr = Config.practice(dr.id)
+			nameR.Text = "🤖 탁구 로봇"
+			scoreLbl.Text = string.format("%d / %d", dr.done, dr.total)
+			serveDotL.Text = pr and (pr.icon .. " " .. pr.name .. string.format("  %d번째", math.min(dr.total, (dr.tries or 0) + 1))) or ""
+			serveDotR.Text = "✅ 성공 수"
+		elseif dr then
 			-- 기술 연습: 점수판 = 성공 수
 			nameR.Text = "🤖 공 기계"
 			scoreLbl.Text = string.format("%d / %d", dr.done, dr.need)
@@ -2334,7 +2407,7 @@ RunService.RenderStepped:Connect(function(dt)
 			end
 		end
 		-- 서브할 때는 서브 고르기만, 칠 때 (상대 서브 받기 포함) 는 치는 기술만. 다른 글자 · 버튼은 숨긴다
-		local receiving = (t.phase == "ready" or t.phase == "toss") and t.server ~= mine and not dr
+		local receiving = (t.phase == "ready" or t.phase == "toss") and t.server ~= mine and (not dr or dr.id == "p_return")
 		local playing = serving or rally or receiving
 		bar.Visible = not talking and playing
 		buildBar(serving and "serve" or "shot")

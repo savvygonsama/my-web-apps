@@ -1,7 +1,7 @@
 -- 탁구 설정: 대 크기와 물리, 기술, 서브, 선수 능력, 라켓
 local Config = {}
 
-Config.VERSION = "0.6.1"
+Config.VERSION = "0.7.0"
 
 ------------------------------------------------------------------------
 -- 탁구대와 공 (칸 단위. 실제 비율 그대로, 시간은 조금 느리게 해서 받아칠 여유를 준다)
@@ -61,16 +61,19 @@ Config.Shots = {
 -- 서브: toss = 공을 띄우는 높이 속도, depth = 떨어뜨릴 깊이 범위 (상대 반쪽의 비율, 0 = 네트, 1 = 끝줄)
 ------------------------------------------------------------------------
 Config.Serves = {
-	{ id = "pendulum", key = "1", name = "펜듈럼 서브", icon = "🌀", speed = 10, top = -35, side = 95, toss = 8, depth = { 0.2, 0.65 },
-		desc = "시계추처럼 몸 바깥에서 안으로. 옆회전으로 크게 휜다" },
-	{ id = "reverse", key = "2", name = "역펜듈럼 서브", icon = "🔄", speed = 10, top = -35, side = -95, toss = 8, depth = { 0.2, 0.65 },
-		desc = "펜듈럼과 반대 방향으로 휜다. 섞어 쓰면 상대가 헷갈린다" },
-	{ id = "hightoss", key = "3", name = "하이토스 서브", icon = "🚀", speed = 12, top = -25, side = 125, toss = 15, depth = { 0.3, 0.7 },
-		desc = "공을 높이 띄워 떨어지는 힘까지 실어 회전이 가장 세다" },
-	{ id = "shortback", key = "4", name = "숏 백스핀 서브", icon = "⬇", speed = 7.5, top = -120, side = 0, toss = 7, depth = { 0.12, 0.4 },
+	-- 쉬운 것부터: 기본 → 숏 백스핀 → 롱 → 펜듈럼 (고급) → 역펜듈럼 → 하이토스
+	{ id = "basic", key = "1", name = "기본 서브", icon = "🏓", speed = 11, top = 25, side = 0, toss = 6, depth = { 0.4, 0.75 },
+		desc = "공을 살짝 띄워 앞으로 밀어 넣는다. 회전이 거의 없어 쉽지만 받기도 쉽다" },
+	{ id = "shortback", key = "2", name = "숏 백스핀 서브", icon = "⬇", speed = 7.5, top = -120, side = 0, toss = 7, depth = { 0.12, 0.4 },
 		desc = "네트 앞에 짧게 떨어지는 강한 아랫회전. 세게 치면 네트에 걸린다" },
-	{ id = "fastlong", key = "5", name = "롱 서브", icon = "🏹", speed = 19, top = 75, side = 20, toss = 7, depth = { 0.75, 0.95 },
+	{ id = "fastlong", key = "3", name = "롱 서브", icon = "🏹", speed = 19, top = 75, side = 20, toss = 7, depth = { 0.75, 0.95 },
 		desc = "끝줄까지 빠르게 찔러 넣는다" },
+	{ id = "pendulum", key = "4", name = "펜듈럼 서브", icon = "🌀", speed = 10, top = -40, side = 110, toss = 8, depth = { 0.2, 0.65 },
+		desc = "고급 기술. 팔꿈치를 들고 시계추처럼 몸 바깥에서 안으로 쓸어 친다. 옆회전으로 크게 휜다" },
+	{ id = "reverse", key = "5", name = "역펜듈럼 서브", icon = "🔄", speed = 10, top = -40, side = -110, toss = 8, depth = { 0.2, 0.65 },
+		desc = "펜듈럼보다 더 어렵다. 반대 방향으로 휘어 섞어 쓰면 상대가 헷갈린다" },
+	{ id = "hightoss", key = "6", name = "하이토스 서브", icon = "🚀", speed = 12, top = -25, side = 125, toss = 15, depth = { 0.3, 0.7 },
+		desc = "공을 아주 높이 띄워 떨어지는 힘까지 실어 회전이 가장 세다" },
 }
 
 ------------------------------------------------------------------------
@@ -346,10 +349,11 @@ Config.HALL_X, Config.HALL_Z, Config.HALL_H = 380, 230, 34
 Config.COURT_X, Config.COURT_Z = 36, 51 -- 탁구대마다 칸막이로 둘러싼 경기장 (세계 크기)
 Config.SPAWN = Vector3.new(0, 0.2, 2)
 Config.Tables = {
-	{ kind = "ai", ai = 1, pos = Vector3.new(-110, 0, -45) },
-	{ kind = "ai", ai = 2, pos = Vector3.new(-37, 0, -45) },
-	{ kind = "ai", ai = 3, pos = Vector3.new(37, 0, -45) },
-	{ kind = "ai", ai = 2, pos = Vector3.new(110, 0, -45) },
+	-- 탁구 로봇: 어느 탁구대든 들어가면 메뉴 (쉬움 · 보통 · 어려움 경기, 서브 연습, 서브 받기, 로봇 랠리)
+	{ kind = "robot", pos = Vector3.new(-110, 0, -45) },
+	{ kind = "robot", pos = Vector3.new(-37, 0, -45) },
+	{ kind = "robot", pos = Vector3.new(37, 0, -45) },
+	{ kind = "robot", pos = Vector3.new(110, 0, -45) },
 	{ kind = "pvp", pos = Vector3.new(-73, 0, 50) },
 	{ kind = "pvp", pos = Vector3.new(0, 0, 50) },
 	{ kind = "pvp", pos = Vector3.new(73, 0, 50) },
@@ -363,7 +367,21 @@ Config.Tables = {
 -- 기술 배우기: 연습대에서 공 기계가 주는 공으로 정해진 만큼 성공하면 배운다
 --   feed = 기계가 주는 공 (speed · top 윗회전(-면 아랫회전) · depth 내 반쪽 깊이 · margin 네트 위 여유 · mix 회전 섞기)
 ------------------------------------------------------------------------
-Config.START_SKILLS = { drive = true, block = true, pendulum = true }
+Config.START_SKILLS = { drive = true, block = true, basic = true }
+-- 탁구 로봇 연습 (점수 대신 성공 수. total 번 하면 끝)
+Config.Practice = {
+	{ id = "p_serve", name = "서브 연습", icon = "🎯", total = 10, desc = "배운 서브를 골라 10번. 상대 쪽에 제대로 들어가면 성공" },
+	{ id = "p_return", name = "서브 받기 연습", icon = "🛡", total = 10, desc = "로봇이 여러 회전의 서브를 넣는다. 받아 넘기면 성공" },
+	{ id = "p_feed", name = "로봇 랠리 연습", icon = "🤖", total = 20, desc = "로봇이 쉬지 않고 공을 준다. 연속으로 넘길수록 빨라진다" },
+}
+function Config.practice(id: string?): any?
+	for _, d in ipairs(Config.Practice) do
+		if d.id == id then
+			return d
+		end
+	end
+	return nil
+end
 Config.Feeds = {
 	topspin = { speed = 15, top = 90, depth = 0.65, margin = 0.15 },
 	mixed = { speed = 13, top = 90, depth = 0.6, margin = 0.15, mix = true },
@@ -380,11 +398,12 @@ Config.Lessons = {
 	{ id = "smash", kind = "shot", level = 3, price = 150, need = 4, feed = "high", tips = { "높이 뜬 공을 위에서 내리친다", "공이 낮으면 잘 빗나간다", "W 를 누르고 치면 깊게 꽂힌다" } },
 	{ id = "lob", kind = "shot", level = 4, price = 200, need = 4, feed = "smashed", tips = { "뒤로 물러나 높이 띄워 버틴다", "스매시를 받아낼 때 쓴다", "깊이 띄울수록 안전하다" } },
 	{ id = "flick", kind = "shot", level = 5, price = 300, need = 4, feed = "shortback", tips = { "네트 앞 짧은 공을 손목으로 튕긴다", "옆회전이 섞여 휜다", "짧은 아랫회전 서브를 공격할 때" } },
-	{ id = "pendulum", kind = "serve", level = 1, price = 0, need = 4, tips = { "옆회전 서브. 상대 쪽에서 오른쪽으로 휜다", "S 를 누르면 짧게, W 는 길게", "스페이스로 서브" } },
-	{ id = "reverse", kind = "serve", level = 2, price = 120, need = 4, tips = { "펜듈럼과 반대로 휜다", "두 서브를 섞으면 상대가 헷갈린다" } },
-	{ id = "shortback", kind = "serve", level = 3, price = 150, need = 4, tips = { "네트 앞에 짧게 떨어지는 아랫회전", "상대가 공격하기 어렵다", "S 를 누르고 서브" } },
-	{ id = "fastlong", kind = "serve", level = 4, price = 250, need = 4, tips = { "끝줄까지 빠르게 찌르는 서브", "W 를 누르고 서브", "기습으로 쓴다" } },
-	{ id = "hightoss", kind = "serve", level = 6, price = 400, need = 4, tips = { "공을 아주 높이 띄워 떨어지는 힘으로", "회전이 가장 세다" } },
+	{ id = "basic", kind = "serve", level = 1, price = 0, need = 3, tips = { "공을 살짝 띄우고 앞으로 밀어 넣는다", "S 를 누르면 짧게, W 는 길게", "스페이스로 서브" } },
+	{ id = "shortback", kind = "serve", level = 2, price = 120, need = 4, tips = { "네트 앞에 짧게 떨어지는 아랫회전", "상대가 공격하기 어렵다", "S 를 누르고 서브" } },
+	{ id = "fastlong", kind = "serve", level = 3, price = 180, need = 4, tips = { "끝줄까지 빠르게 찌르는 서브", "W 를 누르고 서브", "기습으로 쓴다" } },
+	{ id = "pendulum", kind = "serve", level = 6, price = 500, need = 6, tips = { "고급 기술: 팔꿈치를 높이 들고 손목을 꺾는다", "시계추처럼 몸 바깥에서 안으로 공 옆을 쓸어 친다", "옆회전으로 상대 쪽에서 크게 휜다" } },
+	{ id = "reverse", kind = "serve", level = 8, price = 800, need = 6, tips = { "펜듈럼보다 더 어렵다: 손목을 반대로 틀어 안에서 바깥으로", "펜듈럼과 반대로 휜다", "두 서브를 섞으면 상대가 헷갈린다" } },
+	{ id = "hightoss", kind = "serve", level = 10, price = 1200, need = 6, tips = { "공을 아주 높이 띄워 떨어지는 힘으로", "타이밍이 가장 어렵다", "회전이 가장 세다" } },
 }
 function Config.lesson(id: string?): any?
 	for _, l in ipairs(Config.Lessons) do
@@ -401,12 +420,12 @@ end
 ------------------------------------------------------------------------
 Config.Story = {
 	{ name = "민수 형", title = "1장 · 골목 탁구장", shirt = Color3.fromRGB(90, 140, 90), statLv = 1,
-		walk = 9, reach = 3.5, err = 1.1, miss = 0.2, shots = { "block", "drive" }, serves = { "pendulum" },
+		walk = 9, reach = 3.5, err = 1.1, miss = 0.2, shots = { "block", "drive" }, serves = { "basic" },
 		lo = { racket = "toy", front = "cheap", back = "cheap", fc = "red", bc = "black", shoe = "slipper" }, xp = 40, coins = 60,
 		intro = { { "coach", "여기가 우리 동네 탁구장이다. 오늘부터 넌 내 제자야." }, { "them", "관장님 새 제자? 문방구 라켓으로도 이길 수 있겠는데!" }, { "me", "…해 보자." } },
 		win = { "them", "헉… 진짜 잘하네. 다음엔 탁구부 주장한테 가 봐." }, lose = { "them", "하하! 연습 좀 더 하고 와!" } },
 	{ name = "하나", title = "2장 · 학교 탁구부", shirt = Color3.fromRGB(60, 120, 200), statLv = 4,
-		walk = 10.5, reach = 3.7, err = 0.85, miss = 0.13, shots = { "drive", "block", "cut" }, serves = { "pendulum", "reverse" },
+		walk = 10.5, reach = 3.7, err = 0.85, miss = 0.13, shots = { "drive", "block", "cut" }, serves = { "basic", "shortback" },
 		lo = { racket = "allround", front = "flat", back = "flat", fc = "red", bc = "black" }, xp = 60, coins = 100,
 		intro = { { "them", "탁구부에 들어오고 싶다고? 나를 이기면 받아 줄게." }, { "coach", "주장은 커트를 섞는다. 파란 꼬리 = 아랫회전, 드라이브로 걷어 올려!" } },
 		win = { "them", "좋아, 넌 이제 탁구부야. 근데 다음 상대는… 끈적이 쓰는 애야." }, lose = { "them", "기본기부터 다시!" } },

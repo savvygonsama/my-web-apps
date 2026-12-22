@@ -108,6 +108,10 @@ local function load(player: Player): Profile
 						p.skills[l.id] = true
 					end
 				end
+				-- 새로 생긴 기본 기술 (기본 서브 등) 은 예전 기록에도 준다
+				for id in pairs(Config.START_SKILLS) do
+					p.skills[id] = true
+				end
 			elseif type(data.rackets) == "table" then
 				-- 예전 기록 (기술을 배우기 전 버전): 다 쓰던 사람이니 기술은 모두 준다
 				for _, l in ipairs(Config.Lessons) do
@@ -454,6 +458,43 @@ local function buildTable(origin: Vector3, label: string, color: Color3, id: num
 		for _, e in ipairs({ { 0, COURT_Z / 2 - 0.3, COURT_X, 0.3 }, { 0, -COURT_Z / 2 + 0.3, COURT_X, 0.3 }, { COURT_X / 2 - 0.3, 0, 0.3, COURT_Z }, { -COURT_X / 2 + 0.3, 0, 0.3, COURT_Z } }) do
 			tp({ Name = "GoldEdge", Size = Vector3.new(e[3], 0.1, e[4]), Position = Vector3.new(e[1], 0.1, e[2]), Color = Color3.fromRGB(255, 200, 70), Material = Enum.Material.Neon, CanCollide = false })
 		end
+	elseif kind == "robot" then
+		-- 탁구 로봇: B 쪽 끝 탁구대 위에 물려 둔다 (연습할 때만 보인다)
+		local rf = Instance.new("Folder")
+		rf.Name = "Robot"
+		rf.Parent = f
+		local function rp(props: { [string]: any }): BasePart
+			local q = tp(props)
+			q.CanCollide = false
+			q.CastShadow = false
+			q:SetAttribute("T", q.Transparency)
+			q.Transparency = 1
+			q.Parent = rf
+			return q
+		end
+		local z = TL / 2 + 0.15
+		local dark = Color3.fromRGB(34, 38, 48)
+		rp({ Name = "Clamp", Size = Vector3.new(1.3, 0.45, 0.7), Position = Vector3.new(0, TT - 0.12, z + 0.15), Color = dark, Material = Enum.Material.Metal })
+		rp({ Name = "Stem", Size = Vector3.new(0.22, 0.6, 0.22), Position = Vector3.new(0, TT + 0.35, z + 0.25), Color = metal, Material = Enum.Material.Metal })
+		rp({ Name = "Head", Size = Vector3.new(0.9, 0.6, 0.9), Position = Vector3.new(0, TT + 0.75, z), Color = Color3.fromRGB(235, 70, 60), Material = Enum.Material.SmoothPlastic })
+		rp({ Name = "Face", Size = Vector3.new(0.7, 0.4, 0.05), Position = Vector3.new(0, TT + 0.78, z - 0.46), Color = Color3.fromRGB(15, 18, 24), Material = Enum.Material.SmoothPlastic })
+		for sx = -1, 1, 2 do
+			rp({ Name = "Eye", Shape = Enum.PartType.Ball, Size = Vector3.new(0.13, 0.13, 0.13), Position = Vector3.new(sx * 0.17, TT + 0.83, z - 0.49), Color = Color3.fromRGB(110, 255, 190), Material = Enum.Material.Neon })
+		end
+		local nozzle = rp({ Name = "Nozzle", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.16, 0.26, 0.26), Position = Vector3.new(0, TT + 0.64, z - 0.53), Color = Color3.fromRGB(20, 20, 24), Material = Enum.Material.Metal })
+		nozzle.CFrame = nozzle.CFrame * CFrame.Angles(0, math.rad(90), 0)
+		rp({ Name = "Neck", Size = Vector3.new(0.3, 0.5, 0.3), Position = Vector3.new(0, TT + 1.25, z + 0.35), Color = metal, Material = Enum.Material.Metal })
+		rp({ Name = "Hopper", Size = Vector3.new(1.6, 0.9, 1.3), Position = Vector3.new(0, TT + 1.9, z + 0.55), Color = Color3.fromRGB(235, 240, 250), Material = Enum.Material.Glass, Transparency = 0.45 })
+		for i = 1, 9 do
+			rp({ Name = "HopperBall", Shape = Enum.PartType.Ball, Size = Vector3.new(0.36, 0.36, 0.36), Position = Vector3.new(((i - 1) % 3 - 1) * 0.42, TT + 1.62 + math.floor((i - 1) / 3) * 0.22, z + 0.55 + ((i % 2) - 0.5) * 0.5), Color = (i % 3 == 0) and Color3.fromRGB(250, 250, 250) or Color3.fromRGB(255, 150, 40) })
+		end
+		local sign = rp({ Name = "RobotSign", Size = Vector3.new(3.2, 0.7, 0.1), Position = Vector3.new(0, TT + 2.75, z + 0.55), Color = Color3.fromRGB(20, 30, 40) })
+		surfaceText(sign, Enum.NormalId.Front, "🤖 탁구 로봇", Color3.fromRGB(120, 255, 170))
+		for _, g in ipairs(sign:GetChildren()) do
+			if g:IsA("SurfaceGui") then
+				g.Enabled = false
+			end
+		end
 	elseif kind == "train" then
 		-- 공 기계 (B 쪽 끝)
 		local mz = TL / 2 + 1.6
@@ -560,8 +601,8 @@ local TABLE_DEFS = Config.Tables
 
 local startMatch, leaveTable -- 아래에서 채운다
 
-local KIND_LABEL = { pvp = "🏓 사람끼리 대결", train = "🎓 기술 연습대", story = "📖 스토리 경기장" }
-local KIND_COLOR = { ai = Color3.fromRGB(26, 58, 140), pvp = Color3.fromRGB(26, 40, 90), train = Color3.fromRGB(20, 90, 60), story = Color3.fromRGB(120, 80, 10) }
+local KIND_LABEL = { pvp = "🏓 사람끼리 대결", train = "🎓 기술 연습대", story = "📖 스토리 경기장", robot = "🤖 탁구 로봇" }
+local KIND_COLOR = { ai = Color3.fromRGB(26, 58, 140), robot = Color3.fromRGB(26, 58, 140), pvp = Color3.fromRGB(26, 40, 90), train = Color3.fromRGB(20, 90, 60), story = Color3.fromRGB(120, 80, 10) }
 for i, d in ipairs(TABLE_DEFS) do
 	local aiDef = d.ai and Config.AI[d.ai] or nil
 	local label = d.kind == "ai" and ("🤖 컴퓨터 · " .. aiDef.name) or KIND_LABEL[d.kind]
@@ -572,12 +613,13 @@ for i, d in ipairs(TABLE_DEFS) do
 		sim = nil, simT = 0, history = {}, netTouch = false, rally = 0, serveId = nil, gen = 0, startedServe = 0, over = false,
 	}
 	table.insert(tables, t);
-	(t :: any).prompts = {}
+	(t :: any).prompts = {};
+	(t :: any).robotF = model:FindFirstChild("Robot")
 	-- 끝의 노란 동그라미: 다가가서 E (휴대폰은 눌러서). 연습대 · 스토리는 A 쪽 하나만
-	for _, side in ipairs((d.kind == "train" or d.kind == "story") and { "A" } or { "A", "B" }) do
+	for _, side in ipairs((d.kind == "train" or d.kind == "story" or d.kind == "robot") and { "A" } or { "A", "B" }) do
 		local pad = part({ Name = "Pad" .. side, Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.1, 3.4, 3.4), CFrame = CFrame.new(Config.toWorld(d.pos, Vector3.new(0, 0, sideSign(side) * (P.L / 2 + 3.2))) + Vector3.new(0, 0.12, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = Color3.fromRGB(255, 214, 90), Material = Enum.Material.Neon, Transparency = 0.35, CanCollide = false, Parent = model })
 		local pr = Instance.new("ProximityPrompt")
-		pr.ActionText = d.kind == "ai" and "컴퓨터와 치기" or (d.kind == "pvp" and "여기서 치기" or (d.kind == "train" and "기술 배우기" or "스토리 보기"))
+		pr.ActionText = d.kind == "robot" and "로봇 메뉴" or d.kind == "ai" and "컴퓨터와 치기" or (d.kind == "pvp" and "여기서 치기" or (d.kind == "train" and "기술 배우기" or "스토리 보기"))
 		pr.ObjectText = label
 		pr.HoldDuration = 0.2
 		pr.MaxActivationDistance = 10
@@ -589,6 +631,12 @@ for i, d in ipairs(TABLE_DEFS) do
 				OpenEv:FireClient(player, "skills")
 			elseif d.kind == "story" then
 				OpenEv:FireClient(player, "story")
+			elseif d.kind == "robot" then
+				if t.phase ~= "idle" or t.seats.A or t.seats.B then
+					ToastEv:FireClient(player, { text = "이 로봇은 지금 다른 사람이 쓰는 중이에요" })
+				else
+					OpenEv:FireClient(player, "robot", t.id)
+				end
 			else
 				startMatch(t, side, player)
 			end
@@ -647,7 +695,7 @@ local function broadcast(t: Tbl, msg: string?, extra: { [string]: any }?)
 	end
 	local tt = t :: any
 	if tt.drill then
-		d.drill = { id = tt.drill.id, done = tt.drill.done, need = tt.drill.need }
+		d.drill = { id = tt.drill.id, done = tt.drill.done, need = tt.drill.need, practice = tt.drill.practice, tries = tt.drill.tries, total = tt.drill.total }
 	end
 	if tt.story then
 		d.story = tt.story
@@ -749,10 +797,17 @@ local function point(t: Tbl, winner: string, why: string)
 			if ok then
 				dr.done += 1
 			end
-			broadcast(t, ok and string.format("✅ 성공! %d / %d", dr.done, dr.need) or ("❌ " .. why .. " — 다시!"), { pointTo = ok and "A" or "B" })
+			if dr.practice then
+				dr.tries += 1
+				dr.streak = ok and dr.streak + 1 or 0
+				local streakTxt = (ok and dr.streak >= 3) and string.format(" 🔥%d연속", dr.streak) or ""
+				broadcast(t, (ok and "✅ 성공!" or ("❌ " .. why)) .. streakTxt .. string.format("  (%d / %d)", dr.tries, dr.total), { pointTo = ok and "A" or "B" })
+			else
+				broadcast(t, ok and string.format("✅ 성공! %d / %d", dr.done, dr.need) or ("❌ " .. why .. " — 다시!"), { pointTo = ok and "A" or "B" })
+			end
 		end
 		local g = t.gen
-		if dr.done >= dr.need then
+		if (dr.practice and dr.tries >= dr.total) or (not dr.practice and dr.done >= dr.need) then
 			task.delay(1.2, function()
 				if t.gen == g then
 					finishLesson(t)
@@ -821,7 +876,11 @@ local function onEvent(t: Tbl, kind: string, side: string?)
 					local g = t.gen
 					task.delay(1.4, function()
 						if t.gen == g then
-							readyServe(t)
+							if (t :: any).drill then
+								nextDrill(t)
+							else
+								readyServe(t)
+							end
 						end
 					end)
 				else
@@ -945,7 +1004,7 @@ local function doHit(t: Tbl, side: string, shotId: string, aim: Vector3, stAll: 
 		return
 	end
 	local dr = (t :: any).drill
-	if dr and Config.lesson(dr.id).kind == "shot" then
+	if dr and not dr.practice and Config.lesson(dr.id).kind == "shot" then
 		shotId = dr.id -- 연습 중엔 그 기술로
 	end
 	local shot = findShot(shotId)
@@ -1011,7 +1070,7 @@ local function doServe(t: Tbl, side: string, serveId: string, aim: Vector3, st: 
 		return
 	end
 	local dr = (t :: any).drill
-	if dr and Config.lesson(dr.id).kind == "serve" then
+	if dr and not dr.practice and Config.lesson(dr.id).kind == "serve" then
 		serveId = dr.id
 	end
 	local sv = findServe(serveId)
@@ -1064,7 +1123,8 @@ local function doServe(t: Tbl, side: string, serveId: string, aim: Vector3, st: 
 		if t.gen ~= g then
 			return
 		end
-		SwingEv:FireAllClients(c, "servehit")
+		-- 펜듈럼 계열은 시계추 동작, 나머지는 앞으로 밀어 치는 동작
+		SwingEv:FireAllClients(c, (sv.id == "pendulum" or sv.id == "reverse" or sv.id == "hightoss") and "servehit" or "servebasic")
 		local left2 = tHit - (os.clock() - started)
 		if left2 > 0 then
 			task.wait(left2)
@@ -1264,13 +1324,13 @@ startMatch = function(t: Tbl, side: string, player: Player)
 		ToastEv:FireClient(player, { text = "그 자리는 차 있어요" })
 		return
 	end
-	if t.kind == "ai" and (t.seats.A or t.seats.B) then
+	if (t.kind == "ai" or t.kind == "robot") and (t.seats.A or t.seats.B) then
 		ToastEv:FireClient(player, { text = "이 탁구대는 지금 경기 중이에요" })
 		return
 	end
 	(t.seats :: any)[side] = { player = player, stats = playerStats(player), lo = profiles[player] }
 	setWalk(player)
-	if t.kind == "ai" then
+	if (t.kind == "ai" or t.kind == "robot") and t.aiDef then
 		makeAI(t, other(side), t.aiDef)
 	end
 	if t.seats.A and t.seats.B then
@@ -1296,6 +1356,21 @@ startMatch = function(t: Tbl, side: string, player: Player)
 	end
 end
 
+-- 탁구 로봇 보이기 / 숨기기
+local function setRobot(t: Tbl, on: boolean)
+	local rf = (t :: any).robotF
+	if not rf then
+		return
+	end
+	for _, q in ipairs(rf:GetDescendants()) do
+		if q:IsA("BasePart") then
+			q.Transparency = on and (q:GetAttribute("T") or 0) or 1
+		elseif q:IsA("SurfaceGui") then
+			q.Enabled = on
+		end
+	end
+end
+
 local function clearTable(t: Tbl)
 	for _, side in ipairs({ "A", "B" }) do
 		local s = (t.seats :: any)[side]
@@ -1318,9 +1393,10 @@ local function clearTable(t: Tbl)
 	t.score = { A = 0, B = 0 };
 	(t :: any).drill = nil;
 	(t :: any).story = nil
-	if t.kind == "story" then
+	if t.kind == "story" or t.kind == "robot" then
 		t.aiDef = nil
 	end
+	setRobot(t, false)
 	broadcast(t, nil)
 end
 
@@ -1340,7 +1416,7 @@ finishMatch = function(t: Tbl, winner: string)
 		if seat and seat.player then
 			local pf = profiles[seat.player]
 			local xp, coins
-			if t.kind == "ai" or t.kind == "story" then
+			if t.kind == "ai" or t.kind == "story" or t.kind == "robot" then
 				local d = t.aiDef
 				xp = won and d.xp or math.floor(d.xp * Config.LOSE_RATE)
 				coins = won and d.coins or math.floor(d.coins * Config.LOSE_RATE)
@@ -1417,8 +1493,17 @@ end
 -- 공 기계가 내 쪽으로 공을 하나 준다
 local function feedBall(t: Tbl)
 	local dr = (t :: any).drill
-	local L = Config.lesson(dr.id)
-	local f = Config.Feeds[L.feed or "topspin"]
+	local f
+	local speedMul = 1
+	if dr.practice then
+		-- 로봇 랠리: 여러 공을 섞어 주고, 연속으로 넘길수록 빨라진다
+		local pool = { "topspin", "topspin", "mixed", "backspin", "fast", "shortback" }
+		f = Config.Feeds[pool[math.random(1, #pool)]]
+		speedMul = 1 + math.min(0.22, 0.03 * dr.streak)
+	else
+		local L = Config.lesson(dr.id)
+		f = Config.Feeds[L.feed or "topspin"]
+	end
 	local p0 = Vector3.new((math.random() * 2 - 1) * 0.6, P.TOP + 0.45, P.L / 2 + 0.4)
 	local depth = math.clamp(f.depth + (math.random() - 0.5) * 0.15, 0.12, 0.92)
 	local target = Vector3.new((math.random() * 2 - 1) * (P.W / 2 - 1.2), P.TOP, -depth * P.L / 2)
@@ -1427,7 +1512,7 @@ local function feedBall(t: Tbl)
 		top = -top * 0.8
 	end
 	local w = spinVec(target - p0, top, 0)
-	local v = Ball.shot(p0, target, w, f.speed, P, f.margin)
+	local v = Ball.shot(p0, target, w, f.speed * speedMul, P, f.margin)
 	t.hitter = "B"
 	t.phase = "toB"
 	t.netTouch = false
@@ -1436,12 +1521,53 @@ local function feedBall(t: Tbl)
 	launch(t, { p = p0, v = v, w = w }, "feed")
 end
 
+-- 로봇 서브: 여러 서브를 골고루 (서브 받기 연습)
+local function robotServe(t: Tbl, g: number)
+	local sv = Config.Serves[math.random(1, #Config.Serves)]
+	local p0 = Vector3.new((math.random() * 2 - 1) * 0.5, P.TOP + 0.8, P.L / 2 + 0.35)
+	local depth = sv.depth[1] + math.random() * (sv.depth[2] - sv.depth[1])
+	local target = Vector3.new((math.random() * 2 - 1) * (P.W / 2 - 0.8), P.TOP, -depth * P.L / 2)
+	local w = spinVec(target - p0, sv.top, sv.side)
+	broadcast(t, "🤖 " .. sv.icon .. " " .. sv.name .. "!")
+	task.spawn(function()
+		local count = 0
+		local v = Ball.serve(p0, target, w, sv.speed, P, function()
+			count += 1
+			if count % 2 == 0 then
+				task.wait()
+			end
+		end)
+		if t.gen ~= g or not (t :: any).drill then
+			return
+		end
+		t.hitter = "B"
+		t.phase = "serve1"
+		t.netTouch = false
+		t.rally = 0
+		launch(t, { p = p0, v = v, w = w }, sv.id)
+	end)
+end
+
 nextDrill = function(t: Tbl)
 	local dr = (t :: any).drill
 	if not dr then
 		return
 	end
-	if Config.lesson(dr.id).kind == "serve" then
+	if dr.id == "p_return" then
+		-- 로봇이 서브를 넣는다
+		t.phase = "ready"
+		t.server = "B"
+		t.sim = nil
+		t.gen += 1
+		stand(t, "A", 0, 2.5)
+		broadcast(t, nil)
+		local g = t.gen
+		task.delay(1.1, function()
+			if t.gen == g and (t :: any).drill then
+				robotServe(t, g)
+			end
+		end)
+	elseif dr.id == "p_serve" or (not dr.practice and Config.lesson(dr.id).kind == "serve") then
 		readyServe(t)
 	else
 		t.phase = "ready" -- 잠깐 숨 고르기 (기계가 공을 넣는 중)
@@ -1461,7 +1587,16 @@ finishLesson = function(t: Tbl)
 	local dr = (t :: any).drill
 	local seat = t.seats.A
 	local player = seat and seat.player
-	if dr and player and profiles[player] then
+	if dr and dr.practice and player and profiles[player] then
+		-- 로봇 연습 끝: 성공한 만큼 조금씩 보상
+		local pr = Config.practice(dr.id)
+		local rate = dr.done / math.max(1, dr.total)
+		local grade = rate >= 0.9 and "🏆 완벽해요!" or (rate >= 0.7 and "👍 잘했어요!" or (rate >= 0.4 and "🙂 괜찮아요" or "💪 다시 해 봐요"))
+		ToastEv:FireClient(player, { text = string.format("%s %s — %d개 중 %d개 성공  %s", pr.icon, pr.name, dr.total, dr.done, grade), big = true })
+		giveXp(player, 2 * dr.done, dr.done)
+		pushState(player)
+		save(player)
+	elseif dr and player and profiles[player] then
 		local p = profiles[player]
 		local L = Config.lesson(dr.id)
 		if not p.skills[dr.id] then
@@ -1522,6 +1657,49 @@ local function startLesson(player: Player, id: string)
 	task.delay(2.4, function()
 		if tb.gen == g then
 			nextDrill(tb)
+		end
+	end)
+end
+
+-- 탁구 로봇 메뉴에서 고른 것 시작
+local function startRobot(player: Player, tableId: number, mode: string)
+	local t = tables[tableId]
+	local p = profiles[player]
+	if not t or not p or t.kind ~= "robot" then
+		return
+	end
+	if t.phase ~= "idle" or t.seats.A or t.seats.B then
+		ToastEv:FireClient(player, { text = "이 로봇은 지금 다른 사람이 쓰는 중이에요" })
+		return
+	end
+	if seatOf(player) then
+		leaveTable(player, nil)
+	end
+	local lv = ({ easy = 1, normal = 2, hard = 3 })[mode]
+	if lv then
+		t.aiDef = Config.AI[lv]
+		startMatch(t, "A", player)
+		return
+	end
+	local pr = Config.practice(mode)
+	if not pr then
+		return
+	end
+	t.seats.A = { player = player, stats = playerStats(player), lo = p }
+	t.seats.B = { machine = true, stats = Config.player({}, nil) }
+	setWalk(player);
+	(t :: any).drill = { id = mode, practice = true, need = pr.total, done = 0, tries = 0, total = pr.total, streak = 0 }
+	t.score = { A = 0, B = 0 }
+	t.over = false
+	t.gen += 1
+	t.phase = "starting"
+	setRobot(t, true)
+	stand(t, "A", 0, 2.5)
+	broadcast(t, pr.icon .. " " .. pr.name .. "! " .. pr.total .. "번")
+	local g = t.gen
+	task.delay(2.2, function()
+		if t.gen == g then
+			nextDrill(t)
 		end
 	end)
 end
@@ -1656,7 +1834,7 @@ Request.OnServerEvent:Connect(function(player, action, a1, a2)
 		if not t or not side or not aimW or type(a1) ~= "string" then
 			return
 		end
-		doServe(t, side, p.skills[a1] and a1 or "pendulum", toLocal(t, aimW), playerStats(player))
+		doServe(t, side, p.skills[a1] and a1 or "basic", toLocal(t, aimW), playerStats(player))
 	elseif action == "leave" then
 		leaveTable(player, "경기를 그만뒀어요")
 	elseif action == "stat" then
@@ -1757,6 +1935,11 @@ Request.OnServerEvent:Connect(function(player, action, a1, a2)
 		end
 		pushState(player)
 		save(player)
+	elseif action == "robot" then
+		local id = tonumber(a1)
+		if id and id % 1 == 0 and type(a2) == "string" then
+			startRobot(player, id, a2)
+		end
 	elseif action == "lesson" then
 		if type(a1) == "string" then
 			startLesson(player, a1)
@@ -1895,7 +2078,7 @@ task.spawn(function()
 				local seat = (t.seats :: any)[t.server]
 				if seat and seat.player then
 					t.startedServe = os.clock()
-					doServe(t, t.server, "pendulum", Vector3.new(0, P.TOP, -sideSign(t.server) * P.L / 4), seat.stats)
+					doServe(t, t.server, "basic", Vector3.new(0, P.TOP, -sideSign(t.server) * P.L / 4), seat.stats)
 				end
 			end
 		end
