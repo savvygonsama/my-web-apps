@@ -1,0 +1,1382 @@
+<roblox version="4">
+  <Item class="Lighting" referent="0">
+    <Properties>
+      <string name="Name">Lighting</string>
+      <float name="Brightness">2.2</float>
+      <float name="ClockTime">14.5</float>
+      <token name="Technology">4</token>
+    </Properties>
+  </Item>
+  <Item class="ReplicatedStorage" referent="1">
+    <Properties>
+      <string name="Name">ReplicatedStorage</string>
+    </Properties>
+    <Item class="ModuleScript" referent="2">
+      <Properties>
+        <string name="Name">Config</string>
+        <string name="Source"><![CDATA[-- 무한검: 휘두를수록 무기가 커진다. 막대기에서 시작해 행성을 가르는 검까지
+local Config = {}
+
+Config.VERSION = "0.1.0"
+
+------------------------------------------------------------------------
+-- 힘과 무기
+------------------------------------------------------------------------
+-- 힘 (P) 은 때린 만큼 쌓인다. 한 번 휘두를 때의 피해는 1 + P^DMG_POW (힘이 클수록 천천히 오른다)
+Config.DMG_POW = 0.35
+Config.SWING_CD = 0.4 -- 휘두르기 사이 (초)
+Config.AUTO_CD = 0.45 -- 자동 휘두르기
+
+function Config.damage(power: number): number
+	return 1 + math.max(0, power) ^ Config.DMG_POW
+end
+
+-- 검 길이 (칸): 크기는 거의 그대로. 단계마다 조금만 길어진다 (커지는 대신 멋있어진다)
+function Config.bladeLength(power: number): number
+	return 3.6 + 0.22 * (Config.formIndex(power) - 1)
+end
+
+-- 닿는 거리: 단계가 오를수록 검기 (베는 기운) 가 멀리 뻗는다
+function Config.reach(power: number): number
+	return 8 + 2.5 * (Config.formIndex(power) - 1)
+end
+
+-- 무기 모습 (힘이 이만큼 넘으면 바뀐다). blade = 날 색, glow = 빛남, width = 날 너비 비율
+Config.Forms = {
+	{ at = 0, name = "나무 막대기", blade = Color3.fromRGB(120, 84, 52), mat = Enum.Material.Wood, width = 0.5, guard = false },
+	{ at = 50, name = "목검", blade = Color3.fromRGB(176, 132, 84), mat = Enum.Material.WoodPlanks, width = 0.8, guard = true },
+	{ at = 2e3, name = "철검", blade = Color3.fromRGB(190, 196, 204), mat = Enum.Material.Metal, width = 0.9, guard = true },
+	{ at = 1e5, name = "강철 대검", blade = Color3.fromRGB(150, 160, 175), mat = Enum.Material.DiamondPlate, width = 1.4, guard = true },
+	{ at = 5e6, name = "불꽃검", blade = Color3.fromRGB(255, 120, 40), mat = Enum.Material.Neon, width = 1.1, guard = true, glow = Color3.fromRGB(255, 90, 20) },
+	{ at = 2e8, name = "뇌전검", blade = Color3.fromRGB(150, 200, 255), mat = Enum.Material.Neon, width = 1.0, guard = true, glow = Color3.fromRGB(120, 180, 255) },
+	{ at = 1e10, name = "빙결검", blade = Color3.fromRGB(180, 240, 255), mat = Enum.Material.Glass, width = 1.3, guard = true, glow = Color3.fromRGB(160, 230, 255) },
+	{ at = 5e11, name = "용린검", blade = Color3.fromRGB(60, 200, 120), mat = Enum.Material.Neon, width = 1.5, guard = true, glow = Color3.fromRGB(80, 255, 150) },
+	{ at = 2e13, name = "성운검", blade = Color3.fromRGB(200, 120, 255), mat = Enum.Material.Neon, width = 1.4, guard = true, glow = Color3.fromRGB(220, 140, 255) },
+	{ at = 1e15, name = "은하검", blade = Color3.fromRGB(255, 240, 200), mat = Enum.Material.Neon, width = 1.6, guard = true, glow = Color3.fromRGB(255, 255, 255) },
+	{ at = 1e18, name = "무한검", blade = Color3.fromRGB(20, 20, 30), mat = Enum.Material.Neon, width = 1.8, guard = true, glow = Color3.fromRGB(255, 60, 90) },
+}
+function Config.formIndex(power: number): number
+	local idx = 1
+	for i, f in ipairs(Config.Forms) do
+		if power >= f.at then
+			idx = i
+		end
+	end
+	return idx
+end
+-- 한 번에 같이 베는 수
+function Config.cleave(power: number): number
+	return 2 + Config.formIndex(power)
+end
+
+------------------------------------------------------------------------
+-- 세계 (땅마다 들어가려면 힘이 이만큼 있어야 한다)
+--   things: 부술 것 { name, hits, size (칸), shape, color, n (그 땅에 몇 개) }
+--   hits: 그 땅에 막 들어온 힘으로 몇 번 때려야 부서지는지. 체력은 아래에서 계산한다
+--   때린 만큼 힘을 준다
+------------------------------------------------------------------------
+Config.Zones = {
+	{ id = "yard", name = "뒷마당", need = 0, ground = Color3.fromRGB(96, 160, 72), sky = Color3.fromRGB(150, 200, 255), size = 220,
+		things = {
+			{ name = "풀포기", hits = 3, size = 2, shape = "grass", color = Color3.fromRGB(70, 170, 60), n = 26 },
+			{ name = "돌멩이", hits = 8, size = 2.5, shape = "rock", color = Color3.fromRGB(140, 140, 135), n = 18 },
+			{ name = "나무 상자", hits = 20, size = 4, shape = "crate", color = Color3.fromRGB(160, 110, 60), n = 12 },
+		} },
+	{ id = "forest", name = "숲", need = 400, ground = Color3.fromRGB(60, 120, 50), sky = Color3.fromRGB(160, 210, 230), size = 300,
+		things = {
+			{ name = "덤불", hits = 3, size = 5, shape = "bush", color = Color3.fromRGB(50, 130, 50), n = 20 },
+			{ name = "나무", hits = 8, size = 9, shape = "tree", color = Color3.fromRGB(40, 110, 45), n = 18 },
+			{ name = "큰 바위", hits = 20, size = 8, shape = "rock", color = Color3.fromRGB(110, 110, 105), n = 10 },
+		} },
+	{ id = "village", name = "마을", need = 2e4, ground = Color3.fromRGB(170, 150, 110), sky = Color3.fromRGB(255, 210, 170), size = 400,
+		things = {
+			{ name = "수레", hits = 3, size = 9, shape = "crate", color = Color3.fromRGB(130, 90, 50), n = 16 },
+			{ name = "초가집", hits = 8, size = 16, shape = "house", color = Color3.fromRGB(200, 170, 110), n = 12 },
+			{ name = "망루", hits = 20, size = 20, shape = "tower", color = Color3.fromRGB(120, 100, 80), n = 6 },
+		} },
+	{ id = "castle", name = "성", need = 8e5, ground = Color3.fromRGB(120, 120, 125), sky = Color3.fromRGB(200, 200, 220), size = 520,
+		things = {
+			{ name = "성벽", hits = 3, size = 22, shape = "wall", color = Color3.fromRGB(150, 150, 150), n = 16 },
+			{ name = "성탑", hits = 8, size = 34, shape = "tower", color = Color3.fromRGB(130, 130, 140), n = 10 },
+			{ name = "왕궁", hits = 20, size = 44, shape = "house", color = Color3.fromRGB(180, 60, 60), n = 4 },
+		} },
+	{ id = "mountain", name = "산맥", need = 4e7, ground = Color3.fromRGB(100, 90, 80), sky = Color3.fromRGB(190, 210, 240), size = 700,
+		things = {
+			{ name = "언덕", hits = 3, size = 40, shape = "peak", color = Color3.fromRGB(90, 120, 70), n = 14 },
+			{ name = "봉우리", hits = 8, size = 70, shape = "peak", color = Color3.fromRGB(120, 110, 100), n = 9 },
+			{ name = "설산", hits = 20, size = 100, shape = "peak", color = Color3.fromRGB(235, 240, 250), n = 5 },
+		} },
+	{ id = "sky", name = "구름 위", need = 2e9, ground = Color3.fromRGB(235, 240, 255), sky = Color3.fromRGB(120, 170, 255), size = 900,
+		things = {
+			{ name = "구름 덩이", hits = 3, size = 60, shape = "cloud", color = Color3.fromRGB(250, 250, 255), n = 14 },
+			{ name = "하늘 섬", hits = 8, size = 100, shape = "rock", color = Color3.fromRGB(120, 160, 90), n = 8 },
+			{ name = "천공성", hits = 20, size = 140, shape = "tower", color = Color3.fromRGB(240, 220, 150), n = 4 },
+		} },
+	{ id = "space", name = "우주", need = 1.5e11, ground = Color3.fromRGB(40, 40, 60), sky = Color3.fromRGB(8, 8, 20), size = 1200, dark = true,
+		things = {
+			{ name = "소행성", hits = 3, size = 90, shape = "rock", color = Color3.fromRGB(110, 100, 95), n = 14 },
+			{ name = "달", hits = 8, size = 180, shape = "planet", color = Color3.fromRGB(200, 200, 195), n = 6 },
+			{ name = "붉은 행성", hits = 20, size = 260, shape = "planet", color = Color3.fromRGB(200, 90, 60), n = 3 },
+		} },
+	{ id = "galaxy", name = "은하 중심", need = 1e13, ground = Color3.fromRGB(30, 20, 50), sky = Color3.fromRGB(10, 0, 25), size = 1600, dark = true,
+		things = {
+			{ name = "가스 행성", hits = 3, size = 320, shape = "planet", color = Color3.fromRGB(220, 170, 110), n = 6 },
+			{ name = "별", hits = 8, size = 420, shape = "star", color = Color3.fromRGB(255, 230, 140), n = 4 },
+			{ name = "블랙홀", hits = 20, size = 500, shape = "hole", color = Color3.fromRGB(10, 5, 20), n = 2 },
+		} },
+}
+for _, z in ipairs(Config.Zones) do
+	local base = Config.damage(z.need)
+	for _, t in ipairs(z.things) do
+		t.hp = math.max(1, math.floor(base * t.hits))
+	end
+end
+Config.RESPAWN = 6 -- 부순 것이 다시 생기는 시간 (초)
+Config.ZONE_GAP = 120 -- 땅 사이 다리 길이
+
+------------------------------------------------------------------------
+-- 환생: 힘과 땅을 처음으로 돌리고, 얻는 힘 배율이 영구로 오른다
+------------------------------------------------------------------------
+Config.REBIRTH_BASE = 1e5
+Config.REBIRTH_GROW = 4
+function Config.rebirthNeed(rebirths: number): number
+	return Config.REBIRTH_BASE * Config.REBIRTH_GROW ^ rebirths
+end
+function Config.rebirthMult(rebirths: number): number
+	return 2 ^ rebirths
+end
+Config.AUTO_FREE_REBIRTH = 5 -- 환생 다섯 번이면 자동 휘두르기가 공짜로 열린다
+
+------------------------------------------------------------------------
+-- 로벅스 (번호는 크리에이터 허브에서 만든 뒤 넣는다. 0이면 '준비 중')
+------------------------------------------------------------------------
+Config.Passes = {
+	{ id = "power2x", gamepass = 0, price = 199, name = "힘 두 배", desc = "얻는 힘이 영원히 두 배" },
+	{ id = "auto", gamepass = 0, price = 149, name = "자동 휘두르기", desc = "가만히 있어도 알아서 휘두른다" },
+}
+
+------------------------------------------------------------------------
+-- 숫자 (만 · 억 · 조 · 경 · 해 ...)
+------------------------------------------------------------------------
+local UNITS = { "", "만", "억", "조", "경", "해", "자", "양", "구", "간", "정", "재", "극" }
+function Config.fmt(n: number): string
+	n = math.floor(n)
+	if n < 1e4 then
+		return tostring(n)
+	end
+	local k = math.floor(math.log10(n) / 4)
+	k = math.min(k, #UNITS - 1)
+	local v = n / 10 ^ (4 * k)
+	local s = v >= 100 and string.format("%d", math.floor(v)) or string.format("%.1f", math.floor(v * 10) / 10)
+	return s .. UNITS[k + 1]
+end
+
+return Config
+]]></string>
+      </Properties>
+    </Item>
+  </Item>
+  <Item class="ServerScriptService" referent="3">
+    <Properties>
+      <string name="Name">ServerScriptService</string>
+    </Properties>
+    <Item class="Script" referent="4">
+      <Properties>
+        <string name="Name">MuhanServer</string>
+        <token name="RunContext">0</token>
+        <string name="Source"><![CDATA[-- 무한검 서버: 저장 · 땅과 부술 것 · 휘두르기 · 무기 · 환생 · 로벅스
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local DataStoreService = game:GetService("DataStoreService")
+local MarketplaceService = game:GetService("MarketplaceService")
+local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
+
+local Config = require(ReplicatedStorage:WaitForChild("Config"))
+
+------------------------------------------------------------------------
+-- 통신
+------------------------------------------------------------------------
+local remotes = Instance.new("Folder")
+remotes.Name = "Remotes"
+remotes.Parent = ReplicatedStorage
+local function remote(name: string): RemoteEvent
+	local r = Instance.new("RemoteEvent")
+	r.Name = name
+	r.Parent = remotes
+	return r
+end
+local Request = remote("Request") -- 사람 → 서버 (swing · rebirth · auto · buy)
+local StateEv = remote("State") -- 서버 → 사람 (내 기록)
+local HitEv = remote("Hit") -- 서버 → 사람 (때린 것 · 얻은 힘)
+local ToastEv = remote("Toast") -- 서버 → 사람 (알림)
+
+------------------------------------------------------------------------
+-- 기록
+------------------------------------------------------------------------
+type Profile = { power: number, rebirths: number, best: number, auto: boolean, owns: { [string]: boolean } }
+local profiles: { [Player]: Profile } = {}
+local loaded: { [Player]: boolean } = {}
+local store: DataStore? = nil
+pcall(function()
+	store = DataStoreService:GetDataStore("Muhangeom_v1")
+end)
+
+local function num(v: any, cap: number): number
+	local n = tonumber(v)
+	if not n or n ~= n then
+		return 0
+	end
+	return math.clamp(n, 0, cap)
+end
+
+local function load(player: Player): Profile
+	local p: Profile = { power = 0, rebirths = 0, best = 0, auto = false, owns = {} }
+	if store then
+		local ok, data = pcall(function()
+			return (store :: DataStore):GetAsync("u" .. player.UserId)
+		end)
+		if ok and type(data) == "table" then
+			p.power = num(data.power, 1e300)
+			p.rebirths = math.floor(num(data.rebirths, 1e6))
+			p.best = num(data.best, 1e300)
+			p.auto = data.auto == true
+			p.best = math.max(p.best, p.power)
+		end
+		loaded[player] = ok
+	end
+	return p
+end
+
+local function save(player: Player)
+	local p = profiles[player]
+	if not p or not store or not loaded[player] then
+		return
+	end
+	pcall(function()
+		(store :: DataStore):SetAsync("u" .. player.UserId, { power = p.power, rebirths = p.rebirths, best = p.best, auto = p.auto })
+	end)
+end
+
+local function multOf(p: Profile): number
+	return Config.rebirthMult(p.rebirths) * (p.owns.power2x and 2 or 1)
+end
+
+local function autoAllowed(p: Profile): boolean
+	return p.owns.auto == true or p.rebirths >= Config.AUTO_FREE_REBIRTH
+end
+
+local function pushState(player: Player)
+	local p = profiles[player]
+	if not p then
+		return
+	end
+	StateEv:FireClient(player, {
+		power = p.power,
+		rebirths = p.rebirths,
+		best = p.best,
+		mult = multOf(p),
+		auto = p.auto and autoAllowed(p),
+		autoAllowed = autoAllowed(p),
+		owns = p.owns,
+	})
+	local ls = player:FindFirstChild("leaderstats")
+	if ls then
+		local pw = ls:FindFirstChild("힘") :: StringValue?
+		if pw then
+			pw.Value = Config.fmt(p.power)
+		end
+		local rb = ls:FindFirstChild("환생") :: IntValue?
+		if rb then
+			rb.Value = p.rebirths
+		end
+	end
+end
+
+------------------------------------------------------------------------
+-- 땅 만들기 (X 축으로 줄지어)
+------------------------------------------------------------------------
+local mapFolder = Instance.new("Folder")
+mapFolder.Name = "World"
+mapFolder.Parent = workspace
+local thingFolder = Instance.new("Folder")
+thingFolder.Name = "Things"
+thingFolder.Parent = workspace
+
+local function part(props: { [string]: any }): BasePart
+	local p = Instance.new("Part")
+	p.Anchored = true
+	p.TopSurface = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
+	for k, v in pairs(props) do
+		if k ~= "Parent" then
+			(p :: any)[k] = v
+		end
+	end
+	p.Parent = props.Parent
+	return p
+end
+
+type ZoneInfo = { idx: number, def: any, center: Vector3, half: number }
+local zones: { ZoneInfo } = {}
+do
+	local x = 0
+	for i, z in ipairs(Config.Zones) do
+		if i > 1 then
+			x += Config.Zones[i - 1].size / 2 + Config.ZONE_GAP + z.size / 2
+		end
+		local c = Vector3.new(x, 0, 0)
+		table.insert(zones, { idx = i, def = z, center = c, half = z.size / 2 })
+		part({ Name = "Ground_" .. z.id, Size = Vector3.new(z.size, 8, z.size), Position = c - Vector3.new(0, 4, 0), Color = z.ground, Material = z.dark and Enum.Material.Slate or Enum.Material.Grass, Parent = mapFolder })
+		-- 땅 이름 팻말
+		local sign = part({ Name = "Sign_" .. z.id, Size = Vector3.new(1, 1, 1), Position = c + Vector3.new(-z.size / 2 + 20, 18, 0), Transparency = 1, CanCollide = false, Parent = mapFolder })
+		local bb = Instance.new("BillboardGui")
+		bb.Size = UDim2.new(0, 300, 0, 60)
+		bb.MaxDistance = 400
+		bb.Parent = sign
+		local tl = Instance.new("TextLabel")
+		tl.Size = UDim2.fromScale(1, 1)
+		tl.BackgroundTransparency = 1
+		tl.Font = Enum.Font.GothamBlack
+		tl.TextScaled = true
+		tl.TextColor3 = Color3.new(1, 1, 1)
+		tl.TextStrokeTransparency = 0.3
+		tl.Text = z.name
+		tl.Parent = bb
+		if i > 1 then
+			-- 앞 땅과 잇는 다리와 문
+			local prev = zones[i - 1]
+			local x0 = prev.center.X + prev.half
+			local x1 = c.X - z.size / 2
+			part({ Name = "Bridge_" .. z.id, Size = Vector3.new(x1 - x0, 6, 30), Position = Vector3.new((x0 + x1) / 2, -3, 0), Color = Color3.fromRGB(150, 120, 90), Material = Enum.Material.WoodPlanks, Parent = mapFolder })
+			local gate = part({ Name = "Gate", Size = Vector3.new(2, 40, 30), Position = Vector3.new(x0 + 6, 20, 0), Color = Color3.fromRGB(255, 200, 80), Material = Enum.Material.ForceField, Transparency = 0.3, Parent = mapFolder })
+			gate:SetAttribute("Need", z.need)
+			gate:SetAttribute("ZoneName", z.name)
+		end
+	end
+	local spawnLoc = Instance.new("SpawnLocation")
+	spawnLoc.Anchored = true
+	spawnLoc.Size = Vector3.new(12, 1, 12)
+	spawnLoc.Position = zones[1].center + Vector3.new(-zones[1].half + 25, 0.5, 0)
+	spawnLoc.Color = Color3.fromRGB(255, 220, 120)
+	spawnLoc.Material = Enum.Material.Neon
+	spawnLoc.Transparency = 0.4
+	spawnLoc.Duration = 0
+	spawnLoc.Parent = mapFolder
+end
+local SPAWN_AT = zones[1].center + Vector3.new(-zones[1].half + 25, 4, 0)
+
+local function zoneAt(pos: Vector3): ZoneInfo?
+	for _, z in ipairs(zones) do
+		if math.abs(pos.X - z.center.X) <= z.half and math.abs(pos.Z - z.center.Z) <= z.half then
+			return z
+		end
+	end
+	return nil
+end
+
+------------------------------------------------------------------------
+-- 부술 것
+------------------------------------------------------------------------
+type Thing = { model: Model, hp: number, max: number, def: any, zone: ZoneInfo, center: Vector3, radius: number, alive: boolean }
+local things: { Thing } = {}
+local rng = Random.new(20261222)
+
+local function build(def: any, at: Vector3): (Model, Vector3, number)
+	local s = def.size
+	local m = Instance.new("Model")
+	m.Name = def.name
+	local c = def.color
+	local h = s
+	local function add(props: { [string]: any }): BasePart
+		props.Parent = m
+		props.Color = props.Color or c
+		return part(props)
+	end
+	local sh = def.shape
+	if sh == "grass" then
+		for k = -1, 1 do
+			add({ Size = Vector3.new(0.3 * s, s, 0.3 * s), CFrame = CFrame.new(at + Vector3.new(k * 0.3 * s, s / 2, 0)) * CFrame.Angles(0, 0, math.rad(k * 15)), Material = Enum.Material.Grass, CanCollide = false })
+		end
+	elseif sh == "rock" then
+		add({ Shape = Enum.PartType.Ball, Size = Vector3.new(s, s, s), Position = at + Vector3.new(0, s * 0.35, 0), Material = Enum.Material.Slate })
+		h = s * 0.85
+	elseif sh == "crate" then
+		add({ Size = Vector3.new(s, s, s), Position = at + Vector3.new(0, s / 2, 0), Material = Enum.Material.WoodPlanks })
+	elseif sh == "bush" then
+		add({ Shape = Enum.PartType.Ball, Size = Vector3.new(s, s * 0.8, s), Position = at + Vector3.new(0, s * 0.35, 0), Material = Enum.Material.Grass })
+	elseif sh == "tree" then
+		add({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(s * 0.7, s * 0.18, s * 0.18), CFrame = CFrame.new(at + Vector3.new(0, s * 0.35, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = Color3.fromRGB(100, 70, 45), Material = Enum.Material.Wood })
+		add({ Shape = Enum.PartType.Ball, Size = Vector3.new(s * 0.75, s * 0.75, s * 0.75), Position = at + Vector3.new(0, s * 0.85, 0), Material = Enum.Material.Grass })
+		h = s * 1.2
+	elseif sh == "house" then
+		add({ Size = Vector3.new(s, s * 0.55, s * 0.8), Position = at + Vector3.new(0, s * 0.275, 0), Material = Enum.Material.Plaster })
+		local roof = Color3.fromRGB(110, 70, 50)
+		add({ Size = Vector3.new(s * 1.05, s * 0.3, s * 0.42), CFrame = CFrame.new(at + Vector3.new(0, s * 0.7, s * 0.2)), Color = roof, Material = Enum.Material.Slate })
+		add({ Size = Vector3.new(s * 1.05, s * 0.3, s * 0.42), CFrame = CFrame.new(at + Vector3.new(0, s * 0.7, -s * 0.2)), Color = roof, Material = Enum.Material.Slate })
+		h = s * 0.85
+	elseif sh == "tower" then
+		add({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(s * 1.3, s * 0.45, s * 0.45), CFrame = CFrame.new(at + Vector3.new(0, s * 0.65, 0)) * CFrame.Angles(0, 0, math.rad(90)), Material = Enum.Material.Brick })
+		add({ Shape = Enum.PartType.Ball, Size = Vector3.new(s * 0.55, s * 0.55, s * 0.55), Position = at + Vector3.new(0, s * 1.35, 0), Color = Color3.fromRGB(150, 60, 50), Material = Enum.Material.Slate })
+		h = s * 1.6
+	elseif sh == "wall" then
+		add({ Size = Vector3.new(s, s * 0.5, s * 0.2), Position = at + Vector3.new(0, s * 0.25, 0), Material = Enum.Material.Brick })
+		h = s * 0.5
+	elseif sh == "peak" then
+		for k = 0, 2 do
+			local w = s * (1 - k * 0.3)
+			add({ Size = Vector3.new(w, s * 0.34, w), CFrame = CFrame.new(at + Vector3.new(0, s * (0.17 + k * 0.33), 0)) * CFrame.Angles(0, math.rad(k * 30), 0), Color = k == 2 and Color3.fromRGB(240, 245, 255) or c, Material = Enum.Material.Rock })
+		end
+	elseif sh == "cloud" then
+		for k = -1, 1 do
+			add({ Shape = Enum.PartType.Ball, Size = Vector3.new(s * 0.6, s * 0.45, s * 0.6), Position = at + Vector3.new(k * s * 0.35, s * 0.3, 0), Material = Enum.Material.SmoothPlastic, CanCollide = false })
+		end
+		h = s * 0.6
+	elseif sh == "planet" or sh == "star" then
+		add({ Shape = Enum.PartType.Ball, Size = Vector3.new(s, s, s), Position = at + Vector3.new(0, s * 0.5, 0), Material = sh == "star" and Enum.Material.Neon or Enum.Material.SmoothPlastic })
+	elseif sh == "hole" then
+		add({ Shape = Enum.PartType.Ball, Size = Vector3.new(s * 0.7, s * 0.7, s * 0.7), Position = at + Vector3.new(0, s * 0.5, 0), Material = Enum.Material.SmoothPlastic })
+		add({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(s * 0.04, s * 1.2, s * 1.2), CFrame = CFrame.new(at + Vector3.new(0, s * 0.5, 0)) * CFrame.Angles(0, 0, math.rad(80)), Color = Color3.fromRGB(190, 120, 255), Material = Enum.Material.Neon, CanCollide = false })
+	else
+		add({ Size = Vector3.new(s, s, s), Position = at + Vector3.new(0, s / 2, 0) })
+	end
+	local center = at + Vector3.new(0, h / 2, 0)
+	return m, center, math.max(s, h) * 0.55
+end
+
+local function randomSpot(z: ZoneInfo, def: any): Vector3
+	local margin = math.max(16, def.size)
+	for _ = 1, 30 do
+		local x = z.center.X + rng:NextNumber(-z.half + margin, z.half - margin)
+		local zz = z.center.Z + rng:NextNumber(-z.half + margin, z.half - margin)
+		local at = Vector3.new(x, 0, zz)
+		-- 들어오는 길목 (서쪽 가장자리 가운데) 은 비운다
+		local okSpot = not (math.abs(zz) < 20 + def.size / 2 and x < z.center.X - z.half + 60 + def.size)
+		if okSpot then
+			for _, t in ipairs(things) do
+				if t.alive and t.zone == z and (t.center - at).Magnitude < t.radius + def.size * 0.6 + 4 then
+					okSpot = false
+					break
+				end
+			end
+		end
+		if okSpot then
+			return at
+		end
+	end
+	return Vector3.new(z.center.X + rng:NextNumber(-z.half / 2, z.half / 2), 0, z.center.Z + rng:NextNumber(-z.half / 2, z.half / 2))
+end
+
+local function placeThing(t: Thing)
+	local at = randomSpot(t.zone, t.def)
+	local m, center, radius = build(t.def, at)
+	m:SetAttribute("HP", t.max)
+	m:SetAttribute("MaxHP", t.max)
+	m.Parent = thingFolder
+	t.model = m
+	t.center = center
+	t.radius = radius
+	t.hp = t.max
+	t.alive = true
+end
+
+for _, z in ipairs(zones) do
+	for _, def in ipairs(z.def.things) do
+		for _ = 1, def.n do
+			local t: Thing = { model = nil :: any, hp = def.hp, max = def.hp, def = def, zone = z, center = Vector3.zero, radius = 1, alive = false }
+			table.insert(things, t)
+			placeThing(t)
+		end
+	end
+end
+
+------------------------------------------------------------------------
+-- 무기 (손에 붙인다. 힘이 오르면 다시 만든다)
+------------------------------------------------------------------------
+local weapons: { [Player]: { model: Model, weld: Weld, len: number, form: number, swinging: boolean } } = {}
+local REST = CFrame.Angles(math.rad(-50), 0, 0)
+
+local function makeWeapon(player: Player)
+	local p = profiles[player]
+	local char = player.Character
+	local hand = char and (char:FindFirstChild("RightHand") or char:FindFirstChild("Right Arm"))
+	if not p or not hand or not hand:IsA("BasePart") then
+		return
+	end
+	local old = weapons[player]
+	if old then
+		old.model:Destroy()
+	end
+	local formIdx = Config.formIndex(p.best)
+	local form = Config.Forms[formIdx]
+	local L = Config.bladeLength(p.best)
+	local w = 0.32 * form.width
+	local m = Instance.new("Model")
+	m.Name = "MuhanWeapon"
+	local function wpart(props: { [string]: any }): BasePart
+		local q = Instance.new("Part")
+		q.Anchored = false
+		q.CanCollide = false
+		q.CanQuery = false
+		q.CanTouch = false
+		q.Massless = true
+		q.CastShadow = false
+		q.TopSurface = Enum.SurfaceType.Smooth
+		q.BottomSurface = Enum.SurfaceType.Smooth
+		for k, v in pairs(props) do
+			(q :: any)[k] = v
+		end
+		q.Parent = m
+		return q
+	end
+	-- 손잡이 (원점) → 위 (+Y) 로 날
+	local gripLen = 1.2
+	local grip = wpart({ Name = "Grip", Size = Vector3.new(w * 0.45, gripLen, w * 0.45), Color = Color3.fromRGB(60, 40, 30), Material = Enum.Material.Fabric })
+	local function attach(q: BasePart, off: CFrame)
+		q.CFrame = grip.CFrame * off
+		local wd = Instance.new("WeldConstraint")
+		wd.Part0 = grip
+		wd.Part1 = q
+		wd.Parent = q
+	end
+	-- 단계 (1 ~ 11) 가 오를수록 하나씩 더 붙는다: 코등이 → 홈 → 빛 → 불티 → 번개 → 얼음 결정 → 고리 → 이중 날 → 별가루 → 무한의 붉은 날
+	local tier = formIdx
+	local glow = form.glow or form.blade
+	local function neon(props: { [string]: any }): BasePart
+		props.Material = Enum.Material.Neon
+		return wpart(props)
+	end
+	if form.guard then
+		local gcol = tier >= 8 and Color3.fromRGB(30, 30, 40) or Color3.fromRGB(200, 170, 80)
+		local guard = wpart({ Name = "Guard", Size = Vector3.new(w * (tier >= 4 and 3.2 or 2.4), w * 0.35, w * 0.6), Color = gcol, Material = Enum.Material.Metal })
+		attach(guard, CFrame.new(0, gripLen / 2, 0))
+		if tier >= 4 then
+			-- 코등이 양 끝이 위로 휜다
+			for sgn = -1, 1, 2 do
+				local tip = wpart({ Name = "GuardTip", Size = Vector3.new(w * 0.3, w * 0.9, w * 0.4), Color = gcol, Material = Enum.Material.Metal })
+				attach(tip, CFrame.new(sgn * w * 1.55, gripLen / 2 + w * 0.35, 0) * CFrame.Angles(0, 0, math.rad(-sgn * 25)))
+			end
+			local gem = neon({ Name = "Gem", Shape = Enum.PartType.Ball, Size = Vector3.new(w * 0.55, w * 0.55, w * 0.55), Color = glow })
+			attach(gem, CFrame.new(0, gripLen / 2, -w * 0.28))
+		end
+		local pommel = wpart({ Name = "Pommel", Shape = Enum.PartType.Ball, Size = Vector3.new(w * 0.7, w * 0.7, w * 0.7), Color = gcol, Material = Enum.Material.Metal })
+		attach(pommel, CFrame.new(0, -gripLen / 2, 0))
+	end
+	-- 날: 몸통 + 뾰족한 끝 (쐐기 두 개)
+	local bodyLen = L * 0.86
+	local blade = wpart({ Name = "Blade", Size = Vector3.new(w, bodyLen, w * 0.22), Color = form.blade, Material = form.mat, Reflectance = tier >= 3 and tier < 5 and 0.25 or 0 })
+	attach(blade, CFrame.new(0, gripLen / 2 + bodyLen / 2, 0))
+	if tier >= 2 then
+		local tipLen = L - bodyLen
+		for sgn = -1, 1, 2 do
+			local tip = Instance.new("WedgePart")
+			tip.Anchored = false
+			tip.CanCollide = false
+			tip.CanQuery = false
+			tip.CanTouch = false
+			tip.Massless = true
+			tip.CastShadow = false
+			tip.Size = Vector3.new(w * 0.22, tipLen, w / 2)
+			tip.Color = form.blade
+			tip.Material = form.mat
+			tip.Parent = m
+			attach(tip, CFrame.new(sgn * w / 4, gripLen / 2 + bodyLen + tipLen / 2, 0) * CFrame.Angles(0, math.rad(sgn * 90), 0))
+		end
+	end
+	if tier >= 3 then
+		-- 날 가운데 홈 (빛나는 줄)
+		local fuller = neon({ Name = "Fuller", Size = Vector3.new(w * 0.14, bodyLen * 0.8, w * 0.26), Color = tier >= 5 and glow or Color3.fromRGB(230, 235, 245), Transparency = tier >= 5 and 0 or 0.4 })
+		attach(fuller, CFrame.new(0, gripLen / 2 + bodyLen * 0.45, 0))
+	end
+	if tier >= 9 then
+		-- 이중 날: 빛나는 심 위에 반투명 겉날
+		local outer = wpart({ Name = "Outer", Size = Vector3.new(w * 1.35, bodyLen * 1.02, w * 0.12), Color = glow, Material = Enum.Material.Glass, Transparency = 0.55 })
+		attach(outer, CFrame.new(0, gripLen / 2 + bodyLen / 2, 0))
+	end
+	if tier >= 11 then
+		-- 무한검: 검은 날 양쪽에 붉은 날끝
+		for sgn = -1, 1, 2 do
+			local edge = neon({ Name = "Edge", Size = Vector3.new(w * 0.1, bodyLen, w * 0.24), Color = Color3.fromRGB(255, 40, 70) })
+			attach(edge, CFrame.new(sgn * w * 0.5, gripLen / 2 + bodyLen / 2, 0))
+		end
+	end
+	if tier >= 8 then
+		-- 날 밑동을 감싸는 빛 고리
+		for k = 0, 1 do
+			local ring = neon({ Name = "Ring", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.12, w * (2.2 + k * 0.6), w * (2.2 + k * 0.6)), Color = glow, Transparency = 0.35 + k * 0.2 })
+			attach(ring, CFrame.new(0, gripLen / 2 + 0.5 + k * L * 0.3, 0) * CFrame.Angles(0, 0, math.rad(90)))
+		end
+	end
+	if tier >= 7 then
+		-- 얼음 결정 (날을 따라 박힌 조각)
+		for k = 1, 3 do
+			local cr = wpart({ Name = "Crystal", Size = Vector3.new(w * 0.35, w * 0.9, w * 0.35), Color = Color3.fromRGB(200, 245, 255), Material = Enum.Material.Glass, Transparency = 0.2 })
+			local sgn = k % 2 == 0 and 1 or -1
+			attach(cr, CFrame.new(sgn * w * 0.6, gripLen / 2 + bodyLen * (0.2 + k * 0.22), 0) * CFrame.Angles(0, 0, math.rad(sgn * -35)))
+		end
+	end
+	-- 휘두를 때 남는 빛 자국: 단계마다 길고 진하게
+	local a0 = Instance.new("Attachment")
+	a0.Position = Vector3.new(0, -bodyLen * 0.3, 0)
+	a0.Parent = blade
+	local a1 = Instance.new("Attachment")
+	a1.Position = Vector3.new(0, L - bodyLen / 2, 0)
+	a1.Parent = blade
+	local trail = Instance.new("Trail")
+	trail.Attachment0 = a0
+	trail.Attachment1 = a1
+	trail.Lifetime = 0.12 + tier * 0.03
+	trail.Color = tier >= 10 and ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 255)), ColorSequenceKeypoint.new(0.5, glow), ColorSequenceKeypoint.new(1, Color3.fromRGB(120, 80, 255)) }) or ColorSequence.new(glow)
+	trail.Transparency = NumberSequence.new(tier >= 5 and 0.05 or 0.35, 1)
+	trail.LightEmission = form.glow and 1 or 0.3
+	trail.FaceCamera = true
+	trail.Parent = blade
+	local function emitter(props: { [string]: any })
+		local e = Instance.new("ParticleEmitter")
+		e.LightEmission = 1
+		e.LockedToPart = false
+		for k, v in pairs(props) do
+			(e :: any)[k] = v
+		end
+		e.Parent = blade
+	end
+	if form.glow then
+		local light = Instance.new("PointLight")
+		light.Color = glow
+		light.Range = 8 + tier
+		light.Brightness = 1 + tier * 0.25
+		light.Parent = blade
+		-- 은은한 빛 가루 (모든 빛나는 검)
+		emitter({ Color = ColorSequence.new(glow), Size = NumberSequence.new(0.35, 0), Lifetime = NumberRange.new(0.4, 0.8), Rate = 10 + tier * 3, Speed = NumberRange.new(0.3, 1.2), SpreadAngle = Vector2.new(180, 180) })
+	end
+	if tier == 5 or tier == 8 then
+		-- 불꽃: 위로 타오르는 불티
+		emitter({ Color = ColorSequence.new(Color3.fromRGB(255, 200, 60), glow), Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.6), NumberSequenceKeypoint.new(1, 0) }), Lifetime = NumberRange.new(0.3, 0.6), Rate = 40, Speed = NumberRange.new(2, 4), Acceleration = Vector3.new(0, 8, 0), SpreadAngle = Vector2.new(20, 20) })
+	end
+	if tier == 6 or tier >= 10 then
+		-- 번개: 짧게 튀는 전기 불꽃
+		emitter({ Color = ColorSequence.new(Color3.fromRGB(230, 245, 255)), Size = NumberSequence.new(0.18, 0), Lifetime = NumberRange.new(0.06, 0.14), Rate = 60, Speed = NumberRange.new(6, 12), SpreadAngle = Vector2.new(180, 180), Squash = NumberSequence.new(-2) })
+	end
+	if tier == 7 then
+		-- 냉기: 아래로 가라앉는 서리
+		emitter({ Color = ColorSequence.new(Color3.fromRGB(220, 250, 255)), Size = NumberSequence.new(0.5, 0.1), Transparency = NumberSequence.new(0.3, 1), Lifetime = NumberRange.new(0.8, 1.4), Rate = 18, Speed = NumberRange.new(0.2, 0.8), Acceleration = Vector3.new(0, -3, 0) })
+	end
+	if tier >= 9 then
+		-- 별가루: 천천히 맴도는 반짝이
+		emitter({ Color = ColorSequence.new(Color3.fromRGB(255, 255, 255), glow), Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.5, 0.4), NumberSequenceKeypoint.new(1, 0) }), Lifetime = NumberRange.new(1, 2), Rate = 14, Speed = NumberRange.new(0.5, 1.5), RotSpeed = NumberRange.new(-180, 180), SpreadAngle = Vector2.new(180, 180) })
+	end
+	if tier >= 11 then
+		-- 무한검: 검은 연기 + 붉은 빛
+		emitter({ Color = ColorSequence.new(Color3.fromRGB(20, 0, 10)), LightEmission = 0, Size = NumberSequence.new(0.8, 1.6), Transparency = NumberSequence.new(0.4, 1), Lifetime = NumberRange.new(0.8, 1.2), Rate = 16, Speed = NumberRange.new(0.5, 1.5), Acceleration = Vector3.new(0, 2, 0) })
+	end
+	m.PrimaryPart = grip
+	m.Parent = char
+	grip.CFrame = hand.CFrame
+	local weld = Instance.new("Weld")
+	weld.Part0 = hand
+	weld.Part1 = grip
+	weld.C0 = CFrame.new(0, -0.2, 0) * REST
+	weld.C1 = CFrame.new(0, -gripLen / 2 + 0.3, 0)
+	weld.Parent = grip
+	weapons[player] = { model = m, weld = weld, len = L, form = formIdx, swinging = false }
+end
+
+local function refreshWeapon(player: Player)
+	local p = profiles[player]
+	local wpn = weapons[player]
+	if not p then
+		return
+	end
+	local formIdx = Config.formIndex(p.best)
+	if not wpn or not wpn.model.Parent or wpn.form ~= formIdx then
+		local before = wpn and wpn.form or formIdx
+		makeWeapon(player)
+		if wpn and formIdx > before then
+			ToastEv:FireClient(player, { text = "⚔ 새 검: " .. Config.Forms[formIdx].name .. "!", big = true })
+		end
+	end
+end
+
+-- 휘두르는 모습 (서버에서 손목을 돌려 모두에게 보인다)
+local function swingAnim(player: Player)
+	local wpn = weapons[player]
+	if not wpn or wpn.swinging or not wpn.weld.Parent then
+		return
+	end
+	wpn.swinging = true
+	local base = CFrame.new(0, -0.2, 0)
+	local up = TweenService:Create(wpn.weld, TweenInfo.new(0.08, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { C0 = base * CFrame.Angles(math.rad(40), 0, 0) })
+	local down = TweenService:Create(wpn.weld, TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { C0 = base * CFrame.Angles(math.rad(-140), 0, 0) })
+	local back = TweenService:Create(wpn.weld, TweenInfo.new(0.15, Enum.EasingStyle.Sine), { C0 = base * REST })
+	up:Play()
+	up.Completed:Wait()
+	down:Play()
+	down.Completed:Wait()
+	back:Play()
+	back.Completed:Wait()
+	wpn.swinging = false
+end
+
+------------------------------------------------------------------------
+-- 휘두르기
+------------------------------------------------------------------------
+local lastSwing: { [Player]: number } = {}
+
+local function swing(player: Player, isAuto: boolean?)
+	local p = profiles[player]
+	local char = player.Character
+	local root = char and char:FindFirstChild("HumanoidRootPart")
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	if not p or not root or not root:IsA("BasePart") or not hum or hum.Health <= 0 then
+		return
+	end
+	local now = os.clock()
+	local cd = isAuto and Config.AUTO_CD or Config.SWING_CD
+	if now - (lastSwing[player] or 0) < cd - 0.05 then
+		return
+	end
+	lastSwing[player] = now
+	task.spawn(swingAnim, player)
+	local reach = Config.reach(p.best)
+	local pos = root.Position
+	local look = root.CFrame.LookVector
+	local cands = {}
+	for _, t in ipairs(things) do
+		if t.alive and t.zone.def.need <= p.power then
+			local to = t.center - pos
+			local flat = Vector3.new(to.X, 0, to.Z)
+			local d = flat.Magnitude - t.radius
+			if d <= reach and math.abs(to.Y) <= reach + t.radius then
+				local facing = flat.Magnitude > 0.01 and flat.Unit:Dot(look) or 1
+				if facing > -0.1 or d < 3 then
+					table.insert(cands, { t = t, d = d })
+				end
+			end
+		end
+	end
+	if #cands == 0 then
+		return
+	end
+	table.sort(cands, function(a, b)
+		return a.d < b.d
+	end)
+	local dmg = Config.damage(p.power)
+	local mult = multOf(p)
+	local gained = 0
+	local hits = {}
+	for i = 1, math.min(#cands, Config.cleave(p.best)) do
+		local t = cands[i].t
+		local dealt = math.min(t.hp, dmg)
+		t.hp -= dealt
+		local g = dealt * mult
+		gained += g
+		local broke = t.hp <= 0
+		table.insert(hits, { model = t.model, pos = t.center, gain = g, hp = math.max(0, t.hp), max = t.max, broke = broke, size = t.def.size })
+		if broke then
+			t.alive = false
+			local m = t.model
+			task.delay(0.05, function()
+				m:Destroy()
+			end)
+			task.delay(Config.RESPAWN, function()
+				placeThing(t)
+			end)
+		else
+			t.model:SetAttribute("HP", t.hp)
+		end
+	end
+	local before = p.power
+	p.power += gained
+	p.best = math.max(p.best, p.power)
+	HitEv:FireClient(player, hits)
+	-- 새 땅이 열렸나
+	for _, z in ipairs(zones) do
+		if z.def.need > before and z.def.need <= p.power then
+			ToastEv:FireClient(player, { text = "🔓 " .. z.def.name .. " 이(가) 열렸어요!", big = true })
+		end
+	end
+	refreshWeapon(player)
+	pushState(player)
+end
+
+------------------------------------------------------------------------
+-- 환생
+------------------------------------------------------------------------
+local function rebirth(player: Player)
+	local p = profiles[player]
+	if not p then
+		return
+	end
+	local need = Config.rebirthNeed(p.rebirths)
+	if p.power < need then
+		ToastEv:FireClient(player, { text = "환생하려면 힘 " .. Config.fmt(need) .. " 이(가) 필요해요" })
+		return
+	end
+	p.rebirths += 1
+	p.power = 0
+	local char = player.Character
+	local root = char and char:FindFirstChild("HumanoidRootPart")
+	if root and root:IsA("BasePart") then
+		root.CFrame = CFrame.new(SPAWN_AT)
+	end
+	makeWeapon(player)
+	ToastEv:FireClient(player, { text = string.format("✨ %d번째 환생! 얻는 힘 ×%s", p.rebirths, tostring(Config.rebirthMult(p.rebirths))), big = true })
+	if p.rebirths == Config.AUTO_FREE_REBIRTH and not p.owns.auto then
+		ToastEv:FireClient(player, { text = "🤖 자동 휘두르기가 열렸어요!", big = true })
+	end
+	pushState(player)
+	save(player)
+end
+
+------------------------------------------------------------------------
+-- 로벅스
+------------------------------------------------------------------------
+local function checkPasses(player: Player)
+	local p = profiles[player]
+	if not p then
+		return
+	end
+	for _, ps in ipairs(Config.Passes) do
+		if ps.gamepass > 0 then
+			local ok, owns = pcall(function()
+				return MarketplaceService:UserOwnsGamePassAsync(player.UserId, ps.gamepass)
+			end)
+			if ok and owns then
+				p.owns[ps.id] = true
+			end
+		end
+	end
+end
+
+MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(player, passId, bought)
+	if not bought then
+		return
+	end
+	local p = profiles[player]
+	if not p then
+		return
+	end
+	for _, ps in ipairs(Config.Passes) do
+		if ps.gamepass == passId then
+			p.owns[ps.id] = true
+			ToastEv:FireClient(player, { text = "💎 " .. ps.name .. " 고마워요!", big = true })
+		end
+	end
+	pushState(player)
+end)
+
+------------------------------------------------------------------------
+-- 요청
+------------------------------------------------------------------------
+Request.OnServerEvent:Connect(function(player, action, arg)
+	local p = profiles[player]
+	if not p then
+		return
+	end
+	if action == "swing" then
+		swing(player, false)
+	elseif action == "rebirth" then
+		rebirth(player)
+	elseif action == "auto" then
+		if autoAllowed(p) then
+			p.auto = not p.auto
+		else
+			p.auto = false
+			ToastEv:FireClient(player, { text = string.format("자동 휘두르기는 상점 또는 환생 %d번에 열려요", Config.AUTO_FREE_REBIRTH) })
+		end
+		pushState(player)
+	elseif action == "buy" then
+		for _, ps in ipairs(Config.Passes) do
+			if ps.id == arg then
+				if ps.gamepass > 0 then
+					MarketplaceService:PromptGamePassPurchase(player, ps.gamepass)
+				else
+					ToastEv:FireClient(player, { text = "🔒 아직 준비 중이에요" })
+				end
+			end
+		end
+	end
+end)
+
+------------------------------------------------------------------------
+-- 들고 나기
+------------------------------------------------------------------------
+Players.PlayerAdded:Connect(function(player)
+	local ls = Instance.new("Folder")
+	ls.Name = "leaderstats"
+	ls.Parent = player
+	local pw = Instance.new("StringValue")
+	pw.Name = "힘"
+	pw.Value = "0"
+	pw.Parent = ls
+	local rb = Instance.new("IntValue")
+	rb.Name = "환생"
+	rb.Parent = ls
+	profiles[player] = load(player)
+	checkPasses(player)
+	player.CharacterAdded:Connect(function()
+		task.wait(0.3)
+		makeWeapon(player)
+		pushState(player)
+	end)
+	if player.Character then
+		makeWeapon(player)
+	end
+	pushState(player)
+end)
+
+Players.PlayerRemoving:Connect(function(player)
+	save(player)
+	profiles[player] = nil
+	loaded[player] = nil
+	weapons[player] = nil
+	lastSwing[player] = nil
+end)
+
+game:BindToClose(function()
+	for _, player in ipairs(Players:GetPlayers()) do
+		save(player)
+	end
+end)
+
+-- 자동 저장 · 자동 휘두르기 · 못 들어갈 땅에 있으면 돌려보내기
+task.spawn(function()
+	while true do
+		task.wait(60)
+		for _, player in ipairs(Players:GetPlayers()) do
+			save(player)
+		end
+	end
+end)
+
+local autoAcc = 0
+local guardAcc = 0
+RunService.Heartbeat:Connect(function(dt)
+	autoAcc += dt
+	guardAcc += dt
+	if autoAcc >= Config.AUTO_CD then
+		autoAcc = 0
+		for player, p in pairs(profiles) do
+			if p.auto and autoAllowed(p) then
+				task.spawn(swing, player, true)
+			end
+		end
+	end
+	if guardAcc >= 1 then
+		guardAcc = 0
+		for player, p in pairs(profiles) do
+			local char = player.Character
+			local root = char and char:FindFirstChild("HumanoidRootPart")
+			if root and root:IsA("BasePart") then
+				local z = zoneAt(root.Position)
+				if z and z.def.need > p.power then
+					root.CFrame = CFrame.new(SPAWN_AT)
+					ToastEv:FireClient(player, { text = "🔒 " .. z.def.name .. " 은(는) 힘 " .. Config.fmt(z.def.need) .. " 부터예요" })
+				elseif root.Position.Y < -60 then
+					root.CFrame = CFrame.new(SPAWN_AT)
+				end
+			end
+		end
+	end
+end)
+]]></string>
+      </Properties>
+    </Item>
+  </Item>
+  <Item class="StarterPlayer" referent="5">
+    <Properties>
+      <string name="Name">StarterPlayer</string>
+      <float name="CameraMaxZoomDistance">60</float>
+    </Properties>
+    <Item class="StarterPlayerScripts" referent="6">
+      <Properties>
+        <string name="Name">StarterPlayerScripts</string>
+      </Properties>
+      <Item class="LocalScript" referent="7">
+        <Properties>
+          <string name="Name">MuhanClient</string>
+          <string name="Source"><![CDATA[-- 무한검 화면: 힘 · 무기 · 환생 · 상점 · 휘두르기 입력 · 얻은 힘 숫자 · 땅마다 하늘
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
+local Lighting = game:GetService("Lighting")
+
+local Config = require(ReplicatedStorage:WaitForChild("Config"))
+local remotes = ReplicatedStorage:WaitForChild("Remotes")
+local Request = remotes:WaitForChild("Request") :: RemoteEvent
+local StateEv = remotes:WaitForChild("State") :: RemoteEvent
+local HitEv = remotes:WaitForChild("Hit") :: RemoteEvent
+local ToastEv = remotes:WaitForChild("Toast") :: RemoteEvent
+
+local player = Players.LocalPlayer
+local state: any = { power = 0, rebirths = 0, best = 0, mult = 1, auto = false, autoAllowed = false, owns = {} }
+
+------------------------------------------------------------------------
+-- 화면 도구
+------------------------------------------------------------------------
+local GOLD = Color3.fromRGB(255, 210, 110)
+local DARK = Color3.fromRGB(20, 20, 28)
+local function new(class: string, props: { [string]: any }, children: { Instance }?): any
+	local o = Instance.new(class)
+	for k, v in pairs(props) do
+		if k ~= "Parent" then
+			(o :: any)[k] = v
+		end
+	end
+	for _, c in ipairs(children or {}) do
+		c.Parent = o
+	end
+	o.Parent = props.Parent
+	return o
+end
+local function corner(r: number): UICorner
+	return new("UICorner", { CornerRadius = UDim.new(0, r) })
+end
+local function stroke(c: Color3, t: number): UIStroke
+	return new("UIStroke", { Color = c, Thickness = t, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
+end
+local function label(props: { [string]: any }): TextLabel
+	local base = { BackgroundTransparency = 1, Font = Enum.Font.GothamBold, TextColor3 = Color3.new(1, 1, 1), TextStrokeTransparency = 0.5, TextSize = 18 }
+	for k, v in pairs(props) do
+		base[k] = v
+	end
+	return new("TextLabel", base)
+end
+local function button(props: { [string]: any }, onClick: () -> ()): TextButton
+	local base = { BackgroundColor3 = DARK, BackgroundTransparency = 0.15, Font = Enum.Font.GothamBlack, TextColor3 = Color3.new(1, 1, 1), TextSize = 17, AutoButtonColor = true }
+	for k, v in pairs(props) do
+		base[k] = v
+	end
+	local b = new("TextButton", base, { corner(10), stroke(GOLD, 1.5) })
+	b.Activated:Connect(onClick)
+	return b
+end
+
+local gui = new("ScreenGui", { Name = "Muhan", ResetOnSpawn = false, IgnoreGuiInset = true, Parent = player:WaitForChild("PlayerGui") })
+
+-- 위 가운데: 힘 · 무기
+local top = new("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 44), Size = UDim2.new(0, 380, 0, 108), BackgroundColor3 = DARK, BackgroundTransparency = 0.25, Parent = gui }, { corner(14), stroke(GOLD, 2) })
+local powerLbl = label({ Position = UDim2.new(0, 0, 0, 6), Size = UDim2.new(1, 0, 0, 40), Font = Enum.Font.GothamBlack, TextSize = 34, TextColor3 = GOLD, Text = "⚔ 0", Parent = top })
+local weaponLbl = label({ Position = UDim2.new(0, 0, 0, 46), Size = UDim2.new(1, 0, 0, 22), TextSize = 17, Text = "나무 막대기", Parent = top })
+local barBg = new("Frame", { Position = UDim2.new(0, 16, 0, 76), Size = UDim2.new(1, -32, 0, 16), BackgroundColor3 = Color3.fromRGB(50, 50, 60), Parent = top }, { corner(8) })
+local barFill = new("Frame", { Size = UDim2.new(0, 0, 1, 0), BackgroundColor3 = GOLD, Parent = barBg }, { corner(8) })
+local barLbl = label({ Size = UDim2.fromScale(1, 1), TextSize = 12, Text = "", Parent = barBg })
+local multLbl = label({ AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 154), Size = UDim2.new(0, 380, 0, 20), TextSize = 14, TextColor3 = Color3.fromRGB(220, 220, 230), Text = "", Parent = gui })
+
+-- 오른쪽: 환생 · 자동 · 상점
+local side = new("Frame", { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -12, 0.5, 0), Size = UDim2.new(0, 190, 0, 220), BackgroundTransparency = 1, Parent = gui })
+new("UIListLayout", { Padding = UDim.new(0, 8), Parent = side })
+local rebirthBtn = button({ Size = UDim2.new(1, 0, 0, 64), Text = "✨ 환생", TextWrapped = true, Parent = side }, function()
+	Request:FireServer("rebirth")
+end)
+local autoBtn = button({ Size = UDim2.new(1, 0, 0, 44), Text = "🤖 자동: 꺼짐", Parent = side }, function()
+	Request:FireServer("auto")
+end)
+local shopBtns = {}
+for _, ps in ipairs(Config.Passes) do
+	shopBtns[ps.id] = button({ Size = UDim2.new(1, 0, 0, 44), TextSize = 14, Text = string.format("💎 %s  R$ %d", ps.name, ps.price), BackgroundColor3 = Color3.fromRGB(60, 40, 90), Parent = side }, function()
+		Request:FireServer("buy", ps.id)
+	end)
+end
+
+-- 알림
+local toastLbl = label({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.32, 0), Size = UDim2.new(0, 600, 0, 50), Font = Enum.Font.GothamBlack, TextSize = 30, TextColor3 = GOLD, TextStrokeTransparency = 0, TextTransparency = 1, TextStrokeColor3 = Color3.new(0, 0, 0), Parent = gui })
+local toastSeq = 0
+local function toast(text: string, big: boolean?)
+	toastSeq += 1
+	local seq = toastSeq
+	toastLbl.Text = text
+	toastLbl.TextSize = big and 34 or 22
+	toastLbl.TextTransparency = 0
+	toastLbl.TextStrokeTransparency = 0
+	task.delay(big and 2.6 or 1.8, function()
+		if seq == toastSeq then
+			TweenService:Create(toastLbl, TweenInfo.new(0.5), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
+		end
+	end)
+end
+ToastEv.OnClientEvent:Connect(function(d)
+	toast(d.text, d.big)
+end)
+
+-- 휴대폰: 큰 휘두르기 단추
+local touch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+local swingBtn: TextButton? = nil
+if touch then
+	swingBtn = button({ AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -24, 1, -110), Size = UDim2.new(0, 110, 0, 110), Text = "⚔", TextSize = 50, Parent = gui }, function() end)
+	local c = (swingBtn :: TextButton):FindFirstChildOfClass("UICorner")
+	if c then
+		c.CornerRadius = UDim.new(1, 0)
+	end
+else
+	label({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -16), Size = UDim2.new(0, 500, 0, 22), TextSize = 15, TextColor3 = Color3.fromRGB(230, 230, 230), Text = "클릭 (누르고 있으면 계속) 으로 휘두르기", Parent = gui })
+end
+
+------------------------------------------------------------------------
+-- 내 기록이 바뀌면
+------------------------------------------------------------------------
+local function refreshGates()
+	local world = workspace:FindFirstChild("World")
+	if not world then
+		return
+	end
+	for _, g in ipairs(world:GetChildren()) do
+		if g.Name == "Gate" and g:IsA("BasePart") then
+			local need = g:GetAttribute("Need") or 0
+			local open = state.power >= need
+			g.CanCollide = not open
+			g.Transparency = open and 0.92 or 0.3
+			local bb = g:FindFirstChild("GateLabel") :: BillboardGui?
+			if not bb then
+				bb = new("BillboardGui", { Name = "GateLabel", Size = UDim2.new(0, 260, 0, 70), StudsOffset = Vector3.new(0, 6, 0), MaxDistance = 300, Parent = g })
+				label({ Name = "T", Size = UDim2.fromScale(1, 1), Font = Enum.Font.GothamBlack, TextScaled = true, TextStrokeTransparency = 0.2, Parent = bb })
+			end
+			local t = (bb :: BillboardGui):FindFirstChild("T") :: TextLabel
+			t.Text = open and ("✅ " .. tostring(g:GetAttribute("ZoneName"))) or ("🔒 " .. tostring(g:GetAttribute("ZoneName")) .. "\n힘 " .. Config.fmt(need))
+			t.TextColor3 = open and Color3.fromRGB(150, 255, 150) or GOLD
+		end
+	end
+end
+
+local function refresh()
+	local p = state.power
+	powerLbl.Text = "⚔ " .. Config.fmt(p)
+	local best = math.max(state.best or 0, p)
+	local fi = Config.formIndex(best)
+	local form = Config.Forms[fi]
+	weaponLbl.Text = string.format("%s · 한 번에 %s · 검기 %d칸", form.name, Config.fmt(Config.damage(p)), math.floor(Config.reach(best)))
+	local nextForm = Config.Forms[fi + 1]
+	if nextForm then
+		local a, b = math.log10(form.at + 1), math.log10(nextForm.at + 1)
+		local f = math.clamp((math.log10(best + 1) - a) / math.max(0.001, b - a), 0, 1)
+		barFill.Size = UDim2.new(f, 0, 1, 0)
+		barLbl.Text = "다음 검: " .. nextForm.name .. " (최고 힘 " .. Config.fmt(nextForm.at) .. ")"
+	else
+		barFill.Size = UDim2.new(1, 0, 1, 0)
+		barLbl.Text = "마지막 검"
+	end
+	multLbl.Text = string.format("얻는 힘 ×%s · 환생 %d번", tostring(state.mult), state.rebirths)
+	local need = Config.rebirthNeed(state.rebirths)
+	local can = p >= need
+	rebirthBtn.Text = string.format("✨ 환생 (힘 %s)\n→ 얻는 힘 ×%s", Config.fmt(need), tostring(Config.rebirthMult(state.rebirths + 1)))
+	rebirthBtn.BackgroundColor3 = can and Color3.fromRGB(150, 100, 20) or DARK
+	autoBtn.Text = state.autoAllowed and (state.auto and "🤖 자동: 켜짐" or "🤖 자동: 꺼짐") or ("🤖 자동 (환생 " .. Config.AUTO_FREE_REBIRTH .. "번 · 상점)")
+	autoBtn.BackgroundColor3 = state.auto and Color3.fromRGB(40, 110, 60) or DARK
+	for _, ps in ipairs(Config.Passes) do
+		local b = shopBtns[ps.id]
+		if b then
+			b.Visible = not (state.owns and state.owns[ps.id])
+		end
+	end
+	refreshGates()
+end
+
+StateEv.OnClientEvent:Connect(function(s)
+	state = s
+	refresh()
+end)
+refresh()
+
+------------------------------------------------------------------------
+-- 휘두르기 입력 (누르고 있으면 계속)
+------------------------------------------------------------------------
+-- 검기: 앞으로 뻗는 초승달 빛 (단계가 오를수록 길고 화려하게)
+local function slashWave()
+	local char = player.Character
+	local root = char and char:FindFirstChild("HumanoidRootPart")
+	if not root or not root:IsA("BasePart") then
+		return
+	end
+	local tier = Config.formIndex(state.best)
+	local form = Config.Forms[tier]
+	local col = form.glow or form.blade
+	local reach = Config.reach(state.best)
+	local n = 5 + tier
+	local base = root.CFrame * CFrame.new(0, 0.5, 0)
+	local parts = {}
+	for i = 0, n - 1 do
+		local a = math.rad(-70 + 140 * i / (n - 1))
+		local r = reach * 0.6
+		local seg = new("Part", {
+			Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false,
+			Material = Enum.Material.Neon, Color = col,
+			Size = Vector3.new(0.25 + tier * 0.04, 0.6 + tier * 0.12, r * 0.25),
+			Transparency = tier >= 5 and 0.15 or 0.45,
+			CFrame = base * CFrame.Angles(0, a, 0) * CFrame.new(0, 0, -r) * CFrame.Angles(0, math.rad(90), 0),
+			Parent = workspace,
+		})
+		table.insert(parts, seg)
+		local goal = base * CFrame.Angles(0, a, 0) * CFrame.new(0, 0, -reach) * CFrame.Angles(0, math.rad(90), 0)
+		TweenService:Create(seg, TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { CFrame = goal, Transparency = 1 }):Play()
+	end
+	task.delay(0.25, function()
+		for _, q in ipairs(parts) do
+			q:Destroy()
+		end
+	end)
+end
+
+local holding = false
+local lastSent = 0
+local function trySwing()
+	local now = os.clock()
+	if now - lastSent >= Config.SWING_CD then
+		lastSent = now
+		Request:FireServer("swing")
+		slashWave()
+	end
+end
+UserInputService.InputBegan:Connect(function(input, processed)
+	if processed then
+		return
+	end
+	if input.UserInputType == Enum.UserInputType.MouseButton1 then
+		holding = true
+		trySwing()
+	end
+end)
+UserInputService.InputEnded:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 then
+		holding = false
+	end
+end)
+if swingBtn then
+	swingBtn.MouseButton1Down:Connect(function()
+		holding = true
+		trySwing()
+	end)
+	swingBtn.MouseButton1Up:Connect(function()
+		holding = false
+	end)
+	swingBtn.MouseLeave:Connect(function()
+		holding = false
+	end)
+end
+RunService.RenderStepped:Connect(function()
+	if holding then
+		trySwing()
+	end
+end)
+
+------------------------------------------------------------------------
+-- 맞힌 것: 얻은 힘 숫자 · 체력 막대 · 부서지는 조각
+------------------------------------------------------------------------
+local bars: { [Instance]: { gui: BillboardGui, fill: Frame, seq: number } } = {}
+local function popNumber(pos: Vector3, gain: number, size: number)
+	local a = new("Part", { Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Transparency = 1, Size = Vector3.new(1, 1, 1), Position = pos + Vector3.new(0, size * 0.6 + 2, 0), Parent = workspace })
+	local bb = new("BillboardGui", { Size = UDim2.new(0, 160, 0, 44), AlwaysOnTop = true, Parent = a })
+	local t = label({ Size = UDim2.fromScale(1, 1), Font = Enum.Font.GothamBlack, TextSize = 26, TextColor3 = GOLD, TextStrokeTransparency = 0, Text = "+" .. Config.fmt(gain), Parent = bb })
+	TweenService:Create(bb, TweenInfo.new(0.8, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { StudsOffset = Vector3.new(0, 4 + size * 0.2, 0) }):Play()
+	TweenService:Create(t, TweenInfo.new(0.8, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
+	task.delay(0.85, function()
+		a:Destroy()
+	end)
+end
+local function burst(pos: Vector3, size: number)
+	for _ = 1, 6 do
+		local s = math.max(0.4, size * 0.18)
+		local q = new("Part", { Anchored = false, CanCollide = false, CanQuery = false, CanTouch = false, Size = Vector3.new(s, s, s), Position = pos + Vector3.new(math.random() - 0.5, math.random() * 0.5, math.random() - 0.5) * size, Color = Color3.fromRGB(230, 200, 140), Material = Enum.Material.SmoothPlastic, Parent = workspace })
+		q.AssemblyLinearVelocity = Vector3.new(math.random(-20, 20), math.random(20, 40), math.random(-20, 20)) * math.max(1, size / 8) ^ 0.5
+		TweenService:Create(q, TweenInfo.new(0.7), { Transparency = 1 }):Play()
+		task.delay(0.75, function()
+			q:Destroy()
+		end)
+	end
+end
+local function showBar(model: Instance, hp: number, max: number, size: number)
+	local b = bars[model]
+	if not b and model.Parent then
+		local prim = model:FindFirstChildWhichIsA("BasePart")
+		if not prim then
+			return
+		end
+		local g = new("BillboardGui", { Size = UDim2.new(0, 120, 0, 12), StudsOffsetWorldSpace = Vector3.new(0, size * 0.9 + 2, 0), AlwaysOnTop = true, MaxDistance = 2000, Adornee = prim, Parent = gui })
+		local bg = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(40, 40, 40), Parent = g }, { corner(6) })
+		local fill = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(120, 230, 120), Parent = bg }, { corner(6) })
+		b = { gui = g, fill = fill, seq = 0 }
+		bars[model] = b
+	end
+	if not b then
+		return
+	end
+	b.seq += 1
+	local seq = b.seq
+	b.fill.Size = UDim2.new(math.clamp(hp / max, 0, 1), 0, 1, 0)
+	task.delay(3, function()
+		local cur = bars[model]
+		if cur and cur.seq == seq then
+			cur.gui:Destroy()
+			bars[model] = nil
+		end
+	end)
+end
+HitEv.OnClientEvent:Connect(function(hits)
+	for _, h in ipairs(hits) do
+		popNumber(h.pos, h.gain, h.size)
+		if h.broke then
+			burst(h.pos, h.size)
+			local b = h.model and bars[h.model]
+			if b then
+				b.gui:Destroy()
+				bars[h.model] = nil
+			end
+		elseif h.model then
+			showBar(h.model, h.hp, h.max, h.size)
+		end
+	end
+end)
+
+------------------------------------------------------------------------
+-- 땅마다 하늘 빛 (우주는 밤)
+------------------------------------------------------------------------
+local atmo = Lighting:FindFirstChildOfClass("Atmosphere") or new("Atmosphere", { Density = 0.25, Parent = Lighting })
+local zoneCenters = {}
+do
+	local x = 0
+	for i, z in ipairs(Config.Zones) do
+		if i > 1 then
+			x += Config.Zones[i - 1].size / 2 + Config.ZONE_GAP + z.size / 2
+		end
+		zoneCenters[i] = x
+	end
+end
+local curZone = 0
+task.spawn(function()
+	while true do
+		task.wait(0.5)
+		local char = player.Character
+		local root = char and char:FindFirstChild("HumanoidRootPart")
+		if root and root:IsA("BasePart") then
+			local best, bd = 1, math.huge
+			for i, cx in ipairs(zoneCenters) do
+				local d = math.abs(root.Position.X - cx)
+				if d < bd then
+					best, bd = i, d
+				end
+			end
+			if best ~= curZone then
+				curZone = best
+				local z = Config.Zones[best]
+				TweenService:Create(Lighting, TweenInfo.new(1.5), { ClockTime = z.dark and 0 or 14.5, OutdoorAmbient = z.dark and Color3.fromRGB(90, 90, 120) or Color3.fromRGB(128, 128, 128) }):Play()
+				TweenService:Create(atmo, TweenInfo.new(1.5), { Color = z.sky, Decay = z.sky, Density = z.dark and 0.1 or 0.25 }):Play()
+				toast("📍 " .. z.name)
+			end
+		end
+	end
+end)
+]]></string>
+        </Properties>
+      </Item>
+    </Item>
+  </Item>
+  <Item class="Workspace" referent="8">
+    <Properties>
+      <string name="Name">Workspace</string>
+      <float name="Gravity">196.2</float>
+      <bool name="NeedsPivotMigration">false</bool>
+      <bool name="StreamingEnabled">false</bool>
+    </Properties>
+  </Item>
+</roblox>

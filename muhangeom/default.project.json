@@ -1,0 +1,39 @@
+{
+  "name": "Muhangeom",
+  "tree": {
+    "$className": "DataModel",
+    "Workspace": {
+      "$properties": {
+        "Gravity": 196.2,
+        "StreamingEnabled": false
+      }
+    },
+    "Lighting": {
+      "$properties": {
+        "Technology": "Future",
+        "ClockTime": 14.5,
+        "Brightness": 2.2
+      }
+    },
+    "ReplicatedStorage": {
+      "Config": {
+        "$path": "src/shared/Config.lua"
+      }
+    },
+    "ServerScriptService": {
+      "MuhanServer": {
+        "$path": "src/server/MuhanServer.server.lua"
+      }
+    },
+    "StarterPlayer": {
+      "$properties": {
+        "CameraMaxZoomDistance": 60
+      },
+      "StarterPlayerScripts": {
+        "MuhanClient": {
+          "$path": "src/client/MuhanClient.client.lua"
+        }
+      }
+    }
+  }
+}
