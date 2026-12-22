@@ -178,32 +178,12 @@ function ShoeModel.build(shoeId: string?, fx: number, fz: number, anchored: bool
 			meshPart(mSole, "MidLine", Vector3.new(SZ.X * 0.98 + 0.01, MID * 0.14, SZ.Z * 0.985 + 0.01), CFrame.new(0, SOLE + MID * 0.3, z0), acc)
 		end
 	else
-		local midTone = soleCol:Lerp(Color3.new(0, 0, 0), 0.35)
-		for i = 0, N - 1 do
-			local u = (i + 0.5) / N
-			local w, z = widthAt(u), zOf(u)
-			-- 앞코는 살짝 들린다 (토 스프링)
-			local lift = u < 0.14 and (0.14 - u) / 0.14 * SOLE * 0.8 or 0
-			local q = add("Part", "Sole", Vector3.new(w, SOLE, dz * 1.04), CFrame.new(0, SOLE / 2 + lift, z), soleCol)
-			if i == math.floor(N / 2) then
-				soleQ = q
-			end
-			if i % 2 == 0 then
-				add("Part", "Tread", Vector3.new(w + 0.006, SOLE * 0.25, dz * 2.06), CFrame.new(0, SOLE * 0.3 + lift, z + dz / 2), midTone)
-			end
-			if sh.style ~= "slipper" then
-				add("Part", "Mid", Vector3.new(w * 0.98, MID, dz * 1.04), CFrame.new(0, SOLE + MID / 2 + lift, z), midCol)
-				add("Part", "MidLine", Vector3.new(w * 0.98 + 0.008, MID * 0.14, dz * 1.04), CFrame.new(0, SOLE + MID * 0.3 + lift, z), acc)
-			end
-		end
-		-- 앞코 · 뒤꿈치 끝을 둥글게 (끝에 반쯤 묻은 납작한 원기둥)
-		for _, uu in ipairs({ 0, 1 }) do
-			local w = widthAt(uu)
-			local lift = uu == 0 and SOLE * 0.8 or 0
-			cyl("SoleTip", Vector3.new(SOLE, w, w), CFrame.new(0, SOLE / 2 + lift, zOf(uu)) * CFrame.Angles(0, 0, math.rad(90)), soleCol)
-			if sh.style ~= "slipper" then
-				cyl("MidTip", Vector3.new(MID, w * 0.98, w * 0.98), CFrame.new(0, SOLE + MID / 2 + lift, zOf(uu)) * CFrame.Angles(0, 0, math.rad(90)), midCol)
-			end
+		-- 판 몇 개로 매끈하게: 납작한 밑창 + 흰 중창 + 색 줄 (앞뒤 끝은 둥글게)
+		soleQ = stad("Sole", W, L, SOLE, SOLE / 2, zc, soleCol)
+		stad("Tread", W + 0.008, L + 0.008, SOLE * 0.25, SOLE * 0.3, zc, soleCol:Lerp(Color3.new(0, 0, 0), 0.35))
+		if sh.style ~= "slipper" then
+			stad("Mid", W * 0.97, L * 0.985, MID, SOLE + MID / 2, zc, midCol)
+			stad("MidLine", W * 0.97 + 0.01, L * 0.985 + 0.01, MID * 0.14, SOLE + MID * 0.3, zc, acc)
 		end
 	end
 	local sole = soleQ :: BasePart
@@ -214,84 +194,142 @@ function ShoeModel.build(shoeId: string?, fx: number, fz: number, anchored: bool
 		ell("Strap", Vector3.new(W * 0.98, H * 0.8, L * 0.26), CFrame.new(0, SOLE + MID * 0.8, zc - L * 0.12), up)
 		ell("StrapStripe", Vector3.new(W * 0.995, H * 0.82, L * 0.07), CFrame.new(0, SOLE + MID * 0.8, zc - L * 0.12), acc)
 	else
-		-- ── 갑피: 조각마다 곧은 옆벽 + 좁은 윗판 + 양쪽 비스듬한 모서리 ──
-		local toeCol = up:Lerp(acc, 0.5)
 		if mUpper then
-			meshPart(mUpper, "Upper", Vector3.new(UPPER_MESH.X * msx, (high and UPPER_HIGH_Y or UPPER_LOW_Y) * msy, UPPER_MESH.Z * msz), CFrame.new(0, ys + (high and UPPER_HIGH_Y or UPPER_LOW_Y) * msy / 2, zc + UPPER_MESH_CZ * msz), up)
-		end
-		for i = 0, N - 1 do
-			local u = (i + 0.5) / N
-			local z = zOf(u)
-			local uw = widthAt(u) * 0.9
-			local top = topAt(u)
-			local hT = top - ys
-			local h1 = ys + hT * 0.62 -- 옆벽 위
-			local tw = uw * 0.56 -- 윗판 너비
-			local col = (u < 0.15 and toeCol) or (u > 0.82 and acc) or up
-			local wallTop = u > 0.82 and ys + hT * 0.45 or h1
-			-- 윗면은 앞뒤 기울기를 따라 눕힌다 (계단 대신 매끈하게)
-			local du = 0.5 / N
-			local slope = (topAt(math.min(1, u + du)) - topAt(math.max(0, u - du))) / (2 * du * L)
-			local tilt = CFrame.Angles(math.atan(slope), 0, 0)
-			local len = dz * 1.08 * math.sqrt(1 + slope * slope)
-			local hk = math.abs(slope) * dz * 0.31
-			if not mUpper then
-				add("Part", "Wall", Vector3.new(uw, h1 - ys + hk, dz * 1.04), CFrame.new(0, (ys + h1 + hk) / 2, z), up)
+			-- ── 갑피: 조각마다 곧은 옆벽 + 좁은 윗판 + 양쪽 비스듬한 모서리 ──
+			local toeCol = up:Lerp(acc, 0.5)
+			if mUpper then
+				meshPart(mUpper, "Upper", Vector3.new(UPPER_MESH.X * msx, (high and UPPER_HIGH_Y or UPPER_LOW_Y) * msy, UPPER_MESH.Z * msz), CFrame.new(0, ys + (high and UPPER_HIGH_Y or UPPER_LOW_Y) * msy / 2, zc + UPPER_MESH_CZ * msz), up)
 			end
-			if u > 0.82 then
-				-- 뒤꿈치 보강 (색 띠를 벽 아래쪽에 덧씌운다)
-				add("Part", "HeelCounter", Vector3.new(uw + 0.012, wallTop - ys, dz * 1.04), CFrame.new(0, (ys + wallTop) / 2, z), acc)
-			end
-			if not mUpper then
-				local mid = CFrame.new(0, (h1 + top) / 2, z) * tilt
-				add("Part", "Roof", Vector3.new(tw, top - h1, len), mid, col)
-				local cw = (uw - tw) / 2
-				for k = -1, 1, 2 do
-					add("WedgePart", "Bevel", Vector3.new(len, top - h1, cw), mid * CFrame.new(k * (tw / 2 + cw / 2), 0, 0) * CFrame.Angles(0, math.rad(-k * 90), 0), col)
+			for i = 0, N - 1 do
+				local u = (i + 0.5) / N
+				local z = zOf(u)
+				local uw = widthAt(u) * 0.9
+				local top = topAt(u)
+				local hT = top - ys
+				local h1 = ys + hT * 0.62 -- 옆벽 위
+				local tw = uw * 0.56 -- 윗판 너비
+				local col = (u < 0.15 and toeCol) or (u > 0.82 and acc) or up
+				local wallTop = u > 0.82 and ys + hT * 0.45 or h1
+				-- 윗면은 앞뒤 기울기를 따라 눕힌다 (계단 대신 매끈하게)
+				local du = 0.5 / N
+				local slope = (topAt(math.min(1, u + du)) - topAt(math.max(0, u - du))) / (2 * du * L)
+				local tilt = CFrame.Angles(math.atan(slope), 0, 0)
+				local len = dz * 1.08 * math.sqrt(1 + slope * slope)
+				local hk = math.abs(slope) * dz * 0.31
+				if not mUpper then
+					add("Part", "Wall", Vector3.new(uw, h1 - ys + hk, dz * 1.04), CFrame.new(0, (ys + h1 + hk) / 2, z), up)
+				end
+				if u > 0.82 then
+					-- 뒤꿈치 보강 (색 띠를 벽 아래쪽에 덧씌운다)
+					add("Part", "HeelCounter", Vector3.new(uw + 0.012, wallTop - ys, dz * 1.04), CFrame.new(0, (ys + wallTop) / 2, z), acc)
+				end
+				if not mUpper then
+					local mid = CFrame.new(0, (h1 + top) / 2, z) * tilt
+					add("Part", "Roof", Vector3.new(tw, top - h1, len), mid, col)
+					local cw = (uw - tw) / 2
+					for k = -1, 1, 2 do
+						add("WedgePart", "Bevel", Vector3.new(len, top - h1, cw), mid * CFrame.new(k * (tw / 2 + cw / 2), 0, 0) * CFrame.Angles(0, math.rad(-k * 90), 0), col)
+					end
+				end
+				if u < 0.15 and not mUpper then
+					add("Part", "ToeCap", Vector3.new(uw + 0.01, (h1 - ys) * 0.8, dz * 1.04), CFrame.new(0, ys + (h1 - ys) * 0.4, z), toeCol)
+				end
+				-- 옆 줄무늬: 뒤로 갈수록 올라간다
+				if mUpper and u > 0.25 and u < 0.8 then -- 조각 신발에선 줄이 끊겨 보여서 뺀다
+					local f = (u - 0.25) / 0.55
+					local yy = ys + (h1 - ys) * (0.3 + f * 0.5)
+					for sx = -1, 1, 2 do
+						add("Part", "Stripe", Vector3.new(0.012, H * 0.08, dz * 1.12), CFrame.new(sx * (uw / 2 + 0.004), yy, z) * CFrame.Angles(math.rad(-22), 0, 0), acc)
+					end
 				end
 			end
-			if u < 0.15 and not mUpper then
-				add("Part", "ToeCap", Vector3.new(uw + 0.01, (h1 - ys) * 0.8, dz * 1.04), CFrame.new(0, ys + (h1 - ys) * 0.4, z), toeCol)
+			-- 앞코 끝을 둥글게 (반쯤 묻은 납작한 타원체)
+			if not mUpper then
+				ell("ToeRound", Vector3.new(widthAt(0.04) * 0.9, (topAt(0.04) - ys) * 1.9, L * 0.09), CFrame.new(0, ys, zOf(0.02)), toeCol)
 			end
-			-- 옆 줄무늬: 뒤로 갈수록 올라간다
-			if mUpper and u > 0.25 and u < 0.8 then -- 조각 신발에선 줄이 끊겨 보여서 뺀다
-				local f = (u - 0.25) / 0.55
-				local yy = ys + (h1 - ys) * (0.3 + f * 0.5)
+			-- 혀 (윗판 위 가운데, 끈 아래)
+			local tz0, tz1 = 0.26, 0.6
+			for i = 0, 5 do
+				local u = tz0 + (tz1 - tz0) * (i + 0.5) / 6
+				local len = (tz1 - tz0) * L / 6
+				add("Part", "Tongue", Vector3.new(widthAt(u) * 0.9 * 0.42, 0.02, len * 1.05), CFrame.new(0, topAt(u) + 0.01, zOf(u)), up:Lerp(WHITE, 0.2))
+			end
+			-- 끈 5줄 + 끈 구멍
+			for k = 0, 4 do
+				local u = 0.29 + k * 0.065
+				local tw = widthAt(u) * 0.9 * 0.56
+				add("Part", "Lace", Vector3.new(tw * 0.95, 0.024, 0.04), CFrame.new(0, topAt(u) + 0.028, zOf(u)), sh.lace or WHITE)
 				for sx = -1, 1, 2 do
-					add("Part", "Stripe", Vector3.new(0.012, H * 0.08, dz * 1.12), CFrame.new(sx * (uw / 2 + 0.004), yy, z) * CFrame.Angles(math.rad(-22), 0, 0), acc)
+					cyl("Eyelet", Vector3.new(0.02, 0.045, 0.045), CFrame.new(sx * tw * 0.5, topAt(u) + 0.006, zOf(u)) * CFrame.Angles(0, 0, math.rad(90)), LINING)
 				end
 			end
-		end
-		-- 앞코 끝을 둥글게 (반쯤 묻은 납작한 타원체)
-		if not mUpper then
-			ell("ToeRound", Vector3.new(widthAt(0.04) * 0.9, (topAt(0.04) - ys) * 1.9, L * 0.09), CFrame.new(0, ys, zOf(0.02)), toeCol)
-		end
-		-- 혀 (윗판 위 가운데, 끈 아래)
-		local tz0, tz1 = 0.26, 0.6
-		for i = 0, 5 do
-			local u = tz0 + (tz1 - tz0) * (i + 0.5) / 6
-			local len = (tz1 - tz0) * L / 6
-			add("Part", "Tongue", Vector3.new(widthAt(u) * 0.9 * 0.42, 0.02, len * 1.05), CFrame.new(0, topAt(u) + 0.01, zOf(u)), up:Lerp(WHITE, 0.2))
-		end
-		-- 끈 5줄 + 끈 구멍
-		for k = 0, 4 do
-			local u = 0.29 + k * 0.065
-			local tw = widthAt(u) * 0.9 * 0.56
-			add("Part", "Lace", Vector3.new(tw * 0.95, 0.024, 0.04), CFrame.new(0, topAt(u) + 0.028, zOf(u)), sh.lace or WHITE)
-			for sx = -1, 1, 2 do
-				cyl("Eyelet", Vector3.new(0.02, 0.045, 0.045), CFrame.new(sx * tw * 0.5, topAt(u) + 0.006, zOf(u)) * CFrame.Angles(0, 0, math.rad(90)), LINING)
+			-- 발목 구멍 (어두운 안감) + 푹신한 테두리 + 당김 고리
+			local cu = high and 0.8 or 0.79
+			local cTop = topAt(cu)
+			local cw = widthAt(cu) * 0.9 * 0.56
+			ell("CollarPad", Vector3.new(cw * 1.25, 0.05, L * 0.27), CFrame.new(0, cTop + 0.005, zOf(cu)), acc:Lerp(up, 0.5))
+			ell("Opening", Vector3.new(cw * 1.0, 0.06, L * 0.22), CFrame.new(0, cTop + 0.012, zOf(cu)), LINING)
+			add("Part", "HeelTab", Vector3.new(cw * 0.3, H * 0.2, 0.03), CFrame.new(0, topAt(1) + H * 0.06, zOf(0.985)) * CFrame.Angles(math.rad(10), 0, 0), acc)
+			if high then
+				for sx = -1, 1, 2 do
+					cyl("AnklePatch", Vector3.new(0.02, H * 0.26, H * 0.26), CFrame.new(sx * (widthAt(0.8) * 0.45 + 0.008), ys + H * 0.85, zOf(0.8)), acc)
+				end
 			end
-		end
-		-- 발목 구멍 (어두운 안감) + 푹신한 테두리 + 당김 고리
-		local cu = high and 0.8 or 0.79
-		local cTop = topAt(cu)
-		local cw = widthAt(cu) * 0.9 * 0.56
-		ell("CollarPad", Vector3.new(cw * 1.25, 0.05, L * 0.27), CFrame.new(0, cTop + 0.005, zOf(cu)), acc:Lerp(up, 0.5))
-		ell("Opening", Vector3.new(cw * 1.0, 0.06, L * 0.22), CFrame.new(0, cTop + 0.012, zOf(cu)), LINING)
-		add("Part", "HeelTab", Vector3.new(cw * 0.3, H * 0.2, 0.03), CFrame.new(0, topAt(1) + H * 0.06, zOf(0.985)) * CFrame.Angles(math.rad(10), 0, 0), acc)
-		if high then
-			for sx = -1, 1, 2 do
-				cyl("AnklePatch", Vector3.new(0.02, H * 0.26, H * 0.26), CFrame.new(sx * (widthAt(0.8) * 0.45 + 0.008), ys + H * 0.85, zOf(0.8)), acc)
+		else
+			-- ── 갑피 (모델 번호가 없을 때): 큰 매끈한 덩어리 몇 개 ──
+			--   낮고 둥근 앞코 · 발등은 발목 쪽으로 올라가는 비탈 · 발목 쪽 덩어리 · 둥근 뒤꿈치
+			local toeCol = up:Lerp(acc, 0.5)
+			local UW = W * 0.88
+			local zT, zH = zc - L / 2, zc + L / 2
+			local toeH = H * 0.34
+			local cH = high and H * 1.5 or H * 0.92 -- 발목 테두리 높이
+			local zV0 = zT + L * 0.2 -- 비탈 시작
+			local zV1 = zc + L * 0.1 -- 비탈 끝 (발목 구멍 앞)
+			local Lv = zV1 - zV0
+			local zB1 = zH - UW / 2 -- 뒤꿈치 둥근 부분 가운데
+			local toeLen = L * 0.22
+			-- 앞코: 반쯤 묻은 납작한 타원체 + 그 앞쪽 덧댐
+			ell("Toe", Vector3.new(UW, toeH * 2, toeLen * 2), CFrame.new(0, ys, zT + L * 0.02 + toeLen), up)
+			ell("ToeCap", Vector3.new(UW * 1.01, toeH * 1.35, toeLen * 1.5), CFrame.new(0, ys, zT + L * 0.02 + toeLen * 0.75), toeCol)
+			-- 발등: 아래 네모 + 위 비탈 (뒤로 갈수록 높다)
+			add("Part", "Vamp", Vector3.new(UW, toeH, Lv), CFrame.new(0, ys + toeH / 2, (zV0 + zV1) / 2), up)
+			add("WedgePart", "VampSlope", Vector3.new(UW, cH - toeH, Lv), CFrame.new(0, ys + toeH + (cH - toeH) / 2, (zV0 + zV1) / 2), up)
+			-- 발목 쪽 덩어리 + 둥근 뒤꿈치 (세운 원기둥)
+			add("Part", "Quarter", Vector3.new(UW, cH, zB1 - zV1 + 0.01), CFrame.new(0, ys + cH / 2, (zV1 + zB1) / 2), up)
+			cyl("Heel", Vector3.new(cH, UW, UW), CFrame.new(0, ys + cH / 2, zB1) * CFrame.Angles(0, 0, math.rad(90)), up)
+			-- 뒤꿈치 보강 (아래쪽 색 띠)
+			local hcH = cH * (high and 0.4 or 0.55)
+			cyl("HeelCounter", Vector3.new(hcH, UW + 0.02, UW + 0.02), CFrame.new(0, ys + hcH / 2, zB1) * CFrame.Angles(0, 0, math.rad(90)), acc)
+			-- 옆 줄무늬: 한 줄로 길게, 뒤로 갈수록 올라간다
+			for k = -1, 1, 2 do
+				add("Part", "Stripe", Vector3.new(0.014, H * 0.09, L * 0.42), CFrame.new(k * (UW / 2 + 0.007), ys + H * 0.27, zc + L * 0.02) * CFrame.Angles(math.rad(-12), 0, 0), acc)
+				add("Part", "Stripe2", Vector3.new(0.014, H * 0.04, L * 0.36), CFrame.new(k * (UW / 2 + 0.007), ys + H * 0.15, zc + L * 0.04) * CFrame.Angles(math.rad(-12), 0, 0), acc:Lerp(WHITE, 0.45))
+			end
+			-- 비탈 위: 혀 · 끈 5줄 · 끈 구멍 (비탈 기울기를 따라 눕힌다)
+			local ang = math.atan((cH - toeH) / Lv)
+			local tilt = CFrame.Angles(-ang, 0, 0)
+			local function onSlope(f: number, lift: number): CFrame
+				local z = zV0 + Lv * f
+				return CFrame.new(0, ys + toeH + (cH - toeH) * f + lift, z) * tilt
+			end
+			add("Part", "Tongue", Vector3.new(UW * 0.42, 0.025, Lv * 0.8 / math.cos(ang)), onSlope(0.55, 0.012), up:Lerp(WHITE, 0.2))
+			for k = 0, 4 do
+				local f = 0.3 + k * 0.14
+				add("Part", "Lace", Vector3.new(UW * 0.5, 0.026, 0.04), onSlope(f, 0.035), sh.lace or WHITE)
+				for sx = -1, 1, 2 do
+					cyl("Eyelet", Vector3.new(0.02, 0.045, 0.045), onSlope(f, 0.008) * CFrame.new(sx * UW * 0.27, 0, 0) * CFrame.Angles(0, 0, math.rad(90)), LINING)
+				end
+			end
+			-- 발목 구멍 (어두운 안감) + 푹신한 테두리 + 당김 고리
+			local cz = (zV1 + zH) / 2
+			local cl = zH - zV1
+			ell("CollarPad", Vector3.new(UW * 0.9, 0.06, cl * 0.95), CFrame.new(0, ys + cH + 0.004, cz), acc:Lerp(up, 0.5))
+			ell("Opening", Vector3.new(UW * 0.66, 0.07, cl * 0.72), CFrame.new(0, ys + cH + 0.01, cz + cl * 0.03), LINING)
+			add("Part", "HeelTab", Vector3.new(UW * 0.22, H * 0.22, 0.03), CFrame.new(0, ys + cH + H * 0.04, zH - 0.01) * CFrame.Angles(math.rad(10), 0, 0), acc)
+			if high then
+				for sx = -1, 1, 2 do
+					cyl("AnklePatch", Vector3.new(0.02, H * 0.3, H * 0.3), CFrame.new(sx * (UW / 2 + 0.008), ys + cH * 0.7, cz), acc)
+				end
 			end
 		end
 	end
