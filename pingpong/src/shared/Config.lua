@@ -1,7 +1,7 @@
 -- 탁구 설정: 대 크기와 물리, 기술, 서브, 선수 능력, 라켓
 local Config = {}
 
-Config.VERSION = "0.25.0"
+Config.VERSION = "0.26.0"
 
 ------------------------------------------------------------------------
 -- 탁구대와 공 (칸 단위. 실제 비율 그대로, 시간은 조금 느리게 해서 받아칠 여유를 준다)
@@ -224,6 +224,39 @@ Config.Blades = {
 		wood = Color3.fromRGB(226, 206, 166), ply = Color3.fromRGB(20, 60, 70), tape = Color3.fromRGB(80, 230, 220), handle = Color3.fromRGB(20, 60, 70), accent = Color3.fromRGB(80, 230, 220), metal = Color3.fromRGB(210, 250, 246) }),
 	B({ id = "hsb_sky", layers = "나무 5겹 + 자일론 카본", name = "HOPSTEP 스카이 ZLC", tier = 5, price = 36000, speed = 7, spin = 3, control = 3, carbon = true, grip = "anatomic", logo = "SKY ZLC",
 		wood = Color3.fromRGB(240, 230, 200), ply = Color3.fromRGB(140, 240, 255), tape = Color3.fromRGB(140, 240, 255), handle = Color3.fromRGB(10, 40, 60), accent = Color3.fromRGB(255, 255, 255), metal = Color3.fromRGB(220, 250, 255), glow = Color3.fromRGB(100, 240, 255) }),
+	-- ── 0.26 추가: 브랜드마다 라켓 6개 이상 ──
+	B({ id = "dn_pencil", layers = "나무 7겹 (연필 나무)", name = "DONGNE 연필깎이 7겹", tier = 2, price = 400, speed = 1, spin = 0, control = 1, grip = "straight", logo = "PENCIL 7",
+		wood = Color3.fromRGB(236, 204, 140), ply = Color3.fromRGB(240, 200, 60), tape = Color3.fromRGB(240, 200, 60), handle = Color3.fromRGB(232, 190, 60), accent = Color3.fromRGB(40, 40, 40) }),
+	B({ id = "dn_bargain", name = "DONGNE 떨이 카본", tier = 3, price = 1200, speed = 3, spin = 0, control = 0, carbon = true, grip = "straight", logo = "SALE CARBON",
+		wood = Color3.fromRGB(214, 182, 130), ply = Color3.fromRGB(40, 40, 40), tape = Color3.fromRGB(230, 60, 50), handle = Color3.fromRGB(200, 170, 120), accent = Color3.fromRGB(230, 60, 50) }),
+	B({ id = "sgb_wave", layers = "나무 7겹", name = "SURGE 웨이브 7겹", tier = 3, price = 1800, speed = 3, spin = 2, control = 2, logo = "WAVE 7",
+		wood = Color3.fromRGB(230, 206, 160), ply = Color3.fromRGB(90, 150, 220), tape = Color3.fromRGB(240, 240, 244), handle = Color3.fromRGB(70, 160, 255), accent = Color3.fromRGB(70, 160, 255) }),
+	B({ id = "sgb_supercell", layers = "나무 5겹 + 슈퍼 자일론 카본", name = "SURGE 슈퍼셀 (한정판)", tier = 6, price = 130000, speed = 9, spin = 5, control = 3, carbon = true, logo = "SUPERCELL",
+		wood = Color3.fromRGB(238, 222, 184), ply = Color3.fromRGB(40, 120, 255), tape = Color3.fromRGB(20, 24, 40), handle = Color3.fromRGB(20, 24, 40), accent = Color3.fromRGB(120, 200, 255), metal = Color3.fromRGB(210, 230, 255), glow = Color3.fromRGB(60, 140, 255) }),
+	B({ id = "mcb_mugwort", layers = "편백 단판", name = "MOCHI 쑥떡 편백", tier = 3, price = 2600, speed = 2, spin = 4, control = 2, grip = "anatomic", logo = "MUGWORT",
+		wood = Color3.fromRGB(236, 214, 164), tape = Color3.fromRGB(110, 150, 90), handle = Color3.fromRGB(120, 160, 100), accent = Color3.fromRGB(255, 120, 180) }),
+	B({ id = "mcb_sakura", layers = "나무 5겹 + 아릴레이트 카본", name = "MOCHI 벚꽃 ALC", tier = 5, price = 36000, speed = 6, spin = 5, control = 3, carbon = true, grip = "anatomic", logo = "SAKURA ALC",
+		wood = Color3.fromRGB(244, 228, 210), ply = Color3.fromRGB(255, 170, 200), tape = Color3.fromRGB(255, 170, 200), handle = Color3.fromRGB(250, 240, 244), accent = Color3.fromRGB(255, 120, 180), metal = Color3.fromRGB(255, 220, 236), glow = Color3.fromRGB(255, 150, 200) }),
+	B({ id = "glb_pixel", layers = "나무 5겹 (수비용 넓은 날)", name = "GLITCH 픽셀 5겹", tier = 2, price = 700, speed = -1, spin = 1, control = 3, cutBonus = true, head = 1.06, grip = "straight", logo = "PIXEL",
+		wood = Color3.fromRGB(222, 206, 172), ply = Color3.fromRGB(212, 255, 64), tape = Color3.fromRGB(212, 255, 64), handle = Color3.fromRGB(30, 30, 34), accent = Color3.fromRGB(212, 255, 64) }),
+	B({ id = "glb_buffer", layers = "나무 7겹 (수비용 넓은 날)", name = "GLITCH 버퍼 7겹", tier = 3, price = 2300, speed = 0, spin = 2, control = 4, cutBonus = true, head = 1.06, grip = "straight", logo = "BUFFER",
+		wood = Color3.fromRGB(218, 204, 174), ply = Color3.fromRGB(150, 60, 255), tape = Color3.fromRGB(150, 60, 255), handle = Color3.fromRGB(30, 30, 34), accent = Color3.fromRGB(212, 255, 64) }),
+	B({ id = "glb_404", layers = "나무 7겹 + 카본 (수비용 넓은 날)", name = "GLITCH 404", tier = 5, price = 34000, speed = 2, spin = 4, control = 6, carbon = true, cutBonus = true, head = 1.1, grip = "straight", logo = "404",
+		wood = Color3.fromRGB(214, 206, 180), ply = Color3.fromRGB(10, 10, 12), tape = Color3.fromRGB(212, 255, 64), handle = Color3.fromRGB(10, 10, 12), accent = Color3.fromRGB(212, 255, 64), metal = Color3.fromRGB(212, 255, 64), glow = Color3.fromRGB(190, 255, 60) }),
+	B({ id = "glb_void", layers = "나무 7겹 + 슈퍼 자일론 (수비용 넓은 날)", name = "GLITCH 보이드 (한정판)", tier = 6, price = 120000, speed = 4, spin = 5, control = 8, carbon = true, cutBonus = true, head = 1.1, grip = "straight", logo = "VOID",
+		wood = Color3.fromRGB(40, 34, 50), ply = Color3.fromRGB(150, 60, 255), tape = Color3.fromRGB(150, 60, 255), handle = Color3.fromRGB(8, 8, 10), accent = Color3.fromRGB(212, 255, 64), metal = Color3.fromRGB(190, 150, 255), glow = Color3.fromRGB(150, 70, 255) }),
+	B({ id = "bcb_warmup", layers = "합판 3겹", name = "BACKCOURT 몸풀기 합판", tier = 1, price = 90, speed = -1, spin = -1, control = 2, grip = "straight", logo = "WARM-UP",
+		wood = Color3.fromRGB(200, 170, 120), ply = Color3.fromRGB(150, 116, 80), tape = Color3.fromRGB(255, 140, 50), handle = Color3.fromRGB(190, 160, 110), accent = Color3.fromRGB(255, 140, 50) }),
+	B({ id = "bcb_endline", layers = "나무 5겹 + 자일론 카본", name = "BACKCOURT 엔드라인 ZLC", tier = 5, price = 34000, speed = 5, spin = 4, control = 5, carbon = true, cutBonus = true, logo = "ENDLINE",
+		wood = Color3.fromRGB(234, 216, 180), ply = Color3.fromRGB(255, 140, 50), tape = Color3.fromRGB(255, 140, 50), handle = Color3.fromRGB(30, 26, 24), accent = Color3.fromRGB(255, 200, 120), metal = Color3.fromRGB(255, 220, 180), glow = Color3.fromRGB(255, 140, 50) }),
+	B({ id = "bcb_final", layers = "나무 7겹 + 슈퍼 자일론 카본", name = "BACKCOURT 파이널 (한정판)", tier = 6, price = 120000, speed = 7, spin = 5, control = 7, carbon = true, cutBonus = true, head = 1.04, logo = "FINAL",
+		wood = Color3.fromRGB(240, 226, 196), ply = Color3.fromRGB(255, 120, 30), tape = Color3.fromRGB(250, 250, 246), handle = Color3.fromRGB(255, 120, 30), accent = Color3.fromRGB(30, 26, 24), metal = Color3.fromRGB(255, 210, 150), glow = Color3.fromRGB(255, 150, 60) }),
+	B({ id = "hsb_bunny", name = "HOPSTEP 토끼 5겹", tier = 2, price = 500, speed = 1, spin = 0, control = 2, logo = "BUNNY",
+		wood = Color3.fromRGB(244, 226, 196), ply = Color3.fromRGB(255, 170, 200), tape = Color3.fromRGB(80, 230, 220), handle = Color3.fromRGB(250, 250, 250), accent = Color3.fromRGB(80, 230, 220) }),
+	B({ id = "hsb_cloud", layers = "발사 + 나무 7겹", name = "HOPSTEP 구름 경량 7겹", tier = 4, price = 7500, speed = 4, spin = 3, control = 3, grip = "anatomic", logo = "CLOUD 7",
+		wood = Color3.fromRGB(248, 240, 222), ply = Color3.fromRGB(180, 230, 255), tape = Color3.fromRGB(250, 250, 255), handle = Color3.fromRGB(200, 240, 250), accent = Color3.fromRGB(80, 230, 220) }),
+	B({ id = "hsb_orbit", layers = "나무 5겹 + 슈퍼 자일론 카본", name = "HOPSTEP 오빗 (한정판)", tier = 6, price = 130000, speed = 9, spin = 5, control = 4, carbon = true, logo = "ORBIT",
+		wood = Color3.fromRGB(236, 228, 206), ply = Color3.fromRGB(80, 230, 220), tape = Color3.fromRGB(10, 30, 40), handle = Color3.fromRGB(10, 30, 40), accent = Color3.fromRGB(200, 255, 250), metal = Color3.fromRGB(200, 255, 250), glow = Color3.fromRGB(80, 240, 230) }),
 }
 Config.Rackets = Config.Blades -- 예전 이름
 
@@ -293,6 +326,21 @@ Config.Rubbers = {
 	{ id = "hsr_bounce", name = "HOPSTEP 통통", tier = 2, kind = "inverted", price = 650, speed = 2, spin = 0, control = 1, gloss = 0.04, logo = "BOUNCE" },
 	{ id = "hsr_spring", name = "HOPSTEP 스프링", tier = 3, kind = "inverted", price = 1900, speed = 3, spin = 2, control = 1, gloss = 0.05, logo = "SPRING" },
 	{ id = "hsr_rocket", name = "HOPSTEP 로켓 투어", tier = 5, kind = "inverted", price = 36000, speed = 8, spin = 3, control = 1, gloss = 0.09, logo = "ROCKET", sparkle = Color3.fromRGB(100, 240, 255) },
+	-- ── 0.26 추가: 브랜드마다 러버 6개 이상 ──
+	{ id = "dn_eraser", name = "DONGNE 지우개 고무", tier = 1, kind = "inverted", price = 30, speed = -2, spin = 0, control = 2, gloss = 0, logo = "ERASER" },
+	{ id = "dn_pips", name = "DONGNE 문방구 돌기", tier = 2, kind = "long", price = 400, speed = -2, spin = 0, control = 0, own = 0.2, keep = 0.65, read = 0.15, gloss = 0.01, logo = "PIPS" },
+	{ id = "dn_yeot", name = "DONGNE 엿 점착", tier = 2, kind = "tacky", price = 450, speed = -2, spin = 2, control = 1, serve = 0.05, gloss = 0.14, logo = "YEOT" },
+	{ id = "pp_eliteh", name = "PING PRO 엘리트 하이텐션", tier = 5, kind = "inverted", price = 32000, speed = 6, spin = 5, control = 3, gloss = 0.09, logo = "PP ELITE", sparkle = Color3.fromRGB(240, 240, 236) },
+	{ id = "mkr_bark", name = "MOKU 나무껍질 숏핌플", tier = 3, kind = "short", price = 1800, speed = 3, spin = 1, control = 2, own = 0.6, read = 0.1, gloss = 0.02, logo = "BARK" },
+	{ id = "mkr_root", name = "MOKU 뿌리 (한정판)", tier = 6, kind = "tacky", price = 160000, speed = 6, spin = 9, control = 5, serve = 0.32, gloss = 0.28, logo = "ROOT", sparkle = Color3.fromRGB(255, 200, 120) },
+	{ id = "krr_spark", name = "KAIRO 스파크 루키", tier = 2, kind = "inverted", price = 700, speed = 3, spin = 0, control = 0, gloss = 0.04, logo = "SPARK-R" },
+	{ id = "krr_turbo", name = "KAIRO 터보 하이텐션", tier = 4, kind = "inverted", price = 6800, speed = 6, spin = 2, control = 0, gloss = 0.08, logo = "TURBO" },
+	{ id = "bcr_chop", name = "BACKCOURT 촙 롱핌플", tier = 3, kind = "long", price = 2000, speed = -2, spin = 0, control = 2, own = 0.25, keep = 0.8, read = 0.2, gloss = 0.02, logo = "CHOP" },
+	{ id = "bcr_wall", name = "BACKCOURT 벽 안티", tier = 4, kind = "anti", price = 5500, speed = -2, spin = 0, control = 5, own = 0.15, read = 0.4, gloss = 0, logo = "WALL" },
+	{ id = "bcr_final", name = "BACKCOURT 파이널 투어 (한정판)", tier = 6, kind = "inverted", price = 150000, speed = 6, spin = 7, control = 8, gloss = 0.1, logo = "FINAL-R", sparkle = Color3.fromRGB(255, 150, 60) },
+	{ id = "hsr_pop", name = "HOPSTEP 팝", tier = 1, kind = "inverted", price = 60, speed = 1, spin = -1, control = 0, gloss = 0.03, logo = "POP" },
+	{ id = "hsr_jet", name = "HOPSTEP 제트", tier = 4, kind = "inverted", price = 7200, speed = 5, spin = 2, control = 1, gloss = 0.07, logo = "JET" },
+	{ id = "hsr_orbit", name = "HOPSTEP 오빗 러버 (한정판)", tier = 6, kind = "inverted", price = 160000, speed = 9, spin = 5, control = 3, gloss = 0.11, logo = "ORBIT-R", sparkle = Color3.fromRGB(80, 240, 230) },
 }
 -- 러버 색 (양면 색은 달라야 한다)
 Config.RubberColors = {
@@ -365,6 +413,23 @@ Config.Shoes = {
 		upper = Color3.fromRGB(200, 40, 40), sole = Color3.fromRGB(60, 60, 66), accent = Color3.fromRGB(255, 150, 40), glow = Color3.fromRGB(255, 120, 30), desc = "뒤꿈치에 로켓. 대시하면 불꽃" },
 	{ id = "wings", name = "천사의 날개", tier = 6, price = 180000, walk = 3.5, dash = 1.0, cd = -0.5, style = "low", wings = true,
 		upper = Color3.fromRGB(255, 250, 235), sole = Color3.fromRGB(255, 215, 90), accent = Color3.fromRGB(255, 215, 90), glow = Color3.fromRGB(255, 235, 150), desc = "발목에 작은 날개. 거의 날아다닌다" },
+	-- 0.26 추가: DONGNE · PING PRO · BACKCOURT · HOPSTEP 신발 더
+	{ id = "dn_gomu", name = "DONGNE 고무신", tier = 1, price = 50, walk = -0.5, dash = -0.2, cd = 0.2, style = "slipper",
+		upper = Color3.fromRGB(240, 240, 236), sole = Color3.fromRGB(226, 226, 222), accent = Color3.fromRGB(60, 60, 64), desc = "할머니 고무신. 의외로 바닥에 잘 붙는다" },
+	{ id = "pp_trainer", name = "PING PRO 트레이너", tier = 3, price = 1800, walk = 1, dash = 0.15, cd = -0.15, style = "low",
+		upper = Color3.fromRGB(24, 24, 26), sole = Color3.fromRGB(240, 240, 236), accent = Color3.fromRGB(212, 255, 64), desc = "연습용 코트화. 무난하게 다 잘한다" },
+	{ id = "pp_elite", name = "PING PRO 엘리트 코트", tier = 4, price = 7000, walk = 1.8, dash = 0.35, cd = -0.2, style = "low",
+		upper = Color3.fromRGB(240, 240, 236), sole = Color3.fromRGB(24, 24, 26), accent = Color3.fromRGB(212, 255, 64), desc = "가볍고 단단한 경기용 코트화" },
+	{ id = "bc_spider", name = "BACKCOURT 거미발", tier = 2, price = 500, walk = 0.3, dash = 0, cd = -0.15, style = "low",
+		upper = Color3.fromRGB(60, 50, 44), sole = Color3.fromRGB(255, 140, 50), accent = Color3.fromRGB(255, 140, 50), desc = "바닥을 쫙 잡는다. 대시를 자주 쓸 수 있다" },
+	{ id = "bc_anchor", name = "BACKCOURT 앵커", tier = 5, price = 26000, walk = 1.5, dash = 0.6, cd = -0.45, style = "high",
+		upper = Color3.fromRGB(30, 26, 24), sole = Color3.fromRGB(255, 140, 50), accent = Color3.fromRGB(255, 190, 120), glow = Color3.fromRGB(255, 140, 50), desc = "닻처럼 버틴다. 대시 대기가 아주 짧다" },
+	{ id = "bc_final", name = "BACKCOURT 파이널 코트 (한정판)", tier = 6, price = 120000, walk = 3, dash = 0.8, cd = -0.55, style = "high",
+		upper = Color3.fromRGB(250, 250, 246), sole = Color3.fromRGB(255, 120, 30), accent = Color3.fromRGB(255, 120, 30), glow = Color3.fromRGB(255, 150, 60), desc = "결승전용. 어디든 버티고 어디든 닿는다" },
+	{ id = "hs_bunny", name = "HOPSTEP 토끼 슬립온", tier = 2, price = 400, walk = 1, dash = 0.1, cd = 0, style = "low",
+		upper = Color3.fromRGB(255, 200, 220), sole = Color3.fromRGB(250, 250, 250), accent = Color3.fromRGB(80, 230, 220), desc = "가볍게 톡톡. 걷기가 빨라진다" },
+	{ id = "hs_pogo", name = "HOPSTEP 포고", tier = 3, price = 2200, walk = 1.2, dash = 0.45, cd = -0.1, style = "high",
+		upper = Color3.fromRGB(20, 60, 70), sole = Color3.fromRGB(80, 230, 220), accent = Color3.fromRGB(80, 230, 220), desc = "스프링 바닥. 대시가 멀리 튄다" },
 }
 function Config.shoe(id: string?): any
 	for _, x in ipairs(Config.Shoes) do
@@ -453,6 +518,9 @@ local BRAND_OF = {
 		mcb_soft = "mochi", mcb_chewy = "mochi", mcb_rice = "mochi", mcb_moon = "mochi",
 		bcb_guard = "backcourt", bcb_rally = "backcourt", bcb_wall = "backcourt",
 		hsb_feather = "hopstep", hsb_jump = "hopstep", hsb_sky = "hopstep",
+		dn_pencil = "dongne", dn_bargain = "dongne", sgb_wave = "surge", sgb_supercell = "surge", mcb_mugwort = "mochi", mcb_sakura = "mochi",
+		glb_pixel = "glitch", glb_buffer = "glitch", glb_404 = "glitch", glb_void = "glitch",
+		bcb_warmup = "backcourt", bcb_endline = "backcourt", bcb_final = "backcourt", hsb_bunny = "hopstep", hsb_cloud = "hopstep", hsb_orbit = "hopstep",
 	},
 	rubber = {
 		cheap = "dongne", sand = "dongne", flat = "pingpro", tension = "pingpro",
@@ -467,11 +535,16 @@ local BRAND_OF = {
 		krr_laser = "kairo", krr_blaze = "kairo", krr_redline = "kairo", krr_zero = "kairo",
 		bcr_grip = "backcourt", bcr_rally = "backcourt", bcr_marathon = "backcourt",
 		hsr_bounce = "hopstep", hsr_spring = "hopstep", hsr_rocket = "hopstep",
+		dn_eraser = "dongne", dn_pips = "dongne", dn_yeot = "dongne", pp_eliteh = "pingpro", mkr_bark = "moku", mkr_root = "moku",
+		krr_spark = "kairo", krr_turbo = "kairo", bcr_chop = "backcourt", bcr_wall = "backcourt", bcr_final = "backcourt",
+		hsr_pop = "hopstep", hsr_jet = "hopstep", hsr_orbit = "hopstep",
 	},
 	shoe = {
 		slipper = "dongne", sneaker = "pingpro", canvas = "pingpro",
 		court = "backcourt", grip = "backcourt", pro = "backcourt",
 		feather = "hopstep", lightning = "hopstep", cloud = "hopstep", rocket = "hopstep", wings = "hopstep",
+		dn_gomu = "dongne", pp_trainer = "pingpro", pp_elite = "pingpro",
+		bc_spider = "backcourt", bc_anchor = "backcourt", bc_final = "backcourt", hs_bunny = "hopstep", hs_pogo = "hopstep",
 	},
 }
 for cat, list in pairs({ blade = Config.Blades, rubber = Config.Rubbers, shoe = Config.Shoes }) do
