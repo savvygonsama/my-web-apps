@@ -573,7 +573,7 @@ local TABLE_DEFS = Config.Tables
 local startMatch, leaveTable -- 아래에서 채운다
 
 local KIND_LABEL = { pvp = "🏓 사람끼리 대결", train = "🎓 기술 연습대", story = "📖 스토리 경기장", robot = "🤖 탁구 로봇" }
-local KIND_COLOR = { ai = Color3.fromRGB(30, 30, 36), robot = Color3.fromRGB(30, 30, 36), pvp = Color3.fromRGB(30, 30, 36), train = Color3.fromRGB(30, 30, 36), story = Color3.fromRGB(30, 30, 36) } -- 검은 천 칸막이 (네온 클럽)
+local KIND_COLOR = { ai = Color3.fromRGB(44, 62, 96), robot = Color3.fromRGB(44, 62, 96), pvp = Color3.fromRGB(70, 48, 52), train = Color3.fromRGB(44, 80, 62), story = Color3.fromRGB(96, 76, 40) } -- 바랜 천 칸막이
 for i, d in ipairs(TABLE_DEFS) do
 	local aiDef = d.ai and Config.AI[d.ai] or nil
 	local label = d.kind == "ai" and ("🤖 컴퓨터 · " .. aiDef.name) or KIND_LABEL[d.kind]

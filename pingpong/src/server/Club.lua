@@ -2,9 +2,9 @@
 -- 동네 탁구장 건물 (껍데기 · 소품 · 간판). 탁구대는 PingServer 가 따로 놓는다
 -- 오픈 월드로 키울 때: Config.CLUB_ORIGIN 만 바꾸면 건물 · 탁구대 · 시작 자리가 같이 옮겨진다
 --   Club.build(부모 폴더, 기준점) → 건물 Model
--- 분위기: 낡은 지하 클럽. 낮은 천장 · 형광등 · 맨 콘크리트 벽과 바닥 · 벽 따라 네온 줄
---   안쪽 벽엔 네온 간판과 그래피티 벽화, 옆벽엔 포스터 · 손글씨 안내문. 입구엔 카운터 · 소파 · 스피커 · 자판기 · 신발장
---   빛 번짐 (Bloom) 과 살짝 진한 색감으로 네온이 번쩍인다
+-- 분위기: 허름한 동네 탁구장 + 네온 조금. 낮은 천장 · 형광등 · 바랜 초록 페인트 · 얼룩진 벽 · 낡은 마루
+--   네온은 딱 두 군데: 안쪽 벽 분홍 간판, 문 옆 OPEN. 옆벽엔 바랜 포스터 · 손글씨 안내문
+--   입구엔 카운터 · 소파 · 스피커 · 자판기 · 신발장. 색은 살짝 바래게, 빛 번짐은 약하게
 local Config = require(game:GetService("ReplicatedStorage"):WaitForChild("Config"))
 
 local Club = {}
@@ -15,7 +15,7 @@ local INK = W(52, 52, 58)
 local HAND = Enum.Font.PatrickHand -- 손글씨 (그래서 건물 안 글씨는 영어: 한글은 손글씨 글꼴이 안 된다)
 local MARKER = Enum.Font.PermanentMarker -- 매직으로 칠한 간판
 local PRINT = Enum.Font.Oswald -- 인쇄된 포스터
-local PINK, CYAN, VIOLET = W(255, 64, 170), W(70, 225, 255), W(150, 90, 255)
+local PINK, CYAN = W(255, 64, 170), W(70, 225, 255)
 
 function Club.build(parent: Instance, origin: Vector3): Model
 	local C = Config.CLUB
@@ -93,29 +93,22 @@ function Club.build(parent: Instance, origin: Vector3): Model
 	local SX, SZ = X1 - X0, Z1 - Z0
 
 	-- ── 바닥: 낡은 마루 + 군데군데 닳은 자국 ──
-	p({ Name = "Floor", Size = Vector3.new(SX, 1, SZ), Position = Vector3.new(cx, -0.5, cz), Color = W(86, 86, 90), Material = Enum.Material.Concrete })
+	p({ Name = "Floor", Size = Vector3.new(SX, 1, SZ), Position = Vector3.new(cx, -0.5, cz), Color = W(132, 96, 64), Material = Enum.Material.WoodPlanks })
 	local rnd = Random.new(7)
 	for _ = 1, 14 do
-		p({ Name = "Worn", Size = Vector3.new(rnd:NextNumber(3, 9), 0.02, rnd:NextNumber(2, 6)), Position = Vector3.new(rnd:NextNumber(X0 + 4, X1 - 4), 0.01, rnd:NextNumber(Z0 + 4, Z1 - 4)), Color = W(70, 70, 74), Material = Enum.Material.Concrete, Transparency = 0.5, CanCollide = false, CastShadow = false })
-	end
-	-- 페인트 튄 자국 (바닥 가장자리)
-	for _ = 1, 18 do
-		local d = rnd:NextNumber(0.4, 1.4)
-		local col = ({ PINK, CYAN, W(255, 200, 40), W(240, 240, 240) })[rnd:NextInteger(1, 4)]
-		local x = rnd:NextNumber() < 0.5 and rnd:NextNumber(X0 + 1.5, X0 + 4) or rnd:NextNumber(X1 - 4, X1 - 1.5)
-		p({ Name = "Splat", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.02, d, d), CFrame = CFrame.new(x, 0.015, rnd:NextNumber(Z0 + 3, Z1 - 3)) * CFrame.Angles(0, 0, math.rad(90)), Color = col, Transparency = 0.25, CanCollide = false, CastShadow = false })
+		p({ Name = "Worn", Size = Vector3.new(rnd:NextNumber(3, 9), 0.02, rnd:NextNumber(2, 6)), Position = Vector3.new(rnd:NextNumber(X0 + 4, X1 - 4), 0.01, rnd:NextNumber(Z0 + 4, Z1 - 4)), Color = W(160, 124, 86), Material = Enum.Material.Wood, Transparency = 0.55, CanCollide = false, CastShadow = false })
 	end
 
-	-- ── 벽: 아래는 검은 칠 · 위는 맨 콘크리트 · 사이에 하늘색 네온 줄. 경계선 안쪽으로 1 두께 (벽에 붙이는 것들은 경계 ± 1.0x 에) ──
+	-- ── 벽: 아래는 바랜 초록 페인트 · 위는 얼룩진 누런 미장 · 사이에 짙은 띠. 경계선 안쪽으로 1 두께 (벽에 붙이는 것들은 경계 ± 1.0x 에) ──
 	local LOW = 4.2
 	local function wall(a: Vector3, b: Vector3, face: Vector3)
 		-- a → b 를 따라 세운다. face = 안쪽 방향
 		local len = (b - a).Magnitude
 		local mid = (a + b) / 2
 		local cf = faceCF(mid, face)
-		p({ Name = "WallLow", Size = Vector3.new(len, LOW, 1), CFrame = cf * CFrame.new(0, LOW / 2, -0.5), Color = W(30, 30, 34), Material = Enum.Material.Plastic })
-		p({ Name = "WallBand", Size = Vector3.new(len, 0.14, 1.08), CFrame = cf * CFrame.new(0, LOW, -0.5), Color = CYAN, Material = Enum.Material.Neon, CanCollide = false })
-		p({ Name = "WallHigh", Size = Vector3.new(len, H - LOW, 1), CFrame = cf * CFrame.new(0, LOW + (H - LOW) / 2, -0.5), Color = W(128, 126, 122), Material = Enum.Material.Concrete })
+		p({ Name = "WallLow", Size = Vector3.new(len, LOW, 1), CFrame = cf * CFrame.new(0, LOW / 2, -0.5), Color = W(64, 98, 80), Material = Enum.Material.Plastic })
+		p({ Name = "WallBand", Size = Vector3.new(len, 0.14, 1.08), CFrame = cf * CFrame.new(0, LOW, -0.5), Color = W(40, 62, 50) })
+		p({ Name = "WallHigh", Size = Vector3.new(len, H - LOW, 1), CFrame = cf * CFrame.new(0, LOW + (H - LOW) / 2, -0.5), Color = W(204, 192, 164), Material = Enum.Material.Plaster })
 	end
 	wall(Vector3.new(X0, 0, Z0), Vector3.new(X1, 0, Z0), Vector3.new(0, 0, 1)) -- 안쪽 벽
 	wall(Vector3.new(X0, 0, Z0), Vector3.new(X0, 0, Z1), Vector3.new(1, 0, 0))
@@ -124,7 +117,7 @@ function Club.build(parent: Instance, origin: Vector3): Model
 	local DOOR = 7
 	wall(Vector3.new(X0, 0, Z1), Vector3.new(cx - DOOR / 2, 0, Z1), Vector3.new(0, 0, -1))
 	wall(Vector3.new(cx + DOOR / 2, 0, Z1), Vector3.new(X1, 0, Z1), Vector3.new(0, 0, -1))
-	p({ Name = "Lintel", Size = Vector3.new(DOOR, H - 8, 1), Position = Vector3.new(cx, 8 + (H - 8) / 2, Z1 - 0.5), Color = W(128, 126, 122), Material = Enum.Material.Concrete })
+	p({ Name = "Lintel", Size = Vector3.new(DOOR, H - 8, 1), Position = Vector3.new(cx, 8 + (H - 8) / 2, Z1 - 0.5), Color = W(204, 192, 164), Material = Enum.Material.Plaster })
 	-- 유리문 두 짝 (닫혀 있다) + 손잡이 + "영업중" 종이
 	for sx = -1, 1, 2 do
 		p({ Name = "DoorFrame", Size = Vector3.new(DOOR / 2, 8, 0.3), Position = Vector3.new(cx + sx * DOOR / 4, 4, Z1 - 0.5), Color = W(170, 172, 176), Material = Enum.Material.Metal })
@@ -138,7 +131,7 @@ function Club.build(parent: Instance, origin: Vector3): Model
 		local s = rnd:NextNumber(2, 5)
 		local pos = onX and Vector3.new(rnd:NextNumber() < 0.5 and X0 + 1.02 or X1 - 1.02, rnd:NextNumber(LOW + 2, H - 2), rnd:NextNumber(Z0 + 5, Z1 - 5))
 			or Vector3.new(rnd:NextNumber(X0 + 5, X1 - 5), rnd:NextNumber(LOW + 2, H - 2), Z0 + 1.02)
-		p({ Name = "Stain", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.02, s, s * 0.8), CFrame = CFrame.new(pos) * (onX and CFrame.identity or CFrame.Angles(0, math.rad(90), 0)), Color = W(92, 90, 86), Transparency = 0.6, CanCollide = false, CastShadow = false })
+		p({ Name = "Stain", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.02, s, s * 0.8), CFrame = CFrame.new(pos) * (onX and CFrame.identity or CFrame.Angles(0, math.rad(90), 0)), Color = W(170, 146, 104), Transparency = 0.6, CanCollide = false, CastShadow = false })
 	end
 
 	-- ── 옆벽 창문: 하얀 틀 + 반쯤 내린 블라인드 ──
@@ -183,51 +176,19 @@ function Club.build(parent: Instance, origin: Vector3): Model
 
 	-- ── 안쪽 벽: 손으로 칠한 간판 · 대회 현수막 · 시계 · 트로피 선반 ──
 	local back = Z0 + 1.05
-	-- 네온 간판: 검은 판에 분홍 네온 글씨 + 벽에 번지는 분홍 빛
-	local sign = p({ Name = "ClubSign", Size = Vector3.new(32, 3.4, 0.25), Position = Vector3.new(cx, H - 2.9, back + 0.1), Color = W(18, 18, 22), Material = Enum.Material.Metal })
-	-- 분홍 네온 테두리
-	for _, e in ipairs({ { 0, 1.85, 32.6, 0.12 }, { 0, -1.85, 32.6, 0.12 }, { 16.25, 0, 0.12, 3.8 }, { -16.25, 0, 0.12, 3.8 } }) do
-		p({ Name = "SignNeon", Size = Vector3.new(e[3], e[4], 0.12), Position = Vector3.new(cx + e[1], H - 2.9 + e[2], back + 0.2), Color = PINK, Material = Enum.Material.Neon, CanCollide = false, CastShadow = false })
-	end
+	-- 네온 간판: 녹슨 판에 분홍 네온 글씨 + 벽에 은은하게 번지는 빛 (건물 안 네온은 이것 · OPEN 둘뿐)
+	local sign = p({ Name = "ClubSign", Size = Vector3.new(30, 3.2, 0.25), CFrame = CFrame.new(cx, H - 3, back + 0.1) * CFrame.Angles(0, 0, math.rad(0.7)), Color = W(34, 32, 30), Material = Enum.Material.CorrodedMetal })
 	write(sign, Enum.NormalId.Back, C.name, PINK, PRINT, { fade = 0, neon = true })
 	local glow = Instance.new("SurfaceLight")
 	glow.Face = Enum.NormalId.Back
 	glow.Color = PINK
-	glow.Range = 14
-	glow.Brightness = 1.6
+	glow.Range = 10
+	glow.Brightness = 0.8
 	glow.Angle = 150
 	glow.Parent = sign
-	-- 그래피티 벽화: 물감 번진 바탕 · 커다란 라켓 · 날아가는 공 · 태그 글씨 · 흘러내린 물감
-	local wz = back + 0.03
-	local function blob(x: number, y: number, d: number, col: Color3, tr: number)
-		p({ Name = "Paint", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.02, d, d), CFrame = CFrame.new(cx + x, y, wz) * CFrame.Angles(0, math.rad(90), 0), Color = col, Transparency = tr, CanCollide = false, CastShadow = false })
-		-- 흘러내림
-		local n = rnd:NextInteger(1, 3)
-		for _ = 1, n do
-			local len = rnd:NextNumber(0.6, 2.2)
-			local dx = rnd:NextNumber(-d * 0.35, d * 0.35)
-			p({ Name = "Drip", Size = Vector3.new(0.12, len, 0.02), Position = Vector3.new(cx + x + dx, y - d * 0.4 - len / 2, wz + 0.002), Color = col, Transparency = tr, CanCollide = false, CastShadow = false })
-		end
-	end
-	-- 벽 가운데를 크게 채운다 (간판 아래, 검은 띠 위)
-	blob(-17, 7.4, 9.5, VIOLET, 0.2)
-	blob(-6, 6.6, 8.5, CYAN, 0.3)
-	blob(8, 7.8, 9, PINK, 0.25)
-	blob(19, 6.4, 6, W(255, 200, 40), 0.3)
-	blob(-26, 6, 4, PINK, 0.35)
-	-- 라켓 (빨간 면 + 나무 손잡이, 비스듬히)
-	local rk = CFrame.new(cx - 9, 8, wz + 0.01) * CFrame.Angles(0, 0, math.rad(-28))
-	p({ Name = "MuralPaddle", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.03, 6.4, 6.9), CFrame = rk * CFrame.Angles(0, math.rad(90), 0), Color = W(225, 36, 48), CanCollide = false, CastShadow = false })
-	p({ Name = "MuralRubberEdge", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.025, 6.8, 7.3), CFrame = rk * CFrame.new(0, 0, -0.004) * CFrame.Angles(0, math.rad(90), 0), Color = W(18, 18, 20), CanCollide = false, CastShadow = false })
-	p({ Name = "MuralHandle", Size = Vector3.new(1.4, 3.4, 0.03), CFrame = rk * CFrame.new(0, -4.8, 0), Color = W(214, 168, 108), CanCollide = false, CastShadow = false })
-	-- 공 + 속도 줄
-	p({ Name = "MuralBall", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.03, 2.2, 2.2), CFrame = CFrame.new(cx + 8, 9.6, wz + 0.01) * CFrame.Angles(0, math.rad(90), 0), Color = W(255, 150, 40), CanCollide = false, CastShadow = false })
-	for i = 0, 2 do
-		p({ Name = "Streak", Size = Vector3.new(3.6 - i * 0.8, 0.18, 0.03), Position = Vector3.new(cx + 4.6 - i * 0.3, 10.2 - i * 0.6, wz + 0.01), Color = W(245, 245, 245), CanCollide = false, CastShadow = false })
-	end
-	-- 태그 글씨 (검은 테두리)
-	local tag = p({ Name = "Tag", Size = Vector3.new(18, 5, 0.02), CFrame = CFrame.new(cx + 9, 6.2, wz + 0.02) * CFrame.Angles(0, 0, math.rad(4)), Color = W(0, 0, 0), Transparency = 1, CanCollide = false, CastShadow = false })
-	write(tag, Enum.NormalId.Back, "PING!", W(255, 225, 60), MARKER, { fade = 0, stroke = W(10, 10, 12) })
+	-- 오래된 현수막 (바래고 한쪽이 처졌다)
+	local ban = p({ Name = "Banner", Size = Vector3.new(26, 2.4, 0.06), CFrame = CFrame.new(cx, 8.4, back + 0.05) * CFrame.Angles(0, 0, math.rad(-1.2)), Color = W(226, 222, 208), Material = Enum.Material.Fabric, CanCollide = false })
+	write(ban, Enum.NormalId.Back, "CLUB LEAGUE  -  SINCE 1994", W(40, 66, 120), PRINT, { fade = 0.35 })
 	-- 시계
 	local clock = p({ Name = "Clock", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.3, 2.2, 2.2), CFrame = CFrame.new(cx + 18, H - 3.6, back + 0.15) * CFrame.Angles(0, math.rad(90), 0), Color = W(244, 244, 240) })
 	clock.Name = "Clock"
@@ -250,10 +211,10 @@ function Club.build(parent: Instance, origin: Vector3): Model
 	paper(Vector3.new(cx + 26, 7.4, back + 0.06), Vector3.new(0, 0, 1), 3, 3.6, "HOUSE RULES\n- games to 11\n- 10-10? win by 2\n- 2 serves each", 2)
 	paper(Vector3.new(cx + 30, 6.8, back + 0.06), Vector3.new(0, 0, 1), 2.6, 3, "Monthly fee\nadults 50,000\nstudents 30,000\n(ask at desk)", -3)
 
-	-- ── 옆벽: 포스터 (진한 바탕 + 굵은 글씨) ──
+	-- ── 옆벽: 오래 붙어 있어 바랜 포스터 ──
 	local function poster(pos: Vector3, facing: Vector3, bg: Color3, big: string, small: string, fg: Color3, rot: number)
 		local cf = faceCF(pos, facing) * CFrame.Angles(0, 0, math.rad(rot))
-		local q = p({ Name = "Poster", Size = Vector3.new(3.4, 4.6, 0.03), CFrame = cf, Color = bg, CanCollide = false })
+		local q = p({ Name = "Poster", Size = Vector3.new(3.4, 4.6, 0.03), CFrame = cf, Color = bg, Material = Enum.Material.Fabric, CanCollide = false })
 		local sg = Instance.new("SurfaceGui")
 		sg.Face = Enum.NormalId.Front
 		sg.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
@@ -267,6 +228,7 @@ function Club.build(parent: Instance, origin: Vector3): Model
 		t1.TextScaled = true
 		t1.Text = big
 		t1.TextColor3 = fg
+		t1.TextTransparency = 0.18
 		t1.Parent = sg
 		local t2 = t1:Clone()
 		t2.Size = UDim2.fromScale(0.9, 0.18)
@@ -275,10 +237,10 @@ function Club.build(parent: Instance, origin: Vector3): Model
 		t2.Text = small
 		t2.Parent = sg
 	end
-	poster(Vector3.new(X0 + 1.06, 8.4, cz - 34), Vector3.new(1, 0, 0), W(20, 20, 26), "NIGHT\nLEAGUE", "FRIDAYS 9PM", PINK, -2)
-	poster(Vector3.new(X0 + 1.06, 8.2, cz + 12), Vector3.new(1, 0, 0), W(250, 210, 40), "SPIN\nIT", "TOPSPIN ONLY", W(20, 20, 26), 3)
-	poster(Vector3.new(X1 - 1.06, 8.4, cz + 14), Vector3.new(-1, 0, 0), W(40, 40, 120), "11", "FIRST TO ELEVEN", CYAN, 1.5)
-	poster(Vector3.new(X1 - 1.06, 8.3, cz - 32), Vector3.new(-1, 0, 0), W(230, 60, 70), "NO\nMERCY", "WEEKEND CUP", W(250, 250, 250), -3)
+	poster(Vector3.new(X0 + 1.06, 8.4, cz - 34), Vector3.new(1, 0, 0), W(46, 44, 48), "NIGHT\nLEAGUE", "FRIDAYS 9PM", W(226, 110, 160), -2)
+	poster(Vector3.new(X0 + 1.06, 8.2, cz + 12), Vector3.new(1, 0, 0), W(214, 190, 96), "SPIN\nIT", "TOPSPIN ONLY", W(46, 44, 48), 3)
+	poster(Vector3.new(X1 - 1.06, 8.4, cz + 14), Vector3.new(-1, 0, 0), W(70, 74, 112), "11", "FIRST TO ELEVEN", W(170, 210, 220), 1.5)
+	poster(Vector3.new(X1 - 1.06, 8.3, cz - 32), Vector3.new(-1, 0, 0), W(176, 82, 76), "NO\nMERCY", "WEEKEND CUP", W(236, 230, 218), -3)
 
 	-- ── 옆벽: 안내문 몇 장 ──
 	paper(Vector3.new(X0 + 1.06, 6.6, cz - 20), Vector3.new(1, 0, 0), 2.6, 2.2, "INDOOR SHOES\nONLY!!", -2)
@@ -294,7 +256,6 @@ function Club.build(parent: Instance, origin: Vector3): Model
 	p({ Name = "CounterTop", Size = Vector3.new(12.4, 0.2, 3), Position = Vector3.new(cX, 3.5, front - 7), Color = W(196, 178, 146), Material = Enum.Material.Wood })
 	p({ Name = "Monitor", Size = Vector3.new(1.6, 1.3, 1.2), Position = Vector3.new(cX + 3, 4.25, front - 6.6), Color = W(196, 190, 176) })
 	p({ Name = "BallBox", Size = Vector3.new(1.6, 0.8, 1), Position = Vector3.new(cX - 3, 4, front - 7), Color = W(230, 120, 40), Material = Enum.Material.Cardboard })
-	p({ Name = "CounterGlow", Size = Vector3.new(12, 0.12, 0.12), Position = Vector3.new(cX, 0.2, front - 8.35), Color = VIOLET, Material = Enum.Material.Neon, CanCollide = false })
 	local cs = paper(Vector3.new(cX, 2.3, front - 8.32), Vector3.new(0, 0, -1), 3, 1.2, "DESK", 0)
 	cs.Name = "CounterSign"
 	-- 소파 (왼쪽, 벽에 붙여서 안쪽을 본다)
@@ -306,25 +267,8 @@ function Club.build(parent: Instance, origin: Vector3): Model
 		p({ Name = "SofaArm", Size = Vector3.new(0.8, 2.2, 3), Position = Vector3.new(sX + sx * 4.2, 1.6, front - 2), Color = leather, Material = Enum.Material.Leather })
 	end
 	p({ Name = "SofaTape", Size = Vector3.new(1.2, 0.04, 0.8), CFrame = CFrame.new(sX + 1.6, 1.82, front - 2.3) * CFrame.Angles(0, math.rad(20), 0), Color = W(170, 170, 160), CanCollide = false })
-	-- 소파 위 벽: 네온으로 그린 라켓 (동그라미 + 손잡이) · 문 옆: OPEN 네온
+	-- 문 옆: OPEN 네온 (낡은 검은 판)
 	do
-		local c0 = Vector3.new(sX, 9.6, Z1 - 1.12)
-		local R = 2.2
-		for i = 0, 23 do
-			local a0 = i / 24 * math.pi * 2
-			local seg = 2 * math.pi * R / 24 * 1.08
-			p({ Name = "NeonPaddle", Size = Vector3.new(seg, 0.16, 0.16), CFrame = CFrame.new(c0 + Vector3.new(math.cos(a0) * R, math.sin(a0) * R, 0)) * CFrame.Angles(0, 0, a0 + math.pi / 2), Color = PINK, Material = Enum.Material.Neon, CanCollide = false, CastShadow = false })
-		end
-		for sx2 = -1, 1, 2 do
-			p({ Name = "NeonHandle", Size = Vector3.new(0.16, 2.4, 0.16), Position = c0 + Vector3.new(sx2 * 0.45, -R - 1.1, 0), Color = PINK, Material = Enum.Material.Neon, CanCollide = false, CastShadow = false })
-		end
-		p({ Name = "NeonHandleEnd", Size = Vector3.new(1.06, 0.16, 0.16), Position = c0 + Vector3.new(0, -R - 2.3, 0), Color = PINK, Material = Enum.Material.Neon, CanCollide = false, CastShadow = false })
-		p({ Name = "NeonBall", Shape = Enum.PartType.Ball, Size = Vector3.new(0.9, 0.9, 0.9), Position = c0 + Vector3.new(R + 1.6, R * 0.7, 0), Color = W(255, 170, 60), Material = Enum.Material.Neon, CanCollide = false, CastShadow = false })
-		local pl = Instance.new("PointLight")
-		pl.Color = PINK
-		pl.Range = 12
-		pl.Brightness = 1.2
-		pl.Parent = m:FindFirstChild("NeonPaddle") :: Instance
 		local open = p({ Name = "OpenSign", Size = Vector3.new(3.4, 1.3, 0.12), Position = Vector3.new(cx + DOOR / 2 + 2.6, 7.4, Z1 - 1.08), Color = W(14, 14, 18), Material = Enum.Material.Metal, CanCollide = false })
 		write(open, Enum.NormalId.Front, "OPEN", W(255, 70, 70), PRINT, { fade = 0, neon = true })
 	end
@@ -369,24 +313,25 @@ function Club.build(parent: Instance, origin: Vector3): Model
 	write(out, Enum.NormalId.Back, C.name, CYAN, PRINT, { fade = 0, neon = true })
 	p({ Name = "Sidewalk", Size = Vector3.new(SX + 20, 0.6, 24), Position = Vector3.new(cx, -0.3, Z1 + 13), Color = W(150, 150, 146), Material = Enum.Material.Concrete })
 
-	-- ── 실내 빛: 어둑하게 + 네온이 번지게 (Bloom) + 살짝 진한 색감 ──
+	-- ── 실내 빛: 조금 누렇고 어둑하게 + 네온만 살짝 번지게 + 색은 살짝 바래게 ──
 	local L = game:GetService("Lighting")
-	L.Ambient = W(70, 70, 80)
-	L.OutdoorAmbient = W(100, 100, 110)
+	L.Ambient = W(98, 94, 86)
+	L.OutdoorAmbient = W(124, 122, 116)
 	L.Brightness = 1
 	L.EnvironmentDiffuseScale = 0.35
 	L.EnvironmentSpecularScale = 0.3
 	if not L:FindFirstChild("ClubBloom") then
 		local bloom = Instance.new("BloomEffect")
 		bloom.Name = "ClubBloom"
-		bloom.Intensity = 0.7
-		bloom.Size = 28
-		bloom.Threshold = 0.95
+		bloom.Intensity = 0.4
+		bloom.Size = 20
+		bloom.Threshold = 0.97
 		bloom.Parent = L
 		local cc = Instance.new("ColorCorrectionEffect")
 		cc.Name = "ClubColor"
-		cc.Contrast = 0.12
-		cc.Saturation = 0.12
+		cc.Contrast = 0.06
+		cc.Saturation = -0.1
+		cc.TintColor = W(255, 246, 232)
 		cc.Parent = L
 	end
 
