@@ -485,7 +485,7 @@ local function buildTable(origin: Vector3, label: string, color: Color3, id: num
 		surfaceText(nz, Enum.NormalId.Front, "🤖 공 기계", Color3.fromRGB(120, 255, 170))
 	end
 	-- 탁구대 윗판 · 가장자리 틀 · 흰 줄
-	tp({ Name = "Top", Size = Vector3.new(TW, 0.16, TL), Position = Vector3.new(0, TT - 0.08, 0), Color = Color3.fromRGB(22, 62, 128), Material = Enum.Material.SmoothPlastic })
+	tp({ Name = "Top", Size = Vector3.new(TW, 0.16, TL), Position = Vector3.new(0, TT - 0.08, 0), Color = Color3.fromRGB(22, 62, 128), Material = Enum.Material.SmoothPlastic, Reflectance = 0.1 }) -- 윗판은 살짝 반들반들
 	tp({ Name = "Apron", Size = Vector3.new(TW - 0.1, 0.22, TL - 0.1), Position = Vector3.new(0, TT - 0.27, 0), Color = Color3.fromRGB(16, 40, 86), Material = Enum.Material.SmoothPlastic })
 	tp({ Name = "LineL", Size = Vector3.new(0.1, 0.02, TL), Position = Vector3.new(-TW / 2 + 0.05, TT + 0.005, 0), Color = white, CanCollide = false })
 	tp({ Name = "LineR", Size = Vector3.new(0.1, 0.02, TL), Position = Vector3.new(TW / 2 - 0.05, TT + 0.005, 0), Color = white, CanCollide = false })
@@ -562,9 +562,10 @@ local function buildTable(origin: Vector3, label: string, color: Color3, id: num
 		local lamp = tp({ Name = "Lamp", Size = Vector3.new(0.35, 0.18, 9.4), Position = Vector3.new(sz * 5, HALL_H - 2.05, 0), Color = sz > 0 and Color3.fromRGB(236, 246, 240) or Color3.fromRGB(246, 240, 218), Material = Enum.Material.Neon, CanCollide = false })
 		local sl = Instance.new("SurfaceLight")
 		sl.Face = Enum.NormalId.Bottom
-		sl.Range = 34
-		sl.Brightness = 2.2
-		sl.Angle = 110
+		sl.Range = 32
+		sl.Brightness = 2.8
+		sl.Angle = 95 -- 대 위에 빛 웅덩이가 생기게 조금 좁게
+		sl.Shadows = true
 		sl.Color = Color3.fromRGB(255, 250, 238)
 		sl.Parent = lamp
 		tp({ Name = "LampWire", Size = Vector3.new(0.05, 2, 0.05), Position = Vector3.new(sz * 5, HALL_H - 1, -6), Color = metal, CanCollide = false })

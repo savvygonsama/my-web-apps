@@ -1572,6 +1572,7 @@ local SOUNDS = {
 	win = { id = "rbxasset://sounds/victory.wav", speed = 1, vol = 0.5 },
 	dash = { id = "rbxasset://sounds/swoosh.wav", speed = 1.25, vol = 0.6 },
 	swing = { id = "rbxasset://sounds/swoosh.wav", speed = 1.7, vol = 0.45 },
+	smack = { id = "rbxasset://sounds/clickfast.wav", speed = 0.72, vol = 1.3 }, -- 세게 칠 때 겹치는 낮은 소리
 }
 local function playAt(parent: Instance, kind: string)
 	local d = SOUNDS[kind]
@@ -1649,6 +1650,60 @@ local function bounceRing(at: Vector3, col: Color3)
 	task.delay(0.4, function()
 		r:Destroy()
 	end)
+end
+
+-- 타격감 효과: 불꽃 · 먼지 · 충격파 · 화면 번쩍 · 점수 튀기 (로블록스 기본 입자 그림만 쓴다)
+local FX: { hit: (Vector3, Vector3, number) -> (), puff: (Vector3, number, number) -> (), flash: (number) -> (), pop: (GuiObject) -> () } = {} :: any
+do
+	local holder = new("Part", { Name = "FxHolder", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Transparency = 1, Size = Vector3.new(0.2, 0.2, 0.2), Parent = ballFolder })
+	local aHit = new("Attachment", { Parent = holder })
+	local spark = new("ParticleEmitter", { Texture = "rbxasset://textures/particles/sparkles_main.dds", Enabled = false, Rate = 0, Lifetime = NumberRange.new(0.12, 0.28), Speed = NumberRange.new(14, 30),
+		SpreadAngle = Vector2.new(55, 55), Drag = 7, LightEmission = 1, LightInfluence = 0, EmissionDirection = Enum.NormalId.Top,
+		Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.32), NumberSequenceKeypoint.new(1, 0) }), Transparency = NumberSequence.new(0.05, 1),
+		Color = ColorSequence.new(Color3.fromRGB(255, 250, 225), Color3.fromRGB(255, 170, 70)), Parent = aHit })
+	local aPuff = new("Attachment", { Parent = holder })
+	local puff = new("ParticleEmitter", { Texture = "rbxasset://textures/particles/smoke_main.dds", Enabled = false, Rate = 0, Lifetime = NumberRange.new(0.35, 0.6), Speed = NumberRange.new(1.5, 4),
+		SpreadAngle = Vector2.new(80, 80), Drag = 5, LightEmission = 0, LightInfluence = 0.8, EmissionDirection = Enum.NormalId.Top, Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-90, 90),
+		Size = NumberSequence.new(0.25, 1.2), Transparency = NumberSequence.new(0.55, 1), Color = ColorSequence.new(Color3.fromRGB(235, 228, 214)), Parent = aPuff })
+	-- 공을 친 자리: 치는 방향으로 불꽃, 세게 치면 충격파 고리
+	FX.hit = function(at: Vector3, dir: Vector3, power: number)
+		aHit.WorldCFrame = CFrame.lookAt(at, at + dir) * CFrame.Angles(-math.pi / 2, 0, 0)
+		spark.Speed = NumberRange.new(10 + power * 10, 22 + power * 22)
+		spark:Emit(math.floor(6 + power * 18))
+		if power > 0.55 then
+			local ring = new("Part", { Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.05, 0.6, 0.6),
+				CFrame = CFrame.lookAt(at, at + dir) * CFrame.Angles(0, math.rad(90), 0), Color = Color3.fromRGB(255, 226, 170), Material = Enum.Material.Neon, Transparency = 0.15, Parent = ballFolder })
+			local big = 1.5 + power * 3.5
+			TweenService:Create(ring, TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = Vector3.new(0.02, big, big), Transparency = 1 }):Play()
+			Debris:AddItem(ring, 0.3)
+		end
+	end
+	-- 바닥 · 탁구대 먼지 (튀기 · 착지)
+	FX.puff = function(at: Vector3, n: number, size: number)
+		aPuff.WorldCFrame = CFrame.new(at)
+		puff.Size = NumberSequence.new(0.25 * size, 1.2 * size)
+		puff:Emit(n)
+	end
+	-- 화면 번쩍 (내가 세게 · 정확히 쳤을 때만, 아주 짧게)
+	local flash = Instance.new("Frame")
+	flash:SetAttribute("Themed", true)
+	flash.Size = UDim2.fromScale(1, 1)
+	flash.BackgroundColor3 = Color3.new(1, 1, 1)
+	flash.BackgroundTransparency = 1
+	flash.BorderSizePixel = 0
+	flash.ZIndex = 50
+	flash.Active = false
+	flash.Parent = gui
+	FX.flash = function(strength: number)
+		flash.BackgroundTransparency = 1 - strength
+		TweenService:Create(flash, TweenInfo.new(0.14, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { BackgroundTransparency = 1 }):Play()
+	end
+	-- 숫자가 바뀌면 톡 튀어나왔다 돌아온다
+	FX.pop = function(o: GuiObject)
+		local sc = o:FindFirstChildOfClass("UIScale") or new("UIScale", { Parent = o })
+		sc.Scale = 1.35
+		TweenService:Create(sc, TweenInfo.new(0.3, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+	end
 end
 
 -- 받을 차례일 때: 떨어질 곳과 칠 자리 표시
@@ -1898,6 +1953,14 @@ LaunchEv.OnClientEvent:Connect(function(id: number, d)
 			Position = W(TABLE_POS[id], d.p), Color = Color3.fromRGB(255, 250, 220), Material = Enum.Material.Neon, Transparency = 0.1, Parent = ballFolder })
 		TweenService:Create(fl, TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = Vector3.new(2.2, 2.2, 2.2), Transparency = 1 }):Play()
 		Debris:AddItem(fl, 0.3)
+		-- 세기에 따라 불꽃 · 충격파 · 묵직한 소리 · 굵은 꼬리
+		local wv = Vector3.new(d.v.X * Config.VIS_XZ, d.v.Y * Config.VIS_Y, d.v.Z * Config.VIS_XZ)
+		local pw = math.clamp((d.v.Magnitude - 9) / 24, 0, 1)
+		FX.hit(W(TABLE_POS[id], d.p), wv.Magnitude > 0.01 and wv.Unit or Vector3.yAxis, pw)
+		if pw > 0.7 then
+			playAt(b.part, "smack")
+		end
+		b.trail.WidthScale = NumberSequence.new(1 + pw * 0.9, 0)
 	end
 	b.part.Transparency = 0
 	b.trail.Enabled = d.kind ~= "toss"
@@ -2442,6 +2505,9 @@ RunService.RenderStepped:Connect(function(dt)
 			-- 착지 눌림: 내려설 때 1 로 튀었다가 빠르게 풀린다
 			if wasAir and r.air < 0.5 then
 				r.land = 1
+				if rootPart and rootPart:IsA("BasePart") then
+					FX.puff(rootPart.Position - Vector3.new(0, 2.8, 0), 4, 1.1) -- 착지 먼지
+				end
 			end
 			r.land = math.max(0, r.land - dt * 5)
 			if r.inMatch then
@@ -2690,6 +2756,9 @@ local function swingAt(kindShot: string, quality: string?)
 		playAnim(c, kind)
 		if kind == "smash" then
 			camFx.shake = math.max(camFx.shake, 0.35)
+			FX.flash(0.16)
+		elseif quality == "perfect" then
+			FX.flash(0.09)
 		end
 		-- 칠 때 화면이 살짝 당겨졌다 돌아온다 (타격감)
 		local cam = workspace.CurrentCamera
@@ -3203,7 +3272,9 @@ RunService.RenderStepped:Connect(function(dt)
 					b.bouncedMine = b.toMe
 				end
 				if ev == "table" or ev == "floor" or ev == "cord" then
-					bounceRing(W(o, s.p - Vector3.new(0, P.R, 0)) + Vector3.new(0, 0.03, 0), ev == "cord" and Color3.fromRGB(255, 80, 80) or Color3.fromRGB(255, 255, 255))
+					local bAt = W(o, s.p - Vector3.new(0, P.R, 0)) + Vector3.new(0, 0.03, 0)
+					bounceRing(bAt, ev == "cord" and Color3.fromRGB(255, 80, 80) or Color3.fromRGB(255, 255, 255))
+					FX.puff(bAt, ev == "floor" and 5 or 2, ev == "floor" and 1 or 0.5)
 					playAt(b.part, "bounce")
 				end
 			end
@@ -3228,7 +3299,11 @@ RunService.RenderStepped:Connect(function(dt)
 		local opp = mine == "A" and "B" or "A"
 		nameL.Text = (mine == "A" and t.nameA or t.nameB) .. " (나)"
 		nameR.Text = opp == "A" and t.nameA or t.nameB
-		scoreLbl.Text = string.format("%d : %d", t.score[mine] or 0, t.score[opp] or 0)
+		local scTxt = string.format("%d : %d", t.score[mine] or 0, t.score[opp] or 0)
+		if scoreLbl.Text ~= scTxt then
+			scoreLbl.Text = scTxt
+			FX.pop(scoreLbl)
+		end
 		serveDotL.Text = t.server == mine and "🏓 내 서브" or ""
 		serveDotR.Text = t.server == opp and "🏓 상대 서브" or ""
 		local serving = t.phase == "ready" and t.server == mine

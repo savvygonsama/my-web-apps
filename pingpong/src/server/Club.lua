@@ -93,7 +93,7 @@ function Club.build(parent: Instance, origin: Vector3): Model
 	local SX, SZ = X1 - X0, Z1 - Z0
 
 	-- ── 바닥: 낡은 마루 + 군데군데 닳은 자국 ──
-	p({ Name = "Floor", Size = Vector3.new(SX, 1, SZ), Position = Vector3.new(cx, -0.5, cz), Color = W(132, 96, 64), Material = Enum.Material.WoodPlanks })
+	p({ Name = "Floor", Size = Vector3.new(SX, 1, SZ), Position = Vector3.new(cx, -0.5, cz), Color = W(132, 96, 64), Material = Enum.Material.WoodPlanks, Reflectance = 0.04 }) -- 닳은 바닥에 등빛이 살짝 비친다
 	local rnd = Random.new(7)
 	for _ = 1, 14 do
 		p({ Name = "Worn", Size = Vector3.new(rnd:NextNumber(3, 9), 0.02, rnd:NextNumber(2, 6)), Position = Vector3.new(rnd:NextNumber(X0 + 4, X1 - 4), 0.01, rnd:NextNumber(Z0 + 4, Z1 - 4)), Color = W(160, 124, 86), Material = Enum.Material.Wood, Transparency = 0.55, CanCollide = false, CastShadow = false })
@@ -303,25 +303,67 @@ function Club.build(parent: Instance, origin: Vector3): Model
 
 	-- ── 실내 빛: 조금 누렇고 어둑하게 + 네온만 살짝 번지게 + 색은 살짝 바래게 ──
 	local L = game:GetService("Lighting")
-	L.Ambient = W(98, 94, 86)
-	L.OutdoorAmbient = W(124, 122, 116)
+	-- 전체는 어둑하게, 탁구대 위 형광등 아래만 환하게 (빛 웅덩이) · 그림자는 부드럽게
+	L.Ambient = W(70, 66, 60)
+	L.OutdoorAmbient = W(96, 94, 88)
 	L.Brightness = 1
-	L.EnvironmentDiffuseScale = 0.35
-	L.EnvironmentSpecularScale = 0.3
+	L.GlobalShadows = true
+	L.ShadowSoftness = 0.3
+	L.EnvironmentDiffuseScale = 0.4
+	L.EnvironmentSpecularScale = 0.45
 	if not L:FindFirstChild("ClubBloom") then
 		local bloom = Instance.new("BloomEffect")
 		bloom.Name = "ClubBloom"
-		bloom.Intensity = 0.4
-		bloom.Size = 20
-		bloom.Threshold = 0.97
+		bloom.Intensity = 0.55
+		bloom.Size = 22
+		bloom.Threshold = 0.93
 		bloom.Parent = L
 		local cc = Instance.new("ColorCorrectionEffect")
 		cc.Name = "ClubColor"
-		cc.Contrast = 0.06
-		cc.Saturation = -0.1
-		cc.TintColor = W(255, 246, 232)
+		cc.Contrast = 0.1
+		cc.Saturation = -0.08
+		cc.TintColor = W(255, 244, 228)
 		cc.Parent = L
+		-- 실내 공기: 먼 곳이 살짝 뿌옇게 (깊이감)
+		local atm = Instance.new("Atmosphere")
+		atm.Name = "ClubAir"
+		atm.Density = 0.3
+		atm.Offset = 0
+		atm.Color = W(150, 140, 122)
+		atm.Decay = W(80, 72, 62)
+		atm.Glare = 0
+		atm.Haze = 1.2
+		atm.Parent = L
+		-- 아주 먼 곳만 살짝 흐리게 (가까운 경기 화면은 그대로 선명)
+		local dof = Instance.new("DepthOfFieldEffect")
+		dof.Name = "ClubFocus"
+		dof.FarIntensity = 0.12
+		dof.NearIntensity = 0
+		dof.FocusDistance = 40
+		dof.InFocusRadius = 50
+		dof.Parent = L
 	end
+
+	-- ── 떠다니는 먼지: 불빛 아래에서만 반짝 보인다 ──
+	local dust = p({ Name = "DustVolume", Size = Vector3.new(SX - 8, H - 5, SZ - 20), Position = Vector3.new(cx, 3 + (H - 5) / 2, cz - 6), Transparency = 1, CanCollide = false, CastShadow = false })
+	dust.CanQuery = false
+	dust.CanTouch = false
+	local pe = Instance.new("ParticleEmitter")
+	pe.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+	pe.Shape = Enum.ParticleEmitterShape.Box
+	pe.ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume
+	pe.Rate = 28
+	pe.Lifetime = NumberRange.new(10, 16)
+	pe.Speed = NumberRange.new(0.1, 0.35)
+	pe.SpreadAngle = Vector2.new(180, 180)
+	pe.Acceleration = Vector3.new(0, -0.02, 0)
+	pe.RotSpeed = NumberRange.new(-20, 20)
+	pe.Size = NumberSequence.new(0.09)
+	pe.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.2, 0.55), NumberSequenceKeypoint.new(0.8, 0.55), NumberSequenceKeypoint.new(1, 1) })
+	pe.LightEmission = 0.2
+	pe.LightInfluence = 1
+	pe.Color = ColorSequence.new(W(255, 246, 226))
+	pe.Parent = dust
 
 	m.Parent = parent
 	return m
