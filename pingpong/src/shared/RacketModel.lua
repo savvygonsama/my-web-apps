@@ -308,8 +308,10 @@ function RacketModel.build(lo: any, anchored: boolean?, bare: boolean?): Model
 		end
 		local d = W + extra
 		local first: BasePart? = nil
-		for _, oy in ipairs(off > 0.004 and { off, -off } or { 0 }) do
-			local q = mk(name, Vector3.new(thick, d, d), CFrame.new(0, HY + oy, z) * CFrame.Angles(0, math.rad(90), 0), color, mat, "pin")
+		for i, oy in ipairs(off > 0.004 and { off, -off } or { 0 }) do
+			-- 두 번째 원판은 살짝 얇게: 겉면이 같은 높이에 겹치면 화면에서 일렁거린다 (z-fighting)
+			local th = i == 1 and thick or thick - math.min(0.004, thick * 0.35)
+			local q = mk(name, Vector3.new(th, d, d), CFrame.new(0, HY + oy, z) * CFrame.Angles(0, math.rad(90), 0), color, mat, "pin")
 			first = first or q
 		end
 		return first :: BasePart

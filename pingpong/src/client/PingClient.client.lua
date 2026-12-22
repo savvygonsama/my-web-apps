@@ -1790,15 +1790,43 @@ local function lerpPose(a: Pose, b: Pose, f: number): Pose
 	return E(Po(v(a.sh, b.sh), v(a.ls, b.ls), v(a.waist, b.waist), n(a.roll, b.roll), n(a.pitch, b.pitch), n(a.hip, b.hip), n(a.step, b.step)), n(a.el, b.el), n(a.rstep, b.rstep), n(a.hop, b.hop), n(a.wide, b.wide))
 end
 
+-- 관절: 예전 Motor6D 와 새 관절 (AnimationConstraint, 로블록스 "아바타 관절 업그레이드") 둘 다
+--   Motor6D 는 C0 를, AnimationConstraint 는 Attachment0 의 CFrame 을 돌린다 (같은 뜻)
+type Joint = Instance
+local function jointBase(j: Joint): CFrame?
+	if j:IsA("Motor6D") then
+		return j.C0
+	end
+	local a0 = (j :: any).Attachment0
+	return (a0 and a0:IsA("Attachment")) and a0.CFrame or nil
+end
+-- base 관절 자리에서 부모 기준으로 돌린다 (R15 은 base 가 안 돌아가 있어 base * cf 와 같고, R6 처럼 돌아간 관절도 맞게)
+local function jcf(base: CFrame, cf: CFrame): CFrame
+	return CFrame.new(base.Position) * cf * base.Rotation
+end
+local function jset(j: Joint?, cf: CFrame)
+	if not j then
+		return
+	end
+	if j:IsA("Motor6D") then
+		j.C0 = cf
+	else
+		local a0 = (j :: any).Attachment0
+		if a0 and a0:IsA("Attachment") then
+			a0.CFrame = cf
+		end
+	end
+end
 type Rig = {
-	char: Model, rs: Motor6D?, lsm: Motor6D?, waist: Motor6D?, rh: Motor6D?, lh: Motor6D?, rkn: Motor6D?, lkn: Motor6D?, root: Motor6D?,
-	rel: Motor6D?, lel: Motor6D?, rank: Motor6D?, lank: Motor6D?, neck: Motor6D?, lookY: number, lookP: number, tid: number?,
+	char: Model, rs: Joint?, lsm: Joint?, waist: Joint?, rh: Joint?, lh: Joint?, rkn: Joint?, lkn: Joint?, root: Joint?,
+	rel: Joint?, lel: Joint?, rank: Joint?, lank: Joint?, neck: Joint?, lookY: number, lookP: number, tid: number?,
 	ph: number, vl: Vector2, mv: number, air: number, lastLat: number, sqT: number,
-	base: { [Motor6D]: CFrame }, start: number, anim: string, dur: number, from: Pose, cur: Pose, active: boolean,
+	base: { [Joint]: CFrame }, start: number, anim: string, dur: number, from: Pose, cur: Pose, active: boolean,
 	inMatch: boolean, isAI: boolean, stance: number, stride: number,
 	prepN: number, whoosh: number, trail: Trail?, trailOn: boolean,
 }
 local rigs: { [Model]: Rig } = {}
+local warnedRig: { [Model]: boolean } = setmetatable({}, { __mode = "k" }) :: any
 -- 라켓 쥐는 자리 · 방향 (서버의 RACKET_GRIP 과 같아야 한다)
 local GRIP = CFrame.new(0, -0.2, -0.05) * CFrame.Angles(math.rad(-70), 0, 0)
 
@@ -1807,14 +1835,47 @@ local function rigOf(char: Model): Rig?
 	if r and r.char.Parent then
 		return r
 	end
-	local function motor(partName: string, name: string): Motor6D?
+	local function motor(partName: string, name: string): Joint?
 		local prt = char:FindFirstChild(partName)
-		local m = prt and prt:FindFirstChild(name)
-		return (m and m:IsA("Motor6D")) and m or nil
+		if not prt then
+			return nil
+		end
+		for _, c in ipairs(prt:GetChildren()) do
+			if c.Name == name and (c:IsA("Motor6D") or c.ClassName == "AnimationConstraint") then
+				return c
+			end
+		end
+		return nil
 	end
 	local rs = motor("RightUpperArm", "RightShoulder")
 	if not rs then
-		return nil
+		-- R6 몸: 팔 · 목만 움직인다 (무릎이 없어 다리 · 허리는 그대로)
+		local r6 = motor("Torso", "Right Shoulder")
+		if not r6 then
+			if not warnedRig[char] then
+				warnedRig[char] = true
+				warn("[탁구] 몸 관절을 못 찾아 동작을 못 그려요:", char.Name)
+			end
+			return nil
+		end
+		local nr6: Rig = {
+			char = char, rs = r6, lsm = motor("Torso", "Left Shoulder"), waist = nil, rh = nil, lh = nil, rkn = nil, lkn = nil, root = nil,
+			rel = nil, lel = nil, rank = nil, lank = nil, ph = 0, vl = Vector2.zero, mv = 0, air = 0, lastLat = 0, sqT = 0,
+			neck = motor("Torso", "Neck"), lookY = 0, lookP = 0, tid = nil,
+			base = {}, start = 0, anim = "", dur = 0.4, from = REST, cur = REST, active = false,
+			inMatch = false, isAI = Players:GetPlayerFromCharacter(char) == nil, stance = 0, stride = 0,
+			prepN = -1, whoosh = 0, trail = nil, trailOn = false,
+		}
+		for _, m in ipairs({ nr6.rs, nr6.lsm, nr6.neck }) do
+			if m then
+				local b0 = jointBase(m)
+				if b0 then
+					nr6.base[m] = b0
+				end
+			end
+		end
+		rigs[char] = nr6
+		return nr6
 	end
 	local nr: Rig = {
 		char = char, rs = rs, lsm = motor("LeftUpperArm", "LeftShoulder"), waist = motor("UpperTorso", "Waist"),
@@ -1829,7 +1890,10 @@ local function rigOf(char: Model): Rig?
 	}
 	for _, m in ipairs({ nr.rs, nr.lsm, nr.waist, nr.rh, nr.lh, nr.rkn, nr.lkn, nr.root, nr.rel, nr.lel, nr.rank, nr.lank, nr.neck }) do
 		if m then
-			nr.base[m] = m.C0
+			local b0 = jointBase(m)
+			if b0 then
+				nr.base[m] = b0
+			end
 		end
 	end
 	rigs[char] = nr
@@ -1846,9 +1910,9 @@ local STEP_LEN = 1.6 -- 한 걸음 거리 (스터드)
 local function applyLegs(r: Rig, lat: number, fwd: number, nowC: number)
 	local rad = math.rad
 	local k = r.stance
-	local function set(m: Motor6D?, cf: CFrame)
+	local function set(m: Joint?, cf: CFrame)
 		if m and r.base[m] then
-			m.C0 = r.base[m] * cf
+			jset(m, jcf(r.base[m], cf))
 		end
 	end
 	local p = r.cur
@@ -1927,21 +1991,21 @@ end
 
 local function applyPose(r: Rig, pose: Pose)
 	local rad = math.rad
-	if r.rs then
-		r.rs.C0 = r.base[r.rs] * CFrame.Angles(rad(pose.sh[1]), rad(pose.sh[2]), rad(pose.sh[3]))
+	if r.rs and r.base[r.rs] then
+		jset(r.rs, jcf(r.base[r.rs], CFrame.Angles(rad(pose.sh[1]), rad(pose.sh[2]), rad(pose.sh[3]))))
 	end
-	if r.lsm then
-		r.lsm.C0 = r.base[r.lsm] * CFrame.Angles(rad(pose.ls[1]), rad(pose.ls[2]), rad(pose.ls[3]))
+	if r.lsm and r.base[r.lsm] then
+		jset(r.lsm, jcf(r.base[r.lsm], CFrame.Angles(rad(pose.ls[1]), rad(pose.ls[2]), rad(pose.ls[3]))))
 	end
-	if r.waist then
-		r.waist.C0 = r.base[r.waist] * CFrame.Angles(-rad(pose.waist[1]), rad(pose.waist[2]), rad(pose.waist[3]))
+	if r.waist and r.base[r.waist] then
+		jset(r.waist, jcf(r.base[r.waist], CFrame.Angles(-rad(pose.waist[1]), rad(pose.waist[2]), rad(pose.waist[3]))))
 	end
 	-- 팔꿈치: 오른팔은 기술마다, 왼팔은 균형 잡게 굽혀 둔다
 	if r.rel and r.base[r.rel] then
-		r.rel.C0 = r.base[r.rel] * CFrame.Angles(rad(pose.el * r.stance), 0, 0)
+		jset(r.rel, jcf(r.base[r.rel], CFrame.Angles(rad(pose.el * r.stance), 0, 0)))
 	end
 	if r.lel and r.base[r.lel] then
-		r.lel.C0 = r.base[r.lel] * CFrame.Angles(rad(65 * r.stance), 0, 0)
+		jset(r.lel, jcf(r.base[r.lel], CFrame.Angles(rad(65 * r.stance), 0, 0)))
 	end
 	local rk = r.char:FindFirstChild("Racket")
 	local handle = rk and rk:FindFirstChild("Handle")
@@ -2022,7 +2086,7 @@ RunService.Stepped:Connect(function()
 	for _, r in pairs(rigs) do
 		if r.stance > 0.02 and r.char.Parent then
 			for m in pairs(r.base) do
-				m.Transform = CFrame.identity
+				(m :: any).Transform = CFrame.identity
 			end
 		end
 	end
@@ -2141,7 +2205,7 @@ RunService.RenderStepped:Connect(function(dt)
 			local f = math.clamp(dt * 14, 0, 1)
 			r.lookY += (gy - r.lookY) * f
 			r.lookP += (gp - r.lookP) * f
-			r.neck.C0 = r.base[r.neck] * CFrame.fromEulerAnglesYXZ(r.lookP * r.stance, r.lookY * r.stance, 0)
+			jset(r.neck, jcf(r.base[r.neck], CFrame.fromEulerAnglesYXZ(r.lookP * r.stance, r.lookY * r.stance, 0)))
 		end
 		local restPose = r.inMatch and REST or Po({ 0, 0, 0 }, { 0, 0, 0 }, { 0, 0, 0 }, 0, 0)
 		if r.active then
@@ -2192,7 +2256,7 @@ RunService.RenderStepped:Connect(function(dt)
 			if not r.inMatch and r.stance < 0.02 then
 				-- 경기 밖: 원래 관절로 돌려놓고 놓아준다
 				for m, cf in pairs(r.base) do
-					m.C0 = cf
+					jset(m, cf)
 				end
 				rigs[char] = nil
 			end
@@ -2931,7 +2995,7 @@ RunService.RenderStepped:Connect(function(dt)
 			if b0 and b0.toMe then
 				hintLbl.Text = ""
 			else
-				hintLbl.Text = "↩ 가운데로 돌아가 다음 공 준비"
+				hintLbl.Text = ""
 			end
 		else
 			hintLbl.Text = ""
@@ -2939,9 +3003,8 @@ RunService.RenderStepped:Connect(function(dt)
 		hintBox.Visible = hintLbl.Text ~= ""
 		helpBtn.Visible = not talking and not playing
 		assistBtn.Visible = not talking and not playing
-		-- 자동 이동 목표: 공이 오면 초록 동그라미, 아니면 내 쪽 가운데
+		-- 자동 이동 목표: 공이 나한테 올 때만 초록 동그라미
 		local bm = balls[myId]
-		local o0 = TABLE_POS[myId]
 		if rally and bm and bm.toMe and footGoal and footGoalN == bm.launchN and footMark.Transparency < 1 then
 			assistGoal = footGoal
 			-- 공이 멀리 오면 저절로 대시 (공 하나에 한 번)
@@ -2950,9 +3013,8 @@ RunService.RenderStepped:Connect(function(dt)
 				autoDashN = bm.launchN
 				dashNow(fg)
 			end
-		elseif rally or (t.phase == "ready" and t.server ~= mine) or t.phase == "toss" then
-			assistGoal = W(o0, Vector3.new(0, 0, sideSign(mine) * (P.L / 2 + 1.6)))
 		else
+			-- 공이 안 올 때는 저절로 움직이지 않는다 (가운데로 끌려가지 않게. 서 있을 자리는 내 마음대로)
 			assistGoal = nil
 		end
 		serveBtn.Visible = serving
