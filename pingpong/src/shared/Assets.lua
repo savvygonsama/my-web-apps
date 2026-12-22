@@ -15,4 +15,6 @@ return {
 	packBlue = 0, -- pack_blue.png: 러버 포장 그림 (평면 러버)
 	packRed = 0, -- pack_red.png: 러버 포장 그림 (점착)
 	packGreen = 0, -- pack_green.png: 러버 포장 그림 (돌기 · 안티)
+	-- 소리 (.ogg)
+	squeak = 0, -- squeak.ogg: 스텝 밟을 때 운동화 삐익
 }
