@@ -1,7 +1,7 @@
 -- 탁구 설정: 대 크기와 물리, 기술, 서브, 선수 능력, 라켓
 local Config = {}
 
-Config.VERSION = "0.22.0"
+Config.VERSION = "0.23.0"
 
 ------------------------------------------------------------------------
 -- 탁구대와 공 (칸 단위. 실제 비율 그대로, 시간은 조금 느리게 해서 받아칠 여유를 준다)
@@ -448,6 +448,10 @@ Config.AI = {
 	{ id = "easy", name = "쉬움", lo = { racket = "basic", front = "flat", back = "flat", fc = "red", bc = "black" }, walk = 9, reach = 3.6, err = 1.0, miss = 0.18, shots = { "block", "drive", "cut" }, xp = 20, coins = 15 },
 	{ id = "normal", name = "보통", lo = { racket = "allround", front = "tacky", back = "flat", fc = "red", bc = "black" }, walk = 11.5, reach = 4.0, err = 0.6, miss = 0.08, shots = { "drive", "block", "cut", "flick" }, xp = 35, coins = 30 },
 	{ id = "hard", name = "어려움", lo = { racket = "carbon", front = "tension", back = "short", fc = "red", bc = "black", shoe = "pro" }, walk = 14, reach = 4.4, err = 0.32, miss = 0.03, shots = { "drive", "drive", "smash", "cut", "flick", "block" }, xp = 60, coins = 60 },
+	-- 4번: 두 번째 탁구장 SPIN LAB 의 에이스 (로봇 메뉴에는 안 나온다. SPIN LAB 3번 탁구대에서만)
+	{ id = "ace", name = "진", title = "SPIN LAB 에이스", shirt = Color3.fromRGB(18, 18, 20), statLv = 17,
+		lo = { racket = "kr_inferno", front = "sg_thunder", back = "mc_sakura", fc = "red", bc = "black", shoe = "lightning" },
+		walk = 15, reach = 4.6, err = 0.22, miss = 0.02, shots = { "drive", "drive", "smash", "flick", "cut", "block", "lob" }, xp = 150, coins = 150 },
 }
 Config.PVP_REWARD = { winXp = 80, winCoins = 80, loseXp = 30, loseCoins = 25 }
 Config.LOSE_RATE = 0.4 -- 컴퓨터에게 져도 보상의 40%
@@ -468,6 +472,8 @@ Config.Passes = {
 --   오픈 월드로 키울 때는 CLUB_ORIGIN 만 옮기면 건물 · 탁구대 · 시작 자리가 같이 간다
 Config.CLUB_ORIGIN = Vector3.new(0, 0, 0)
 Config.CLUB = { name = "TABLE TENNIS CLUB", x0 = -60, x1 = 60, z0 = -82, z1 = 102, h = 16 }
+-- 두 번째 탁구장 SPIN LAB (길 건너, 깔끔한 프로 아카데미). 앞 z0 = 건너편 건물 앞면 (World 의 FRONT)
+Config.LAB = { name = "SPIN LAB", x0 = 112, x1 = 226, z0 = 165, z1 = 232 }
 Config.HALL_H = Config.CLUB.h -- 천장 높이 (탁구대 등 높이에 쓴다)
 Config.COURT_X, Config.COURT_Z = 36, 51 -- 탁구대마다 칸막이로 둘러싼 경기장 (세계 크기)
 local O = Config.CLUB_ORIGIN
@@ -484,6 +490,10 @@ Config.Tables = {
 	{ kind = "pvp", pos = O + Vector3.new(38, 0, 53) },
 	{ kind = "train", pos = O + Vector3.new(-38, 0, -53) },
 	{ kind = "train", pos = O + Vector3.new(38, 0, -53) },
+	-- 두 번째 탁구장 SPIN LAB (길 건너): 로봇 · 사람끼리 · 에이스 도전
+	{ kind = "robot", pos = O + Vector3.new(132, 0, 203.5), club = "lab" },
+	{ kind = "pvp", pos = O + Vector3.new(169, 0, 203.5), club = "lab" },
+	{ kind = "ai", ai = 4, pos = O + Vector3.new(206, 0, 203.5), club = "lab" },
 }
 
 ------------------------------------------------------------------------

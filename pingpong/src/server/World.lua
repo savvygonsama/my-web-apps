@@ -91,7 +91,7 @@ function World.build(parent: Instance, origin: Vector3): Model
 	local FRONT = SW2 + 12 -- 건너편 건물 앞면
 
 	-- 땅 (모든 것 아래)
-	p({ Name = "Ground", Size = Vector3.new(XE * 2 + 20, 1, 340), Position = Vector3.new(cx, -1.1, Z1 - 60), Color = W(70, 68, 64), Material = Enum.Material.Ground })
+	p({ Name = "Ground", Size = Vector3.new(XE * 2 + 20, 1, 420), Position = Vector3.new(cx, -1.1, Z1 - 20), Color = W(70, 68, 64), Material = Enum.Material.Ground })
 	-- 탁구장 쪽 인도 (탁구장 바로 앞은 Club 이 깔았다: x0-10 ~ x1+10) → 양옆으로 늘린다
 	for sx = -1, 1, 2 do
 		local a, b = sx < 0 and -XE or X1 + 10, sx < 0 and X0 - 10 or XE
@@ -433,14 +433,12 @@ function World.build(parent: Instance, origin: Vector3): Model
 		{ -176, -136, 40, W(112, 112, 116), { kind = "shop", name = "KARAOKE", col = PINK, neon = true, font = MARKER } },
 		{ -136, -96, 26, W(140, 128, 110), { kind = "brand", brand = "mochi" } },
 		{ -96, -60, 24, W(130, 124, 118), { kind = "shop", name = "ARCADE", col = W(200, 120, 255), neon = true } },
-		{ -60, -24, 22, W(146, 136, 120), { kind = "shutter" } },
+		{ -60, -24, 22, W(146, 118, 98), { kind = "shop", name = "BOOKS", col = W(236, 232, 220) } },
 		{ -24, 24, 34, W(118, 98, 84), { kind = "shop", name = "PC ROOM", col = CYAN, neon = true } },
 		{ 24, 64, 22, W(134, 132, 128), { kind = "brand", brand = "moku" } },
 		{ 64, 112, 44, W(104, 102, 100), { kind = "brand", brand = "kairo" } },
-		{ 112, 146, 26, W(146, 118, 98), { kind = "shop", name = "BOOKS", col = W(236, 232, 220) } },
-		{ 146, 186, 32, W(120, 116, 110), { kind = "shutter" } },
-		{ 186, 226, 28, W(140, 112, 92), { kind = "shop", name = "BURGER JOINT", col = W(255, 170, 60), neon = true, font = MARKER } },
-		{ 226, 266, 24, W(128, 128, 132), { kind = "shop", name = "PHOTO", col = W(236, 232, 220) } },
+		-- 112 ~ 226: 두 번째 탁구장 SPIN LAB (아래 따로 짓는다)
+		{ 226, 266, 24, W(140, 112, 92), { kind = "shop", name = "BURGER JOINT", col = W(255, 170, 60), neon = true, font = MARKER } },
 		{ 266, XE + 1, 36, W(112, 108, 104), { kind = "shop", name = "GYM 52", col = W(255, 80, 80), neon = true } },
 	}
 	for _, b in ipairs(across) do
@@ -489,7 +487,7 @@ function World.build(parent: Instance, origin: Vector3): Model
 
 	-- ── 소품: 버스 정류장 · 주차된 차 · 스쿠터 · 쓰레기봉투 · 화분 나무 · 고깔 ──
 	do -- 버스 정류장 (건너편)
-		local bx, bz = cx + 129, SW2 + 6
+		local bx, bz = cx + 246, SW2 + 6
 		p({ Name = "ShelterRoof", Size = Vector3.new(10, 0.3, 4), Position = Vector3.new(bx, 8, bz), Color = W(60, 64, 66), Material = Enum.Material.Metal })
 		p({ Name = "ShelterBack", Size = Vector3.new(10, 6, 0.15), Position = Vector3.new(bx, 4.2, bz + 1.8), Color = W(180, 200, 205), Material = Enum.Material.Glass, Transparency = 0.6 })
 		for sx = -1, 1, 2 do
@@ -529,7 +527,7 @@ function World.build(parent: Instance, origin: Vector3): Model
 	for i = 1, 5 do -- 쓰레기봉투 (편의점 옆)
 		p({ Name = "TrashBag", Shape = Enum.PartType.Ball, Size = Vector3.new(2.2, 2.2, 2.2) * rnd:NextNumber(0.8, 1.1), Position = Vector3.new(X1 + 2 + i * 1.6, 0.9, Z1 + 1.8 + (i % 2) * 1.2), Color = W(28, 28, 30), Material = Enum.Material.Plastic })
 	end
-	for _, x in ipairs({ cx - 270, cx - 156, cx - 78, cx - 42, cx + 166, cx + 206, cx + 246, cx + 300 }) do -- 건너편 화분 나무 (매장 앞은 비운다)
+	for _, x in ipairs({ cx - 270, cx - 156, cx - 78, cx - 42, cx + 104, cx + 234, cx + 300 }) do -- 건너편 화분 나무 (매장 앞은 비운다)
 		p({ Name = "Planter", Size = Vector3.new(3.6, 1.6, 3.6), Position = Vector3.new(x, 0.8, SW2 + 3), Color = W(120, 118, 112), Material = Enum.Material.Concrete })
 		p({ Name = "Trunk", Size = Vector3.new(0.7, 7, 0.7), Position = Vector3.new(x, 5, SW2 + 3), Color = W(88, 66, 48), Material = Enum.Material.Wood })
 		p({ Name = "Leaves", Size = Vector3.new(5, 3.6, 5), Position = Vector3.new(x, 9.5, SW2 + 3), Color = W(76, 110, 62), Material = Enum.Material.Grass, CanCollide = false })
@@ -539,6 +537,101 @@ function World.build(parent: Instance, origin: Vector3): Model
 		local x = cx + 27 + i * 2.5
 		p({ Name = "Cone", Size = Vector3.new(1.2, 0.2, 1.2), Position = Vector3.new(x, -0.15, mid - 5), Color = W(230, 110, 30), Material = Enum.Material.Plastic })
 		p({ Name = "Cone", Shape = Enum.PartType.Cylinder, Size = Vector3.new(1.6, 0.7, 0.7), CFrame = CFrame.new(x, 0.75, mid - 5) * CFrame.Angles(0, 0, math.rad(90)), Color = W(240, 120, 36), Material = Enum.Material.Plastic })
+	end
+
+	-- ── 두 번째 탁구장 SPIN LAB: 동네 탁구장과 반대로 깔끔한 프로 아카데미 ──
+	--   검은 외벽 + 세로 LED 날개, 1층은 통유리 (가운데 문은 열려 있다), 안은 흰 벽 · 검은 천장 · 빨간 경기장 바닥
+	--   탁구대 3개는 Config.Tables (club = "lab") 로 서버가 놓는다: 로봇 · 사람끼리 · 에이스 "진" 도전
+	do
+		local LB = Config.LAB
+		local xa, xb, za, zb = LB.x0, LB.x1, LB.z0, LB.z1
+		local lw, lcx, ld, lcz = xb - xa, (xa + xb) / 2, zb - za, (za + zb) / 2
+		local HH = Config.HALL_H
+		local TOP = 26 -- 건물 높이
+		local ACID = W(212, 255, 64)
+		local BLACK = W(20, 20, 23)
+		local WHITE = W(236, 236, 232)
+		local GLASS_H = 12
+		-- 바닥 · 경기장 바닥 (탁구대 자리마다 빨간 스포츠 바닥 + 흰 테두리)
+		p({ Name = "LabFloor", Size = Vector3.new(lw, 0.3, ld), Position = Vector3.new(lcx, -0.1, lcz), Color = W(34, 36, 40), Material = Enum.Material.SmoothPlastic, Reflectance = 0.05 })
+		for _, d in ipairs(Config.Tables) do
+			if (d :: any).club == "lab" then
+				local rel = d.pos - origin
+				p({ Name = "CourtFloor", Size = Vector3.new(Config.COURT_X - 1, 0.06, Config.COURT_Z - 1), Position = Vector3.new(rel.X, 0.07, rel.Z), Color = W(150, 42, 46), Material = Enum.Material.Rubber, CanCollide = false })
+				for _, e in ipairs({ { 0, Config.COURT_Z / 2 - 0.9, Config.COURT_X - 2, 0.2 }, { 0, -Config.COURT_Z / 2 + 0.9, Config.COURT_X - 2, 0.2 }, { Config.COURT_X / 2 - 0.9, 0, 0.2, Config.COURT_Z - 2 }, { -Config.COURT_X / 2 + 0.9, 0, 0.2, Config.COURT_Z - 2 } }) do
+					p({ Name = "CourtLine", Size = Vector3.new(e[3], 0.02, e[4]), Position = Vector3.new(rel.X + e[1], 0.11, rel.Z + e[2]), Color = W(240, 240, 236), CanCollide = false, CastShadow = false })
+				end
+			end
+		end
+		-- 뒷벽 · 옆벽 (안쪽은 흰 벽 + 형광 띠), 천장 위로는 꽉 찬 몸통
+		p({ Name = "LabWall", Size = Vector3.new(lw, HH, 1), Position = Vector3.new(lcx, HH / 2, zb - 0.5), Color = WHITE, Material = Enum.Material.SmoothPlastic })
+		for sx = -1, 1, 2 do
+			p({ Name = "LabWall", Size = Vector3.new(1, HH, ld), Position = Vector3.new(sx < 0 and xa + 0.5 or xb - 0.5, HH / 2, lcz), Color = WHITE, Material = Enum.Material.SmoothPlastic })
+			p({ Name = "LabStripe", Size = Vector3.new(0.1, 0.25, ld - 14), Position = Vector3.new(sx < 0 and xa + 1.05 or xb - 1.05, 9, lcz + 6), Color = ACID, Material = Enum.Material.Neon, CanCollide = false, CastShadow = false })
+		end
+		p({ Name = "LabStripe", Size = Vector3.new(lw - 2, 0.25, 0.1), Position = Vector3.new(lcx, 9, zb - 1.05), Color = ACID, Material = Enum.Material.Neon, CanCollide = false, CastShadow = false })
+		p({ Name = "LabWallLow", Size = Vector3.new(lw - 2, 3, 0.2), Position = Vector3.new(lcx, 1.5, zb - 1.1), Color = BLACK, Material = Enum.Material.SmoothPlastic })
+		p({ Name = "LabBody", Size = Vector3.new(lw, TOP - HH, ld), Position = Vector3.new(lcx, HH + (TOP - HH) / 2, lcz), Color = BLACK, Material = Enum.Material.SmoothPlastic })
+		-- 앞: 통유리 (가운데 탁구대 앞에 넓은 문) + 유리 위 검은 판 + 세로 LED 날개
+		local DW = 10
+		local doorX = lcx -- 가운데 탁구대 앞
+		for _, seg in ipairs({ { xa + 1, doorX - DW / 2 }, { doorX + DW / 2, xb - 1 } }) do
+			local s0, s1 = seg[1], seg[2]
+			p({ Name = "LabGlass", Size = Vector3.new(s1 - s0, GLASS_H, 0.3), Position = Vector3.new((s0 + s1) / 2, GLASS_H / 2, za + 0.15), Color = W(190, 214, 224), Material = Enum.Material.Glass, Transparency = 0.62, CastShadow = false })
+			for mx = s0, s1 + 0.01, 6 do
+				p({ Name = "Mullion", Size = Vector3.new(0.25, GLASS_H, 0.4), Position = Vector3.new(math.min(mx, s1), GLASS_H / 2, za + 0.15), Color = BLACK, Material = Enum.Material.Metal })
+			end
+		end
+		p({ Name = "LabFront", Size = Vector3.new(lw, HH - GLASS_H, 1), Position = Vector3.new(lcx, GLASS_H + (HH - GLASS_H) / 2, za + 0.5), Color = BLACK, Material = Enum.Material.SmoothPlastic })
+		for sx = -1, 1, 2 do
+			p({ Name = "LabCorner", Size = Vector3.new(1.2, TOP, 1.4), Position = Vector3.new(sx < 0 and xa + 0.6 or xb - 0.6, TOP / 2, za + 0.2), Color = BLACK, Material = Enum.Material.Metal })
+		end
+		for fx = xa + 10, xb - 9, 12 do
+			p({ Name = "LedFin", Size = Vector3.new(0.4, TOP - GLASS_H - 4, 1.2), Position = Vector3.new(fx, GLASS_H + 2 + (TOP - GLASS_H - 4) / 2, za - 0.6), Color = W(30, 30, 34), Material = Enum.Material.Metal })
+			p({ Name = "LedLine", Size = Vector3.new(0.12, TOP - GLASS_H - 4, 0.12), Position = Vector3.new(fx, GLASS_H + 2 + (TOP - GLASS_H - 4) / 2, za - 1.25), Color = WHITE, Material = Enum.Material.Neon, CanCollide = false, CastShadow = false })
+		end
+		-- 간판: 큰 흰 네온 "SPIN LAB" + 형광 한 줄 + 문 위 차양
+		local sign = p({ Name = "LabSign", Size = Vector3.new(44, 6, 0.6), Position = Vector3.new(lcx, 19.5, za - 1.4), Color = BLACK, Material = Enum.Material.Metal })
+		write(sign, Enum.NormalId.Front, "SPIN LAB", W(250, 250, 246), Enum.Font.Michroma, { neon = true, fade = 0 })
+		local sub = p({ Name = "LabSub", Size = Vector3.new(30, 1.4, 0.3), Position = Vector3.new(lcx, 15.4, za - 1.3), Color = BLACK, Material = Enum.Material.Metal, CanCollide = false })
+		write(sub, Enum.NormalId.Front, "TABLE TENNIS ACADEMY  ·  OPEN LATE", ACID, PRINT, { neon = true, fade = 0 })
+		p({ Name = "LabCanopy", Size = Vector3.new(DW + 6, 0.5, 5), Position = Vector3.new(doorX, GLASS_H + 0.6, za - 2.4), Color = BLACK, Material = Enum.Material.Metal })
+		local cl = p({ Name = "CanopyLight", Size = Vector3.new(DW + 4, 0.1, 0.3), Position = Vector3.new(doorX, GLASS_H + 0.32, za - 4.6), Color = WHITE, Material = Enum.Material.Neon, CanCollide = false, CastShadow = false })
+		light(cl, Enum.NormalId.Bottom, 22, 1.6, W(240, 246, 255), 130)
+		-- 로비 (앞 13 스터드): 안내 데스크 · 트로피 장 · 에이스 포스터 · 벤치 · 천장 LED 줄
+		local lobbyZ = za + 6.5
+		p({ Name = "Desk", Size = Vector3.new(12, 3.4, 2.4), Position = Vector3.new(doorX - 22, 1.7, lobbyZ), Color = WHITE, Material = Enum.Material.SmoothPlastic })
+		p({ Name = "DeskTop", Size = Vector3.new(12.4, 0.2, 2.8), Position = Vector3.new(doorX - 22, 3.5, lobbyZ), Color = BLACK, Material = Enum.Material.SmoothPlastic })
+		local dl = p({ Name = "DeskLogo", Size = Vector3.new(8, 1.2, 0.05), Position = Vector3.new(doorX - 22, 2, lobbyZ - 1.23), Color = WHITE, CanCollide = false, CastShadow = false })
+		write(dl, Enum.NormalId.Front, "SPIN LAB", BLACK, Enum.Font.Michroma)
+		p({ Name = "DeskLine", Size = Vector3.new(12, 0.12, 0.06), Position = Vector3.new(doorX - 22, 0.4, lobbyZ - 1.24), Color = ACID, Material = Enum.Material.Neon, CanCollide = false })
+		-- 트로피 장 (왼쪽 벽 앞)
+		local tx0 = xa + 4
+		p({ Name = "TrophyCase", Size = Vector3.new(3, 8, 10), Position = Vector3.new(tx0, 4, lobbyZ), Color = BLACK, Material = Enum.Material.SmoothPlastic })
+		for row = 0, 2 do
+			p({ Name = "TrophyShelf", Size = Vector3.new(2.6, 0.12, 9.4), Position = Vector3.new(tx0 + 0.3, 2.2 + row * 2, lobbyZ), Color = WHITE, Material = Enum.Material.Glass, Transparency = 0.3, CanCollide = false })
+			for k = -2, 2 do
+				local gold = W(232, 190, 70)
+				p({ Name = "TrophyBase", Size = Vector3.new(0.6, 0.3, 0.6), Position = Vector3.new(tx0 + 0.6, 2.43 + row * 2, lobbyZ + k * 1.8), Color = BLACK, CanCollide = false, CastShadow = false })
+				p({ Name = "TrophyCup", Shape = Enum.PartType.Ball, Size = Vector3.new(0.8, 0.8, 0.8) * (1 - row * 0.12), Position = Vector3.new(tx0 + 0.6, 3.0 + row * 2, lobbyZ + k * 1.8), Color = gold, Material = Enum.Material.Foil, CanCollide = false, CastShadow = false })
+			end
+		end
+		-- 에이스 포스터 (오른쪽 로비 벽)
+		local poster = p({ Name = "AcePoster", Size = Vector3.new(0.2, 8, 6), Position = Vector3.new(xb - 1.1, 6, lobbyZ), Color = BLACK, CanCollide = false })
+		local pt = write(poster, Enum.NormalId.Left, "ACE\nJIN\nBEAT HIM IF YOU CAN", ACID, Enum.Font.Michroma, { neon = true, fade = 0 })
+		pt.Size = UDim2.fromScale(0.9, 0.9)
+		pt.Position = UDim2.fromScale(0.05, 0.05)
+		for k = 0, 1 do
+			p({ Name = "LobbyBench", Size = Vector3.new(7, 1.4, 1.8), Position = Vector3.new(doorX + 18 + k * 10, 0.7, lobbyZ + 2), Color = W(60, 62, 68), Material = Enum.Material.Fabric })
+		end
+		for _, zz in ipairs({ za + 3.5, za + 9.5 }) do
+			local led = p({ Name = "LobbyLED", Size = Vector3.new(lw - 6, 0.12, 0.4), Position = Vector3.new(lcx, HH - 0.07, zz), Color = WHITE, Material = Enum.Material.Neon, CanCollide = false, CastShadow = false })
+			light(led, Enum.NormalId.Bottom, 18, 1.4, W(244, 248, 255), 140)
+		end
+		-- 문 바닥 매트
+		local mat = p({ Name = "LabMat", Size = Vector3.new(DW - 2, 0.05, 4), Position = Vector3.new(doorX, 0.08, za + 2.2), Color = BLACK, Material = Enum.Material.Fabric, CanCollide = false })
+		local mt = write(mat, Enum.NormalId.Top, "WELCOME", ACID, PRINT)
+		mt.Rotation = 180
 	end
 
 	-- ── 공원 (탁구장 쪽 오른쪽 끝): 잔디 · 낮은 울타리 · 야외 콘크리트 탁구대 · 벤치 · 나무 · 뒤 담 ──

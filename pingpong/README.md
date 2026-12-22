@@ -44,6 +44,19 @@ rojo build -o pingpong.rbxlx default.project.json
 게임 패스 번호는 `src/shared/Config.lua` 의 `Config.Passes` 에.
 
 ## 기록
+### 0.23.0 · 두 번째 탁구장 SPIN LAB
+
+- 🏢 길 건너 (KAIRO 매장 오른쪽) 에 두 번째 탁구장 "SPIN LAB". 허름한 동네 탁구장과 반대로 깔끔한 프로 아카데미
+  - 밖: 검은 외벽 · 세로 LED 날개 · 흰 네온 "SPIN LAB" 간판 + 형광 "TABLE TENNIS ACADEMY · OPEN LATE" · 1층 통유리 · 문 위 차양 불
+  - 안: 흰 벽 + 형광 띠 · 검은 천장 · 탁구대마다 빨간 스포츠 바닥 + 흰 테두리선
+  - 로비: 안내 데스크 · 트로피 장 · 벤치 · 에이스 포스터 "ACE JIN · BEAT HIM IF YOU CAN" · 문 앞 WELCOME 매트
+- 🏓 탁구대 3개 (진짜로 칠 수 있다): 탁구 로봇 · 사람끼리 · 에이스 "진" 도전
+  - 진: SPIN LAB 에이스. 능력 17, KAIRO 인페르노 + SURGE 썬더 투어 / MOCHI 벚꽃 투어 + 번개 운동화
+  - 이기면 ⭐ 150 · 💰 150 (어려움 로봇의 2.5배)
+  - 칸막이는 검은색
+- 동네 정리: BOOKS · BURGER JOINT 자리 옮김, 버스 정류장 · 나무 옮김, 땅을 뒤로 넓힘
+- 그림: docs/spin-lab.png
+
 ### 0.22.0 · 매장 점원
 
 - 🧑‍💼 브랜드 매장 9곳마다 계산대 뒤에 점원이 서 있다

@@ -822,8 +822,8 @@ local KIND_LABEL = { pvp = "🏓 사람끼리 대결", train = "🎓 기술 연�
 local KIND_COLOR = { ai = Color3.fromRGB(44, 62, 96), robot = Color3.fromRGB(44, 62, 96), pvp = Color3.fromRGB(70, 48, 52), train = Color3.fromRGB(44, 80, 62), story = Color3.fromRGB(96, 76, 40) } -- 바랜 천 칸막이
 for i, d in ipairs(TABLE_DEFS) do
 	local aiDef = d.ai and Config.AI[d.ai] or nil
-	local label = d.kind == "ai" and ("🤖 컴퓨터 · " .. aiDef.name) or KIND_LABEL[d.kind]
-	local model = buildTable(d.pos, label, KIND_COLOR[d.kind], i, d.kind)
+	local label = d.kind == "ai" and (aiDef.title and ("👑 " .. aiDef.title .. " · " .. aiDef.name .. " 에게 도전") or ("🤖 컴퓨터 · " .. aiDef.name)) or KIND_LABEL[d.kind]
+	local model = buildTable(d.pos, label, d.club == "lab" and Color3.fromRGB(26, 26, 30) or KIND_COLOR[d.kind], i, d.kind)
 	local t: Tbl = {
 		id = i, origin = d.pos, kind = d.kind, aiDef = aiDef, label = label,
 		seats = {}, score = { A = 0, B = 0 }, server = "A", phase = "idle", hitter = "A",
@@ -836,7 +836,7 @@ for i, d in ipairs(TABLE_DEFS) do
 	for _, side in ipairs((d.kind == "train" or d.kind == "story" or d.kind == "robot") and { "A" } or { "A", "B" }) do
 		local pad = part({ Name = "Pad" .. side, Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.1, 3.4, 3.4), CFrame = CFrame.new(Config.toWorld(d.pos, Vector3.new(0, 0, sideSign(side) * (P.L / 2 + 3.2))) + Vector3.new(0, 0.12, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = Color3.fromRGB(255, 214, 90), Material = Enum.Material.Neon, Transparency = 0.35, CanCollide = false, Parent = model })
 		local pr = Instance.new("ProximityPrompt")
-		pr.ActionText = d.kind == "robot" and "로봇 메뉴" or d.kind == "ai" and "컴퓨터와 치기" or (d.kind == "pvp" and "여기서 치기" or (d.kind == "train" and "기술 배우기" or "스토리 보기"))
+		pr.ActionText = d.kind == "robot" and "로봇 메뉴" or d.kind == "ai" and (aiDef and aiDef.title and "에이스에게 도전" or "컴퓨터와 치기") or (d.kind == "pvp" and "여기서 치기" or (d.kind == "train" and "기술 배우기" or "스토리 보기"))
 		pr.ObjectText = label
 		pr.HoldDuration = 0.2
 		pr.MaxActivationDistance = 10
@@ -1414,7 +1414,7 @@ local function makeAI(t: Tbl, side: string, def: any): Model
 		hum.Parent = m
 		m.PrimaryPart = rootP
 	end
-	m.Name = def.id == "story" and def.name or ("컴퓨터 (" .. def.name .. ")")
+	m.Name = (def.id == "story" or def.id == "ace") and def.name or ("컴퓨터 (" .. def.name .. ")")
 	local hum = m:FindFirstChildOfClass("Humanoid")
 	if hum then
 		hum.WalkSpeed = def.walk * Config.VIS_XZ * Config.WALK_SCALE -- 탁구대가 커진 만큼 · 전체 배율
