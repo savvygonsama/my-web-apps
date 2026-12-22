@@ -44,6 +44,10 @@ rojo build -o pingpong.rbxlx default.project.json
 게임 패스 번호는 `src/shared/Config.lua` 의 `Config.Passes` 에.
 
 ## 기록
+### 0.13.2
+
+- 간판은 그냥 "TABLE TENNIS CLUB". 장난스러운 안내문 문구도 담백하게
+
 ### 0.13.1
 
 - ✍ 건물 안 글씨를 영어 손글씨로 (한글은 로블록스가 손글씨 글꼴로 못 그려서)

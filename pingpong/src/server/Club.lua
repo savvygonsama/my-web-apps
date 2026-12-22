@@ -190,8 +190,8 @@ function Club.build(parent: Instance, origin: Vector3): Model
 
 	-- ── 옆벽: 안내문 몇 장 ──
 	paper(Vector3.new(X0 + 1.06, 6.6, cz - 20), Vector3.new(1, 0, 0), 2.6, 2.2, "INDOOR SHOES\nONLY!!", -2)
-	paper(Vector3.new(X0 + 1.06, 6.4, cz + 30), Vector3.new(1, 0, 0), 2.8, 2.4, "put your balls\nback in the basket\n- the boss", 3)
-	paper(Vector3.new(X1 - 1.06, 6.8, cz - 10), Vector3.new(-1, 0, 0), 2.8, 2.2, "robot broken?\ntell the desk.\ndon't kick it", -1.5)
+	paper(Vector3.new(X0 + 1.06, 6.4, cz + 30), Vector3.new(1, 0, 0), 2.8, 2.4, "used balls\nin the basket", 3)
+	paper(Vector3.new(X1 - 1.06, 6.8, cz - 10), Vector3.new(-1, 0, 0), 2.8, 2.2, "robot broken?\ntell the desk", -1.5)
 	paper(Vector3.new(X1 - 1.06, 6.3, cz + 34), Vector3.new(-1, 0, 0), 2.6, 2, "Weekend league\nsign up at desk", 2.5, W(250, 238, 160))
 
 	-- ── 입구 (앞쪽) 소품 ──
