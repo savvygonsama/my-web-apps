@@ -324,7 +324,7 @@ return Ball
         <string name="Source"><![CDATA[-- 탁구 설정: 대 크기와 물리, 기술, 서브, 선수 능력, 라켓
 local Config = {}
 
-Config.VERSION = "0.20.0"
+Config.VERSION = "0.21.0"
 
 ------------------------------------------------------------------------
 -- 탁구대와 공 (칸 단위. 실제 비율 그대로, 시간은 조금 느리게 해서 받아칠 여유를 준다)
@@ -483,6 +483,41 @@ Config.Blades = {
 	B({ id = "sunking", layers = "장인 수제 편백 7겹 + 자일론", name = "장인 수제 마스터", tier = 6, price = 160000, speed = 9, spin = 7, control = 6, carbon = true, grip = "anatomic", logo = "MASTER",
 		wood = Color3.fromRGB(238, 206, 166), ply = Color3.fromRGB(255, 150, 30), tape = Color3.fromRGB(255, 220, 90), handle = Color3.fromRGB(120, 60, 20), accent = Color3.fromRGB(255, 240, 160), metal = Color3.fromRGB(255, 215, 80),
 		glow = Color3.fromRGB(255, 200, 60) }),
+	-- ── 0.21 추가: 브랜드마다 라인업 (DONGNE · PING PRO · MOKU WORKS · KAIRO · GLITCH) ──
+	B({ id = "dn_kids", layers = "합판 3겹 (작은 날)", name = "어린이 라켓", tier = 1, price = 50, speed = -2, spin = -1, control = 1, head = 0.94, grip = "straight", logo = "KIDS",
+		wood = Color3.fromRGB(240, 214, 150), tape = Color3.fromRGB(250, 200, 40), handle = Color3.fromRGB(250, 200, 40), accent = Color3.fromRGB(40, 160, 230), metal = Color3.fromRGB(240, 240, 240) }),
+	B({ id = "dn_market", name = "시장표 5겹", tier = 2, price = 250, speed = 0, spin = 0, control = 1, grip = "straight", logo = "MARKET 5",
+		wood = Color3.fromRGB(214, 176, 120), ply = Color3.fromRGB(160, 120, 76), tape = Color3.fromRGB(230, 190, 50), handle = Color3.fromRGB(200, 160, 100), accent = Color3.fromRGB(230, 190, 50) }),
+	B({ id = "pp_club", name = "PING PRO 클럽 5겹", tier = 2, price = 700, speed = 1, spin = 1, control = 3, logo = "CLUB 5",
+		wood = Color3.fromRGB(228, 200, 156), ply = Color3.fromRGB(140, 100, 64), tape = Color3.fromRGB(30, 30, 32), handle = Color3.fromRGB(232, 226, 210), accent = Color3.fromRGB(30, 30, 32), metal = Color3.fromRGB(210, 210, 214) }),
+	B({ id = "pp_tour", name = "PING PRO 투어 7겹", tier = 3, price = 2500, speed = 3, spin = 2, control = 2, logo = "TOUR 7",
+		wood = Color3.fromRGB(230, 202, 150), ply = Color3.fromRGB(110, 70, 40), tape = Color3.fromRGB(212, 255, 64), handle = Color3.fromRGB(36, 36, 38), accent = Color3.fromRGB(212, 255, 64), metal = Color3.fromRGB(220, 220, 224) }),
+	B({ id = "pp_carbon", name = "PING PRO 클럽 카본", tier = 3, price = 2800, speed = 4, spin = 1, control = 1, carbon = true, logo = "CLUB CARBON",
+		wood = Color3.fromRGB(220, 190, 140), ply = Color3.fromRGB(28, 28, 30), tape = Color3.fromRGB(28, 28, 30), handle = Color3.fromRGB(238, 234, 222), accent = Color3.fromRGB(28, 28, 30), metal = Color3.fromRGB(200, 200, 204) }),
+	B({ id = "pp_elite", name = "PING PRO 엘리트 ALC", tier = 4, price = 9000, speed = 5, spin = 3, control = 2, carbon = true, grip = "anatomic", logo = "ELITE ALC",
+		wood = Color3.fromRGB(236, 214, 170), ply = Color3.fromRGB(200, 200, 190), tape = Color3.fromRGB(238, 234, 222), handle = Color3.fromRGB(20, 20, 22), accent = Color3.fromRGB(212, 255, 64), metal = Color3.fromRGB(230, 230, 236) }),
+	B({ id = "mk_kiri", layers = "오동 단판", name = "MOKU 오동 단판", tier = 2, price = 900, speed = 0, spin = 2, control = 3, grip = "straight", logo = "KIRI",
+		wood = Color3.fromRGB(222, 196, 160), tape = Color3.fromRGB(120, 84, 50), handle = Color3.fromRGB(200, 170, 128), accent = Color3.fromRGB(120, 84, 50), metal = Color3.fromRGB(196, 180, 150) }),
+	B({ id = "mk_limba", layers = "림바 겉판 5겹", name = "MOKU 림바 5겹", tier = 3, price = 1800, speed = 1, spin = 3, control = 3, logo = "LIMBA 5",
+		wood = Color3.fromRGB(236, 214, 168), ply = Color3.fromRGB(180, 140, 90), tape = Color3.fromRGB(90, 120, 70), handle = Color3.fromRGB(176, 136, 90), accent = Color3.fromRGB(90, 120, 70), metal = Color3.fromRGB(200, 196, 170) }),
+	B({ id = "mk_walnut", layers = "호두 겉판 7겹", name = "MOKU 호두 7겹", tier = 4, price = 6000, speed = 4, spin = 3, control = 2, logo = "WALNUT 7",
+		wood = Color3.fromRGB(120, 84, 56), ply = Color3.fromRGB(200, 160, 110), tape = Color3.fromRGB(196, 150, 96), handle = Color3.fromRGB(96, 64, 40), accent = Color3.fromRGB(230, 200, 140), metal = Color3.fromRGB(220, 196, 140) }),
+	B({ id = "mk_hinoki9", layers = "편백 단판 9mm", name = "MOKU 편백 9mm", tier = 4, price = 8000, speed = 3, spin = 5, control = 2, grip = "anatomic", logo = "HINOKI 9",
+		wood = Color3.fromRGB(244, 222, 176), tape = Color3.fromRGB(160, 40, 40), handle = Color3.fromRGB(140, 90, 52), accent = Color3.fromRGB(160, 40, 40), metal = Color3.fromRGB(220, 200, 160) }),
+	B({ id = "mk_ancient", layers = "천년 고목 단판", name = "MOKU 천년 고목", tier = 5, price = 40000, speed = 5, spin = 7, control = 4, grip = "anatomic", logo = "ANCIENT",
+		wood = Color3.fromRGB(180, 140, 96), ply = Color3.fromRGB(90, 60, 36), tape = Color3.fromRGB(240, 210, 140), handle = Color3.fromRGB(70, 46, 28), accent = Color3.fromRGB(255, 220, 140), metal = Color3.fromRGB(255, 214, 120), glow = Color3.fromRGB(255, 200, 120) }),
+	B({ id = "kr_rookie", name = "KAIRO 루키 카본", tier = 3, price = 2200, speed = 4, spin = 0, control = 0, carbon = true, logo = "ROOKIE C",
+		wood = Color3.fromRGB(210, 178, 130), ply = Color3.fromRGB(30, 30, 32), tape = Color3.fromRGB(230, 50, 50), handle = Color3.fromRGB(30, 30, 32), accent = Color3.fromRGB(230, 50, 50), metal = Color3.fromRGB(220, 220, 224) }),
+	B({ id = "kr_blitz", name = "KAIRO 블리츠", tier = 4, price = 10000, speed = 6, spin = 1, control = 0, carbon = true, logo = "BLITZ",
+		wood = Color3.fromRGB(222, 196, 150), ply = Color3.fromRGB(230, 50, 50), tape = Color3.fromRGB(20, 20, 22), handle = Color3.fromRGB(230, 50, 50), accent = Color3.fromRGB(20, 20, 22), metal = Color3.fromRGB(240, 240, 244) }),
+	B({ id = "kr_inferno", layers = "나무 5겹 + 자일론 카본", name = "KAIRO 인페르노", tier = 5, price = 45000, speed = 8, spin = 3, control = 1, carbon = true, logo = "INFERNO",
+		wood = Color3.fromRGB(232, 206, 160), ply = Color3.fromRGB(255, 80, 30), tape = Color3.fromRGB(255, 80, 30), handle = Color3.fromRGB(24, 10, 8), accent = Color3.fromRGB(255, 160, 40), metal = Color3.fromRGB(255, 190, 80), glow = Color3.fromRGB(255, 70, 30) }),
+	B({ id = "kr_zero", layers = "나무 5겹 + 슈퍼 자일론 카본", name = "KAIRO 제로 (한정판)", tier = 6, price = 120000, speed = 9, spin = 4, control = 3, carbon = true, logo = "ZERO",
+		wood = Color3.fromRGB(236, 220, 186), ply = Color3.fromRGB(10, 10, 12), tape = Color3.fromRGB(240, 240, 244), handle = Color3.fromRGB(10, 10, 12), accent = Color3.fromRGB(255, 40, 40), metal = Color3.fromRGB(240, 240, 244), glow = Color3.fromRGB(255, 40, 60) }),
+	B({ id = "gl_wall", layers = "나무 5겹 (수비용 넓은 날)", name = "GLITCH 더 월", tier = 3, price = 2400, speed = -2, spin = 2, control = 5, cutBonus = true, head = 1.08, grip = "straight", logo = "THE WALL",
+		wood = Color3.fromRGB(226, 212, 178), ply = Color3.fromRGB(60, 60, 64), tape = Color3.fromRGB(212, 255, 64), handle = Color3.fromRGB(40, 40, 44), accent = Color3.fromRGB(212, 255, 64), metal = Color3.fromRGB(200, 210, 200) }),
+	B({ id = "gl_chaos", layers = "나무 7겹 (수비용 넓은 날)", name = "GLITCH 카오스", tier = 4, price = 9000, speed = 0, spin = 3, control = 6, cutBonus = true, head = 1.1, grip = "straight", logo = "CHAOS",
+		wood = Color3.fromRGB(214, 204, 176), ply = Color3.fromRGB(212, 255, 64), tape = Color3.fromRGB(10, 10, 12), handle = Color3.fromRGB(212, 255, 64), accent = Color3.fromRGB(150, 60, 255), metal = Color3.fromRGB(212, 255, 64), glow = Color3.fromRGB(170, 255, 60) }),
 }
 Config.Rackets = Config.Blades -- 예전 이름
 
@@ -518,6 +553,25 @@ Config.Rubbers = {
 	{ id = "phantom", name = "롱핌플 OX 투어", tier = 5, kind = "long", price = 25000, speed = 0, spin = 0, control = 3, own = 0.3, keep = 0.95, read = 0.3, gloss = 0.03, logo = "LONG OX", sparkle = Color3.fromRGB(190, 140, 255) },
 	-- 신화
 	{ id = "divine", name = "마스터 투어", tier = 6, kind = "inverted", price = 200000, speed = 8, spin = 9, control = 5, serve = 0.3, gloss = 0.15, logo = "MASTER", sparkle = Color3.fromRGB(255, 220, 120) },
+	-- ── 0.21 추가: 브랜드마다 라인업 (DONGNE · PING PRO · SURGE · MOCHI · GLITCH) ──
+	{ id = "dn_red", name = "DONGNE 시장 고무", tier = 1, kind = "inverted", price = 40, speed = 0, spin = -1, control = 1, gloss = 0, logo = "MARKET" },
+	{ id = "pp_soft", name = "PING PRO 소프트", tier = 2, kind = "inverted", price = 500, speed = 1, spin = 1, control = 3, gloss = 0.03, logo = "SOFT" },
+	{ id = "pp_control", name = "PING PRO 컨트롤", tier = 3, kind = "inverted", price = 1500, speed = 1, spin = 3, control = 4, gloss = 0.04, logo = "CONTROL" },
+	{ id = "pp_tour", name = "PING PRO 투어", tier = 4, kind = "inverted", price = 7000, speed = 4, spin = 4, control = 2, gloss = 0.07, logo = "PP TOUR" },
+	{ id = "sg_spark", name = "SURGE 스파크", tier = 3, kind = "inverted", price = 1800, speed = 4, spin = 1, control = 0, gloss = 0.06, logo = "SPARK" },
+	{ id = "sg_volt", name = "SURGE 볼트", tier = 4, kind = "inverted", price = 6500, speed = 5, spin = 3, control = 0, gloss = 0.08, logo = "VOLT" },
+	{ id = "sg_thunder", name = "SURGE 썬더 투어", tier = 5, kind = "inverted", price = 38000, speed = 8, spin = 4, control = 1, gloss = 0.1, logo = "THUNDER", sparkle = Color3.fromRGB(90, 180, 255) },
+	{ id = "sg_plasma", name = "SURGE 플라즈마 (한정판)", tier = 6, kind = "inverted", price = 150000, speed = 9, spin = 6, control = 3, gloss = 0.12, logo = "PLASMA", sparkle = Color3.fromRGB(120, 220, 255) },
+	{ id = "mc_dango", name = "MOCHI 당고", tier = 2, kind = "tacky", price = 700, speed = -2, spin = 3, control = 2, serve = 0.08, gloss = 0.15, logo = "DANGO" },
+	{ id = "mc_yuzu", name = "MOCHI 유자", tier = 3, kind = "tacky", price = 2200, speed = 0, spin = 4, control = 2, serve = 0.12, gloss = 0.2, logo = "YUZU" },
+	{ id = "mc_kinako", name = "MOCHI 콩가루 하드", tier = 4, kind = "tacky", price = 8000, speed = 2, spin = 6, control = 0, serve = 0.18, gloss = 0.24, logo = "KINAKO" },
+	{ id = "mc_sakura", name = "MOCHI 벚꽃 투어", tier = 5, kind = "tacky", price = 42000, speed = 4, spin = 8, control = 3, serve = 0.3, gloss = 0.28, logo = "SAKURA", sparkle = Color3.fromRGB(255, 150, 200) },
+	{ id = "mc_moon", name = "MOCHI 달떡 (한정판)", tier = 6, kind = "tacky", price = 180000, speed = 6, spin = 10, control = 4, serve = 0.35, gloss = 0.32, logo = "MOON", sparkle = Color3.fromRGB(255, 240, 200) },
+	{ id = "gl_static", name = "GLITCH 스태틱", tier = 2, kind = "short", price = 800, speed = 2, spin = 0, control = 1, own = 0.55, read = 0.08, gloss = 0.02, logo = "STATIC" },
+	{ id = "gl_null", name = "GLITCH 널", tier = 3, kind = "anti", price = 2000, speed = -2, spin = 0, control = 4, own = 0.15, read = 0.35, gloss = 0, logo = "NULL" },
+	{ id = "gl_lag", name = "GLITCH 렉", tier = 3, kind = "long", price = 2500, speed = -2, spin = 0, control = 1, own = 0.25, keep = 0.8, read = 0.2, gloss = 0.02, logo = "LAG" },
+	{ id = "gl_bug", name = "GLITCH 버그", tier = 4, kind = "short", price = 7000, speed = 4, spin = 2, control = 1, own = 0.65, read = 0.2, gloss = 0.03, logo = "BUG" },
+	{ id = "gl_crash", name = "GLITCH 크래시 투어", tier = 5, kind = "long", price = 36000, speed = 1, spin = 0, control = 3, own = 0.3, keep = 1.0, read = 0.35, gloss = 0.03, logo = "CRASH", sparkle = Color3.fromRGB(212, 255, 64) },
 }
 -- 러버 색 (양면 색은 달라야 한다)
 Config.RubberColors = {
@@ -671,12 +725,19 @@ local BRAND_OF = {
 		toy = "dongne", plywood = "dongne", basic = "pingpro", allround = "pingpro",
 		spinner = "moku", defender = "moku", balsa = "moku", koto = "moku", ebony = "moku", sunking = "moku",
 		carbon = "kairo", titanium = "kairo", thunder = "kairo", phoenix = "kairo", galaxy = "kairo",
+		dn_kids = "dongne", dn_market = "dongne", pp_club = "pingpro", pp_tour = "pingpro", pp_carbon = "pingpro", pp_elite = "pingpro",
+		mk_kiri = "moku", mk_limba = "moku", mk_walnut = "moku", mk_hinoki9 = "moku", mk_ancient = "moku",
+		kr_rookie = "kairo", kr_blitz = "kairo", kr_inferno = "kairo", kr_zero = "kairo", gl_wall = "glitch", gl_chaos = "glitch",
 	},
 	rubber = {
 		cheap = "dongne", sand = "dongne", flat = "pingpro", tension = "pingpro",
 		hitension = "surge", storm = "surge", divine = "surge",
 		tacky = "mochi", tackypro = "mochi", frost = "mochi",
 		anti = "glitch", short = "glitch", long = "glitch", shortpro = "glitch", phantom = "glitch",
+		dn_red = "dongne", pp_soft = "pingpro", pp_control = "pingpro", pp_tour = "pingpro",
+		sg_spark = "surge", sg_volt = "surge", sg_thunder = "surge", sg_plasma = "surge",
+		mc_dango = "mochi", mc_yuzu = "mochi", mc_kinako = "mochi", mc_sakura = "mochi", mc_moon = "mochi",
+		gl_static = "glitch", gl_null = "glitch", gl_lag = "glitch", gl_bug = "glitch", gl_crash = "glitch",
 	},
 	shoe = {
 		slipper = "dongne", sneaker = "pingpro", canvas = "pingpro",
@@ -4646,8 +4707,13 @@ end)
 -- 분위기: 해 질 녘의 낡은 동네. 2 ~ 4층 상가 · 셔터 내린 가게 · 전봇대와 전깃줄 · 가로등 · 네온 간판 조금
 --   좌표는 탁구장 기준 (Config.CLUB). 탁구장 정문은 z = z1 쪽, 길은 그 앞으로 지나간다
 --   글씨는 전부 영어 (한글은 손글씨 · 간판 글꼴이 안 된다). 가게 이름은 다 지어낸 것
---   브랜드 매장 8곳 (Config.Brands): 문 앞에서 "들어가기" → 그 브랜드 물건만 파는 상점이 열린다. 서버는 매장 앞에서만 팔아 준다
-local Config = require(game:GetService("ReplicatedStorage"):WaitForChild("Config"))
+--   브랜드 매장 9곳 (Config.Brands): 걸어 들어갈 수 있다. 벽에 그 브랜드 라켓 · 러버 · 신발이 전부 진열 (이름표 · 가격)
+--   문 앞에서 "들어가기" → 그 브랜드 물건만 파는 상점이 열린다. 서버는 매장 근처에서만 팔아 준다
+--   길 오른쪽 끝은 작은 공원 (야외 탁구대 · 벤치 · 나무)
+local RS = game:GetService("ReplicatedStorage")
+local Config = require(RS:WaitForChild("Config"))
+local RacketModel = require(RS:WaitForChild("RacketModel"))
+local ShoeModel = require(RS:WaitForChild("ShoeModel"))
 
 local World = {}
 
@@ -4720,7 +4786,7 @@ function World.build(parent: Instance, origin: Vector3): Model
 	end
 
 	-- ── 큰 틀: 길 양쪽 끝 · 건너편 건물 줄 ──
-	local XE = 170 -- 동네 좌우 끝 (보이지 않는 벽)
+	local XE = 330 -- 동네 좌우 끝 (보이지 않는 벽)
 	local SW1 = Z1 + 25 -- 탁구장 쪽 인도 끝 (= 연석)
 	local ROAD = 26
 	local SW2 = SW1 + ROAD -- 건너편 인도 시작
@@ -4753,7 +4819,7 @@ function World.build(parent: Instance, origin: Vector3): Model
 	p({ Name = "Curb", Size = Vector3.new(XE * 2, 0.62, 0.6), Position = Vector3.new(cx, -0.3, SW2 + 0.3), Color = W(176, 174, 168), Material = Enum.Material.Concrete })
 	-- 끝: 보이지 않는 벽 (길 양끝)
 	for sx = -1, 1, 2 do
-		p({ Name = "Edge", Size = Vector3.new(1, 60, FRONT - Z1 + 4), Position = Vector3.new(sx * XE, 30, (Z1 + FRONT) / 2), Transparency = 1, CanCollide = true, CastShadow = false })
+		p({ Name = "Edge", Size = Vector3.new(1, 60, FRONT - Z1 + 44), Position = Vector3.new(cx + sx * XE, 30, (Z1 - 42 + FRONT + 2) / 2), Transparency = 1, CanCollide = true, CastShadow = false })
 	end
 
 	-- ── 탁구장 겉모습: 낡은 벽돌 앞면 (문 자리 · 간판은 비운다) ──
@@ -4787,15 +4853,199 @@ function World.build(parent: Instance, origin: Vector3): Model
 		pr.ActionText = "들어가기"
 		pr.ObjectText = b.name
 		pr.HoldDuration = 0
-		pr.MaxActivationDistance = 12
+		pr.MaxActivationDistance = 16
 		pr.RequiresLineOfSight = false
 		pr.Parent = door
+	end
+	local function comma(n: number): string
+		local t = tostring(math.floor(n))
+		while true do
+			local k
+			t, k = string.gsub(t, "^(-?%d+)(%d%d%d)", "%1,%2")
+			if k == 0 then
+				return t
+			end
+		end
+	end
+	-- 3D 모형 (라켓 · 신발) 을 동네에 놓는다
+	local function place(model: any, cf: CFrame)
+		model:PivotTo(CFrame.new(origin) * cf)
+		model.Parent = m
+	end
+	-- 이름표: 흰 카드 + 왼쪽 등급 색 띠 + 이름 · 가격
+	local function priceTag(it: any, cx0: number, y: number, z: number, wd: number, rot: CFrame)
+		local tag = p({ Name = "PriceTag", Size = Vector3.new(wd, 0.44, 0.05), CFrame = CFrame.new(cx0, y, z) * rot, Color = W(238, 236, 228), CanCollide = false, CastShadow = false })
+		local tier = Config.Tiers[it.tier or 1] or Config.Tiers[1]
+		p({ Name = "TierBar", Size = Vector3.new(0.1, 0.44, 0.06), CFrame = CFrame.new(cx0, y, z) * rot * CFrame.new(-wd / 2 + 0.05, 0, 0), Color = tier.color, Material = Enum.Material.Neon, CanCollide = false, CastShadow = false })
+		local t = write(tag, Enum.NormalId.Back, it.name .. "\n" .. (it.price > 0 and ("💰 " .. comma(it.price)) or "기본 장비"), W(30, 30, 34), Enum.Font.GothamBold)
+		t.Size = UDim2.fromScale(0.86, 0.9)
+		t.Position = UDim2.fromScale(0.1, 0.05)
+		t.TextXAlignment = Enum.TextXAlignment.Left
+	end
+	-- 브랜드 매장 1층: 걸어 들어가는 진열장. 뒷벽 위 줄 = 라켓 (걸어 놓음), 아래 선반 = 러버 포장 · 신발
+	local function brandStore(bid: string, x: number, w: number, zFront: number, face: number, GF: number, D: number)
+		local b = Config.Brands[bid]
+		local bc = b.c
+		local faceN = face > 0 and Enum.NormalId.Back or Enum.NormalId.Front
+		local rot = CFrame.Angles(0, face > 0 and 0 or math.pi, 0)
+		local function zi(d: number): number
+			return zFront - face * d
+		end
+		local sw = w - 2.4
+		local wall = bc:Lerp(W(18, 18, 20), 0.8)
+		-- 바닥 · 깔개 · 옆벽 · 뒷벽 · 천장 불
+		p({ Name = "StoreFloor", Size = Vector3.new(w, 0.2, D), Position = Vector3.new(x, -0.05, zi(D / 2)), Color = (bid == "moku" or bid == "dongne") and W(120, 88, 60) or W(46, 46, 48),
+			Material = (bid == "moku" or bid == "dongne") and Enum.Material.WoodPlanks or Enum.Material.Marble })
+		p({ Name = "Rug", Size = Vector3.new(sw * 0.5, 0.04, D * 0.45), Position = Vector3.new(x, 0.07, zi(D * 0.45)), Color = bc:Lerp(W(20, 20, 20), 0.35), Material = Enum.Material.Fabric, CanCollide = false })
+		for sx = -1, 1, 2 do
+			p({ Name = "StoreWall", Size = Vector3.new(0.6, GF, D), Position = Vector3.new(x + sx * (w / 2 - 0.3), GF / 2, zi(D / 2)), Color = W(226, 222, 214), Material = Enum.Material.SmoothPlastic })
+		end
+		p({ Name = "StoreBack", Size = Vector3.new(w - 1.2, GF, 0.3), Position = Vector3.new(x, GF / 2, zi(D - 0.15)), Color = wall, Material = bid == "moku" and Enum.Material.Wood or Enum.Material.SmoothPlastic })
+		p({ Name = "BackStripe", Size = Vector3.new(w - 1.2, 0.14, 0.1), Position = Vector3.new(x, GF - 0.5, zi(D - 0.34)), Color = bc, Material = Enum.Material.Neon, CanCollide = false, CastShadow = false })
+		for _, dz in ipairs({ 0.3, 0.72 }) do
+			local strip = p({ Name = "CeilLight", Size = Vector3.new(sw - 2, 0.12, 0.5), Position = Vector3.new(x, GF - 0.06, zi(D * dz)), Color = W(255, 248, 236), Material = Enum.Material.Neon, CanCollide = false, CastShadow = false })
+			light(strip, Enum.NormalId.Bottom, 14, 1.25, W(255, 244, 226), 130)
+		end
+		-- 앞: 브랜드 기둥 · 유리 두 장 (가운데는 문, 열려 있다) · 문틀 · 네온 띠 · OPEN 판
+		for sx = -1, 1, 2 do
+			p({ Name = "BrandPillar", Size = Vector3.new(0.8, GF + 0.4, 0.6), Position = Vector3.new(x + sx * (w / 2 - 0.4), (GF + 0.4) / 2, zFront + face * 0.3), Color = bc:Lerp(W(20, 20, 20), 0.35), Material = Enum.Material.SmoothPlastic })
+		end
+		local DW = 5
+		local gw = w - 1.6
+		local pane = (gw - DW) / 2
+		for sx = -1, 1, 2 do
+			local gl = p({ Name = "ShopGlass", Size = Vector3.new(pane, GF, 0.2), Position = Vector3.new(x + sx * (DW / 2 + pane / 2), GF / 2, zFront + face * 0.1), Color = W(200, 220, 228), Material = Enum.Material.Glass, Transparency = 0.78, CastShadow = false })
+			p({ Name = "DoorPost", Size = Vector3.new(0.25, GF, 0.3), Position = Vector3.new(x + sx * DW / 2, GF / 2, zFront + face * 0.1), Color = W(34, 34, 36), Material = Enum.Material.Metal })
+			if sx < 0 then
+				light(gl, faceN, 18, 1.2, bc:Lerp(W(255, 255, 255), 0.6), 120)
+			end
+		end
+		p({ Name = "DoorHead", Size = Vector3.new(gw, 0.3, 0.3), Position = Vector3.new(x, GF - 0.15, zFront + face * 0.1), Color = W(34, 34, 36), Material = Enum.Material.Metal })
+		local open = p({ Name = "OpenSign", Size = Vector3.new(1.8, 0.7, 0.06), Position = Vector3.new(x - DW / 2 - 1.6, 5.4, zi(0.3)), Color = W(14, 14, 16), CanCollide = false, CastShadow = false })
+		write(open, faceN, "OPEN", bc, Enum.Font.GothamBlack, { neon = true, fade = 0 })
+		p({ Name = "BrandBand", Size = Vector3.new(w - 0.4, 0.3, 0.5), Position = Vector3.new(x, GF + 0.15, zFront + face * 0.3), Color = bc, Material = Enum.Material.Neon, CanCollide = false, CastShadow = false })
+		-- 간판 (브랜드 글꼴 · 색 네온) + OFFICIAL STORE + 세로 깃발
+		local sign = p({ Name = "ShopSign", Size = Vector3.new(math.min(w - 2, 22), 2.4, 0.4), Position = Vector3.new(x, GF + 2.1, zFront + face * 0.35), Color = W(16, 16, 18), Material = Enum.Material.Metal })
+		write(sign, faceN, b.name, bc, (Enum.Font :: any)[b.font] or PRINT, { neon = true, fade = 0 })
+		local tagP = p({ Name = "BrandTag", Size = Vector3.new(math.min(w - 2, 22) * 0.6, 0.6, 0.2), Position = Vector3.new(x, GF + 0.62, zFront + face * 0.55), Color = W(16, 16, 18), Material = Enum.Material.Metal, CanCollide = false })
+		write(tagP, faceN, "OFFICIAL STORE", W(220, 216, 206), PRINT)
+		local flag = p({ Name = "BrandFlag", Size = Vector3.new(0.1, 7, 2.4), Position = Vector3.new(x + w / 2 - 1.2, 13.6, zFront + face * 1.6), Color = bc:Lerp(W(20, 20, 20), 0.2), Material = Enum.Material.Fabric, CanCollide = false })
+		p({ Name = "FlagArm", Size = Vector3.new(0.15, 0.15, 3), Position = Vector3.new(x + w / 2 - 1.2, 17.2, zFront + face * 1.5), Color = W(60, 60, 62), Material = Enum.Material.Metal, CanCollide = false })
+		for _, fc in ipairs({ Enum.NormalId.Left, Enum.NormalId.Right }) do
+			local t = write(flag, fc, b.name, W(250, 250, 246), PRINT)
+			t.Rotation = 90
+			t.Size = UDim2.fromScale(3, 0.32)
+			t.Position = UDim2.fromScale(-1, 0.34)
+		end
+		-- 계산대 (오른쪽 벽 앞) + 금전등록기
+		local kx = x + (w / 2 - 0.6) - 1.4
+		p({ Name = "Counter", Size = Vector3.new(2.2, 3.4, 4.2), Position = Vector3.new(kx, 1.7, zi(D * 0.4)), Color = W(28, 28, 30), Material = Enum.Material.SmoothPlastic })
+		p({ Name = "CounterTop", Size = Vector3.new(2.4, 0.16, 4.4), Position = Vector3.new(kx, 3.48, zi(D * 0.4)), Color = bc:Lerp(W(240, 240, 240), 0.3), Material = Enum.Material.SmoothPlastic })
+		p({ Name = "Register", Size = Vector3.new(1.1, 0.8, 1), Position = Vector3.new(kx, 3.96, zi(D * 0.4 + 0.8)), Color = W(50, 50, 54), Material = Enum.Material.Metal })
+
+		-- 진열: 이 브랜드 물건 전부 (등급 · 값 순)
+		local function mine(list: { any }, cat: string): { any }
+			local out = {}
+			for _, it in ipairs(list) do
+				if Config.brandIdOf(cat, it.id) == bid then
+					table.insert(out, it)
+				end
+			end
+			table.sort(out, function(p1, p2)
+				if (p1.tier or 0) ~= (p2.tier or 0) then
+					return (p1.tier or 0) < (p2.tier or 0)
+				end
+				return p1.price < p2.price
+			end)
+			return out
+		end
+		local blades = mine(Config.Blades, "blade")
+		local low: { { any } } = {}
+		for _, it in ipairs(mine(Config.Rubbers, "rubber")) do
+			table.insert(low, { "rubber", it })
+		end
+		for _, it in ipairs(mine(Config.Shoes, "shoe")) do
+			table.insert(low, { "shoe", it })
+		end
+		local top: { { any } } = {}
+		for _, it in ipairs(blades) do
+			table.insert(top, { "blade", it })
+		end
+		if #top == 0 and #low > 4 then -- 라켓이 없는 매장: 러버 · 신발을 위아래 두 선반에 나눈다
+			local half = math.floor(#low / 2)
+			for _ = 1, half do
+				table.insert(top, table.remove(low, #low) :: any)
+			end
+		end
+		local CELL = { blade = 2.5, rubber = 1.9, shoe = 3 }
+		local usable = w - 6.4 -- 계산대 자리 빼고
+		local function row(items: { { any } }, yBase: number, hang: boolean)
+			if #items == 0 then
+				return
+			end
+			local hasShoe = false
+			for _, e in ipairs(items) do
+				hasShoe = hasShoe or e[1] == "shoe"
+			end
+			local sd = hasShoe and 2.9 or 1.5 -- 선반 깊이 (신발은 깊게)
+			local tz = zi(D - 0.3 - sd - 0.03) -- 선반 앞 모서리 (이름표 자리)
+			if not hang then -- 선반 판
+				p({ Name = "Shelf", Size = Vector3.new(usable + 0.6, 0.15, sd), Position = Vector3.new(x - 2.2, yBase - 0.08, zi(D - 0.3 - sd / 2)), Color = bc:Lerp(W(240, 240, 240), 0.55), Material = Enum.Material.SmoothPlastic, CastShadow = false })
+			end
+			local total = 0
+			for _, e in ipairs(items) do
+				total += CELL[e[1]]
+			end
+			local k = math.min(1.7, usable / total) -- 물건이 적으면 벽 가득 넓게 벌린다
+			local cur = x - 2.2 - total * k / 2
+			for _, e in ipairs(items) do
+				local kind, it = e[1], e[2]
+				local cw = CELL[kind] * k
+				local ix = cur + cw / 2
+				cur += cw
+				if kind == "blade" then
+					-- 벽에 건 라켓 (러버 없이 날만: 나뭇결 · 인쇄가 보인다) + 받침
+					place(RacketModel.build({ racket = it.id }, true, true), CFrame.new(ix, yBase + 0.7, zi(D - 0.65)) * rot)
+					p({ Name = "Holder", Size = Vector3.new(0.5, 0.12, 0.6), Position = Vector3.new(ix, yBase - 0.02, zi(D - 0.6)), Color = W(200, 200, 204), Material = Enum.Material.Metal, CanCollide = false, CastShadow = false })
+					priceTag(it, ix, yBase - 0.42, zi(D - 0.33), math.min(2.3, cw - 0.1), rot)
+				elseif kind == "rubber" then
+					-- 러버 포장 상자 (벽에 살짝 기대 섬) + 뒤로 삐져나온 러버 한 장
+					local cf = CFrame.new(ix, yBase + 0.82, zi(D - 0.95)) * rot * CFrame.Angles(math.rad(-8), 0, 0)
+					p({ Name = "RubberSheet", Size = Vector3.new(1.3, 1.55, 0.04), CFrame = cf * CFrame.new(0.12, 0.05, -0.1) * CFrame.Angles(0, 0, math.rad(-6)), Color = (it.tier or 1) % 2 == 0 and W(200, 30, 40) or W(24, 24, 26), Material = Enum.Material.Rubber, CanCollide = false, CastShadow = false })
+					local box = p({ Name = "RubberPack", Size = Vector3.new(1.3, 1.6, 0.14), CFrame = cf, Color = W(20, 20, 24), CanCollide = false, CastShadow = false })
+					local sg = Instance.new("SurfaceGui")
+					sg.Face = Enum.NormalId.Back
+					sg.SizingMode = Enum.SurfaceGuiSizingMode.FixedSize
+					sg.CanvasSize = Vector2.new(130, 160)
+					sg.LightInfluence = 0.6
+					sg.Parent = box
+					RacketModel.paintPack(sg, it.id, 130, 160)
+					priceTag(it, ix, yBase - 0.42, tz, math.min(1.8, cw - 0.1), rot)
+				else
+					-- 신발 한 켤레 (앞코가 길 쪽)
+					for sx = -1, 1, 2 do
+						place(ShoeModel.build(it.id, 1, 1.4, true), CFrame.new(ix + sx * 0.62, yBase, zi(D - 1.75)) * rot * CFrame.Angles(0, math.pi + sx * math.rad(14), 0))
+					end
+					priceTag(it, ix, yBase - 0.42, tz, math.min(2.4, cw - 0.1), rot)
+				end
+			end
+		end
+		row(top, #blades > 0 and 3.75 or 4.05, #blades > 0)
+		row(low, 1.3, false)
+		brandDoor(bid, x, zFront, face)
 	end
 	local function building(xa: number, xb: number, zFront: number, depth: number, height: number, face: number, col: Color3, shop: Shop)
 		local w = xb - xa
 		local x = (xa + xb) / 2
 		local zc = zFront - face * depth / 2
-		p({ Name = "Building", Size = Vector3.new(w, height, depth), Position = Vector3.new(x, height / 2, zc), Color = col, Material = height > 26 and Enum.Material.Concrete or Enum.Material.Brick })
+		local bodyMat = height > 26 and Enum.Material.Concrete or Enum.Material.Brick
+		local GF, D = 7.4, 12 -- 브랜드 매장: 1층 높이 · 안쪽 깊이 (걸어 들어간다)
+		if shop.kind == "brand" then
+			p({ Name = "Building", Size = Vector3.new(w, height - GF, depth), Position = Vector3.new(x, GF + (height - GF) / 2, zc), Color = col, Material = bodyMat })
+			p({ Name = "Building", Size = Vector3.new(w, GF, depth - D), Position = Vector3.new(x, GF / 2, zc - face * D / 2), Color = col, Material = bodyMat })
+		else
+			p({ Name = "Building", Size = Vector3.new(w, height, depth), Position = Vector3.new(x, height / 2, zc), Color = col, Material = bodyMat })
+		end
 		-- 처마 띠 · 옥상 난간
 		p({ Name = "Cornice", Size = Vector3.new(w + 0.4, 0.6, 0.8), Position = Vector3.new(x, height - 0.3, zFront + face * 0.3), Color = col:Lerp(W(30, 30, 30), 0.25), Material = Enum.Material.Concrete })
 		local zf = zFront + face * 0.12
@@ -4826,36 +5076,7 @@ function World.build(parent: Instance, origin: Vector3): Model
 		-- 1층 가게
 		local sw = math.min(w - 3, 20)
 		if shop.kind == "brand" and shop.brand then
-			-- 브랜드 매장: 브랜드 색 기둥 · 환한 진열창 · 진열대 · 세로 깃발 · 네온 간판 + 한 줄 소개
-			local b = Config.Brands[shop.brand]
-			local bc = b.c
-			local glass = p({ Name = "ShopGlass", Size = Vector3.new(sw, 6, 0.2), Position = Vector3.new(x, 3.5, zf), Color = W(255, 240, 220), Material = Enum.Material.Neon, Transparency = 0.6, CanCollide = true, CastShadow = false })
-			light(glass, face > 0 and Enum.NormalId.Back or Enum.NormalId.Front, 20, 1.8, bc:Lerp(W(255, 255, 255), 0.6), 120)
-			for sx = -1, 1, 2 do
-				p({ Name = "BrandPillar", Size = Vector3.new(0.8, 7.4, 0.6), Position = Vector3.new(x + sx * (sw / 2 + 0.4), 3.7, zFront + face * 0.3), Color = bc:Lerp(W(20, 20, 20), 0.35), Material = Enum.Material.SmoothPlastic })
-			end
-			p({ Name = "BrandBand", Size = Vector3.new(sw + 1.6, 0.35, 0.5), Position = Vector3.new(x, 7.2, zFront + face * 0.3), Color = bc, Material = Enum.Material.Neon, CanCollide = false, CastShadow = false })
-			-- 진열대 (창 안쪽): 받침 + 브랜드 색 상자 셋
-			for k = -1, 1 do
-				p({ Name = "Display", Size = Vector3.new(2.2, 1.6 + (k + 1) * 0.5, 1.6), Position = Vector3.new(x + k * (sw / 4), 0.8 + (k + 1) * 0.25, zFront - face * 1.2), Color = W(30, 30, 32), Material = Enum.Material.SmoothPlastic })
-				p({ Name = "DisplayBox", Size = Vector3.new(1.4, 1.2, 1), Position = Vector3.new(x + k * (sw / 4), 2.2 + (k + 1) * 0.5, zFront - face * 1.2), Color = k == 0 and bc or bc:Lerp(W(240, 240, 240), 0.5), Material = Enum.Material.SmoothPlastic })
-			end
-			-- 세로 깃발 (가게 옆 기둥에 매달림)
-			local flag = p({ Name = "BrandFlag", Size = Vector3.new(0.1, 7, 2.4), Position = Vector3.new(x + sw / 2 + 2.2, 12, zFront + face * 1.6), Color = bc:Lerp(W(20, 20, 20), 0.2), Material = Enum.Material.Fabric, CanCollide = false })
-			p({ Name = "FlagArm", Size = Vector3.new(0.15, 0.15, 3), Position = Vector3.new(x + sw / 2 + 2.2, 15.6, zFront + face * 1.5), Color = W(60, 60, 62), Material = Enum.Material.Metal, CanCollide = false })
-			for _, fc in ipairs({ Enum.NormalId.Left, Enum.NormalId.Right }) do
-				local t = write(flag, fc, b.name, W(250, 250, 246), PRINT)
-				t.Rotation = 90
-				t.Size = UDim2.fromScale(3, 0.32)
-				t.Position = UDim2.fromScale(-1, 0.34)
-			end
-			-- 간판 (브랜드 글꼴 · 색 네온) + 아래 한 줄 소개
-			local sign = p({ Name = "ShopSign", Size = Vector3.new(math.min(w - 2, 20), 2.8, 0.4), Position = Vector3.new(x, 9, zFront + face * 0.35), Color = W(16, 16, 18), Material = Enum.Material.Metal })
-			local fnt = (Enum.Font :: any)[b.font] or PRINT
-			write(sign, face > 0 and Enum.NormalId.Back or Enum.NormalId.Front, b.name, bc, fnt, { neon = true, fade = 0 })
-			local tagP = p({ Name = "BrandTag", Size = Vector3.new(math.min(w - 2, 20), 0.8, 0.2), Position = Vector3.new(x, 7.75, zFront + face * 0.55), Color = W(16, 16, 18), Material = Enum.Material.Metal, CanCollide = false })
-			write(tagP, face > 0 and Enum.NormalId.Back or Enum.NormalId.Front, "OFFICIAL STORE", W(220, 216, 206), PRINT)
-			brandDoor(shop.brand, x, zFront, face)
+			brandStore(shop.brand, x, w, zFront, face, GF, D)
 		elseif shop.kind == "shutter" then
 			-- 셔터 내린 가게 (낡은 철판 + 손글씨 종이)
 			p({ Name = "Shutter", Size = Vector3.new(sw, 7, 0.25), Position = Vector3.new(x, 3.5, zf), Color = W(140, 140, 136), Material = Enum.Material.CorrodedMetal })
@@ -4880,24 +5101,44 @@ function World.build(parent: Instance, origin: Vector3): Model
 		end
 	end
 
-	-- 탁구장 쪽 줄 (탁구장 양옆, 정문 앞면 z = z1 에 맞춘다)
-	building(X1, X1 + 34, Z1, 60, 26, 1, W(150, 136, 118), { kind = "shop", name = "CORNER MART 24", col = CYAN, neon = true })
-	building(X1 + 34, X1 + 64, Z1, 60, 34, 1, W(132, 128, 122), { kind = "brand", brand = "hopstep" })
-	building(X1 + 64, XE + 1, Z1, 60, 22, 1, W(124, 92, 78), { kind = "brand", brand = "backcourt" })
-	building(X0 - 30, X0, Z1, 60, 30, 1, W(120, 112, 104), { kind = "shop", name = "NOODLE BAR", col = WARM, neon = true, font = MARKER })
-	building(X0 - 62, X0 - 30, Z1, 60, 22, 1, W(140, 106, 86), { kind = "brand", brand = "dongne" })
-	building(-XE - 1, X0 - 62, Z1, 60, 28, 1, W(110, 108, 106), { kind = "brand", brand = "glitch" })
+	-- 탁구장 쪽 줄 (탁구장 양옆, 정문 앞면 z = z1 에 맞춘다). 오른쪽 끝은 공원
+	local near = {
+		{ X1, X1 + 34, 26, W(150, 136, 118), { kind = "shop", name = "CORNER MART 24", col = CYAN, neon = true } },
+		{ X1 + 34, X1 + 76, 34, W(132, 128, 122), { kind = "brand", brand = "hopstep" } },
+		{ X1 + 76, X1 + 116, 22, W(124, 92, 78), { kind = "brand", brand = "backcourt" } },
+		{ X1 + 116, X1 + 146, 28, W(138, 130, 120), { kind = "shutter" } },
+		{ X1 + 146, X1 + 192, 38, W(96, 98, 102), { kind = "brand", brand = "pingpro" } },
+		{ X1 + 192, X1 + 222, 24, W(150, 126, 104), { kind = "shop", name = "LAUNDRY 24", col = CYAN, neon = true } },
+		{ X0 - 30, X0, 30, W(120, 112, 104), { kind = "shop", name = "NOODLE BAR", col = WARM, neon = true, font = MARKER } },
+		{ X0 - 68, X0 - 30, 22, W(140, 106, 86), { kind = "brand", brand = "dongne" } },
+		{ X0 - 110, X0 - 68, 28, W(110, 108, 106), { kind = "brand", brand = "glitch" } },
+		{ X0 - 140, X0 - 110, 24, W(146, 120, 100), { kind = "shop", name = "CAFE MOON", col = WARM, neon = true, font = HAND } },
+		{ X0 - 176, X0 - 140, 30, W(122, 118, 112), { kind = "shutter", name = "for rent" } },
+		{ X0 - 210, X0 - 176, 26, W(136, 128, 118), { kind = "shop", name = "PHARMACY", col = W(120, 255, 150), neon = true } },
+		{ -XE - 1, X0 - 210, 34, W(116, 110, 104), { kind = "shop", name = "FLOWERS", col = PINK, neon = true, font = HAND } },
+	}
+	for _, b in ipairs(near) do
+		local e = b :: { any }
+		building(e[1], e[2], Z1, 60, e[3], 1, e[4], e[5])
+	end
 	-- 건너편 줄
 	local across = {
-		{ -XE - 1, -122, 30, W(126, 120, 112), { kind = "brand", brand = "surge" } },
-		{ -122, -90, 22, W(150, 120, 96), { kind = "shutter", name = "back in 10 min" } },
-		{ -90, -52, 40, W(112, 112, 116), { kind = "shop", name = "KARAOKE", col = PINK, neon = true, font = MARKER } },
-		{ -52, -18, 26, W(140, 128, 110), { kind = "brand", brand = "mochi" } },
-		{ -18, 18, 34, W(118, 98, 84), { kind = "shop", name = "PC ROOM", col = CYAN, neon = true } },
-		{ 18, 52, 22, W(134, 132, 128), { kind = "brand", brand = "moku" } },
-		{ 52, 92, 44, W(104, 102, 100), { kind = "brand", brand = "kairo" } },
-		{ 92, 128, 26, W(146, 118, 98), { kind = "shop", name = "BOOKS", col = W(236, 232, 220) } },
-		{ 128, XE + 1, 32, W(120, 116, 110), { kind = "shutter" } },
+		{ -XE - 1, -290, 30, W(120, 116, 110), { kind = "shutter" } },
+		{ -290, -250, 26, W(150, 128, 104), { kind = "shop", name = "BAKERY", col = WARM, neon = true, font = HAND } },
+		{ -250, -208, 30, W(126, 120, 112), { kind = "brand", brand = "surge" } },
+		{ -208, -176, 22, W(150, 120, 96), { kind = "shutter", name = "back in 10 min" } },
+		{ -176, -136, 40, W(112, 112, 116), { kind = "shop", name = "KARAOKE", col = PINK, neon = true, font = MARKER } },
+		{ -136, -96, 26, W(140, 128, 110), { kind = "brand", brand = "mochi" } },
+		{ -96, -60, 24, W(130, 124, 118), { kind = "shop", name = "ARCADE", col = W(200, 120, 255), neon = true } },
+		{ -60, -24, 22, W(146, 136, 120), { kind = "shutter" } },
+		{ -24, 24, 34, W(118, 98, 84), { kind = "shop", name = "PC ROOM", col = CYAN, neon = true } },
+		{ 24, 64, 22, W(134, 132, 128), { kind = "brand", brand = "moku" } },
+		{ 64, 112, 44, W(104, 102, 100), { kind = "brand", brand = "kairo" } },
+		{ 112, 146, 26, W(146, 118, 98), { kind = "shop", name = "BOOKS", col = W(236, 232, 220) } },
+		{ 146, 186, 32, W(120, 116, 110), { kind = "shutter" } },
+		{ 186, 226, 28, W(140, 112, 92), { kind = "shop", name = "BURGER JOINT", col = W(255, 170, 60), neon = true, font = MARKER } },
+		{ 226, 266, 24, W(128, 128, 132), { kind = "shop", name = "PHOTO", col = W(236, 232, 220) } },
+		{ 266, XE + 1, 36, W(112, 108, 104), { kind = "shop", name = "GYM 52", col = W(255, 80, 80), neon = true } },
 	}
 	for _, b in ipairs(across) do
 		local e = b :: { any }
@@ -4945,7 +5186,7 @@ function World.build(parent: Instance, origin: Vector3): Model
 
 	-- ── 소품: 버스 정류장 · 주차된 차 · 스쿠터 · 쓰레기봉투 · 화분 나무 · 고깔 ──
 	do -- 버스 정류장 (건너편)
-		local bx, bz = cx + 110, SW2 + 6
+		local bx, bz = cx + 129, SW2 + 6
 		p({ Name = "ShelterRoof", Size = Vector3.new(10, 0.3, 4), Position = Vector3.new(bx, 8, bz), Color = W(60, 64, 66), Material = Enum.Material.Metal })
 		p({ Name = "ShelterBack", Size = Vector3.new(10, 6, 0.15), Position = Vector3.new(bx, 4.2, bz + 1.8), Color = W(180, 200, 205), Material = Enum.Material.Glass, Transparency = 0.6 })
 		for sx = -1, 1, 2 do
@@ -4970,7 +5211,9 @@ function World.build(parent: Instance, origin: Vector3): Model
 		end
 	end
 	car(cx - 42, SW1 + 4, W(150, 60, 54), 90)
-	car(cx + 140, SW2 - 4, W(190, 190, 184), -90)
+	car(cx + 206, SW2 - 4, W(190, 190, 184), -90)
+	car(cx - 150, SW1 + 4, W(60, 80, 120), 90)
+	car(cx - 270, SW2 - 4, W(220, 200, 90), -90)
 	do -- 탁구장 앞 스쿠터
 		local sx, sz = cx + 13, Z1 + 6
 		p({ Name = "ScooterBody", Size = Vector3.new(1.2, 1.6, 4), Position = Vector3.new(sx, 1.6, sz), Color = W(90, 150, 140), Material = Enum.Material.SmoothPlastic })
@@ -4983,7 +5226,7 @@ function World.build(parent: Instance, origin: Vector3): Model
 	for i = 1, 5 do -- 쓰레기봉투 (편의점 옆)
 		p({ Name = "TrashBag", Shape = Enum.PartType.Ball, Size = Vector3.new(2.2, 2.2, 2.2) * rnd:NextNumber(0.8, 1.1), Position = Vector3.new(X1 + 2 + i * 1.6, 0.9, Z1 + 1.8 + (i % 2) * 1.2), Color = W(28, 28, 30), Material = Enum.Material.Plastic })
 	end
-	for _, x in ipairs({ cx - 106, cx - 70, cx + 2, cx + 150 }) do -- 건너편 화분 나무 (매장 앞은 비운다)
+	for _, x in ipairs({ cx - 270, cx - 156, cx - 78, cx - 42, cx + 166, cx + 206, cx + 246, cx + 300 }) do -- 건너편 화분 나무 (매장 앞은 비운다)
 		p({ Name = "Planter", Size = Vector3.new(3.6, 1.6, 3.6), Position = Vector3.new(x, 0.8, SW2 + 3), Color = W(120, 118, 112), Material = Enum.Material.Concrete })
 		p({ Name = "Trunk", Size = Vector3.new(0.7, 7, 0.7), Position = Vector3.new(x, 5, SW2 + 3), Color = W(88, 66, 48), Material = Enum.Material.Wood })
 		p({ Name = "Leaves", Size = Vector3.new(5, 3.6, 5), Position = Vector3.new(x, 9.5, SW2 + 3), Color = W(76, 110, 62), Material = Enum.Material.Grass, CanCollide = false })
@@ -4993,6 +5236,59 @@ function World.build(parent: Instance, origin: Vector3): Model
 		local x = cx + 27 + i * 2.5
 		p({ Name = "Cone", Size = Vector3.new(1.2, 0.2, 1.2), Position = Vector3.new(x, -0.15, mid - 5), Color = W(230, 110, 30), Material = Enum.Material.Plastic })
 		p({ Name = "Cone", Shape = Enum.PartType.Cylinder, Size = Vector3.new(1.6, 0.7, 0.7), CFrame = CFrame.new(x, 0.75, mid - 5) * CFrame.Angles(0, 0, math.rad(90)), Color = W(240, 120, 36), Material = Enum.Material.Plastic })
+	end
+
+	-- ── 공원 (탁구장 쪽 오른쪽 끝): 잔디 · 낮은 울타리 · 야외 콘크리트 탁구대 · 벤치 · 나무 · 뒤 담 ──
+	do
+		local pa, pb = X1 + 222, XE
+		local pw, pcx = pb - pa, (pa + pb) / 2
+		local pz0, pz1 = Z1 - 40, Z1 -- 공원 깊이
+		p({ Name = "Grass", Size = Vector3.new(pw, 0.3, pz1 - pz0), Position = Vector3.new(pcx, -0.1, (pz0 + pz1) / 2), Color = W(70, 96, 58), Material = Enum.Material.Grass })
+		p({ Name = "ParkPath", Size = Vector3.new(6, 0.32, pz1 - pz0), Position = Vector3.new(pcx - pw / 4, -0.08, (pz0 + pz1) / 2), Color = W(150, 140, 124), Material = Enum.Material.Pebble })
+		p({ Name = "ParkWall", Size = Vector3.new(pw, 9, 1), Position = Vector3.new(pcx, 4.5, pz0), Color = W(120, 112, 100), Material = Enum.Material.Brick })
+		p({ Name = "ParkWall", Size = Vector3.new(1, 9, pz1 - pz0), Position = Vector3.new(pa + 0.5, 4.5, (pz0 + pz1) / 2), Color = W(120, 112, 100), Material = Enum.Material.Brick })
+		-- 길 쪽 낮은 울타리 (길 쪽 입구 자리는 비운다)
+		for _, seg in ipairs({ { pa, pcx - pw / 4 - 3 }, { pcx - pw / 4 + 3, pb } }) do
+			local s0, s1 = seg[1], seg[2]
+			p({ Name = "Fence", Size = Vector3.new(s1 - s0, 0.2, 0.2), Position = Vector3.new((s0 + s1) / 2, 2.2, pz1 - 0.3), Color = W(40, 60, 46), Material = Enum.Material.Metal })
+			p({ Name = "Fence", Size = Vector3.new(s1 - s0, 0.2, 0.2), Position = Vector3.new((s0 + s1) / 2, 1.1, pz1 - 0.3), Color = W(40, 60, 46), Material = Enum.Material.Metal })
+			for fx = s0 + 1, s1 - 0.5, 3 do
+				p({ Name = "FencePost", Size = Vector3.new(0.22, 2.6, 0.22), Position = Vector3.new(fx, 1.3, pz1 - 0.3), Color = W(40, 60, 46), Material = Enum.Material.Metal })
+			end
+		end
+		local ps = p({ Name = "ParkSign", Size = Vector3.new(9, 1.6, 0.3), Position = Vector3.new(pcx - pw / 4, 6.4, pz1 - 0.3), Color = W(34, 60, 44), Material = Enum.Material.Wood })
+		write(ps, Enum.NormalId.Back, "52 STREET PARK", W(240, 232, 206), PRINT)
+		for sx = -1, 1, 2 do
+			p({ Name = "SignPost", Size = Vector3.new(0.3, 7, 0.3), Position = Vector3.new(pcx - pw / 4 + sx * 4.2, 3.5, pz1 - 0.3), Color = W(60, 50, 40), Material = Enum.Material.Wood })
+		end
+		-- 야외 탁구대 (콘크리트 다리 · 초록 상판 · 쇠 그물)
+		local tx, tz = pcx + 6, (pz0 + pz1) / 2
+		p({ Name = "ParkTable", Size = Vector3.new(5, 0.3, 9), Position = Vector3.new(tx, 2.6, tz), Color = W(40, 96, 70), Material = Enum.Material.Concrete })
+		for _, lz in ipairs({ -2.6, 2.6 }) do
+			p({ Name = "ParkTableLeg", Size = Vector3.new(3.4, 2.45, 0.8), Position = Vector3.new(tx, 1.22, tz + lz), Color = W(150, 148, 140), Material = Enum.Material.Concrete })
+		end
+		p({ Name = "ParkTableLine", Size = Vector3.new(0.08, 0.02, 9), Position = Vector3.new(tx, 2.76, tz), Color = W(230, 230, 224), CanCollide = false })
+		p({ Name = "ParkNet", Size = Vector3.new(5.4, 0.55, 0.12), Position = Vector3.new(tx, 3.03, tz), Color = W(70, 72, 76), Material = Enum.Material.DiamondPlate })
+		-- 벤치 · 나무 · 공원등
+		for i, bzz in ipairs({ pz0 + 8, pz0 + 26 }) do
+			local bx2 = pb - 8
+			p({ Name = "Bench", Size = Vector3.new(1.4, 0.3, 6), Position = Vector3.new(bx2, 1.6, bzz), Color = W(150, 110, 70), Material = Enum.Material.Wood })
+			p({ Name = "BenchBack", Size = Vector3.new(0.3, 1.4, 6), Position = Vector3.new(bx2 + 0.6, 2.4, bzz), Color = W(150, 110, 70), Material = Enum.Material.Wood })
+			p({ Name = "BenchLeg", Size = Vector3.new(1.2, 1.5, 5.4), Position = Vector3.new(bx2, 0.75, bzz), Color = W(50, 50, 52), Material = Enum.Material.Metal, Transparency = i > 5 and 1 or 0 })
+		end
+		for _, t in ipairs({ { pa + 8, pz0 + 6 }, { pa + 12, pz0 + 30 }, { pb - 14, pz0 + 17 }, { pcx + 18, pz0 + 5 }, { pcx - 2, pz0 + 34 } }) do
+			p({ Name = "Trunk", Size = Vector3.new(0.9, 9, 0.9), Position = Vector3.new(t[1], 4.5, t[2]), Color = W(88, 66, 48), Material = Enum.Material.Wood })
+			p({ Name = "Leaves", Shape = Enum.PartType.Ball, Size = Vector3.new(8, 7, 8), Position = Vector3.new(t[1], 10.5, t[2]), Color = W(70, 104, 58), Material = Enum.Material.Grass, CanCollide = false })
+			p({ Name = "Leaves", Shape = Enum.PartType.Ball, Size = Vector3.new(5.5, 5, 5.5), Position = Vector3.new(t[1] + 1.2, 13, t[2] - 0.8), Color = W(86, 120, 66), Material = Enum.Material.Grass, CanCollide = false })
+		end
+		local pl = p({ Name = "ParkLamp", Size = Vector3.new(0.3, 9, 0.3), Position = Vector3.new(tx - 6, 4.5, tz), Color = W(50, 54, 52), Material = Enum.Material.Metal })
+		local _ = pl
+		local globe = p({ Name = "LampBulb", Shape = Enum.PartType.Ball, Size = Vector3.new(1.3, 1.3, 1.3), Position = Vector3.new(tx - 6, 9.4, tz), Color = W(255, 220, 160), Material = Enum.Material.Neon, CanCollide = false, CastShadow = false })
+		local pt = Instance.new("PointLight")
+		pt.Range = 26
+		pt.Brightness = 1.6
+		pt.Color = W(255, 214, 150)
+		pt.Parent = globe
 	end
 
 	-- 해 질 녘: 하늘은 노을, 가로등 · 간판 불이 켜져 있다 (실내는 천장이 막아 그대로)

@@ -1,7 +1,7 @@
 -- 탁구 설정: 대 크기와 물리, 기술, 서브, 선수 능력, 라켓
 local Config = {}
 
-Config.VERSION = "0.20.0"
+Config.VERSION = "0.21.0"
 
 ------------------------------------------------------------------------
 -- 탁구대와 공 (칸 단위. 실제 비율 그대로, 시간은 조금 느리게 해서 받아칠 여유를 준다)
@@ -160,6 +160,41 @@ Config.Blades = {
 	B({ id = "sunking", layers = "장인 수제 편백 7겹 + 자일론", name = "장인 수제 마스터", tier = 6, price = 160000, speed = 9, spin = 7, control = 6, carbon = true, grip = "anatomic", logo = "MASTER",
 		wood = Color3.fromRGB(238, 206, 166), ply = Color3.fromRGB(255, 150, 30), tape = Color3.fromRGB(255, 220, 90), handle = Color3.fromRGB(120, 60, 20), accent = Color3.fromRGB(255, 240, 160), metal = Color3.fromRGB(255, 215, 80),
 		glow = Color3.fromRGB(255, 200, 60) }),
+	-- ── 0.21 추가: 브랜드마다 라인업 (DONGNE · PING PRO · MOKU WORKS · KAIRO · GLITCH) ──
+	B({ id = "dn_kids", layers = "합판 3겹 (작은 날)", name = "어린이 라켓", tier = 1, price = 50, speed = -2, spin = -1, control = 1, head = 0.94, grip = "straight", logo = "KIDS",
+		wood = Color3.fromRGB(240, 214, 150), tape = Color3.fromRGB(250, 200, 40), handle = Color3.fromRGB(250, 200, 40), accent = Color3.fromRGB(40, 160, 230), metal = Color3.fromRGB(240, 240, 240) }),
+	B({ id = "dn_market", name = "시장표 5겹", tier = 2, price = 250, speed = 0, spin = 0, control = 1, grip = "straight", logo = "MARKET 5",
+		wood = Color3.fromRGB(214, 176, 120), ply = Color3.fromRGB(160, 120, 76), tape = Color3.fromRGB(230, 190, 50), handle = Color3.fromRGB(200, 160, 100), accent = Color3.fromRGB(230, 190, 50) }),
+	B({ id = "pp_club", name = "PING PRO 클럽 5겹", tier = 2, price = 700, speed = 1, spin = 1, control = 3, logo = "CLUB 5",
+		wood = Color3.fromRGB(228, 200, 156), ply = Color3.fromRGB(140, 100, 64), tape = Color3.fromRGB(30, 30, 32), handle = Color3.fromRGB(232, 226, 210), accent = Color3.fromRGB(30, 30, 32), metal = Color3.fromRGB(210, 210, 214) }),
+	B({ id = "pp_tour", name = "PING PRO 투어 7겹", tier = 3, price = 2500, speed = 3, spin = 2, control = 2, logo = "TOUR 7",
+		wood = Color3.fromRGB(230, 202, 150), ply = Color3.fromRGB(110, 70, 40), tape = Color3.fromRGB(212, 255, 64), handle = Color3.fromRGB(36, 36, 38), accent = Color3.fromRGB(212, 255, 64), metal = Color3.fromRGB(220, 220, 224) }),
+	B({ id = "pp_carbon", name = "PING PRO 클럽 카본", tier = 3, price = 2800, speed = 4, spin = 1, control = 1, carbon = true, logo = "CLUB CARBON",
+		wood = Color3.fromRGB(220, 190, 140), ply = Color3.fromRGB(28, 28, 30), tape = Color3.fromRGB(28, 28, 30), handle = Color3.fromRGB(238, 234, 222), accent = Color3.fromRGB(28, 28, 30), metal = Color3.fromRGB(200, 200, 204) }),
+	B({ id = "pp_elite", name = "PING PRO 엘리트 ALC", tier = 4, price = 9000, speed = 5, spin = 3, control = 2, carbon = true, grip = "anatomic", logo = "ELITE ALC",
+		wood = Color3.fromRGB(236, 214, 170), ply = Color3.fromRGB(200, 200, 190), tape = Color3.fromRGB(238, 234, 222), handle = Color3.fromRGB(20, 20, 22), accent = Color3.fromRGB(212, 255, 64), metal = Color3.fromRGB(230, 230, 236) }),
+	B({ id = "mk_kiri", layers = "오동 단판", name = "MOKU 오동 단판", tier = 2, price = 900, speed = 0, spin = 2, control = 3, grip = "straight", logo = "KIRI",
+		wood = Color3.fromRGB(222, 196, 160), tape = Color3.fromRGB(120, 84, 50), handle = Color3.fromRGB(200, 170, 128), accent = Color3.fromRGB(120, 84, 50), metal = Color3.fromRGB(196, 180, 150) }),
+	B({ id = "mk_limba", layers = "림바 겉판 5겹", name = "MOKU 림바 5겹", tier = 3, price = 1800, speed = 1, spin = 3, control = 3, logo = "LIMBA 5",
+		wood = Color3.fromRGB(236, 214, 168), ply = Color3.fromRGB(180, 140, 90), tape = Color3.fromRGB(90, 120, 70), handle = Color3.fromRGB(176, 136, 90), accent = Color3.fromRGB(90, 120, 70), metal = Color3.fromRGB(200, 196, 170) }),
+	B({ id = "mk_walnut", layers = "호두 겉판 7겹", name = "MOKU 호두 7겹", tier = 4, price = 6000, speed = 4, spin = 3, control = 2, logo = "WALNUT 7",
+		wood = Color3.fromRGB(120, 84, 56), ply = Color3.fromRGB(200, 160, 110), tape = Color3.fromRGB(196, 150, 96), handle = Color3.fromRGB(96, 64, 40), accent = Color3.fromRGB(230, 200, 140), metal = Color3.fromRGB(220, 196, 140) }),
+	B({ id = "mk_hinoki9", layers = "편백 단판 9mm", name = "MOKU 편백 9mm", tier = 4, price = 8000, speed = 3, spin = 5, control = 2, grip = "anatomic", logo = "HINOKI 9",
+		wood = Color3.fromRGB(244, 222, 176), tape = Color3.fromRGB(160, 40, 40), handle = Color3.fromRGB(140, 90, 52), accent = Color3.fromRGB(160, 40, 40), metal = Color3.fromRGB(220, 200, 160) }),
+	B({ id = "mk_ancient", layers = "천년 고목 단판", name = "MOKU 천년 고목", tier = 5, price = 40000, speed = 5, spin = 7, control = 4, grip = "anatomic", logo = "ANCIENT",
+		wood = Color3.fromRGB(180, 140, 96), ply = Color3.fromRGB(90, 60, 36), tape = Color3.fromRGB(240, 210, 140), handle = Color3.fromRGB(70, 46, 28), accent = Color3.fromRGB(255, 220, 140), metal = Color3.fromRGB(255, 214, 120), glow = Color3.fromRGB(255, 200, 120) }),
+	B({ id = "kr_rookie", name = "KAIRO 루키 카본", tier = 3, price = 2200, speed = 4, spin = 0, control = 0, carbon = true, logo = "ROOKIE C",
+		wood = Color3.fromRGB(210, 178, 130), ply = Color3.fromRGB(30, 30, 32), tape = Color3.fromRGB(230, 50, 50), handle = Color3.fromRGB(30, 30, 32), accent = Color3.fromRGB(230, 50, 50), metal = Color3.fromRGB(220, 220, 224) }),
+	B({ id = "kr_blitz", name = "KAIRO 블리츠", tier = 4, price = 10000, speed = 6, spin = 1, control = 0, carbon = true, logo = "BLITZ",
+		wood = Color3.fromRGB(222, 196, 150), ply = Color3.fromRGB(230, 50, 50), tape = Color3.fromRGB(20, 20, 22), handle = Color3.fromRGB(230, 50, 50), accent = Color3.fromRGB(20, 20, 22), metal = Color3.fromRGB(240, 240, 244) }),
+	B({ id = "kr_inferno", layers = "나무 5겹 + 자일론 카본", name = "KAIRO 인페르노", tier = 5, price = 45000, speed = 8, spin = 3, control = 1, carbon = true, logo = "INFERNO",
+		wood = Color3.fromRGB(232, 206, 160), ply = Color3.fromRGB(255, 80, 30), tape = Color3.fromRGB(255, 80, 30), handle = Color3.fromRGB(24, 10, 8), accent = Color3.fromRGB(255, 160, 40), metal = Color3.fromRGB(255, 190, 80), glow = Color3.fromRGB(255, 70, 30) }),
+	B({ id = "kr_zero", layers = "나무 5겹 + 슈퍼 자일론 카본", name = "KAIRO 제로 (한정판)", tier = 6, price = 120000, speed = 9, spin = 4, control = 3, carbon = true, logo = "ZERO",
+		wood = Color3.fromRGB(236, 220, 186), ply = Color3.fromRGB(10, 10, 12), tape = Color3.fromRGB(240, 240, 244), handle = Color3.fromRGB(10, 10, 12), accent = Color3.fromRGB(255, 40, 40), metal = Color3.fromRGB(240, 240, 244), glow = Color3.fromRGB(255, 40, 60) }),
+	B({ id = "gl_wall", layers = "나무 5겹 (수비용 넓은 날)", name = "GLITCH 더 월", tier = 3, price = 2400, speed = -2, spin = 2, control = 5, cutBonus = true, head = 1.08, grip = "straight", logo = "THE WALL",
+		wood = Color3.fromRGB(226, 212, 178), ply = Color3.fromRGB(60, 60, 64), tape = Color3.fromRGB(212, 255, 64), handle = Color3.fromRGB(40, 40, 44), accent = Color3.fromRGB(212, 255, 64), metal = Color3.fromRGB(200, 210, 200) }),
+	B({ id = "gl_chaos", layers = "나무 7겹 (수비용 넓은 날)", name = "GLITCH 카오스", tier = 4, price = 9000, speed = 0, spin = 3, control = 6, cutBonus = true, head = 1.1, grip = "straight", logo = "CHAOS",
+		wood = Color3.fromRGB(214, 204, 176), ply = Color3.fromRGB(212, 255, 64), tape = Color3.fromRGB(10, 10, 12), handle = Color3.fromRGB(212, 255, 64), accent = Color3.fromRGB(150, 60, 255), metal = Color3.fromRGB(212, 255, 64), glow = Color3.fromRGB(170, 255, 60) }),
 }
 Config.Rackets = Config.Blades -- 예전 이름
 
@@ -195,6 +230,25 @@ Config.Rubbers = {
 	{ id = "phantom", name = "롱핌플 OX 투어", tier = 5, kind = "long", price = 25000, speed = 0, spin = 0, control = 3, own = 0.3, keep = 0.95, read = 0.3, gloss = 0.03, logo = "LONG OX", sparkle = Color3.fromRGB(190, 140, 255) },
 	-- 신화
 	{ id = "divine", name = "마스터 투어", tier = 6, kind = "inverted", price = 200000, speed = 8, spin = 9, control = 5, serve = 0.3, gloss = 0.15, logo = "MASTER", sparkle = Color3.fromRGB(255, 220, 120) },
+	-- ── 0.21 추가: 브랜드마다 라인업 (DONGNE · PING PRO · SURGE · MOCHI · GLITCH) ──
+	{ id = "dn_red", name = "DONGNE 시장 고무", tier = 1, kind = "inverted", price = 40, speed = 0, spin = -1, control = 1, gloss = 0, logo = "MARKET" },
+	{ id = "pp_soft", name = "PING PRO 소프트", tier = 2, kind = "inverted", price = 500, speed = 1, spin = 1, control = 3, gloss = 0.03, logo = "SOFT" },
+	{ id = "pp_control", name = "PING PRO 컨트롤", tier = 3, kind = "inverted", price = 1500, speed = 1, spin = 3, control = 4, gloss = 0.04, logo = "CONTROL" },
+	{ id = "pp_tour", name = "PING PRO 투어", tier = 4, kind = "inverted", price = 7000, speed = 4, spin = 4, control = 2, gloss = 0.07, logo = "PP TOUR" },
+	{ id = "sg_spark", name = "SURGE 스파크", tier = 3, kind = "inverted", price = 1800, speed = 4, spin = 1, control = 0, gloss = 0.06, logo = "SPARK" },
+	{ id = "sg_volt", name = "SURGE 볼트", tier = 4, kind = "inverted", price = 6500, speed = 5, spin = 3, control = 0, gloss = 0.08, logo = "VOLT" },
+	{ id = "sg_thunder", name = "SURGE 썬더 투어", tier = 5, kind = "inverted", price = 38000, speed = 8, spin = 4, control = 1, gloss = 0.1, logo = "THUNDER", sparkle = Color3.fromRGB(90, 180, 255) },
+	{ id = "sg_plasma", name = "SURGE 플라즈마 (한정판)", tier = 6, kind = "inverted", price = 150000, speed = 9, spin = 6, control = 3, gloss = 0.12, logo = "PLASMA", sparkle = Color3.fromRGB(120, 220, 255) },
+	{ id = "mc_dango", name = "MOCHI 당고", tier = 2, kind = "tacky", price = 700, speed = -2, spin = 3, control = 2, serve = 0.08, gloss = 0.15, logo = "DANGO" },
+	{ id = "mc_yuzu", name = "MOCHI 유자", tier = 3, kind = "tacky", price = 2200, speed = 0, spin = 4, control = 2, serve = 0.12, gloss = 0.2, logo = "YUZU" },
+	{ id = "mc_kinako", name = "MOCHI 콩가루 하드", tier = 4, kind = "tacky", price = 8000, speed = 2, spin = 6, control = 0, serve = 0.18, gloss = 0.24, logo = "KINAKO" },
+	{ id = "mc_sakura", name = "MOCHI 벚꽃 투어", tier = 5, kind = "tacky", price = 42000, speed = 4, spin = 8, control = 3, serve = 0.3, gloss = 0.28, logo = "SAKURA", sparkle = Color3.fromRGB(255, 150, 200) },
+	{ id = "mc_moon", name = "MOCHI 달떡 (한정판)", tier = 6, kind = "tacky", price = 180000, speed = 6, spin = 10, control = 4, serve = 0.35, gloss = 0.32, logo = "MOON", sparkle = Color3.fromRGB(255, 240, 200) },
+	{ id = "gl_static", name = "GLITCH 스태틱", tier = 2, kind = "short", price = 800, speed = 2, spin = 0, control = 1, own = 0.55, read = 0.08, gloss = 0.02, logo = "STATIC" },
+	{ id = "gl_null", name = "GLITCH 널", tier = 3, kind = "anti", price = 2000, speed = -2, spin = 0, control = 4, own = 0.15, read = 0.35, gloss = 0, logo = "NULL" },
+	{ id = "gl_lag", name = "GLITCH 렉", tier = 3, kind = "long", price = 2500, speed = -2, spin = 0, control = 1, own = 0.25, keep = 0.8, read = 0.2, gloss = 0.02, logo = "LAG" },
+	{ id = "gl_bug", name = "GLITCH 버그", tier = 4, kind = "short", price = 7000, speed = 4, spin = 2, control = 1, own = 0.65, read = 0.2, gloss = 0.03, logo = "BUG" },
+	{ id = "gl_crash", name = "GLITCH 크래시 투어", tier = 5, kind = "long", price = 36000, speed = 1, spin = 0, control = 3, own = 0.3, keep = 1.0, read = 0.35, gloss = 0.03, logo = "CRASH", sparkle = Color3.fromRGB(212, 255, 64) },
 }
 -- 러버 색 (양면 색은 달라야 한다)
 Config.RubberColors = {
@@ -348,12 +402,19 @@ local BRAND_OF = {
 		toy = "dongne", plywood = "dongne", basic = "pingpro", allround = "pingpro",
 		spinner = "moku", defender = "moku", balsa = "moku", koto = "moku", ebony = "moku", sunking = "moku",
 		carbon = "kairo", titanium = "kairo", thunder = "kairo", phoenix = "kairo", galaxy = "kairo",
+		dn_kids = "dongne", dn_market = "dongne", pp_club = "pingpro", pp_tour = "pingpro", pp_carbon = "pingpro", pp_elite = "pingpro",
+		mk_kiri = "moku", mk_limba = "moku", mk_walnut = "moku", mk_hinoki9 = "moku", mk_ancient = "moku",
+		kr_rookie = "kairo", kr_blitz = "kairo", kr_inferno = "kairo", kr_zero = "kairo", gl_wall = "glitch", gl_chaos = "glitch",
 	},
 	rubber = {
 		cheap = "dongne", sand = "dongne", flat = "pingpro", tension = "pingpro",
 		hitension = "surge", storm = "surge", divine = "surge",
 		tacky = "mochi", tackypro = "mochi", frost = "mochi",
 		anti = "glitch", short = "glitch", long = "glitch", shortpro = "glitch", phantom = "glitch",
+		dn_red = "dongne", pp_soft = "pingpro", pp_control = "pingpro", pp_tour = "pingpro",
+		sg_spark = "surge", sg_volt = "surge", sg_thunder = "surge", sg_plasma = "surge",
+		mc_dango = "mochi", mc_yuzu = "mochi", mc_kinako = "mochi", mc_sakura = "mochi", mc_moon = "mochi",
+		gl_static = "glitch", gl_null = "glitch", gl_lag = "glitch", gl_bug = "glitch", gl_crash = "glitch",
 	},
 	shoe = {
 		slipper = "dongne", sneaker = "pingpro", canvas = "pingpro",
