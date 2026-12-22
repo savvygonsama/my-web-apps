@@ -39,6 +39,8 @@ type Profile = {
 	level: number, xp: number, points: number, stats: { [string]: number },
 	coins: number, rackets: { [string]: boolean }, racket: string, wins: number, losses: number,
 	owns: { [string]: boolean },
+	-- 러버: 가진 것 · 앞면 · 뒷면 · 앞뒤 색
+	rubbers: { [string]: boolean }, front: string, back: string, fc: string, bc: string,
 }
 local profiles: { [Player]: Profile } = {}
 local loaded: { [Player]: boolean } = {}
@@ -60,7 +62,10 @@ local function newProfile(): Profile
 	for _, s in ipairs(Config.Stats) do
 		st[s.id] = 0
 	end
-	return { level = 1, xp = 0, points = 0, stats = st, coins = 0, rackets = { basic = true }, racket = "basic", wins = 0, losses = 0, owns = {} }
+	return {
+		level = 1, xp = 0, points = 0, stats = st, coins = 0, rackets = { basic = true }, racket = "basic", wins = 0, losses = 0, owns = {},
+		rubbers = { flat = true }, front = "flat", back = "flat", fc = "red", bc = "black",
+	}
 end
 
 local function load(player: Player): Profile
@@ -92,6 +97,40 @@ local function load(player: Player): Profile
 			if type(data.racket) == "string" and p.rackets[data.racket] then
 				p.racket = data.racket
 			end
+			if type(data.rubbers) == "table" then
+				for _, r in ipairs(Config.Rubbers) do
+					if data.rubbers[r.id] == true then
+						p.rubbers[r.id] = true
+					end
+				end
+				for _, k in ipairs({ "front", "back" }) do
+					if type(data[k]) == "string" and p.rubbers[data[k]] then
+						(p :: any)[k] = data[k]
+					end
+				end
+				for _, k in ipairs({ "fc", "bc" }) do
+					if type(data[k]) == "string" and Config.rubberColor(data[k]).id == data[k] then
+						(p :: any)[k] = data[k]
+					end
+				end
+				if p.fc == p.bc then
+					p.fc, p.bc = "red", "black"
+				end
+			else
+				-- 예전 기록 (라켓 통째로 샀던 때): 산 라켓에 붙어 있던 러버를 그대로 준다
+				local gift = { carbon = { "tension" }, spinner = { "tacky" }, thunder = { "hitension" }, phoenix = { "hitension", "tackypro" } }
+				for bid, list in pairs(gift) do
+					if p.rackets[bid] then
+						for _, rid in ipairs(list) do
+							p.rubbers[rid] = true
+						end
+					end
+				end
+				local g = gift[p.racket]
+				if g then
+					p.front = g[#g]
+				end
+			end
 		end
 	end
 	return p
@@ -106,6 +145,7 @@ local function save(player: Player)
 		(store :: DataStore):SetAsync("u" .. player.UserId, {
 			level = p.level, xp = p.xp, points = p.points, stats = p.stats, coins = p.coins,
 			rackets = p.rackets, racket = p.racket, wins = p.wins, losses = p.losses,
+			rubbers = p.rubbers, front = p.front, back = p.back, fc = p.fc, bc = p.bc,
 		})
 	end)
 end
@@ -118,6 +158,7 @@ local function pushState(player: Player)
 	StateEv:FireClient(player, {
 		level = p.level, xp = p.xp, xpNeed = Config.xpNeed(p.level), points = p.points, stats = p.stats,
 		coins = p.coins, rackets = p.rackets, racket = p.racket, wins = p.wins, losses = p.losses, owns = p.owns,
+		rubbers = p.rubbers, front = p.front, back = p.back, fc = p.fc, bc = p.bc,
 	})
 	local ls = player:FindFirstChild("leaderstats")
 	if ls then
@@ -166,7 +207,7 @@ local RacketModel = require(ReplicatedStorage:WaitForChild("RacketModel"))
 -- 화면 쪽 (PingClient 의 GRIP) 과 같아야 한다
 local RACKET_GRIP = CFrame.new(0, -0.2, -0.05) * CFrame.Angles(math.rad(-70), 0, 0)
 
-local function attachRacket(char: Model, racketId: string)
+local function attachRacket(char: Model, lo: any)
 	local hand = char:FindFirstChild("RightHand") or char:FindFirstChild("Right Arm")
 	if not hand or not hand:IsA("BasePart") then
 		return
@@ -175,7 +216,7 @@ local function attachRacket(char: Model, racketId: string)
 	if old then
 		old:Destroy()
 	end
-	local m = RacketModel.build(Config.racket(racketId), false)
+	local m = RacketModel.build(lo, false)
 	local handle = m.PrimaryPart :: BasePart
 	m:PivotTo(hand.CFrame * RACKET_GRIP)
 	local weld = Instance.new("Weld")
@@ -286,7 +327,7 @@ end
 ------------------------------------------------------------------------
 -- 탁구대
 ------------------------------------------------------------------------
-type Seat = { player: Player?, ai: Model?, aiDef: any?, stats: { [string]: number } }
+type Seat = { player: Player?, ai: Model?, aiDef: any?, stats: { [string]: number }, lo: any? }
 type Tbl = {
 	id: number, origin: Vector3, kind: string, aiDef: any?, label: string,
 	seats: { A: Seat?, B: Seat? }, score: { A: number, B: number }, server: string, phase: string,
@@ -740,7 +781,7 @@ local function swingFx(t: Tbl, side: string, kind: string, ballX: number?)
 end
 
 -- side 가 지금 공을 친다
-local function doHit(t: Tbl, side: string, shotId: string, aim: Vector3, st: { [string]: number }, racketId: string?)
+local function doHit(t: Tbl, side: string, shotId: string, aim: Vector3, stAll: { [string]: number }, lo: any?)
 	local s = t.sim
 	if not s then
 		return
@@ -749,6 +790,14 @@ local function doHit(t: Tbl, side: string, shotId: string, aim: Vector3, st: { [
 	local toSide = other(side)
 	local p0 = s.p
 	local vin, win = s.v, s.w
+	-- 공이 몸 왼쪽이면 백핸드 → 뒷면 러버, 아니면 앞면 (화면의 휘두르는 동작과 같은 기준)
+	local face = "front"
+	local hc = charOf((t.seats :: any)[side])
+	local hroot = hc and hc:FindFirstChild("HumanoidRootPart")
+	if hroot and hroot:IsA("BasePart") and (p0.X - toLocal(t, hroot.Position).X) * -sideSign(side) > 0.4 then
+		face = "back"
+	end
+	local st = Config.face(stAll, lo, face)
 	local target = clampAim(aim, toSide)
 	-- 들어온 공이 빠르고 회전이 셀수록, 그리고 능력이 낮을수록 빗나간다
 	local vh = Vector3.new(vin.X, 0, vin.Z)
@@ -760,7 +809,7 @@ local function doHit(t: Tbl, side: string, shotId: string, aim: Vector3, st: { [
 	if shot.needHigh and p0.Y < P.TOP + 1.5 then
 		errR *= 2.6 -- 낮은 공 스매시
 	end
-	local r = Config.racket(racketId)
+	local r = Config.blade(lo and lo.racket)
 	target += randDisc(errR)
 	-- 빠르기와 회전
 	local speed = shot.speed * st.speedMul
@@ -771,7 +820,11 @@ local function doHit(t: Tbl, side: string, shotId: string, aim: Vector3, st: { [
 	if shot.id == "cut" and r.cutBonus then
 		top *= 1.25
 	end
-	local w = spinVec(target - p0, top, shot.side * st.spinMul * (math.random() < 0.5 and 1 or -1))
+	-- 내가 거는 회전 (핌플은 적게) + 롱핌플은 들어온 회전을 그대로 둔다 → 방향이 바뀌니 윗회전이 아랫회전으로
+	local w = spinVec(target - p0, top, shot.side * st.spinMul * (math.random() < 0.5 and 1 or -1)) * st.own
+	if st.keep > 0 then
+		w += win * st.keep
+	end
 	local v = Ball.shot(p0, target, w, speed, P, shot.lob and 1.6 or 0.15)
 	-- 상대 회전을 다 못 이겨 내면: 윗회전 → 뜬다, 아랫회전 → 처진다, 옆회전 → 옆으로 샌다
 	local comp = math.clamp((tsIn >= 0 and shot.readTop or shot.readBack) + st.read, 0, 0.97)
@@ -901,13 +954,13 @@ local function makeAI(t: Tbl, side: string, def: any): Model
 		hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.Viewer
 	end
 	m.Parent = workspace
-	attachRacket(m, def.id == "hard" and "carbon" or "allround")
+	attachRacket(m, def.lo)
 	local s = AI_STATS[table.find(Config.AI, def) or 2]
 	local st = {}
 	for _, sd in ipairs(Config.Stats) do
 		st[sd.id] = s
 	end
-	local seat: Seat = { ai = m, aiDef = def, stats = Config.player(st, def.id == "hard" and "carbon" or "allround") }
+	local seat: Seat = { ai = m, aiDef = def, stats = Config.player(st, def.lo), lo = def.lo }
 	seat.stats.err = def.err
 	seat.stats.reach = def.reach;
 	(t.seats :: any)[side] = seat
@@ -989,7 +1042,7 @@ aiPlan = function(t: Tbl)
 		end
 		local tz = -sg * (P.L / 2) * (0.45 + math.random() * 0.45)
 		local tx = (math.random() * 2 - 1) * (P.W / 2 - 0.7)
-		doHit(t, R, shotId, Vector3.new(tx, P.TOP, tz), seat.stats, nil)
+		doHit(t, R, shotId, Vector3.new(tx, P.TOP, tz), seat.stats, seat.lo)
 	end)
 end
 
@@ -1018,7 +1071,7 @@ local function playerStats(player: Player): { [string]: number }
 	if not p then
 		return Config.player({}, nil)
 	end
-	return Config.player(p.stats, p.racket)
+	return Config.player(p.stats, p)
 end
 
 local function setWalk(player: Player)
@@ -1043,7 +1096,7 @@ startMatch = function(t: Tbl, side: string, player: Player)
 		ToastEv:FireClient(player, { text = "이 탁구대는 지금 경기 중이에요" })
 		return
 	end
-	(t.seats :: any)[side] = { player = player, stats = playerStats(player) }
+	(t.seats :: any)[side] = { player = player, stats = playerStats(player), lo = profiles[player] }
 	setWalk(player)
 	if t.kind == "ai" then
 		makeAI(t, other(side), t.aiDef)
@@ -1203,7 +1256,7 @@ Request.OnServerEvent:Connect(function(player, action, a1, a2)
 		if not ok then
 			return -- 헛스윙 (벌은 없음)
 		end
-		doHit(t, side, a1, toLocal(t, aimW), st, p.racket)
+		doHit(t, side, a1, toLocal(t, aimW), st, p)
 	elseif action == "serve" then
 		local t, side = seatOf(player)
 		local aimW = asVec(a2)
@@ -1229,26 +1282,55 @@ Request.OnServerEvent:Connect(function(player, action, a1, a2)
 				pushState(player)
 			end
 		end
-	elseif action == "buy" or action == "equip" then
-		if type(a1) ~= "string" then
+	elseif action == "blade" or action == "rubber" or action == "color" then
+		-- 날 사기/들기 · 러버 사기/붙이기 (a2 = "front"/"back") · 러버 색 (a1 = 면, a2 = 색)
+		local face = (action == "color" and a1 or a2)
+		if action ~= "blade" and face ~= "front" and face ~= "back" then
 			return
 		end
-		local r = Config.racket(a1)
-		if r.id ~= a1 then
-			return
-		end
-		if not p.rackets[r.id] then
-			if action ~= "buy" or p.coins < r.price then
-				ToastEv:FireClient(player, { text = "코인이 모자라요" })
+		if action == "blade" then
+			if type(a1) ~= "string" or Config.blade(a1).id ~= a1 then
 				return
 			end
-			p.coins -= r.price
-			p.rackets[r.id] = true
-			ToastEv:FireClient(player, { text = "🏓 " .. r.name .. " 샀어요!", big = true })
+			local b = Config.blade(a1)
+			if not p.rackets[b.id] then
+				if p.coins < b.price then
+					ToastEv:FireClient(player, { text = "코인이 모자라요" })
+					return
+				end
+				p.coins -= b.price
+				p.rackets[b.id] = true
+				ToastEv:FireClient(player, { text = "🪵 " .. b.name .. " 샀어요!", big = true })
+			end
+			p.racket = b.id
+		elseif action == "rubber" then
+			if type(a1) ~= "string" or Config.rubber(a1).id ~= a1 then
+				return
+			end
+			local r = Config.rubber(a1)
+			if not p.rubbers[r.id] then
+				if p.coins < r.price then
+					ToastEv:FireClient(player, { text = "코인이 모자라요" })
+					return
+				end
+				p.coins -= r.price
+				p.rubbers[r.id] = true
+				ToastEv:FireClient(player, { text = "🟥 " .. r.name .. " 샀어요! (앞뒤 어디든 붙일 수 있어요)", big = true })
+			end
+			(p :: any)[face] = r.id
+		else
+			if type(a2) ~= "string" or Config.rubberColor(a2).id ~= a2 then
+				return
+			end
+			local otherC = face == "front" and p.bc or p.fc
+			if otherC == a2 then
+				ToastEv:FireClient(player, { text = "앞뒤 러버 색은 달라야 해요" })
+				return
+			end
+			(p :: any)[face == "front" and "fc" or "bc"] = a2
 		end
-		p.racket = r.id
 		if player.Character then
-			attachRacket(player.Character, r.id)
+			attachRacket(player.Character, p)
 		end
 		local t, side = seatOf(player)
 		if t and side then
@@ -1312,13 +1394,13 @@ Players.PlayerAdded:Connect(function(player)
 		task.wait(0.3)
 		local p = profiles[player]
 		if p then
-			attachRacket(c, p.racket)
+			attachRacket(c, p)
 		end
 		-- 죽거나 다시 태어나면 경기에서 빠진다
 		leaveTable(player, nil)
 	end)
 	if player.Character and profiles[player] then
-		attachRacket(player.Character, profiles[player].racket)
+		attachRacket(player.Character, profiles[player])
 	end
 	pushState(player)
 	-- 이미 진행 중인 탁구대 상태를 알려 준다

@@ -272,7 +272,7 @@ return Ball
         <string name="Source"><![CDATA[-- 탁구 설정: 대 크기와 물리, 기술, 서브, 선수 능력, 라켓
 local Config = {}
 
-Config.VERSION = "0.2.0"
+Config.VERSION = "0.3.0"
 
 ------------------------------------------------------------------------
 -- 탁구대와 공 (칸 단위. 실제 비율 그대로, 시간은 조금 느리게 해서 받아칠 여유를 준다)
@@ -348,66 +348,127 @@ end
 ------------------------------------------------------------------------
 -- 라켓: speed / spin / control 은 능력에 더해진다 (점수 1 = 능력 1.5 쯤)
 ------------------------------------------------------------------------
-Config.Rackets = {
-	-- 생김새: wood 날 나무 · ply 날 옆면 겹판 줄 · tape 테두리 테이프 · front/back 고무 (빨강 + 검정/파랑/초록/분홍/보라)
-	--         handle 손잡이 · accent 손잡이 무늬 · grip 손잡이 모양 (flare 끝이 넓은 · straight 곧은 · anatomic 가운데 볼록)
-	--         logo 고무 로고 글씨 · glow 빛 (전설 라켓)
-	{ id = "basic", name = "연습용 라켓", price = 0, speed = 0, spin = 0, control = 2,
+-- 라켓 = 날 (나무) + 앞면 러버 + 뒷면 러버. 따로 사서 자유롭게 갈아 끼운다
+-- 포핸드는 앞면, 백핸드는 뒷면 러버로 친다 (서브는 앞면)
+-- 날 모양: wood 날 · ply 겹판 줄 · tape 테두리 · handle 손잡이 · accent 손잡이 무늬 · metal 손잡이 로고판
+--          grip 손잡이 모양 (flare 끝이 넓은 · straight 곧은 · anatomic 가운데 볼록) · head 날 크기 배율
+Config.Blades = {
+	{ id = "basic", name = "연습용 5겹", price = 0, speed = 0, spin = 0, control = 2,
 		wood = Color3.fromRGB(214, 180, 132), ply = Color3.fromRGB(176, 136, 90), tape = Color3.fromRGB(40, 40, 40),
-		front = Color3.fromRGB(196, 38, 38), back = Color3.fromRGB(28, 28, 30),
-		handle = Color3.fromRGB(205, 168, 118), accent = Color3.fromRGB(150, 110, 70), grip = "straight", logo = "PRACTICE", logoColor = Color3.fromRGB(255, 230, 200) },
-	{ id = "allround", name = "올라운드", price = 400, speed = 1, spin = 1, control = 2,
+		handle = Color3.fromRGB(205, 168, 118), accent = Color3.fromRGB(150, 110, 70), metal = Color3.fromRGB(190, 190, 196), grip = "straight", logo = "PRACTICE" },
+	{ id = "allround", name = "올라운드 5겹", price = 400, speed = 1, spin = 1, control = 2,
 		wood = Color3.fromRGB(226, 196, 150), ply = Color3.fromRGB(150, 96, 60), tape = Color3.fromRGB(200, 30, 40),
-		front = Color3.fromRGB(214, 30, 46), back = Color3.fromRGB(22, 22, 24),
-		handle = Color3.fromRGB(236, 214, 176), accent = Color3.fromRGB(170, 40, 40), grip = "flare", logo = "ALL-R", logoColor = Color3.fromRGB(255, 255, 255) },
-	{ id = "carbon", name = "카본 공격형", price = 2000, speed = 4, spin = 1, control = 0,
+		handle = Color3.fromRGB(236, 214, 176), accent = Color3.fromRGB(170, 40, 40), metal = Color3.fromRGB(210, 210, 216), grip = "flare", logo = "ALL-ROUND" },
+	{ id = "spinner", name = "편백 단판", price = 2000, speed = 2, spin = 3, control = 1,
+		wood = Color3.fromRGB(240, 214, 160), ply = Color3.fromRGB(240, 214, 160), tape = Color3.fromRGB(40, 70, 160),
+		handle = Color3.fromRGB(150, 96, 56), accent = Color3.fromRGB(60, 100, 200), metal = Color3.fromRGB(200, 205, 220), grip = "anatomic", logo = "HINOKI" },
+	{ id = "carbon", name = "카본 공격형", price = 2000, speed = 4, spin = 0, control = 0, carbon = true,
 		wood = Color3.fromRGB(198, 162, 112), ply = Color3.fromRGB(30, 30, 34), tape = Color3.fromRGB(20, 20, 22),
-		front = Color3.fromRGB(226, 20, 32), back = Color3.fromRGB(16, 16, 18),
-		handle = Color3.fromRGB(30, 30, 34), accent = Color3.fromRGB(220, 30, 40), grip = "flare", logo = "CARBON", logoColor = Color3.fromRGB(255, 210, 60), carbon = true },
-	{ id = "spinner", name = "회전형 점착", price = 2000, speed = 1, spin = 4, control = 1,
-		wood = Color3.fromRGB(176, 120, 76), ply = Color3.fromRGB(110, 70, 40), tape = Color3.fromRGB(40, 70, 160),
-		front = Color3.fromRGB(180, 10, 36), back = Color3.fromRGB(36, 70, 170),
-		handle = Color3.fromRGB(150, 96, 56), accent = Color3.fromRGB(60, 100, 200), grip = "anatomic", logo = "TACKY", logoColor = Color3.fromRGB(200, 230, 255) },
-	{ id = "defender", name = "수비형 커트", price = 2000, speed = 0, spin = 2, control = 4, cutBonus = true,
+		handle = Color3.fromRGB(30, 30, 34), accent = Color3.fromRGB(220, 30, 40), metal = Color3.fromRGB(230, 190, 80), grip = "flare", logo = "CARBON 5+2" },
+	{ id = "defender", name = "수비형 커트 (넓은 날)", price = 2000, speed = -1, spin = 2, control = 4, cutBonus = true, head = 1.08,
 		wood = Color3.fromRGB(236, 220, 186), ply = Color3.fromRGB(190, 160, 120), tape = Color3.fromRGB(30, 140, 80),
-		front = Color3.fromRGB(190, 34, 40), back = Color3.fromRGB(30, 150, 80),
-		handle = Color3.fromRGB(240, 226, 196), accent = Color3.fromRGB(40, 140, 80), grip = "straight", logo = "DEFENSE", logoColor = Color3.fromRGB(230, 255, 230) },
-	{ id = "thunder", name = "번개", price = 9000, speed = 5, spin = 4, control = 2,
+		handle = Color3.fromRGB(240, 226, 196), accent = Color3.fromRGB(40, 140, 80), metal = Color3.fromRGB(200, 210, 200), grip = "straight", logo = "DEFENSE" },
+	{ id = "thunder", name = "번개 (아릴레이트 카본)", price = 9000, speed = 5, spin = 2, control = 2, carbon = true,
 		wood = Color3.fromRGB(40, 46, 70), ply = Color3.fromRGB(120, 180, 255), tape = Color3.fromRGB(110, 190, 255),
-		front = Color3.fromRGB(220, 24, 40), back = Color3.fromRGB(140, 60, 200),
-		handle = Color3.fromRGB(26, 30, 52), accent = Color3.fromRGB(255, 220, 60), grip = "flare", logo = "THUNDER", logoColor = Color3.fromRGB(255, 230, 90),
-		glow = Color3.fromRGB(120, 190, 255), carbon = true },
-	{ id = "phoenix", name = "불사조", price = 25000, speed = 6, spin = 6, control = 4,
+		handle = Color3.fromRGB(26, 30, 52), accent = Color3.fromRGB(255, 220, 60), metal = Color3.fromRGB(255, 214, 90), grip = "flare", logo = "THUNDER",
+		glow = Color3.fromRGB(120, 190, 255) },
+	{ id = "phoenix", name = "불사조 (자일론 카본)", price = 25000, speed = 6, spin = 3, control = 3, carbon = true,
 		wood = Color3.fromRGB(70, 20, 14), ply = Color3.fromRGB(255, 170, 40), tape = Color3.fromRGB(255, 150, 30),
-		front = Color3.fromRGB(236, 30, 30), back = Color3.fromRGB(230, 70, 160),
-		handle = Color3.fromRGB(56, 16, 12), accent = Color3.fromRGB(255, 190, 60), grip = "anatomic", logo = "PHOENIX", logoColor = Color3.fromRGB(255, 220, 120),
-		glow = Color3.fromRGB(255, 130, 40), carbon = true },
+		handle = Color3.fromRGB(56, 16, 12), accent = Color3.fromRGB(255, 190, 60), metal = Color3.fromRGB(255, 200, 90), grip = "anatomic", logo = "PHOENIX",
+		glow = Color3.fromRGB(255, 130, 40) },
 }
-function Config.racket(id: string?): any
-	for _, r in ipairs(Config.Rackets) do
+Config.Rackets = Config.Blades -- 예전 이름
+
+-- 러버 종류: inverted 평면 (민러버) · tacky 점착 (끈적이) · short 숏핌플 · long 롱핌플
+--   own = 내가 거는 회전 배율 · keep = 상대 회전을 그대로 돌려보내는 몫 (롱핌플: 윗회전이 아랫회전으로 돌아간다)
+--   read = 상대 회전에 덜 휘둘림 · serve = 서브 회전 보탬
+Config.RubberKinds = {
+	inverted = { name = "평면", desc = "고르게 빠르고 회전도 잘 걸린다" },
+	tacky = { name = "점착", desc = "끈적해서 회전이 아주 세다. 대신 조금 느리다" },
+	short = { name = "숏핌플", desc = "돌기가 짧다. 빠르고 납작하게, 상대 회전에 덜 휘둘린다" },
+	long = { name = "롱핌플", desc = "돌기가 길다. 상대 회전을 거꾸로 돌려보낸다 (윗회전 → 아랫회전)" },
+}
+Config.Rubbers = {
+	{ id = "flat", name = "기본 평면", kind = "inverted", price = 0, speed = 0, spin = 1, control = 2, gloss = 0.03, logo = "BASIC" },
+	{ id = "tension", name = "텐션 평면", kind = "inverted", price = 900, speed = 3, spin = 2, control = 0, gloss = 0.05, logo = "TENSION" },
+	{ id = "tacky", name = "점착 러버", kind = "tacky", price = 900, speed = -1, spin = 4, control = 1, serve = 0.12, gloss = 0.2, logo = "STICKY" },
+	{ id = "short", name = "숏핌플", kind = "short", price = 700, speed = 3, spin = 0, control = 1, own = 0.6, read = 0.1, gloss = 0.02, logo = "SHORT P" },
+	{ id = "long", name = "롱핌플", kind = "long", price = 1200, speed = -2, spin = 0, control = 0, own = 0.25, keep = 0.75, read = 0.2, gloss = 0.02, logo = "LONG P" },
+	{ id = "hitension", name = "하이텐션 평면", kind = "inverted", price = 5000, speed = 4, spin = 3, control = 1, gloss = 0.08, logo = "HYPER-T" },
+	{ id = "tackypro", name = "강점착 프로", kind = "tacky", price = 5000, speed = 1, spin = 6, control = 1, serve = 0.2, gloss = 0.26, logo = "STICKY PRO" },
+}
+-- 러버 색 (양면 색은 달라야 한다)
+Config.RubberColors = {
+	{ id = "red", name = "빨강", c = Color3.fromRGB(204, 30, 40) },
+	{ id = "black", name = "검정", c = Color3.fromRGB(24, 24, 26) },
+	{ id = "blue", name = "파랑", c = Color3.fromRGB(30, 84, 200) },
+	{ id = "green", name = "초록", c = Color3.fromRGB(30, 150, 80) },
+	{ id = "pink", name = "분홍", c = Color3.fromRGB(236, 84, 164) },
+	{ id = "purple", name = "보라", c = Color3.fromRGB(128, 60, 200) },
+}
+
+local function find(list: { any }, id: string?): any
+	for _, r in ipairs(list) do
 		if r.id == id then
 			return r
 		end
 	end
-	return Config.Rackets[1]
+	return list[1]
+end
+function Config.blade(id: string?): any
+	return find(Config.Blades, id)
+end
+Config.racket = Config.blade
+function Config.rubber(id: string?): any
+	return find(Config.Rubbers, id)
+end
+function Config.rubberColor(id: string?): any
+	return find(Config.RubberColors, id)
 end
 
--- 능력 + 라켓 → 실제 수치
-function Config.player(stats: { [string]: number }, racketId: string?): { [string]: number }
-	local r = Config.racket(racketId)
-	local s = function(k: string): number
-		return math.clamp(stats[k] or 0, 0, Config.STAT_MAX)
-	end
+-- 라켓 한 벌 (날 · 앞 · 뒤 · 색). lo 는 기록 (racket · front · back · fc · bc) 그대로
+function Config.loadout(lo: any?): any
+	lo = lo or {}
 	return {
-		speedMul = 1 + 0.018 * s("power") + 0.03 * r.speed,
-		spinMul = 1 + 0.025 * s("spin") + 0.04 * r.spin,
-		err = math.max(0.15, 1.0 - 0.03 * s("acc") - 0.04 * r.control), -- 빗나가는 반지름 (칸)
-		read = math.min(0.95, 0.02 * s("spin") + 0.025 * r.control), -- 회전 읽기 보탬
+		blade = Config.blade(lo.racket), front = Config.rubber(lo.front), back = Config.rubber(lo.back),
+		fc = Config.rubberColor(lo.fc or "red").c, bc = Config.rubberColor(lo.bc or "black").c,
+	}
+end
+
+-- 능력 + 라켓 → 실제 수치 (앞뒤 러버 평균. 칠 때는 Config.face 로 그 면 러버만)
+function Config.player(stats: { [string]: number }, lo: any?): { [string]: number }
+	local L = Config.loadout(lo)
+	local b, f, k = L.blade, L.front, L.back
+	local s = function(key: string): number
+		return math.clamp(stats[key] or 0, 0, Config.STAT_MAX)
+	end
+	local rs, rsp, rc, rr = (f.speed + k.speed) / 2, (f.spin + k.spin) / 2, (f.control + k.control) / 2, ((f.read or 0) + (k.read or 0)) / 2
+	return {
+		speedMul = 1 + 0.018 * s("power") + 0.02 * (b.speed + rs),
+		spinMul = math.max(0.5, 1 + 0.025 * s("spin") + 0.03 * (b.spin + rsp)),
+		err = math.max(0.15, 1.0 - 0.03 * s("acc") - 0.035 * (b.control + rc)), -- 빗나가는 반지름 (칸)
+		read = math.min(0.95, 0.02 * s("spin") + 0.02 * (b.control + rc) + rr), -- 회전 읽기 보탬
 		walk = 10 + 0.3 * s("foot"),
 		reach = 2.6 + 0.06 * s("foot"),
-		serveSpin = 1 + 0.035 * s("serve") + 0.02 * r.spin,
-		serveErr = math.max(0.1, 0.6 - 0.022 * s("serve") - 0.03 * r.control),
+		serveSpin = 1 + 0.035 * s("serve") + 0.025 * (b.spin + f.spin) + (f.serve or 0),
+		serveErr = math.max(0.1, 0.6 - 0.022 * s("serve") - 0.025 * (b.control + f.control)),
 	}
+end
+
+-- 한쪽 면으로 칠 때: 평균 대신 그 면 러버 값으로 고친 수치 + own · keep
+function Config.face(st: { [string]: number }, lo: any?, face: string): { [string]: number }
+	local L = Config.loadout(lo)
+	local f, k = L.front, L.back
+	local r = face == "back" and k or f
+	local rs, rsp, rc, rr = (f.speed + k.speed) / 2, (f.spin + k.spin) / 2, (f.control + k.control) / 2, ((f.read or 0) + (k.read or 0)) / 2
+	local c = table.clone(st)
+	c.speedMul = st.speedMul + 0.02 * (r.speed - rs)
+	c.spinMul = math.max(0.5, st.spinMul + 0.03 * (r.spin - rsp))
+	c.err = math.max(0.15, st.err - 0.035 * (r.control - rc))
+	c.read = math.clamp(st.read + 0.02 * (r.control - rc) + (r.read or 0) - rr, 0, 0.95)
+	c.own = r.own or 1
+	c.keep = r.keep or 0
+	return c
 end
 
 ------------------------------------------------------------------------
@@ -418,9 +479,9 @@ Config.LOBBY_JUMP = 3.5 -- 원래 7.2
 Config.POINTS_TO_WIN = 11
 Config.SERVES_EACH = 2
 Config.AI = {
-	{ id = "easy", name = "쉬움", walk = 9, reach = 3.6, err = 1.0, miss = 0.18, shots = { "block", "drive", "cut" }, xp = 20, coins = 15 },
-	{ id = "normal", name = "보통", walk = 11.5, reach = 4.0, err = 0.6, miss = 0.08, shots = { "drive", "block", "cut", "flick" }, xp = 35, coins = 30 },
-	{ id = "hard", name = "어려움", walk = 14, reach = 4.4, err = 0.32, miss = 0.03, shots = { "drive", "drive", "smash", "cut", "flick", "block" }, xp = 60, coins = 60 },
+	{ id = "easy", name = "쉬움", lo = { racket = "basic", front = "flat", back = "flat", fc = "red", bc = "black" }, walk = 9, reach = 3.6, err = 1.0, miss = 0.18, shots = { "block", "drive", "cut" }, xp = 20, coins = 15 },
+	{ id = "normal", name = "보통", lo = { racket = "allround", front = "tacky", back = "flat", fc = "red", bc = "black" }, walk = 11.5, reach = 4.0, err = 0.6, miss = 0.08, shots = { "drive", "block", "cut", "flick" }, xp = 35, coins = 30 },
+	{ id = "hard", name = "어려움", lo = { racket = "carbon", front = "tension", back = "short", fc = "red", bc = "black" }, walk = 14, reach = 4.4, err = 0.32, miss = 0.03, shots = { "drive", "drive", "smash", "cut", "flick", "block" }, xp = 60, coins = 60 },
 }
 Config.PVP_REWARD = { winXp = 80, winCoins = 80, loseXp = 30, loseCoins = 25 }
 Config.LOSE_RATE = 0.4 -- 컴퓨터에게 져도 보상의 40%
@@ -441,8 +502,10 @@ return Config
       <Properties>
         <string name="Name">RacketModel</string>
         <string name="Source"><![CDATA[-- 라켓 모양: 손에 붙일 때와 상점 미리보기에서 같이 쓴다
--- 기준: 손잡이 가운데가 원점, 손잡이는 +Y 로, 날 앞면 (빨간 고무) 은 +Z 를 본다
--- 날은 타원 (납작한 공 모양 메시) 을 겹겹이: 테두리 테이프 · 겹판 줄 · 나무 · 스펀지 · 고무 · 로고
+-- 기준: 손잡이 가운데가 원점, 손잡이는 +Y 로, 앞면 러버는 +Z 를 본다
+-- 날 (나무 · 겹판 · 테두리) + 앞뒤 러버 (스펀지 · 고무 · 돌기 · 로고) + 손잡이 (겹판 줄 · 금속 로고판 · 끝 마감)
+local Config = require(script.Parent:WaitForChild("Config"))
+
 local RacketModel = {}
 
 RacketModel.SCALE = 1.3 -- 경기 화면에서 잘 보이게 실제 비율보다 크게
@@ -452,13 +515,22 @@ RacketModel.HANDLE_L = 0.95
 RacketModel.HEAD_Y = RacketModel.HANDLE_L / 2 + 0.12 + RacketModel.HEAD_H / 2 * 0.93
 
 local SPONGE = Color3.fromRGB(250, 205, 120)
+local WHITE = Color3.new(1, 1, 1)
+local INK_DARK = Color3.fromRGB(30, 30, 30)
 
-function RacketModel.build(r: any, anchored: boolean?): Model
+-- lo: 기록 그대로 ({ racket, front, back, fc, bc }) 또는 Config.loadout 결과
+function RacketModel.build(lo: any, anchored: boolean?): Model
+	local L = (lo and lo.blade) and lo or Config.loadout(lo)
+	local b = L.blade
 	local m = Instance.new("Model")
 	m.Name = "Racket"
-	local W, H, HL, HY = RacketModel.HEAD_W, RacketModel.HEAD_H, RacketModel.HANDLE_L, RacketModel.HEAD_Y
-	local glow = r.glow
+	local hk = b.head or 1
+	local W, H, HL = RacketModel.HEAD_W * hk, RacketModel.HEAD_H * hk, RacketModel.HANDLE_L
+	local HY = HL / 2 + 0.12 + H / 2 * 0.93
+	local glow = b.glow
+	local metal = b.metal or WHITE
 
+	local parts: { BasePart } = {}
 	local function mk(name: string, size: Vector3, cf: CFrame, color: Color3, mat: Enum.Material, shape: string?): BasePart
 		local q = Instance.new("Part")
 		q.Name = name
@@ -470,6 +542,9 @@ function RacketModel.build(r: any, anchored: boolean?): Model
 		q.CastShadow = false
 		q.TopSurface = Enum.SurfaceType.Smooth
 		q.BottomSurface = Enum.SurfaceType.Smooth
+		if shape == "pin" then
+			q.Shape = Enum.PartType.Cylinder
+		end
 		q.Size = size
 		q.CFrame = cf
 		q.Color = color
@@ -479,91 +554,122 @@ function RacketModel.build(r: any, anchored: boolean?): Model
 			local mesh = Instance.new("SpecialMesh")
 			mesh.MeshType = Enum.MeshType.Sphere
 			mesh.Parent = q
-		elseif shape == "round" then
-			local mesh = Instance.new("SpecialMesh")
-			mesh.MeshType = Enum.MeshType.Cylinder
-			mesh.Parent = q
 		end
 		q.Parent = m
+		table.insert(parts, q)
 		return q
 	end
-
-	-- 손잡이 ---------------------------------------------------------
-	local handle = mk("Handle", Vector3.new(0.28, HL, 0.2), CFrame.new(), r.handle, Enum.Material.Wood)
-	local parts: { BasePart } = {}
-	local function add(q: BasePart)
-		table.insert(parts, q)
-	end
-	-- 옆면 겹판 줄 (나무를 여러 겹 붙인 손잡이)
-	for sx = -1, 1, 2 do
-		add(mk("HandlePly", Vector3.new(0.012, HL * 0.96, 0.05), CFrame.new(sx * 0.141, 0, 0), r.ply, Enum.Material.Wood))
-		add(mk("HandlePly2", Vector3.new(0.012, HL * 0.96, 0.025), CFrame.new(sx * 0.141, 0, 0.065), r.accent, Enum.Material.SmoothPlastic))
-	end
-	-- 앞뒤 무늬판 (손잡이에 박힌 로고 자리)
-	for sz = -1, 1, 2 do
-		add(mk("Inlay", Vector3.new(0.17, HL * 0.42, 0.012), CFrame.new(0, -HL * 0.08, sz * 0.101), r.accent, glow and Enum.Material.Neon or Enum.Material.SmoothPlastic))
-		add(mk("InlayLine", Vector3.new(0.2, 0.025, 0.014), CFrame.new(0, HL * 0.17, sz * 0.101), r.ply, Enum.Material.SmoothPlastic))
-	end
-	if r.grip == "flare" then
-		-- 끝으로 갈수록 넓어지는 손잡이
-		add(mk("Flare1", Vector3.new(0.31, 0.1, 0.215), CFrame.new(0, -HL / 2 + 0.17, 0), r.handle, Enum.Material.Wood))
-		add(mk("Flare2", Vector3.new(0.34, 0.1, 0.225), CFrame.new(0, -HL / 2 + 0.09, 0), r.handle, Enum.Material.Wood))
-		add(mk("Flare3", Vector3.new(0.37, 0.06, 0.235), CFrame.new(0, -HL / 2 + 0.025, 0), r.accent, Enum.Material.SmoothPlastic))
-	elseif r.grip == "anatomic" then
-		-- 손바닥에 맞게 가운데가 볼록
-		add(mk("Belly", Vector3.new(0.33, HL * 0.45, 0.2), CFrame.new(0, -HL * 0.05, 0), r.handle, Enum.Material.Wood, "oval"))
-		add(mk("Cap", Vector3.new(0.3, 0.05, 0.215), CFrame.new(0, -HL / 2 + 0.02, 0), r.accent, Enum.Material.SmoothPlastic))
-	else
-		add(mk("Cap", Vector3.new(0.3, 0.05, 0.215), CFrame.new(0, -HL / 2 + 0.02, 0), r.accent, Enum.Material.SmoothPlastic))
-	end
-	-- 손잡이 → 날로 넓어지는 어깨
-	add(mk("Throat", Vector3.new(0.3, 0.14, 0.18), CFrame.new(0, HL / 2 + 0.05, 0), r.handle, Enum.Material.Wood))
-	add(mk("Shoulder", Vector3.new(0.7, 0.36, 0.17), CFrame.new(0, HL / 2 + 0.15, 0), r.wood, Enum.Material.Wood, "oval"))
-
-	-- 날 -------------------------------------------------------------
-	local headCF = CFrame.new(0, HY, 0)
-	local tapeMat = glow and Enum.Material.Neon or Enum.Material.SmoothPlastic
-	add(mk("Tape", Vector3.new(W + 0.06, H + 0.06, 0.05), headCF, r.tape, tapeMat, "oval"))
-	add(mk("Ply", Vector3.new(W + 0.015, H + 0.015, 0.085), headCF, r.ply, Enum.Material.Wood, "oval"))
-	local blade = mk("Blade", Vector3.new(W, H, 0.11), headCF, r.wood, Enum.Material.Wood, "oval")
-	add(blade)
-	-- 스펀지 (옆에서 보면 고무와 나무 사이에 노란 줄)
-	add(mk("SpongeF", Vector3.new(W - 0.025, H - 0.025, 0.06), headCF * CFrame.new(0, 0, 0.03), SPONGE, Enum.Material.SmoothPlastic, "oval"))
-	add(mk("SpongeB", Vector3.new(W - 0.025, H - 0.025, 0.06), headCF * CFrame.new(0, 0, -0.03), SPONGE, Enum.Material.SmoothPlastic, "oval"))
-	-- 고무
-	local front = mk("Front", Vector3.new(W - 0.045, H - 0.045, 0.07), headCF * CFrame.new(0, 0, 0.04), r.front, Enum.Material.SmoothPlastic, "oval")
-	front.Reflectance = 0.04
-	add(front)
-	local back = mk("Back", Vector3.new(W - 0.045, H - 0.045, 0.07), headCF * CFrame.new(0, 0, -0.04), r.back, Enum.Material.SmoothPlastic, "oval")
-	back.Reflectance = 0.04
-	add(back)
-	-- 고무 로고 (아래쪽, 고무 곡면 위에 살짝 띄워서)
-	local function logo(sz: number)
-		local y = -H * 0.31
-		local b = (H - 0.045) / 2
-		local zc = 0.04 + 0.035 * math.sqrt(math.max(0, 1 - (y / b) ^ 2)) + 0.006
-		local plate = mk("Logo", Vector3.new(W * 0.55, 0.16, 0.002), headCF * CFrame.new(0, y, sz * zc), Color3.new(1, 1, 1), Enum.Material.SmoothPlastic)
-		plate.Transparency = 1
+	local function text(p: BasePart, face: Enum.NormalId, s: string, color: Color3)
 		local sg = Instance.new("SurfaceGui")
-		sg.Face = sz > 0 and Enum.NormalId.Back or Enum.NormalId.Front
+		sg.Face = face
 		sg.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
-		sg.PixelsPerStud = 400
-		sg.LightInfluence = 0.4
-		sg.Parent = plate
+		sg.PixelsPerStud = 500
+		sg.LightInfluence = 0.5
+		sg.Parent = p
 		local t = Instance.new("TextLabel")
 		t.Size = UDim2.fromScale(1, 1)
 		t.BackgroundTransparency = 1
 		t.Font = Enum.Font.GothamBlack
 		t.TextScaled = true
-		t.Text = r.logo or ""
-		t.TextColor3 = r.logoColor or Color3.new(1, 1, 1)
+		t.Text = s
+		t.TextColor3 = color
 		t.Parent = sg
-		add(plate)
 	end
-	logo(1)
-	logo(-1)
-	-- 앞면 위쪽 작은 상표 띠
-	add(mk("Stamp", Vector3.new(0.22, 0.04, 0.003), headCF * CFrame.new(0, H * 0.36, 0.04 + 0.035 * 0.58 + 0.005), r.logoColor or Color3.new(1, 1, 1), Enum.Material.SmoothPlastic))
+
+	-- 손잡이 ---------------------------------------------------------
+	local handle = mk("Handle", Vector3.new(0.28, HL, 0.2), CFrame.new(), b.handle, Enum.Material.Wood)
+	-- 옆면: 날의 겹판이 손잡이까지 이어진 줄무늬 (5줄, 카본 날은 가운데 줄이 반짝)
+	for sx = -1, 1, 2 do
+		for i = -2, 2 do
+			local col = i % 2 == 0 and b.ply or b.wood
+			mk("HandlePly", Vector3.new(0.012, HL * 0.97, 0.026), CFrame.new(sx * 0.141, 0, i * 0.036), col, (b.carbon and i == 0) and Enum.Material.Foil or Enum.Material.Wood)
+		end
+	end
+	-- 앞뒤: 무늬 띠 + 금속 로고판 (날 이름)
+	for sz = -1, 1, 2 do
+		local faceId = sz > 0 and Enum.NormalId.Back or Enum.NormalId.Front
+		mk("Inlay", Vector3.new(0.2, HL * 0.62, 0.01), CFrame.new(0, -HL * 0.06, sz * 0.101), b.accent, glow and Enum.Material.Neon or Enum.Material.SmoothPlastic)
+		local plate = mk("Plate", Vector3.new(0.16, HL * 0.34, 0.012), CFrame.new(0, -HL * 0.02, sz * 0.106), metal, Enum.Material.Foil)
+		plate.Reflectance = 0.25
+		text(plate, faceId, b.logo or "", INK_DARK)
+		mk("PlateRim", Vector3.new(0.18, 0.02, 0.014), CFrame.new(0, HL * 0.16, sz * 0.105), metal, Enum.Material.Foil)
+		mk("PlateRim", Vector3.new(0.18, 0.02, 0.014), CFrame.new(0, -HL * 0.2, sz * 0.105), metal, Enum.Material.Foil)
+	end
+	if b.grip == "flare" then
+		-- 끝으로 갈수록 넓어지는 손잡이
+		mk("Flare1", Vector3.new(0.31, 0.1, 0.212), CFrame.new(0, -HL / 2 + 0.17, 0), b.handle, Enum.Material.Wood)
+		mk("Flare2", Vector3.new(0.34, 0.1, 0.222), CFrame.new(0, -HL / 2 + 0.09, 0), b.handle, Enum.Material.Wood)
+		mk("Cap", Vector3.new(0.37, 0.05, 0.232), CFrame.new(0, -HL / 2 + 0.02, 0), b.accent, Enum.Material.SmoothPlastic)
+	elseif b.grip == "anatomic" then
+		-- 손바닥에 맞게 가운데가 볼록
+		mk("Belly", Vector3.new(0.33, HL * 0.45, 0.2), CFrame.new(0, -HL * 0.05, 0), b.handle, Enum.Material.Wood, "oval")
+		mk("Cap", Vector3.new(0.3, 0.05, 0.215), CFrame.new(0, -HL / 2 + 0.02, 0), b.accent, Enum.Material.SmoothPlastic)
+	else
+		mk("Cap", Vector3.new(0.3, 0.05, 0.215), CFrame.new(0, -HL / 2 + 0.02, 0), b.accent, Enum.Material.SmoothPlastic)
+	end
+	mk("CapRing", Vector3.new(0.3, 0.012, 0.216), CFrame.new(0, -HL / 2 + 0.055, 0), metal, Enum.Material.Foil)
+	-- 손잡이 → 날로 넓어지는 어깨
+	mk("Throat", Vector3.new(0.3, 0.14, 0.18), CFrame.new(0, HL / 2 + 0.05, 0), b.handle, Enum.Material.Wood)
+	mk("Shoulder", Vector3.new(0.7 * hk, 0.36, 0.1), CFrame.new(0, HL / 2 + 0.15, 0), b.wood, Enum.Material.Wood, "oval")
+
+	-- 날: 테두리 테이프 (가장자리에 반짝이는 줄) · 겹판 · 나무 ---------
+	local headCF = CFrame.new(0, HY, 0)
+	mk("Tape", Vector3.new(W + 0.06, H + 0.06, 0.05), headCF, b.tape, glow and Enum.Material.Neon or Enum.Material.SmoothPlastic, "oval")
+	local shine = mk("TapeShine", Vector3.new(W + 0.064, H + 0.064, 0.012), headCF, WHITE:Lerp(b.tape, 0.55), Enum.Material.SmoothPlastic, "oval")
+	shine.Reflectance = 0.3
+	mk("Ply", Vector3.new(W + 0.015, H + 0.015, 0.085), headCF, b.ply, b.carbon and Enum.Material.Foil or Enum.Material.Wood, "oval")
+	local blade = mk("Blade", Vector3.new(W, H, 0.11), headCF, b.wood, Enum.Material.Wood, "oval")
+
+	-- 러버 한 면 (sz = 1 앞 / -1 뒤): 스펀지 (옆에서 노란 줄) · 고무 · 돌기 · 로고
+	local function rubber(r: any, color: Color3, sz: number)
+		local kind = r.kind
+		local faceId = sz > 0 and Enum.NormalId.Back or Enum.NormalId.Front
+		local spongeT = kind == "long" and 0.025 or (kind == "short" and 0.045 or 0.06)
+		mk("Sponge", Vector3.new(W - 0.025, H - 0.025, spongeT), headCF * CFrame.new(0, 0, sz * spongeT / 2), SPONGE, Enum.Material.SmoothPlastic, "oval")
+		local top = mk(sz > 0 and "Front" or "Back", Vector3.new(W - 0.045, H - 0.045, 0.07), headCF * CFrame.new(0, 0, sz * 0.04), color, Enum.Material.SmoothPlastic, "oval")
+		top.Reflectance = r.gloss or 0.03 -- 점착은 번들번들
+		local a, bb = (W - 0.045) / 2, (H - 0.045) / 2
+		local function surfZ(x: number, y: number): number
+			return 0.04 + 0.035 * math.sqrt(math.max(0, 1 - (x / a) ^ 2 - (y / bb) ^ 2))
+		end
+		-- 돌기: 숏핌플은 짧고 굵게, 롱핌플은 길고 가늘게. 벌집처럼 엇갈려 심는다
+		if kind == "short" or kind == "long" then
+			local d = kind == "short" and 0.085 or 0.055
+			local h = kind == "short" and 0.035 or 0.085
+			local gap = kind == "short" and 0.14 or 0.125
+			local pipCol = color:Lerp(WHITE, 0.06)
+			local row = 0
+			local y = -bb + gap * 0.6
+			while y < bb - gap * 0.4 do
+				local x = -a + gap * 0.5 + (row % 2) * gap / 2
+				while x < a - gap * 0.3 do
+					if (x / a) ^ 2 + (y / bb) ^ 2 < 0.86 then
+						local z = surfZ(x, y) + h / 2 - 0.008
+						mk("Pip", Vector3.new(h, d, d), headCF * CFrame.new(x, y, sz * z) * CFrame.Angles(0, math.rad(90), 0), pipCol, Enum.Material.SmoothPlastic, "pin")
+					end
+					x += gap
+				end
+				y += gap * 0.87
+				row += 1
+			end
+		end
+		-- 러버 이름 (아래쪽) · 종류 글씨 · 위쪽 금속 상표 띠
+		local ink = (color.R + color.G + color.B > 2.2) and INK_DARK or WHITE
+		local lift = kind == "long" and 0.085 or (kind == "short" and 0.035 or 0)
+		local ly = -H * 0.33
+		local logo = mk("RubberLogo", Vector3.new(W * 0.56, 0.15, 0.002), headCF * CFrame.new(0, ly, sz * (surfZ(0, ly) + 0.006 + lift)), WHITE, Enum.Material.SmoothPlastic)
+		logo.Transparency = 1
+		text(logo, faceId, r.logo or "", ink)
+		local ty = ly - 0.11
+		local tag = mk("KindTag", Vector3.new(W * 0.3, 0.07, 0.002), headCF * CFrame.new(0, ty, sz * (surfZ(0, ty) + 0.006 + lift)), WHITE, Enum.Material.SmoothPlastic)
+		tag.Transparency = 1
+		text(tag, faceId, string.upper(kind), ink)
+		if lift == 0 then
+			mk("Stamp", Vector3.new(0.24, 0.035, 0.003), headCF * CFrame.new(0, H * 0.37, sz * (surfZ(0, H * 0.37) + 0.004)), metal, Enum.Material.Foil)
+		end
+	end
+	rubber(L.front, L.fc, 1)
+	rubber(L.back, L.bc, -1)
 
 	-- 빛 · 휘두를 때 꼬리 ---------------------------------------------
 	local a0 = Instance.new("Attachment")
@@ -580,7 +686,7 @@ function RacketModel.build(r: any, anchored: boolean?): Model
 	trail.Lifetime = 0.14
 	trail.MinLength = 0.05
 	trail.FaceCamera = true
-	trail.Color = ColorSequence.new(glow or Color3.fromRGB(255, 255, 255))
+	trail.Color = ColorSequence.new(glow or WHITE)
 	trail.Transparency = NumberSequence.new(glow and 0.2 or 0.7, 1)
 	trail.LightEmission = glow and 1 or 0.3
 	trail.Parent = blade
@@ -591,7 +697,7 @@ function RacketModel.build(r: any, anchored: boolean?): Model
 		light.Brightness = 1.6
 		light.Parent = blade
 		local sp = Instance.new("ParticleEmitter")
-		sp.Color = ColorSequence.new(glow, Color3.new(1, 1, 1))
+		sp.Color = ColorSequence.new(glow, WHITE)
 		sp.LightEmission = 1
 		sp.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.3, 0.12), NumberSequenceKeypoint.new(1, 0) })
 		sp.Lifetime = NumberRange.new(0.4, 0.8)
@@ -605,10 +711,12 @@ function RacketModel.build(r: any, anchored: boolean?): Model
 	-- 손잡이에 다 붙인다
 	if not anchored then
 		for _, q in ipairs(parts) do
-			local w = Instance.new("WeldConstraint")
-			w.Part0 = handle
-			w.Part1 = q
-			w.Parent = q
+			if q ~= handle then
+				local w = Instance.new("WeldConstraint")
+				w.Part0 = handle
+				w.Part1 = q
+				w.Parent = q
+			end
 		end
 	end
 	m.PrimaryPart = handle
@@ -670,6 +778,8 @@ type Profile = {
 	level: number, xp: number, points: number, stats: { [string]: number },
 	coins: number, rackets: { [string]: boolean }, racket: string, wins: number, losses: number,
 	owns: { [string]: boolean },
+	-- 러버: 가진 것 · 앞면 · 뒷면 · 앞뒤 색
+	rubbers: { [string]: boolean }, front: string, back: string, fc: string, bc: string,
 }
 local profiles: { [Player]: Profile } = {}
 local loaded: { [Player]: boolean } = {}
@@ -691,7 +801,10 @@ local function newProfile(): Profile
 	for _, s in ipairs(Config.Stats) do
 		st[s.id] = 0
 	end
-	return { level = 1, xp = 0, points = 0, stats = st, coins = 0, rackets = { basic = true }, racket = "basic", wins = 0, losses = 0, owns = {} }
+	return {
+		level = 1, xp = 0, points = 0, stats = st, coins = 0, rackets = { basic = true }, racket = "basic", wins = 0, losses = 0, owns = {},
+		rubbers = { flat = true }, front = "flat", back = "flat", fc = "red", bc = "black",
+	}
 end
 
 local function load(player: Player): Profile
@@ -723,6 +836,40 @@ local function load(player: Player): Profile
 			if type(data.racket) == "string" and p.rackets[data.racket] then
 				p.racket = data.racket
 			end
+			if type(data.rubbers) == "table" then
+				for _, r in ipairs(Config.Rubbers) do
+					if data.rubbers[r.id] == true then
+						p.rubbers[r.id] = true
+					end
+				end
+				for _, k in ipairs({ "front", "back" }) do
+					if type(data[k]) == "string" and p.rubbers[data[k]] then
+						(p :: any)[k] = data[k]
+					end
+				end
+				for _, k in ipairs({ "fc", "bc" }) do
+					if type(data[k]) == "string" and Config.rubberColor(data[k]).id == data[k] then
+						(p :: any)[k] = data[k]
+					end
+				end
+				if p.fc == p.bc then
+					p.fc, p.bc = "red", "black"
+				end
+			else
+				-- 예전 기록 (라켓 통째로 샀던 때): 산 라켓에 붙어 있던 러버를 그대로 준다
+				local gift = { carbon = { "tension" }, spinner = { "tacky" }, thunder = { "hitension" }, phoenix = { "hitension", "tackypro" } }
+				for bid, list in pairs(gift) do
+					if p.rackets[bid] then
+						for _, rid in ipairs(list) do
+							p.rubbers[rid] = true
+						end
+					end
+				end
+				local g = gift[p.racket]
+				if g then
+					p.front = g[#g]
+				end
+			end
 		end
 	end
 	return p
@@ -737,6 +884,7 @@ local function save(player: Player)
 		(store :: DataStore):SetAsync("u" .. player.UserId, {
 			level = p.level, xp = p.xp, points = p.points, stats = p.stats, coins = p.coins,
 			rackets = p.rackets, racket = p.racket, wins = p.wins, losses = p.losses,
+			rubbers = p.rubbers, front = p.front, back = p.back, fc = p.fc, bc = p.bc,
 		})
 	end)
 end
@@ -749,6 +897,7 @@ local function pushState(player: Player)
 	StateEv:FireClient(player, {
 		level = p.level, xp = p.xp, xpNeed = Config.xpNeed(p.level), points = p.points, stats = p.stats,
 		coins = p.coins, rackets = p.rackets, racket = p.racket, wins = p.wins, losses = p.losses, owns = p.owns,
+		rubbers = p.rubbers, front = p.front, back = p.back, fc = p.fc, bc = p.bc,
 	})
 	local ls = player:FindFirstChild("leaderstats")
 	if ls then
@@ -797,7 +946,7 @@ local RacketModel = require(ReplicatedStorage:WaitForChild("RacketModel"))
 -- 화면 쪽 (PingClient 의 GRIP) 과 같아야 한다
 local RACKET_GRIP = CFrame.new(0, -0.2, -0.05) * CFrame.Angles(math.rad(-70), 0, 0)
 
-local function attachRacket(char: Model, racketId: string)
+local function attachRacket(char: Model, lo: any)
 	local hand = char:FindFirstChild("RightHand") or char:FindFirstChild("Right Arm")
 	if not hand or not hand:IsA("BasePart") then
 		return
@@ -806,7 +955,7 @@ local function attachRacket(char: Model, racketId: string)
 	if old then
 		old:Destroy()
 	end
-	local m = RacketModel.build(Config.racket(racketId), false)
+	local m = RacketModel.build(lo, false)
 	local handle = m.PrimaryPart :: BasePart
 	m:PivotTo(hand.CFrame * RACKET_GRIP)
 	local weld = Instance.new("Weld")
@@ -917,7 +1066,7 @@ end
 ------------------------------------------------------------------------
 -- 탁구대
 ------------------------------------------------------------------------
-type Seat = { player: Player?, ai: Model?, aiDef: any?, stats: { [string]: number } }
+type Seat = { player: Player?, ai: Model?, aiDef: any?, stats: { [string]: number }, lo: any? }
 type Tbl = {
 	id: number, origin: Vector3, kind: string, aiDef: any?, label: string,
 	seats: { A: Seat?, B: Seat? }, score: { A: number, B: number }, server: string, phase: string,
@@ -1371,7 +1520,7 @@ local function swingFx(t: Tbl, side: string, kind: string, ballX: number?)
 end
 
 -- side 가 지금 공을 친다
-local function doHit(t: Tbl, side: string, shotId: string, aim: Vector3, st: { [string]: number }, racketId: string?)
+local function doHit(t: Tbl, side: string, shotId: string, aim: Vector3, stAll: { [string]: number }, lo: any?)
 	local s = t.sim
 	if not s then
 		return
@@ -1380,6 +1529,14 @@ local function doHit(t: Tbl, side: string, shotId: string, aim: Vector3, st: { [
 	local toSide = other(side)
 	local p0 = s.p
 	local vin, win = s.v, s.w
+	-- 공이 몸 왼쪽이면 백핸드 → 뒷면 러버, 아니면 앞면 (화면의 휘두르는 동작과 같은 기준)
+	local face = "front"
+	local hc = charOf((t.seats :: any)[side])
+	local hroot = hc and hc:FindFirstChild("HumanoidRootPart")
+	if hroot and hroot:IsA("BasePart") and (p0.X - toLocal(t, hroot.Position).X) * -sideSign(side) > 0.4 then
+		face = "back"
+	end
+	local st = Config.face(stAll, lo, face)
 	local target = clampAim(aim, toSide)
 	-- 들어온 공이 빠르고 회전이 셀수록, 그리고 능력이 낮을수록 빗나간다
 	local vh = Vector3.new(vin.X, 0, vin.Z)
@@ -1391,7 +1548,7 @@ local function doHit(t: Tbl, side: string, shotId: string, aim: Vector3, st: { [
 	if shot.needHigh and p0.Y < P.TOP + 1.5 then
 		errR *= 2.6 -- 낮은 공 스매시
 	end
-	local r = Config.racket(racketId)
+	local r = Config.blade(lo and lo.racket)
 	target += randDisc(errR)
 	-- 빠르기와 회전
 	local speed = shot.speed * st.speedMul
@@ -1402,7 +1559,11 @@ local function doHit(t: Tbl, side: string, shotId: string, aim: Vector3, st: { [
 	if shot.id == "cut" and r.cutBonus then
 		top *= 1.25
 	end
-	local w = spinVec(target - p0, top, shot.side * st.spinMul * (math.random() < 0.5 and 1 or -1))
+	-- 내가 거는 회전 (핌플은 적게) + 롱핌플은 들어온 회전을 그대로 둔다 → 방향이 바뀌니 윗회전이 아랫회전으로
+	local w = spinVec(target - p0, top, shot.side * st.spinMul * (math.random() < 0.5 and 1 or -1)) * st.own
+	if st.keep > 0 then
+		w += win * st.keep
+	end
 	local v = Ball.shot(p0, target, w, speed, P, shot.lob and 1.6 or 0.15)
 	-- 상대 회전을 다 못 이겨 내면: 윗회전 → 뜬다, 아랫회전 → 처진다, 옆회전 → 옆으로 샌다
 	local comp = math.clamp((tsIn >= 0 and shot.readTop or shot.readBack) + st.read, 0, 0.97)
@@ -1532,13 +1693,13 @@ local function makeAI(t: Tbl, side: string, def: any): Model
 		hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.Viewer
 	end
 	m.Parent = workspace
-	attachRacket(m, def.id == "hard" and "carbon" or "allround")
+	attachRacket(m, def.lo)
 	local s = AI_STATS[table.find(Config.AI, def) or 2]
 	local st = {}
 	for _, sd in ipairs(Config.Stats) do
 		st[sd.id] = s
 	end
-	local seat: Seat = { ai = m, aiDef = def, stats = Config.player(st, def.id == "hard" and "carbon" or "allround") }
+	local seat: Seat = { ai = m, aiDef = def, stats = Config.player(st, def.lo), lo = def.lo }
 	seat.stats.err = def.err
 	seat.stats.reach = def.reach;
 	(t.seats :: any)[side] = seat
@@ -1620,7 +1781,7 @@ aiPlan = function(t: Tbl)
 		end
 		local tz = -sg * (P.L / 2) * (0.45 + math.random() * 0.45)
 		local tx = (math.random() * 2 - 1) * (P.W / 2 - 0.7)
-		doHit(t, R, shotId, Vector3.new(tx, P.TOP, tz), seat.stats, nil)
+		doHit(t, R, shotId, Vector3.new(tx, P.TOP, tz), seat.stats, seat.lo)
 	end)
 end
 
@@ -1649,7 +1810,7 @@ local function playerStats(player: Player): { [string]: number }
 	if not p then
 		return Config.player({}, nil)
 	end
-	return Config.player(p.stats, p.racket)
+	return Config.player(p.stats, p)
 end
 
 local function setWalk(player: Player)
@@ -1674,7 +1835,7 @@ startMatch = function(t: Tbl, side: string, player: Player)
 		ToastEv:FireClient(player, { text = "이 탁구대는 지금 경기 중이에요" })
 		return
 	end
-	(t.seats :: any)[side] = { player = player, stats = playerStats(player) }
+	(t.seats :: any)[side] = { player = player, stats = playerStats(player), lo = profiles[player] }
 	setWalk(player)
 	if t.kind == "ai" then
 		makeAI(t, other(side), t.aiDef)
@@ -1834,7 +1995,7 @@ Request.OnServerEvent:Connect(function(player, action, a1, a2)
 		if not ok then
 			return -- 헛스윙 (벌은 없음)
 		end
-		doHit(t, side, a1, toLocal(t, aimW), st, p.racket)
+		doHit(t, side, a1, toLocal(t, aimW), st, p)
 	elseif action == "serve" then
 		local t, side = seatOf(player)
 		local aimW = asVec(a2)
@@ -1860,26 +2021,55 @@ Request.OnServerEvent:Connect(function(player, action, a1, a2)
 				pushState(player)
 			end
 		end
-	elseif action == "buy" or action == "equip" then
-		if type(a1) ~= "string" then
+	elseif action == "blade" or action == "rubber" or action == "color" then
+		-- 날 사기/들기 · 러버 사기/붙이기 (a2 = "front"/"back") · 러버 색 (a1 = 면, a2 = 색)
+		local face = (action == "color" and a1 or a2)
+		if action ~= "blade" and face ~= "front" and face ~= "back" then
 			return
 		end
-		local r = Config.racket(a1)
-		if r.id ~= a1 then
-			return
-		end
-		if not p.rackets[r.id] then
-			if action ~= "buy" or p.coins < r.price then
-				ToastEv:FireClient(player, { text = "코인이 모자라요" })
+		if action == "blade" then
+			if type(a1) ~= "string" or Config.blade(a1).id ~= a1 then
 				return
 			end
-			p.coins -= r.price
-			p.rackets[r.id] = true
-			ToastEv:FireClient(player, { text = "🏓 " .. r.name .. " 샀어요!", big = true })
+			local b = Config.blade(a1)
+			if not p.rackets[b.id] then
+				if p.coins < b.price then
+					ToastEv:FireClient(player, { text = "코인이 모자라요" })
+					return
+				end
+				p.coins -= b.price
+				p.rackets[b.id] = true
+				ToastEv:FireClient(player, { text = "🪵 " .. b.name .. " 샀어요!", big = true })
+			end
+			p.racket = b.id
+		elseif action == "rubber" then
+			if type(a1) ~= "string" or Config.rubber(a1).id ~= a1 then
+				return
+			end
+			local r = Config.rubber(a1)
+			if not p.rubbers[r.id] then
+				if p.coins < r.price then
+					ToastEv:FireClient(player, { text = "코인이 모자라요" })
+					return
+				end
+				p.coins -= r.price
+				p.rubbers[r.id] = true
+				ToastEv:FireClient(player, { text = "🟥 " .. r.name .. " 샀어요! (앞뒤 어디든 붙일 수 있어요)", big = true })
+			end
+			(p :: any)[face] = r.id
+		else
+			if type(a2) ~= "string" or Config.rubberColor(a2).id ~= a2 then
+				return
+			end
+			local otherC = face == "front" and p.bc or p.fc
+			if otherC == a2 then
+				ToastEv:FireClient(player, { text = "앞뒤 러버 색은 달라야 해요" })
+				return
+			end
+			(p :: any)[face == "front" and "fc" or "bc"] = a2
 		end
-		p.racket = r.id
 		if player.Character then
-			attachRacket(player.Character, r.id)
+			attachRacket(player.Character, p)
 		end
 		local t, side = seatOf(player)
 		if t and side then
@@ -1943,13 +2133,13 @@ Players.PlayerAdded:Connect(function(player)
 		task.wait(0.3)
 		local p = profiles[player]
 		if p then
-			attachRacket(c, p.racket)
+			attachRacket(c, p)
 		end
 		-- 죽거나 다시 태어나면 경기에서 빠진다
 		leaveTable(player, nil)
 	end)
 	if player.Character and profiles[player] then
-		attachRacket(player.Character, profiles[player].racket)
+		attachRacket(player.Character, profiles[player])
 	end
 	pushState(player)
 	-- 이미 진행 중인 탁구대 상태를 알려 준다
@@ -2053,7 +2243,7 @@ local SwingEv = remotes:WaitForChild("Swing") :: RemoteEvent
 local ToastEv = remotes:WaitForChild("Toast") :: RemoteEvent
 
 local player = Players.LocalPlayer
-local me: any = { level = 1, xp = 0, xpNeed = 100, points = 0, stats = {}, coins = 0, rackets = { basic = true }, racket = "basic", wins = 0, losses = 0, owns = {} }
+local me: any = { level = 1, xp = 0, xpNeed = 100, points = 0, stats = {}, coins = 0, rackets = { basic = true }, racket = "basic", wins = 0, losses = 0, owns = {}, rubbers = { flat = true }, front = "flat", back = "flat", fc = "red", bc = "black" }
 
 local function now(): number
 	return workspace:GetServerTimeNow()
@@ -2155,7 +2345,14 @@ button({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 0, 10), S
 	panel.Visible = false
 end)
 local body = new("ScrollingFrame", { Position = UDim2.new(0, 12, 0, 50), Size = UDim2.new(1, -24, 1, -62), BackgroundTransparency = 1, ScrollBarThickness = 6, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, Parent = panel })
-new("UIListLayout", { Padding = UDim.new(0, 8), Parent = body })
+new("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder, Parent = body })
+local layoutN = 0
+body.ChildAdded:Connect(function(c) -- 만든 순서대로 쌓는다
+	if c:IsA("GuiObject") then
+		layoutN += 1
+		c.LayoutOrder = layoutN
+	end
+end)
 local panelMode = ""
 
 local function clearBody()
@@ -2169,7 +2366,7 @@ end
 local function renderStats()
 	clearBody()
 	panelTitle.Text = string.format("📊 선수 능력  (남은 점수 %d)", me.points)
-	local eff = Config.player(me.stats, me.racket)
+	local eff = Config.player(me.stats, me)
 	for _, s in ipairs(Config.Stats) do
 		local v = me.stats[s.id] or 0
 		local row = new("Frame", { Size = UDim2.new(1, -8, 0, 58), BackgroundColor3 = Color3.fromRGB(34, 40, 56), Parent = body }, { corner(10) })
@@ -2189,60 +2386,155 @@ local function renderStats()
 		Text = string.format("지금 (라켓 포함): 공 빠르기 ×%.2f · 회전 ×%.2f · 빗나감 %.2f칸\n걷기 %.1f · 팔 닿는 거리 %.1f칸 · 서브 회전 ×%.2f", eff.speedMul, eff.spinMul, eff.err, eff.walk, eff.reach, eff.serveSpin), Parent = body })
 end
 
--- 상점 라켓 미리보기들: 매 프레임 천천히 돌린다
-local previews: { { model: Model, cam: Camera, phase: number } } = {}
+-- 상점 라켓 미리보기들: 매 프레임 천천히 돌린다 (face 가 있으면 그 면을 보여 주며 살짝 흔든다)
+type Preview = { model: Model, cam: Camera, phase: number, face: string? }
+local previews: { Preview } = {}
 RunService.RenderStepped:Connect(function()
 	local tc = os.clock()
+	local k = RacketModel.SCALE
 	for i = #previews, 1, -1 do
 		local pv = previews[i]
 		if not pv.model.Parent or not pv.model.Parent.Parent then
 			table.remove(previews, i)
 		else
-			local a = tc * 0.9 + pv.phase
+			local a
+			if pv.face then
+				a = (pv.face == "back" and math.pi or 0) + math.sin(tc * 0.9 + pv.phase) * 0.6
+			else
+				a = tc * 0.9 + pv.phase
+			end
 			pv.model:PivotTo(CFrame.Angles(0, a, 0) * CFrame.Angles(0, 0, math.rad(-12)))
-			local k = RacketModel.SCALE
 			pv.cam.CFrame = CFrame.lookAt(Vector3.new(0, RacketModel.HEAD_Y * 0.55 * k, 5.4 * k), Vector3.new(0, RacketModel.HEAD_Y * 0.55 * k, 0))
 		end
 	end
 end)
 
+local function preview(parent: Instance, lo: any, pos: UDim2, size: number, face: string?)
+	local vp = new("ViewportFrame", { Position = pos, Size = UDim2.new(0, size, 0, size), BackgroundColor3 = Color3.fromRGB(22, 26, 38), Ambient = Color3.fromRGB(150, 150, 160), LightColor = Color3.fromRGB(255, 250, 240), LightDirection = Vector3.new(-0.4, -0.6, -1), Parent = parent }, { corner(8) })
+	local model = RacketModel.build(lo, true)
+	model.Parent = vp
+	local vcam = Instance.new("Camera")
+	vcam.FieldOfView = 30
+	vcam.Parent = vp
+	vp.CurrentCamera = vcam
+	table.insert(previews, { model = model, cam = vcam, phase = #previews * 0.9, face = face })
+end
+
+-- 지금 라켓에서 하나만 바꾼 한 벌
+local function myLo(change: { [string]: any }?): { [string]: any }
+	local lo = { racket = me.racket, front = me.front or "flat", back = me.back or "flat", fc = me.fc or "red", bc = me.bc or "black" }
+	for k2, v in pairs(change or {}) do
+		lo[k2] = v
+	end
+	return lo
+end
+
+local function signed(n: number): string
+	return (n >= 0 and "+" or "") .. tostring(n)
+end
+
+local rackTab = "blade"
 local function renderRackets()
 	clearBody()
 	table.clear(previews)
 	panelTitle.Text = string.format("🏓 라켓  (🪙 %d)", me.coins)
-	for _, r in ipairs(Config.Rackets) do
-		local owned = me.rackets[r.id] == true
-		local using = me.racket == r.id
-		local row = new("Frame", { Size = UDim2.new(1, -8, 0, 96), BackgroundColor3 = Color3.fromRGB(34, 40, 56), Parent = body }, { corner(10), using and stroke(GOLD, 2) or nil })
-		-- 라켓 3D 미리보기 (천천히 돈다)
-		local vp = new("ViewportFrame", { Position = UDim2.new(0, 6, 0, 4), Size = UDim2.new(0, 88, 0, 88), BackgroundColor3 = Color3.fromRGB(22, 26, 38), Ambient = Color3.fromRGB(150, 150, 160), LightColor = Color3.fromRGB(255, 250, 240), LightDirection = Vector3.new(-0.4, -0.6, -1), Parent = row }, { corner(8) })
-		local model = RacketModel.build(r, true)
-		model.Parent = vp
-		local vcam = Instance.new("Camera")
-		vcam.FieldOfView = 30
-		vcam.Parent = vp
-		vp.CurrentCamera = vcam
-		table.insert(previews, { model = model, cam = vcam, phase = #previews * 0.9 })
-		label({ Position = UDim2.new(0, 104, 0, 10), Size = UDim2.new(1, -210, 0, 24), TextXAlignment = Enum.TextXAlignment.Left, TextSize = 17, Font = Enum.Font.GothamBlack, Text = r.name .. (r.glow and " ✨" or ""), Parent = row })
-		label({ Position = UDim2.new(0, 104, 0, 36), Size = UDim2.new(1, -210, 0, 50), TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, TextWrapped = true, TextSize = 13, TextColor3 = Color3.fromRGB(190, 200, 220),
-			Text = string.format("스피드 +%d · 회전 +%d · 컨트롤 +%d%s", r.speed, r.spin, r.control, r.cutBonus and " · 커트 회전 +25%" or ""), Parent = row })
+	local lo = myLo()
+	local L = Config.loadout(lo)
+	-- 지금 라켓: 크게 돌려 보기 + 앞뒤 수치
+	local card = new("Frame", { Size = UDim2.new(1, -8, 0, 150), BackgroundColor3 = Color3.fromRGB(28, 34, 50), Parent = body }, { corner(12), stroke(GOLD, 2) })
+	preview(card, lo, UDim2.new(0, 6, 0, 6), 138)
+	local st = Config.player(me.stats or {}, lo)
+	local fF, fB = Config.face(st, lo, "front"), Config.face(st, lo, "back")
+	local function colName(id: string?): string
+		return Config.rubberColor(id).name
+	end
+	label({ Position = UDim2.new(0, 152, 0, 8), Size = UDim2.new(1, -160, 0, 136), TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, TextWrapped = true, TextSize = 13, RichText = true, TextColor3 = Color3.fromRGB(215, 222, 240),
+		Text = string.format("<b>🪵 %s</b>\n앞면 (포핸드): <b>%s</b> · %s\n뒷면 (백핸드): <b>%s</b> · %s\n\n포핸드  빠르기 ×%.2f · 회전 ×%.2f%s\n백핸드  빠르기 ×%.2f · 회전 ×%.2f%s",
+			L.blade.name, L.front.name, colName(lo.fc), L.back.name, colName(lo.bc),
+			fF.speedMul, fF.spinMul * fF.own, fF.keep > 0 and " · 회전 되돌림" or "",
+			fB.speedMul, fB.spinMul * fB.own, fB.keep > 0 and " · 회전 되돌림" or ""),
+		Parent = card })
+	-- 탭
+	local tabs = new("Frame", { Size = UDim2.new(1, -8, 0, 36), BackgroundTransparency = 1, Parent = body })
+	new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 6), Parent = tabs })
+	for _, tb in ipairs({ { "blade", "🪵 날" }, { "front", "🟥 앞면 러버" }, { "back", "⬛ 뒷면 러버" }, { "color", "🎨 색" } }) do
+		button({ Size = UDim2.new(0.25, -5, 1, 0), Text = tb[2], TextSize = 13, BackgroundColor3 = rackTab == tb[1] and Color3.fromRGB(150, 110, 30) or Color3.fromRGB(45, 52, 70), Parent = tabs }, function()
+			rackTab = tb[1]
+			renderRackets()
+		end)
+	end
+	local function row(h: number, on: boolean): Frame
+		return new("Frame", { Size = UDim2.new(1, -8, 0, h), BackgroundColor3 = Color3.fromRGB(34, 40, 56), Parent = body }, { corner(10), on and stroke(GOLD, 2) or nil })
+	end
+	local function buyBtn(parent: Instance, using: boolean, owned: boolean, price: number, onUse: string, fire: () -> ())
 		local txt, col
 		if using then
 			txt, col = "쓰는 중", Color3.fromRGB(60, 60, 70)
 		elseif owned then
-			txt, col = "들기", Color3.fromRGB(60, 120, 180)
+			txt, col = onUse, Color3.fromRGB(60, 120, 180)
 		else
-			txt, col = "🪙 " .. r.price, me.coins >= r.price and Color3.fromRGB(60, 140, 80) or Color3.fromRGB(90, 60, 60)
+			txt, col = "🪙 " .. price, me.coins >= price and Color3.fromRGB(60, 140, 80) or Color3.fromRGB(90, 60, 60)
 		end
-		button({ AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0), Size = UDim2.new(0, 92, 0, 40), Text = txt, TextSize = 15, BackgroundColor3 = col, Parent = row }, function()
+		button({ AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0), Size = UDim2.new(0, 86, 0, 40), Text = txt, TextSize = 15, BackgroundColor3 = col, Parent = parent }, function()
 			if not using then
-				Request:FireServer(owned and "equip" or "buy", r.id)
+				fire()
 			end
 		end)
 	end
+	local GREY = Color3.fromRGB(190, 200, 220)
+	if rackTab == "blade" then
+		for _, b in ipairs(Config.Blades) do
+			local using = me.racket == b.id
+			local rw = row(96, using)
+			preview(rw, myLo({ racket = b.id }), UDim2.new(0, 6, 0, 4), 88)
+			label({ Position = UDim2.new(0, 104, 0, 8), Size = UDim2.new(1, -200, 0, 24), TextXAlignment = Enum.TextXAlignment.Left, TextSize = 16, Font = Enum.Font.GothamBlack, Text = b.name .. (b.glow and " ✨" or ""), TextScaled = true, Parent = rw })
+			label({ Position = UDim2.new(0, 104, 0, 36), Size = UDim2.new(1, -200, 0, 52), TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, TextWrapped = true, TextSize = 13, TextColor3 = GREY,
+				Text = string.format("스피드 %s · 회전 %s · 컨트롤 %s%s%s", signed(b.speed), signed(b.spin), signed(b.control), b.carbon and "\n카본 섬유 층" or "", b.cutBonus and "\n커트 회전 +25% · 넓은 날" or ""), Parent = rw })
+			buyBtn(rw, using, me.rackets[b.id] == true, b.price, "들기", function()
+				Request:FireServer("blade", b.id)
+			end)
+		end
+	elseif rackTab == "front" or rackTab == "back" then
+		local face = rackTab
+		label({ Size = UDim2.new(1, -8, 0, 20), TextSize = 13, TextColor3 = GREY, TextXAlignment = Enum.TextXAlignment.Left,
+			Text = face == "front" and "앞면 = 포핸드 · 서브에 쓰여요. 한 번 산 러버는 앞뒤 어디든 붙일 수 있어요" or "뒷면 = 백핸드에 쓰여요 (공이 몸 왼쪽일 때)", Parent = body })
+		for _, r in ipairs(Config.Rubbers) do
+			local using = (me[face] or "flat") == r.id
+			local rw = row(104, using)
+			preview(rw, myLo({ [face] = r.id }), UDim2.new(0, 6, 0, 8), 88, face)
+			local kind = Config.RubberKinds[r.kind]
+			label({ Position = UDim2.new(0, 104, 0, 6), Size = UDim2.new(1, -200, 0, 22), TextXAlignment = Enum.TextXAlignment.Left, TextSize = 16, Font = Enum.Font.GothamBlack, Text = r.name .. "  [" .. kind.name .. "]", TextScaled = true, Parent = rw })
+			label({ Position = UDim2.new(0, 104, 0, 30), Size = UDim2.new(1, -200, 0, 70), TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, TextWrapped = true, TextSize = 12, TextColor3 = GREY,
+				Text = string.format("스피드 %s · 회전 %s · 컨트롤 %s%s\n%s", signed(r.speed), signed(r.spin), signed(r.control), r.serve and " · 서브 회전 ↑" or "", kind.desc), Parent = rw })
+			buyBtn(rw, using, me.rubbers and me.rubbers[r.id] == true, r.price, "붙이기", function()
+				Request:FireServer("rubber", r.id, face)
+			end)
+		end
+	else
+		for _, face in ipairs({ "front", "back" }) do
+			local mine = face == "front" and (me.fc or "red") or (me.bc or "black")
+			local otherC = face == "front" and (me.bc or "black") or (me.fc or "red")
+			label({ Size = UDim2.new(1, -8, 0, 22), TextSize = 15, Font = Enum.Font.GothamBlack, TextXAlignment = Enum.TextXAlignment.Left, Text = face == "front" and "앞면 러버 색" or "뒷면 러버 색", Parent = body })
+			local chips = new("Frame", { Size = UDim2.new(1, -8, 0, 54), BackgroundTransparency = 1, Parent = body })
+			new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 8), Parent = chips })
+			for _, c in ipairs(Config.RubberColors) do
+				local taken = c.id == otherC
+				local chip = button({ Size = UDim2.new(0, 54, 0, 54), Text = taken and "✕" or (c.id == mine and "✓" or ""), TextSize = 20, BackgroundColor3 = c.c, AutoButtonColor = not taken, Parent = chips }, function()
+					if not taken and c.id ~= mine then
+						Request:FireServer("color", face, c.id)
+					end
+				end)
+				new("UICorner", { CornerRadius = UDim.new(1, 0), Parent = chip })
+				if c.id == mine then
+					stroke(GOLD, 3).Parent = chip
+				end
+			end
+		end
+		label({ Size = UDim2.new(1, -8, 0, 20), TextSize = 12, TextColor3 = GREY, TextXAlignment = Enum.TextXAlignment.Left, Text = "앞뒤 색은 달라야 해요 (상대가 어느 면으로 쳤는지 보이게)", Parent = body })
+	end
 	for _, ps in ipairs(Config.Passes) do
-		local row = new("Frame", { Size = UDim2.new(1, -8, 0, 50), BackgroundColor3 = Color3.fromRGB(50, 36, 74), Parent = body }, { corner(10) })
-		label({ Position = UDim2.new(0, 14, 0, 0), Size = UDim2.new(1, -130, 1, 0), TextXAlignment = Enum.TextXAlignment.Left, TextSize = 15, Text = "💎 " .. ps.name .. " — " .. ps.desc, TextWrapped = true, Parent = row })
+		local prow = new("Frame", { Size = UDim2.new(1, -8, 0, 50), BackgroundColor3 = Color3.fromRGB(50, 36, 74), Parent = body }, { corner(10) })
+		label({ Position = UDim2.new(0, 14, 0, 0), Size = UDim2.new(1, -130, 1, 0), TextXAlignment = Enum.TextXAlignment.Left, TextSize = 15, Text = "💎 " .. ps.name .. " — " .. ps.desc, TextWrapped = true, Parent = prow })
 		local has = me.owns and me.owns[ps.id]
 		button({ AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0), Size = UDim2.new(0, 92, 0, 36), Text = has and "있음" or ("R$ " .. ps.price), TextSize = 14, BackgroundColor3 = Color3.fromRGB(110, 70, 170), Parent = row }, function()
 			if not has then
@@ -2922,7 +3214,7 @@ local function autoHit()
 	local s = b.sim
 	local bw = o + s.p
 	local sg = sideSign(mySide)
-	local reach = Config.player(me.stats or {}, me.racket).reach
+	local reach = Config.player(me.stats or {}, me).reach
 	local function flat(p: Vector3): number
 		return Vector3.new(p.X - root.Position.X, 0, p.Z - root.Position.Z).Magnitude
 	end
@@ -3115,7 +3407,7 @@ RunService.RenderStepped:Connect(function(dt)
 			local o = TABLE_POS[myId]
 			local bw = o + b.sim.p
 			local d = Vector3.new(bw.X - root.Position.X, 0, bw.Z - root.Position.Z).Magnitude
-			local reach = Config.player(me.stats or {}, me.racket).reach
+			local reach = Config.player(me.stats or {}, me).reach
 			hitReady = d <= reach and (b.sim.p.Z * sideSign(mine) > 0)
 		end
 		if b then

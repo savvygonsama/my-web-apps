@@ -18,7 +18,7 @@ local SwingEv = remotes:WaitForChild("Swing") :: RemoteEvent
 local ToastEv = remotes:WaitForChild("Toast") :: RemoteEvent
 
 local player = Players.LocalPlayer
-local me: any = { level = 1, xp = 0, xpNeed = 100, points = 0, stats = {}, coins = 0, rackets = { basic = true }, racket = "basic", wins = 0, losses = 0, owns = {} }
+local me: any = { level = 1, xp = 0, xpNeed = 100, points = 0, stats = {}, coins = 0, rackets = { basic = true }, racket = "basic", wins = 0, losses = 0, owns = {}, rubbers = { flat = true }, front = "flat", back = "flat", fc = "red", bc = "black" }
 
 local function now(): number
 	return workspace:GetServerTimeNow()
@@ -120,7 +120,14 @@ button({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 0, 10), S
 	panel.Visible = false
 end)
 local body = new("ScrollingFrame", { Position = UDim2.new(0, 12, 0, 50), Size = UDim2.new(1, -24, 1, -62), BackgroundTransparency = 1, ScrollBarThickness = 6, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, Parent = panel })
-new("UIListLayout", { Padding = UDim.new(0, 8), Parent = body })
+new("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder, Parent = body })
+local layoutN = 0
+body.ChildAdded:Connect(function(c) -- 만든 순서대로 쌓는다
+	if c:IsA("GuiObject") then
+		layoutN += 1
+		c.LayoutOrder = layoutN
+	end
+end)
 local panelMode = ""
 
 local function clearBody()
@@ -134,7 +141,7 @@ end
 local function renderStats()
 	clearBody()
 	panelTitle.Text = string.format("📊 선수 능력  (남은 점수 %d)", me.points)
-	local eff = Config.player(me.stats, me.racket)
+	local eff = Config.player(me.stats, me)
 	for _, s in ipairs(Config.Stats) do
 		local v = me.stats[s.id] or 0
 		local row = new("Frame", { Size = UDim2.new(1, -8, 0, 58), BackgroundColor3 = Color3.fromRGB(34, 40, 56), Parent = body }, { corner(10) })
@@ -154,60 +161,155 @@ local function renderStats()
 		Text = string.format("지금 (라켓 포함): 공 빠르기 ×%.2f · 회전 ×%.2f · 빗나감 %.2f칸\n걷기 %.1f · 팔 닿는 거리 %.1f칸 · 서브 회전 ×%.2f", eff.speedMul, eff.spinMul, eff.err, eff.walk, eff.reach, eff.serveSpin), Parent = body })
 end
 
--- 상점 라켓 미리보기들: 매 프레임 천천히 돌린다
-local previews: { { model: Model, cam: Camera, phase: number } } = {}
+-- 상점 라켓 미리보기들: 매 프레임 천천히 돌린다 (face 가 있으면 그 면을 보여 주며 살짝 흔든다)
+type Preview = { model: Model, cam: Camera, phase: number, face: string? }
+local previews: { Preview } = {}
 RunService.RenderStepped:Connect(function()
 	local tc = os.clock()
+	local k = RacketModel.SCALE
 	for i = #previews, 1, -1 do
 		local pv = previews[i]
 		if not pv.model.Parent or not pv.model.Parent.Parent then
 			table.remove(previews, i)
 		else
-			local a = tc * 0.9 + pv.phase
+			local a
+			if pv.face then
+				a = (pv.face == "back" and math.pi or 0) + math.sin(tc * 0.9 + pv.phase) * 0.6
+			else
+				a = tc * 0.9 + pv.phase
+			end
 			pv.model:PivotTo(CFrame.Angles(0, a, 0) * CFrame.Angles(0, 0, math.rad(-12)))
-			local k = RacketModel.SCALE
 			pv.cam.CFrame = CFrame.lookAt(Vector3.new(0, RacketModel.HEAD_Y * 0.55 * k, 5.4 * k), Vector3.new(0, RacketModel.HEAD_Y * 0.55 * k, 0))
 		end
 	end
 end)
 
+local function preview(parent: Instance, lo: any, pos: UDim2, size: number, face: string?)
+	local vp = new("ViewportFrame", { Position = pos, Size = UDim2.new(0, size, 0, size), BackgroundColor3 = Color3.fromRGB(22, 26, 38), Ambient = Color3.fromRGB(150, 150, 160), LightColor = Color3.fromRGB(255, 250, 240), LightDirection = Vector3.new(-0.4, -0.6, -1), Parent = parent }, { corner(8) })
+	local model = RacketModel.build(lo, true)
+	model.Parent = vp
+	local vcam = Instance.new("Camera")
+	vcam.FieldOfView = 30
+	vcam.Parent = vp
+	vp.CurrentCamera = vcam
+	table.insert(previews, { model = model, cam = vcam, phase = #previews * 0.9, face = face })
+end
+
+-- 지금 라켓에서 하나만 바꾼 한 벌
+local function myLo(change: { [string]: any }?): { [string]: any }
+	local lo = { racket = me.racket, front = me.front or "flat", back = me.back or "flat", fc = me.fc or "red", bc = me.bc or "black" }
+	for k2, v in pairs(change or {}) do
+		lo[k2] = v
+	end
+	return lo
+end
+
+local function signed(n: number): string
+	return (n >= 0 and "+" or "") .. tostring(n)
+end
+
+local rackTab = "blade"
 local function renderRackets()
 	clearBody()
 	table.clear(previews)
 	panelTitle.Text = string.format("🏓 라켓  (🪙 %d)", me.coins)
-	for _, r in ipairs(Config.Rackets) do
-		local owned = me.rackets[r.id] == true
-		local using = me.racket == r.id
-		local row = new("Frame", { Size = UDim2.new(1, -8, 0, 96), BackgroundColor3 = Color3.fromRGB(34, 40, 56), Parent = body }, { corner(10), using and stroke(GOLD, 2) or nil })
-		-- 라켓 3D 미리보기 (천천히 돈다)
-		local vp = new("ViewportFrame", { Position = UDim2.new(0, 6, 0, 4), Size = UDim2.new(0, 88, 0, 88), BackgroundColor3 = Color3.fromRGB(22, 26, 38), Ambient = Color3.fromRGB(150, 150, 160), LightColor = Color3.fromRGB(255, 250, 240), LightDirection = Vector3.new(-0.4, -0.6, -1), Parent = row }, { corner(8) })
-		local model = RacketModel.build(r, true)
-		model.Parent = vp
-		local vcam = Instance.new("Camera")
-		vcam.FieldOfView = 30
-		vcam.Parent = vp
-		vp.CurrentCamera = vcam
-		table.insert(previews, { model = model, cam = vcam, phase = #previews * 0.9 })
-		label({ Position = UDim2.new(0, 104, 0, 10), Size = UDim2.new(1, -210, 0, 24), TextXAlignment = Enum.TextXAlignment.Left, TextSize = 17, Font = Enum.Font.GothamBlack, Text = r.name .. (r.glow and " ✨" or ""), Parent = row })
-		label({ Position = UDim2.new(0, 104, 0, 36), Size = UDim2.new(1, -210, 0, 50), TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, TextWrapped = true, TextSize = 13, TextColor3 = Color3.fromRGB(190, 200, 220),
-			Text = string.format("스피드 +%d · 회전 +%d · 컨트롤 +%d%s", r.speed, r.spin, r.control, r.cutBonus and " · 커트 회전 +25%" or ""), Parent = row })
+	local lo = myLo()
+	local L = Config.loadout(lo)
+	-- 지금 라켓: 크게 돌려 보기 + 앞뒤 수치
+	local card = new("Frame", { Size = UDim2.new(1, -8, 0, 150), BackgroundColor3 = Color3.fromRGB(28, 34, 50), Parent = body }, { corner(12), stroke(GOLD, 2) })
+	preview(card, lo, UDim2.new(0, 6, 0, 6), 138)
+	local st = Config.player(me.stats or {}, lo)
+	local fF, fB = Config.face(st, lo, "front"), Config.face(st, lo, "back")
+	local function colName(id: string?): string
+		return Config.rubberColor(id).name
+	end
+	label({ Position = UDim2.new(0, 152, 0, 8), Size = UDim2.new(1, -160, 0, 136), TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, TextWrapped = true, TextSize = 13, RichText = true, TextColor3 = Color3.fromRGB(215, 222, 240),
+		Text = string.format("<b>🪵 %s</b>\n앞면 (포핸드): <b>%s</b> · %s\n뒷면 (백핸드): <b>%s</b> · %s\n\n포핸드  빠르기 ×%.2f · 회전 ×%.2f%s\n백핸드  빠르기 ×%.2f · 회전 ×%.2f%s",
+			L.blade.name, L.front.name, colName(lo.fc), L.back.name, colName(lo.bc),
+			fF.speedMul, fF.spinMul * fF.own, fF.keep > 0 and " · 회전 되돌림" or "",
+			fB.speedMul, fB.spinMul * fB.own, fB.keep > 0 and " · 회전 되돌림" or ""),
+		Parent = card })
+	-- 탭
+	local tabs = new("Frame", { Size = UDim2.new(1, -8, 0, 36), BackgroundTransparency = 1, Parent = body })
+	new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 6), Parent = tabs })
+	for _, tb in ipairs({ { "blade", "🪵 날" }, { "front", "🟥 앞면 러버" }, { "back", "⬛ 뒷면 러버" }, { "color", "🎨 색" } }) do
+		button({ Size = UDim2.new(0.25, -5, 1, 0), Text = tb[2], TextSize = 13, BackgroundColor3 = rackTab == tb[1] and Color3.fromRGB(150, 110, 30) or Color3.fromRGB(45, 52, 70), Parent = tabs }, function()
+			rackTab = tb[1]
+			renderRackets()
+		end)
+	end
+	local function row(h: number, on: boolean): Frame
+		return new("Frame", { Size = UDim2.new(1, -8, 0, h), BackgroundColor3 = Color3.fromRGB(34, 40, 56), Parent = body }, { corner(10), on and stroke(GOLD, 2) or nil })
+	end
+	local function buyBtn(parent: Instance, using: boolean, owned: boolean, price: number, onUse: string, fire: () -> ())
 		local txt, col
 		if using then
 			txt, col = "쓰는 중", Color3.fromRGB(60, 60, 70)
 		elseif owned then
-			txt, col = "들기", Color3.fromRGB(60, 120, 180)
+			txt, col = onUse, Color3.fromRGB(60, 120, 180)
 		else
-			txt, col = "🪙 " .. r.price, me.coins >= r.price and Color3.fromRGB(60, 140, 80) or Color3.fromRGB(90, 60, 60)
+			txt, col = "🪙 " .. price, me.coins >= price and Color3.fromRGB(60, 140, 80) or Color3.fromRGB(90, 60, 60)
 		end
-		button({ AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0), Size = UDim2.new(0, 92, 0, 40), Text = txt, TextSize = 15, BackgroundColor3 = col, Parent = row }, function()
+		button({ AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0), Size = UDim2.new(0, 86, 0, 40), Text = txt, TextSize = 15, BackgroundColor3 = col, Parent = parent }, function()
 			if not using then
-				Request:FireServer(owned and "equip" or "buy", r.id)
+				fire()
 			end
 		end)
 	end
+	local GREY = Color3.fromRGB(190, 200, 220)
+	if rackTab == "blade" then
+		for _, b in ipairs(Config.Blades) do
+			local using = me.racket == b.id
+			local rw = row(96, using)
+			preview(rw, myLo({ racket = b.id }), UDim2.new(0, 6, 0, 4), 88)
+			label({ Position = UDim2.new(0, 104, 0, 8), Size = UDim2.new(1, -200, 0, 24), TextXAlignment = Enum.TextXAlignment.Left, TextSize = 16, Font = Enum.Font.GothamBlack, Text = b.name .. (b.glow and " ✨" or ""), TextScaled = true, Parent = rw })
+			label({ Position = UDim2.new(0, 104, 0, 36), Size = UDim2.new(1, -200, 0, 52), TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, TextWrapped = true, TextSize = 13, TextColor3 = GREY,
+				Text = string.format("스피드 %s · 회전 %s · 컨트롤 %s%s%s", signed(b.speed), signed(b.spin), signed(b.control), b.carbon and "\n카본 섬유 층" or "", b.cutBonus and "\n커트 회전 +25% · 넓은 날" or ""), Parent = rw })
+			buyBtn(rw, using, me.rackets[b.id] == true, b.price, "들기", function()
+				Request:FireServer("blade", b.id)
+			end)
+		end
+	elseif rackTab == "front" or rackTab == "back" then
+		local face = rackTab
+		label({ Size = UDim2.new(1, -8, 0, 20), TextSize = 13, TextColor3 = GREY, TextXAlignment = Enum.TextXAlignment.Left,
+			Text = face == "front" and "앞면 = 포핸드 · 서브에 쓰여요. 한 번 산 러버는 앞뒤 어디든 붙일 수 있어요" or "뒷면 = 백핸드에 쓰여요 (공이 몸 왼쪽일 때)", Parent = body })
+		for _, r in ipairs(Config.Rubbers) do
+			local using = (me[face] or "flat") == r.id
+			local rw = row(104, using)
+			preview(rw, myLo({ [face] = r.id }), UDim2.new(0, 6, 0, 8), 88, face)
+			local kind = Config.RubberKinds[r.kind]
+			label({ Position = UDim2.new(0, 104, 0, 6), Size = UDim2.new(1, -200, 0, 22), TextXAlignment = Enum.TextXAlignment.Left, TextSize = 16, Font = Enum.Font.GothamBlack, Text = r.name .. "  [" .. kind.name .. "]", TextScaled = true, Parent = rw })
+			label({ Position = UDim2.new(0, 104, 0, 30), Size = UDim2.new(1, -200, 0, 70), TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, TextWrapped = true, TextSize = 12, TextColor3 = GREY,
+				Text = string.format("스피드 %s · 회전 %s · 컨트롤 %s%s\n%s", signed(r.speed), signed(r.spin), signed(r.control), r.serve and " · 서브 회전 ↑" or "", kind.desc), Parent = rw })
+			buyBtn(rw, using, me.rubbers and me.rubbers[r.id] == true, r.price, "붙이기", function()
+				Request:FireServer("rubber", r.id, face)
+			end)
+		end
+	else
+		for _, face in ipairs({ "front", "back" }) do
+			local mine = face == "front" and (me.fc or "red") or (me.bc or "black")
+			local otherC = face == "front" and (me.bc or "black") or (me.fc or "red")
+			label({ Size = UDim2.new(1, -8, 0, 22), TextSize = 15, Font = Enum.Font.GothamBlack, TextXAlignment = Enum.TextXAlignment.Left, Text = face == "front" and "앞면 러버 색" or "뒷면 러버 색", Parent = body })
+			local chips = new("Frame", { Size = UDim2.new(1, -8, 0, 54), BackgroundTransparency = 1, Parent = body })
+			new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 8), Parent = chips })
+			for _, c in ipairs(Config.RubberColors) do
+				local taken = c.id == otherC
+				local chip = button({ Size = UDim2.new(0, 54, 0, 54), Text = taken and "✕" or (c.id == mine and "✓" or ""), TextSize = 20, BackgroundColor3 = c.c, AutoButtonColor = not taken, Parent = chips }, function()
+					if not taken and c.id ~= mine then
+						Request:FireServer("color", face, c.id)
+					end
+				end)
+				new("UICorner", { CornerRadius = UDim.new(1, 0), Parent = chip })
+				if c.id == mine then
+					stroke(GOLD, 3).Parent = chip
+				end
+			end
+		end
+		label({ Size = UDim2.new(1, -8, 0, 20), TextSize = 12, TextColor3 = GREY, TextXAlignment = Enum.TextXAlignment.Left, Text = "앞뒤 색은 달라야 해요 (상대가 어느 면으로 쳤는지 보이게)", Parent = body })
+	end
 	for _, ps in ipairs(Config.Passes) do
-		local row = new("Frame", { Size = UDim2.new(1, -8, 0, 50), BackgroundColor3 = Color3.fromRGB(50, 36, 74), Parent = body }, { corner(10) })
-		label({ Position = UDim2.new(0, 14, 0, 0), Size = UDim2.new(1, -130, 1, 0), TextXAlignment = Enum.TextXAlignment.Left, TextSize = 15, Text = "💎 " .. ps.name .. " — " .. ps.desc, TextWrapped = true, Parent = row })
+		local prow = new("Frame", { Size = UDim2.new(1, -8, 0, 50), BackgroundColor3 = Color3.fromRGB(50, 36, 74), Parent = body }, { corner(10) })
+		label({ Position = UDim2.new(0, 14, 0, 0), Size = UDim2.new(1, -130, 1, 0), TextXAlignment = Enum.TextXAlignment.Left, TextSize = 15, Text = "💎 " .. ps.name .. " — " .. ps.desc, TextWrapped = true, Parent = prow })
 		local has = me.owns and me.owns[ps.id]
 		button({ AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0), Size = UDim2.new(0, 92, 0, 36), Text = has and "있음" or ("R$ " .. ps.price), TextSize = 14, BackgroundColor3 = Color3.fromRGB(110, 70, 170), Parent = row }, function()
 			if not has then
@@ -887,7 +989,7 @@ local function autoHit()
 	local s = b.sim
 	local bw = o + s.p
 	local sg = sideSign(mySide)
-	local reach = Config.player(me.stats or {}, me.racket).reach
+	local reach = Config.player(me.stats or {}, me).reach
 	local function flat(p: Vector3): number
 		return Vector3.new(p.X - root.Position.X, 0, p.Z - root.Position.Z).Magnitude
 	end
@@ -1080,7 +1182,7 @@ RunService.RenderStepped:Connect(function(dt)
 			local o = TABLE_POS[myId]
 			local bw = o + b.sim.p
 			local d = Vector3.new(bw.X - root.Position.X, 0, bw.Z - root.Position.Z).Magnitude
-			local reach = Config.player(me.stats or {}, me.racket).reach
+			local reach = Config.player(me.stats or {}, me).reach
 			hitReady = d <= reach and (b.sim.p.Z * sideSign(mine) > 0)
 		end
 		if b then
