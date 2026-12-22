@@ -21,6 +21,9 @@
       },
       "Ball": {
         "$path": "src/shared/Ball.lua"
+      },
+      "RacketModel": {
+        "$path": "src/shared/RacketModel.lua"
       }
     },
     "ServerScriptService": {
@@ -30,7 +33,10 @@
     },
     "StarterPlayer": {
       "$properties": {
-        "CameraMaxZoomDistance": 40
+        "CameraMaxZoomDistance": 40,
+        "CharacterWalkSpeed": 13,
+        "CharacterUseJumpPower": false,
+        "CharacterJumpHeight": 3.5
       },
       "StarterPlayerScripts": {
         "PingClient": {
