@@ -1758,6 +1758,13 @@ local ANIMS: { [string]: { dur: number, keys: { Key } } } = {
 		{ t = 0.55, ease = "follow", pose = E(Po({ 90, 0, -65 }, { 40, 0, -10 }, { 14, 35, 0 }, -55, 5, 20, 0.4), 85, -0.3, -0.05, 0.4) },
 		{ t = 1, ease = "recover", pose = REST },
 	} },
+	-- 대시: 낮게 웅크렸다가 (예비 동작) 몸을 던지듯 뛰고, 착지에서 눌렀다 일어난다. 다리 벌림 · 기울기는 발놀림이 더한다
+	dash = { dur = 0.5, keys = {
+		{ t = 0.12, ease = "windup", pose = E(Po({ 20, 0, 30 }, { 10, 0, -20 }, { 28, 0, 0 }, 0, 10, 0, 0), 95, 0, -0.18, 0.6) },
+		{ t = 0.5, ease = "strike", pose = E(Po({ 25, 0, 40 }, { -35, 0, -55 }, { 22, 0, 0 }, -10, 10, 0, 0), 100, 0, 0.08, 1) },
+		{ t = 0.72, ease = "follow", pose = E(Po({ 35, 0, 25 }, { 20, 0, -30 }, { 26, 0, 0 }, 0, 10, 0, 0), 80, 0, -0.2, 0.7) },
+		{ t = 1, ease = "recover", pose = REST },
+	} },
 	-- 공이 다가오면 미리 뒤로 빼고 기다린다 (치는 순간 여기서 바로 휘두른다)
 	prepF = { dur = 0.28, keys = {
 		{ t = 1, ease = "windup", pose = E(Po({ 20, 0, 58 }, { 50, 0, -28 }, { 18, -45, 0 }, -25, 15, -25, 0.15), 40, -0.2, 0, 0.25) },
@@ -1825,6 +1832,7 @@ type Rig = {
 	base: { [Joint]: CFrame }, start: number, anim: string, dur: number, from: Pose, cur: Pose, active: boolean,
 	inMatch: boolean, isAI: boolean, stance: number, stride: number,
 	prepN: number, whoosh: number, trail: Trail?, trailOn: boolean,
+	leanF: number, leanS: number, land: number,
 }
 local rigs: { [Model]: Rig } = {}
 local warnedRig: { [Model]: boolean } = setmetatable({}, { __mode = "k" }) :: any
@@ -1865,7 +1873,7 @@ local function rigOf(char: Model): Rig?
 			neck = motor("Torso", "Neck"), lookY = 0, lookP = 0, tid = nil,
 			base = {}, start = 0, anim = "", dur = 0.4, from = REST, cur = REST, active = false,
 			inMatch = false, isAI = Players:GetPlayerFromCharacter(char) == nil, stance = 0, stride = 0,
-			prepN = -1, whoosh = 0, trail = nil, trailOn = false,
+			prepN = -1, whoosh = 0, trail = nil, trailOn = false, leanF = 0, leanS = 0, land = 0,
 		}
 		for _, m in ipairs({ nr6.rs, nr6.lsm, nr6.neck }) do
 			if m then
@@ -1887,7 +1895,7 @@ local function rigOf(char: Model): Rig?
 		neck = motor("Head", "Neck"), lookY = 0, lookP = 0, tid = nil,
 		base = {}, start = 0, anim = "", dur = 0.4, from = REST, cur = REST, active = false,
 		inMatch = false, isAI = Players:GetPlayerFromCharacter(char) == nil, stance = 0, stride = 0,
-		prepN = -1, whoosh = 0, trail = nil, trailOn = false,
+		prepN = -1, whoosh = 0, trail = nil, trailOn = false, leanF = 0, leanS = 0, land = 0,
 	}
 	for _, m in ipairs({ nr.rs, nr.lsm, nr.waist, nr.rh, nr.lh, nr.rkn, nr.lkn, nr.root, nr.rel, nr.lel, nr.rank, nr.lank, nr.neck }) do
 		if m then
@@ -1971,11 +1979,22 @@ local function applyLegs(r: Rig, lat: number, fwd: number, nowC: number)
 	lF += air * 30
 	rK -= air * 50
 	lK -= air * 50
+	-- 도약: 가는 쪽 다리를 크게 뻗고 (스플릿) 뒷다리는 접는다
 	if lead > 0 then
-		rA += air * 14
+		rA += air * 30
+		rK += air * 30
+		lK -= air * 25
 	else
-		lA += air * 14
+		lA += air * 30
+		lK += air * 30
+		rK -= air * 25
 	end
+	-- 착지: 무릎으로 받아 낮게 눌렀다가 튀어 오른다
+	local land = r.land * k
+	rF += land * 35
+	lF += land * 35
+	rK -= land * 65
+	lK -= land * 65
 	set(r.rh, CFrame.Angles(rad(rF), 0, rad(rA)))
 	set(r.lh, CFrame.Angles(rad(lF), 0, rad(-lA)))
 	set(r.rkn, CFrame.Angles(rad(rK), 0, 0))
@@ -1984,19 +2003,29 @@ local function applyLegs(r: Rig, lat: number, fwd: number, nowC: number)
 	set(r.rank, CFrame.Angles(rad(-(rF + rK) * 0.85 * (1 - air)), 0, rad(-rA)))
 	set(r.lank, CFrame.Angles(rad(-(lF + lK) * 0.85 * (1 - air)), 0, rad(lA)))
 	-- 몸 높이: 낮게 + 앞꿈치로 통통 (멈춰 있을 때) + 스텝마다 살짝 뜀 + 기술의 뜀 · 낮춤
-	local bounce = (1 - r.mv) * k * 0.03 * (0.5 + 0.5 * math.sin(nowC * 7.5))
-	local stepHop = mv * 0.07 * math.abs(sn)
-	local y = -STANCE_DROP * k - math.max(0, st) * 0.16 - math.max(0, rst) * 0.14 - bounce + stepHop + p.hop * k
-	set(r.root, CFrame.new(0, y, 0) * CFrame.Angles(0, rad(p.hip * k), 0))
+	local bounce = (1 - r.mv) * k * 0.05 * (0.5 + 0.5 * math.sin(nowC * 9))
+	local stepHop = mv * 0.1 * math.abs(sn)
+	local y = -STANCE_DROP * k - math.max(0, st) * 0.16 - math.max(0, rst) * 0.14 - bounce + stepHop + p.hop * k - land * 0.3
+	-- 가는 쪽으로 몸을 기울인다 (빠를수록 · 떠 있을 때 더). 멈춰 있을 땐 좌우로 체중을 살짝 옮긴다
+	local sway = (1 - r.mv) * k * 2.2 * math.sin(nowC * 4.5)
+	set(r.root, CFrame.new(0, y, 0) * CFrame.Angles(0, rad(p.hip * k), 0) * CFrame.Angles(rad(-r.leanF * k), 0, rad(-(r.leanS + sway) * k)))
 end
 
 local function applyPose(r: Rig, pose: Pose)
 	local rad = math.rad
+	-- 움직일 때 팔이 박자에 맞춰 흔들린다 (휘두르는 중엔 라켓 팔은 그대로). 떠 있으면 왼팔을 벌려 균형
+	local pump = r.inMatch and r.mv * r.stance or 0
+	local swingOn = r.active and not HOLD[r.anim]
+	local sn = math.sin(r.ph)
+	local airA = r.air * r.stance
+	local rsX = pose.sh[1] + (swingOn and 0 or pump * 14 * sn)
+	local lsX = pose.ls[1] - pump * 22 * sn - airA * 30
+	local lsZ = pose.ls[3] - airA * 45
 	if r.rs and r.base[r.rs] then
-		jset(r.rs, jcf(r.base[r.rs], CFrame.Angles(rad(pose.sh[1]), rad(pose.sh[2]), rad(pose.sh[3]))))
+		jset(r.rs, jcf(r.base[r.rs], CFrame.Angles(rad(rsX), rad(pose.sh[2]), rad(pose.sh[3]))))
 	end
 	if r.lsm and r.base[r.lsm] then
-		jset(r.lsm, jcf(r.base[r.lsm], CFrame.Angles(rad(pose.ls[1]), rad(pose.ls[2]), rad(pose.ls[3]))))
+		jset(r.lsm, jcf(r.base[r.lsm], CFrame.Angles(rad(lsX), rad(pose.ls[2]), rad(lsZ))))
 	end
 	if r.waist and r.base[r.waist] then
 		jset(r.waist, jcf(r.base[r.waist], CFrame.Angles(-rad(pose.waist[1]), rad(pose.waist[2]), rad(pose.waist[3]))))
@@ -2172,6 +2201,18 @@ RunService.RenderStepped:Connect(function(dt)
 			local spd = r.vl.Magnitude
 			r.mv += (math.clamp((spd - 0.6) / 3, 0, 1) - r.mv) * math.clamp(dt * 10, 0, 1)
 			r.ph += dt * spd / STEP_LEN * math.pi
+			-- 기울기: 빠르기에 비례 (옆 최대 16도, 앞뒤 10도). 떠 있으면 더 (대시)
+			local airB = 1 + r.air * 0.9
+			local tS = math.clamp(lat * 1.1, -16, 16) * airB
+			local tF = math.clamp(fwd * 0.8, -10, 10) * airB
+			local fL = math.clamp(dt * 10, 0, 1)
+			r.leanS += (tS - r.leanS) * fL
+			r.leanF += (tF - r.leanF) * fL
+			-- 착지 눌림: 내려설 때 1 로 튀었다가 빠르게 풀린다
+			if wasAir and r.air < 0.5 then
+				r.land = 1
+			end
+			r.land = math.max(0, r.land - dt * 5)
 			if r.inMatch then
 				-- 삐익: 옆으로 가다 멈추거나 방향을 바꿀 때 · 도약하고 내려설 때
 				if math.abs(lat) > 3 then
@@ -2419,6 +2460,13 @@ local function swingAt(kindShot: string, quality: string?)
 		if kind == "smash" then
 			camFx.shake = math.max(camFx.shake, 0.35)
 		end
+		-- 칠 때 화면이 살짝 당겨졌다 돌아온다 (타격감)
+		local cam = workspace.CurrentCamera
+		local kick = kind == "smash" and 7 or (quality == "perfect" and 5 or 3)
+		TweenService:Create(cam, TweenInfo.new(0.06, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { FieldOfView = 70 - kick }):Play()
+		task.delay(0.07, function()
+			TweenService:Create(cam, TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { FieldOfView = 70 }):Play()
+		end)
 	end
 	Request:FireServer("hit", kindShot, aim, quality)
 end
@@ -2722,6 +2770,7 @@ local function dashNow(toward: Vector3?)
 		dist = math.clamp(m - 0.8, 2, dist)
 	end
 	dir = dir.Unit
+	local r0 = rigOf(c :: Model)
 	lastDash = nowC
 	dashUntil = nowC + DASH_TIME
 	local v = dir * (dist / DASH_TIME)
@@ -2749,6 +2798,10 @@ local function dashNow(toward: Vector3?)
 		end
 	end)
 	dashFx(root, dir)
+	if not (r0 and r0.active and not HOLD[r0.anim]) then
+		playAnim(c :: Model, "dash")
+	end
+	Request:FireServer("dash")
 end
 
 RunService:BindToRenderStep("PingAssist", Enum.RenderPriority.Input.Value + 1, function()

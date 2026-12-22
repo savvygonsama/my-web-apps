@@ -753,7 +753,19 @@ local function point(t: Tbl, winner: string, why: string)
 		-- 기술 연습: 점수 대신 성공 수
 		t.phase = "dead"
 		t.gen += 1
-		if winner == "A" and t.hitter ~= "A" then
+		local served = dr.served == true
+		dr.served = false
+		if served then
+			-- 서브는 이미 들어갔다 (성공). 로봇이 받아 준 공을 내가 넘겼으면 한마디 더
+			dr.done += 1
+			if dr.practice then
+				dr.tries += 1
+				dr.streak += 1
+			end
+			local extra = (winner == "A" and t.hitter == "A") and " 💥 3구도 성공!" or ""
+			local cnt = dr.practice and string.format("  (%d / %d)", dr.tries, dr.total) or string.format(" %d / %d", dr.done, dr.need)
+			broadcast(t, "✅ 서브 성공!" .. extra .. cnt, { pointTo = "A" })
+		elseif winner == "A" and t.hitter ~= "A" then
 			-- 내가 치기 전에 기계 공이 빗나갔다: 세지 않고 다시
 			broadcast(t, "🤖 기계 공이 빗나갔어요 — 다시")
 		else
@@ -812,6 +824,8 @@ end
 --   serve1 (서브, 내 쪽에 먼저) → serve2 (상대 쪽에) → hittable (받을 차례)
 --   toB (랠리, 상대 쪽에 떨어져야) → hittable
 ------------------------------------------------------------------------
+-- 서브 연습: 서브가 제대로 들어가면 (성공으로 치고) 로봇이 받아 넘겨 준다 → 3구 공격 연습
+local robotReturn: (t: Tbl) -> ()
 local function onEvent(t: Tbl, kind: string, side: string?)
 	local H, R = t.hitter, other(t.hitter)
 	local ph = t.phase
@@ -849,6 +863,7 @@ local function onEvent(t: Tbl, kind: string, side: string?)
 					end)
 				else
 					t.phase = "hittable"
+					robotReturn(t)
 				end
 			else
 				point(t, R, "서브 실수: 네트를 못 넘었어요")
@@ -1214,6 +1229,26 @@ aiPlan = function(t: Tbl)
 	local hum = seat.ai:FindFirstChildOfClass("Humanoid")
 	if hum then
 		hum:MoveTo(stand2)
+		-- 멀면 몸을 던져 대시 (잠깐 빨라진다)
+		local aroot = seat.ai:FindFirstChild("HumanoidRootPart")
+		if aroot and aroot:IsA("BasePart") then
+			local far = Vector3.new(stand2.X - aroot.Position.X, 0, stand2.Z - aroot.Position.Z).Magnitude
+			local base = hum.WalkSpeed
+			if far > 7 and base > 0 and far / base > hitAt * 0.55 then
+				task.delay(math.min(0.15, hitAt * 0.2), function()
+					if t.gen ~= g or not seat.ai.Parent then
+						return
+					end
+					SwingEv:FireAllClients(seat.ai, "dash")
+					hum.WalkSpeed = base * 2.2
+					task.delay(0.32, function()
+						if hum.Parent then
+							hum.WalkSpeed = base
+						end
+					end)
+				end)
+			end
+		end
 	end
 	local hp = hitP
 	task.delay(math.max(0, hitAt - 0.02), function()
@@ -1525,6 +1560,54 @@ local function robotServe(t: Tbl, g: number)
 	end)
 end
 
+robotReturn = function(t: Tbl)
+	local dr = (t :: any).drill
+	if not dr or t.hitter ~= "A" then
+		return
+	end
+	if not (dr.id == "p_serve" or (not dr.practice and Config.lesson(dr.id).kind == "serve")) then
+		return
+	end
+	dr.served = true
+	if not t.sim then
+		return
+	end
+	-- 튀고 나서 내려오기 시작할 때 받아 친다 (컴퓨터 상대와 같은 때)
+	local s = Ball.copy(t.sim)
+	local tt, hitAt = 0, nil
+	for _ = 1, 1200 do
+		local ev = Ball.step(s, P)
+		tt += Ball.DT
+		if ev then
+			break
+		end
+		if (s.v.Y < 0 and s.p.Y <= P.TOP + 1.2) or math.abs(s.p.Z) > P.L / 2 + 1.2 then
+			hitAt = tt
+			break
+		end
+	end
+	if not hitAt then
+		return
+	end
+	local g = t.gen
+	task.delay(hitAt, function()
+		if t.gen ~= g or t.phase ~= "hittable" or not t.sim or not (t :: any).drill then
+			return
+		end
+		local p0 = t.sim.p
+		local f = Config.Feeds.topspin
+		local target = Vector3.new((math.random() * 2 - 1) * (P.W / 2 - 1.2), P.TOP, -(0.45 + math.random() * 0.3) * P.L / 2)
+		local w = spinVec(target - p0, f.top, 0)
+		local v = Ball.feed(p0, target, w, f.speed, P, f.margin)
+		t.hitter = "B"
+		t.phase = "toB"
+		t.netTouch = false
+		t.rally += 1
+		t.gen += 1
+		launch(t, { p = p0, v = v, w = w }, "feed")
+	end)
+end
+
 nextDrill = function(t: Tbl)
 	local dr = (t :: any).drill
 	if not dr then
@@ -1763,6 +1846,7 @@ local function asVec(v: any): Vector3?
 	return nil
 end
 
+local lastDashFx: { [Player]: number } = setmetatable({}, { __mode = "k" }) :: any
 Request.OnServerEvent:Connect(function(player, action, a1, a2, a3)
 	local p = profiles[player]
 	if not p then
@@ -1813,6 +1897,17 @@ Request.OnServerEvent:Connect(function(player, action, a1, a2, a3)
 			return
 		end
 		doServe(t, side, p.skills[a1] and a1 or "basic", toLocal(t, aimW), playerStats(player))
+	elseif action == "dash" then
+		-- 다른 사람 화면에도 대시 동작이 보이게 (너무 잦으면 무시)
+		local nowC = os.clock()
+		if nowC - (lastDashFx[player] or 0) < 0.3 then
+			return
+		end
+		lastDashFx[player] = nowC
+		local c = player.Character
+		if c then
+			SwingEv:FireAllClients(c, "dash")
+		end
 	elseif action == "leave" then
 		leaveTable(player, "경기를 그만뒀어요")
 	elseif action == "stat" then
