@@ -382,7 +382,7 @@ function RacketModel.build(lo: any, anchored: boolean?, bare: boolean?): Model
 		text(tag, faceId, string.upper(kind), ink)
 	end
 	if bare then
-		-- 날 앞뒤 나뭇결 + 앞면 인쇄 (우리 상표 PING PRO · 모델 로고 · 성능 눈금 · 구조)
+		-- 날 앞뒤 나뭇결 + 앞면 인쇄 (브랜드 이름 · 모델 로고 · 성능 눈금 · 구조)
 		for _, sz in ipairs({ 1, -1 }) do
 			local face = mk("WoodFace", Vector3.new(W, H, 0.002), CFrame.new(0, HY, sz * (BT / 2 + 0.002)), WHITE, Enum.Material.SmoothPlastic)
 			face.Transparency = 1
@@ -413,8 +413,9 @@ function RacketModel.build(lo: any, anchored: boolean?, bare: boolean?): Model
 				st.Color = ink
 				st.Thickness = 5
 				st.Parent = ring
-				tx(ring, 0, 0, cw * 0.12, cw * 0.12, "P", ink, true)
-				tx(root, cw * 0.06, ch * 0.1 + cw * 0.13, cw * 0.28, ch * 0.045, "PING PRO", inkS, false)
+				local bn = b.brandName or "PING PRO"
+				tx(ring, 0, 0, cw * 0.12, cw * 0.12, string.sub(bn, 1, 1), ink, true)
+				tx(root, cw * 0.06, ch * 0.1 + cw * 0.13, cw * 0.28, ch * 0.045, bn, inkS, false)
 				-- 모델 로고 (크게, 비스듬히)
 				local lg = tx(root, cw * 0.36, ch * 0.2, cw * 0.56, ch * 0.11, b.logo or "", ink, true)
 				lg.Rotation = -14
@@ -487,7 +488,7 @@ function RacketModel.build(lo: any, anchored: boolean?, bare: boolean?): Model
 	return m
 end
 
--- 러버 포장 (상점 진열): 우리 상표 PING PRO 의 상자 + 뒤에 비스듬히 러버 한 장
+-- 러버 포장 (상점 진열): 브랜드 상자 + 뒤에 비스듬히 러버 한 장
 local PALETTE = {
 	inverted = { Color3.fromRGB(10, 16, 40), Color3.fromRGB(34, 70, 160), Color3.fromRGB(90, 210, 255) },
 	tacky = { Color3.fromRGB(28, 6, 12), Color3.fromRGB(140, 14, 36), Color3.fromRGB(255, 110, 70) },
@@ -590,8 +591,9 @@ function RacketModel.paintPack(parent: Instance, rubberId: string, cw: number, c
 	st.Color = accent
 	st.Thickness = 4
 	st.Parent = ring
-	tx(ring, 0, 0, ch * 0.075, ch * 0.075, "P", accent, true)
-	tx(root, cw * 0.66 + ch * 0.085, ch * 0.88, cw * 0.3, ch * 0.05, "PING PRO", Color3.new(1, 1, 1), true, Enum.TextXAlignment.Left)
+	local bn = r.brandName or "PING PRO"
+	tx(ring, 0, 0, ch * 0.075, ch * 0.075, string.sub(bn, 1, 1), accent, true)
+	tx(root, cw * 0.66 + ch * 0.085, ch * 0.88, cw * 0.3, ch * 0.05, bn, Color3.new(1, 1, 1), true, Enum.TextXAlignment.Left)
 	-- 등급 띠 (왼쪽 가장자리)
 	fr(root, 0, 0, 8, ch, (Config.Tiers[r.tier or 1] or Config.Tiers[1]).color)
 	return root

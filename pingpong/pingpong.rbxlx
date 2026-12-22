@@ -324,7 +324,7 @@ return Ball
         <string name="Source"><![CDATA[-- 탁구 설정: 대 크기와 물리, 기술, 서브, 선수 능력, 라켓
 local Config = {}
 
-Config.VERSION = "0.16.0"
+Config.VERSION = "0.17.0"
 
 ------------------------------------------------------------------------
 -- 탁구대와 공 (칸 단위. 실제 비율 그대로, 시간은 조금 느리게 해서 받아칠 여유를 준다)
@@ -651,6 +651,55 @@ Config.LOBBY_WALK = 10
 Config.LOBBY_JUMP = 3.5 -- 원래 7.2
 Config.POINTS_TO_WIN = 11
 Config.SERVES_EACH = 2
+-- ── 가상 브랜드 (전부 이 게임에서 만든 것. 실제 회사 · 상표와 관계없음) ──
+--   name = 장비에 찍히는 이름 · tag = 한 줄 소개 · c = 상표 색
+Config.Brands = {
+	pingpro = { name = "PING PRO", tag = "동네 탁구장 기본 장비. 무난하고 튼튼하다", c = Color3.fromRGB(238, 234, 222) },
+	dongne = { name = "DONGNE", tag = "문방구 · 시장표. 싸고 그만큼 대충이다", c = Color3.fromRGB(240, 200, 60) },
+	moku = { name = "MOKU WORKS", tag = "나무만 깎는 장인 공방. 손맛 · 회전 위주", c = Color3.fromRGB(196, 150, 96) },
+	kairo = { name = "KAIRO", tag = "카본 공격 전문. 빠르고 거칠다", c = Color3.fromRGB(230, 50, 50) },
+	surge = { name = "SURGE", tag = "고탄성 러버. 맞으면 튀어 나간다", c = Color3.fromRGB(70, 160, 255) },
+	mochi = { name = "MOCHI", tag = "끈적한 점착 러버. 공이 붙었다 떨어진다", c = Color3.fromRGB(255, 120, 180) },
+	glitch = { name = "GLITCH", tag = "핌플 · 안티. 상대 회전을 엉망으로 만든다", c = Color3.fromRGB(212, 255, 64) },
+	backcourt = { name = "BACKCOURT", tag = "실내 코트화. 미끄러지지 않고 버틴다", c = Color3.fromRGB(255, 140, 50) },
+	hopstep = { name = "HOPSTEP", tag = "가볍게 통통. 빠른 발 전문", c = Color3.fromRGB(80, 230, 220) },
+}
+-- 장비 → 브랜드
+local BRAND_OF = {
+	blade = {
+		toy = "dongne", plywood = "dongne", basic = "pingpro", allround = "pingpro",
+		spinner = "moku", defender = "moku", balsa = "moku", koto = "moku", ebony = "moku", sunking = "moku",
+		carbon = "kairo", titanium = "kairo", thunder = "kairo", phoenix = "kairo", galaxy = "kairo",
+	},
+	rubber = {
+		cheap = "dongne", sand = "dongne", flat = "pingpro", tension = "pingpro",
+		hitension = "surge", storm = "surge", divine = "surge",
+		tacky = "mochi", tackypro = "mochi", frost = "mochi",
+		anti = "glitch", short = "glitch", long = "glitch", shortpro = "glitch", phantom = "glitch",
+	},
+	shoe = {
+		slipper = "dongne", sneaker = "pingpro", canvas = "pingpro",
+		court = "backcourt", grip = "backcourt", pro = "backcourt",
+		feather = "hopstep", lightning = "hopstep", cloud = "hopstep", rocket = "hopstep", wings = "hopstep",
+	},
+}
+for cat, list in pairs({ blade = Config.Blades, rubber = Config.Rubbers, shoe = Config.Shoes }) do
+	for _, it in ipairs(list) do
+		local b = Config.Brands[(BRAND_OF :: any)[cat][it.id] or "pingpro"]
+		it.brand = (BRAND_OF :: any)[cat][it.id] or "pingpro"
+		it.brandName = b.name
+	end
+end
+-- 카테고리 (blade · rubber · shoe) 와 id 로 브랜드 찾기 (없으면 nil)
+function Config.brandOf(cat: string, id: string): { name: string, tag: string, c: Color3 }?
+	local m = (BRAND_OF :: any)[cat]
+	local key = m and m[id]
+	return key and Config.Brands[key] or nil
+end
+
+-- 관리자 (테스트용 기능). Studio 에서는 늘 관리자, 게임을 만든 사람도 관리자. 더 넣으려면 UserId 를 여기에
+Config.ADMINS = {} :: { number }
+
 Config.AI = {
 	{ id = "easy", name = "쉬움", lo = { racket = "basic", front = "flat", back = "flat", fc = "red", bc = "black" }, walk = 9, reach = 3.6, err = 1.0, miss = 0.18, shots = { "block", "drive", "cut" }, xp = 20, coins = 15 },
 	{ id = "normal", name = "보통", lo = { racket = "allround", front = "tacky", back = "flat", fc = "red", bc = "black" }, walk = 11.5, reach = 4.0, err = 0.6, miss = 0.08, shots = { "drive", "block", "cut", "flick" }, xp = 35, coins = 30 },
@@ -1187,7 +1236,7 @@ function RacketModel.build(lo: any, anchored: boolean?, bare: boolean?): Model
 		text(tag, faceId, string.upper(kind), ink)
 	end
 	if bare then
-		-- 날 앞뒤 나뭇결 + 앞면 인쇄 (우리 상표 PING PRO · 모델 로고 · 성능 눈금 · 구조)
+		-- 날 앞뒤 나뭇결 + 앞면 인쇄 (브랜드 이름 · 모델 로고 · 성능 눈금 · 구조)
 		for _, sz in ipairs({ 1, -1 }) do
 			local face = mk("WoodFace", Vector3.new(W, H, 0.002), CFrame.new(0, HY, sz * (BT / 2 + 0.002)), WHITE, Enum.Material.SmoothPlastic)
 			face.Transparency = 1
@@ -1218,8 +1267,9 @@ function RacketModel.build(lo: any, anchored: boolean?, bare: boolean?): Model
 				st.Color = ink
 				st.Thickness = 5
 				st.Parent = ring
-				tx(ring, 0, 0, cw * 0.12, cw * 0.12, "P", ink, true)
-				tx(root, cw * 0.06, ch * 0.1 + cw * 0.13, cw * 0.28, ch * 0.045, "PING PRO", inkS, false)
+				local bn = b.brandName or "PING PRO"
+				tx(ring, 0, 0, cw * 0.12, cw * 0.12, string.sub(bn, 1, 1), ink, true)
+				tx(root, cw * 0.06, ch * 0.1 + cw * 0.13, cw * 0.28, ch * 0.045, bn, inkS, false)
 				-- 모델 로고 (크게, 비스듬히)
 				local lg = tx(root, cw * 0.36, ch * 0.2, cw * 0.56, ch * 0.11, b.logo or "", ink, true)
 				lg.Rotation = -14
@@ -1292,7 +1342,7 @@ function RacketModel.build(lo: any, anchored: boolean?, bare: boolean?): Model
 	return m
 end
 
--- 러버 포장 (상점 진열): 우리 상표 PING PRO 의 상자 + 뒤에 비스듬히 러버 한 장
+-- 러버 포장 (상점 진열): 브랜드 상자 + 뒤에 비스듬히 러버 한 장
 local PALETTE = {
 	inverted = { Color3.fromRGB(10, 16, 40), Color3.fromRGB(34, 70, 160), Color3.fromRGB(90, 210, 255) },
 	tacky = { Color3.fromRGB(28, 6, 12), Color3.fromRGB(140, 14, 36), Color3.fromRGB(255, 110, 70) },
@@ -1395,8 +1445,9 @@ function RacketModel.paintPack(parent: Instance, rubberId: string, cw: number, c
 	st.Color = accent
 	st.Thickness = 4
 	st.Parent = ring
-	tx(ring, 0, 0, ch * 0.075, ch * 0.075, "P", accent, true)
-	tx(root, cw * 0.66 + ch * 0.085, ch * 0.88, cw * 0.3, ch * 0.05, "PING PRO", Color3.new(1, 1, 1), true, Enum.TextXAlignment.Left)
+	local bn = r.brandName or "PING PRO"
+	tx(ring, 0, 0, ch * 0.075, ch * 0.075, string.sub(bn, 1, 1), accent, true)
+	tx(root, cw * 0.66 + ch * 0.085, ch * 0.88, cw * 0.3, ch * 0.05, bn, Color3.new(1, 1, 1), true, Enum.TextXAlignment.Left)
 	-- 등급 띠 (왼쪽 가장자리)
 	fr(root, 0, 0, 8, ch, (Config.Tiers[r.tier or 1] or Config.Tiers[1]).color)
 	return root
@@ -2413,6 +2464,30 @@ local function save(player: Player)
 	end)
 end
 
+-- 관리자 (테스트용): Studio 에선 누구나, 라이브에선 게임 만든 사람 (그룹 게임이면 그룹 주인) · Config.ADMINS
+local adminCache: { [Player]: boolean } = setmetatable({}, { __mode = "k" }) :: any
+local adminSpeed: { [Player]: number } = setmetatable({}, { __mode = "k" }) :: any
+local function isAdmin(player: Player): boolean
+	local c = adminCache[player]
+	if c ~= nil then
+		return c
+	end
+	local ok = RunService:IsStudio() or table.find(Config.ADMINS, player.UserId) ~= nil
+	if not ok and game.CreatorType == Enum.CreatorType.User then
+		ok = player.UserId == game.CreatorId
+	elseif not ok and game.CreatorType == Enum.CreatorType.Group then
+		local s0, rank = pcall(function()
+			return player:GetRankInGroup(game.CreatorId)
+		end)
+		ok = s0 and rank == 255
+	end
+	adminCache[player] = ok
+	return ok
+end
+local function adminMul(player: Player): number
+	return adminSpeed[player] or 1
+end
+
 local function pushState(player: Player)
 	local p = profiles[player]
 	if not p then
@@ -2423,6 +2498,7 @@ local function pushState(player: Player)
 		coins = p.coins, rackets = p.rackets, racket = p.racket, wins = p.wins, losses = p.losses, owns = p.owns,
 		rubbers = p.rubbers, front = p.front, back = p.back, fc = p.fc, bc = p.bc,
 		skills = p.skills, story = p.story, shoes = p.shoes, shoe = p.shoe,
+		admin = isAdmin(player), adminSpeed = adminMul(player),
 	})
 	local ls = player:FindFirstChild("leaderstats")
 	if ls then
@@ -3548,7 +3624,7 @@ local function setWalk(player: Player)
 	local c = player.Character
 	local hum = c and c:FindFirstChildOfClass("Humanoid")
 	if hum then
-		hum.WalkSpeed = playerStats(player).walk * Config.VIS_XZ -- 탁구대가 커진 만큼
+		hum.WalkSpeed = playerStats(player).walk * Config.VIS_XZ * adminMul(player) -- 탁구대가 커진 만큼 (관리자 속도 배율)
 		hum.JumpHeight = 0 -- 경기 중엔 점프 없음 (스페이스는 서브)
 	end
 end
@@ -3619,7 +3695,7 @@ local function clearTable(t: Tbl)
 			local c = s.player.Character
 			local hum = c and c:FindFirstChildOfClass("Humanoid")
 			if hum then
-				hum.WalkSpeed = Config.LOBBY_WALK
+				hum.WalkSpeed = Config.LOBBY_WALK * adminMul(s.player)
 				hum.JumpHeight = Config.LOBBY_JUMP
 			end
 		end
@@ -4138,6 +4214,90 @@ Request.OnServerEvent:Connect(function(player, action, a1, a2, a3)
 		if c then
 			SwingEv:FireAllClients(c, "dash")
 		end
+	elseif action == "admin" then
+		-- 관리자 (테스트용) 기능. 서버가 다시 확인한다
+		if not isAdmin(player) or type(a1) ~= "string" then
+			return
+		end
+		local msg = ""
+		if a1 == "coins" then
+			p.coins += 100000
+			msg = "돈 +100,000"
+		elseif a1 == "level" then
+			for _ = 1, 5 do
+				p.level += 1
+				p.points += 1
+			end
+			p.xp = 0
+			msg = "레벨 +5 (능력 점수 +5)"
+		elseif a1 == "stats" then
+			for _, sd in ipairs(Config.Stats) do
+				p.stats[sd.id] = Config.STAT_MAX
+			end
+			msg = "능력 전부 최대"
+		elseif a1 == "skills" then
+			for _, L in ipairs(Config.Lessons) do
+				p.skills[L.id] = true
+			end
+			msg = "기술 전부 배움"
+		elseif a1 == "gear" then
+			for _, b in ipairs(Config.Blades) do
+				p.rackets[b.id] = true
+			end
+			for _, r in ipairs(Config.Rubbers) do
+				p.rubbers[r.id] = true
+			end
+			for _, x in ipairs(Config.Shoes) do
+				p.shoes[x.id] = true
+			end
+			msg = "장비 전부 열림"
+		elseif a1 == "passes" then
+			for _, ps in ipairs(Config.Passes) do
+				p.owns[ps.id] = true
+			end
+			msg = "게임 패스 효과 전부 켬 (테스트용, 실제 구매 아님)"
+		elseif a1 == "speed" then
+			local m = tonumber(a2) or 1
+			adminSpeed[player] = math.clamp(m, 0.5, 4)
+			local t0 = seatOf(player)
+			local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+			if t0 then
+				setWalk(player)
+			elseif hum then
+				hum.WalkSpeed = Config.LOBBY_WALK * adminMul(player)
+			end
+			msg = string.format("이동 속도 x%g", adminMul(player))
+		elseif a1 == "win" then
+			local t0, side = seatOf(player)
+			if t0 and side and not (t0 :: any).drill and t0.phase ~= "idle" and t0.phase ~= "over" then
+				t0.score[side] = Config.POINTS_TO_WIN
+				finishMatch(t0, side)
+				msg = "이번 경기 이김 처리"
+			else
+				msg = "경기 중이 아니에요"
+			end
+		elseif a1 == "reset" then
+			profiles[player] = newProfile()
+			p = profiles[player]
+			local ch = player.Character
+			if ch then
+				attachRacket(ch, p)
+				attachShoes(ch, p.shoe)
+			end
+			msg = "기록 처음으로 (저장됨)"
+		else
+			return
+		end
+		local t1 = seatOf(player)
+		if t1 then
+			local seat = (t1.seats :: any)[select(2, seatOf(player))]
+			if seat then
+				seat.stats = playerStats(player)
+			end
+		end
+		ToastEv:FireClient(player, { text = "[관리자] " .. msg })
+		pushState(player)
+		save(player)
 	elseif action == "leave" then
 		leaveTable(player, "경기를 그만뒀어요")
 	elseif action == "stat" then
@@ -4647,11 +4807,20 @@ do
 				o.Transparency = 0
 			end
 		elseif o:IsA("UIGradient") then
-			o.Enabled = false -- 그라데이션은 빼고 단색으로 (흰 판 위에 칠한 그라데이션이면 그 끝 색을 판 색으로)
-			local par = o.Parent
-			if par and par:IsA("GuiObject") then
-				local ks = o.Color.Keypoints
-				par.BackgroundColor3 = mapBg(ks[#ks].Value)
+			-- 색 그라데이션은 빼고 단색으로 (흰 판 위에 칠한 것이면 그 끝 색을 판 색으로). 투명도만 바꾸는 것 (빛 번짐) 은 그대로
+			local ks = o.Color.Keypoints
+			local colored = false
+			for _, kp in ipairs(ks) do
+				if lum(kp.Value) < 0.98 then
+					colored = true
+				end
+			end
+			if colored then
+				o.Enabled = false
+				local par = o.Parent
+				if par and par:IsA("GuiObject") then
+					par.BackgroundColor3 = mapBg(ks[#ks].Value)
+				end
 			end
 		end
 	end
@@ -5329,9 +5498,12 @@ do
 		y += 26
 		label({ Position = UDim2.new(0, 14, 0, y), Size = UDim2.new(1, -28, 0, 26), TextXAlignment = Enum.TextXAlignment.Left, TextSize = 22, Font = Enum.Font.GothamBlack, Text = it.name, TextScaled = true, Parent = detail })
 		y += 28
-		label({ Position = UDim2.new(0, 14, 0, y), Size = UDim2.new(1, -28, 0, 16), TextXAlignment = Enum.TextXAlignment.Left, TextSize = 12, TextColor3 = tr.color, Font = Enum.Font.GothamBold, Text = it.kind, Parent = detail })
+		local brD = Config.brandOf(shopCat, it.id)
+		label({ Position = UDim2.new(0, 14, 0, y), Size = UDim2.new(1, -28, 0, 16), TextXAlignment = Enum.TextXAlignment.Left, TextSize = 12, TextColor3 = brD and brD.c or tr.color, Font = Enum.Font.GothamBold,
+			Text = brD and (brD.name .. "  ·  " .. it.kind) or it.kind, Parent = detail })
 		y += 20
-		local d = label({ Position = UDim2.new(0, 14, 0, y), Size = UDim2.new(1, -28, 0, 34), TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, TextWrapped = true, TextSize = 12, TextColor3 = MUTED, Text = it.desc, Parent = detail })
+		local d = label({ Position = UDim2.new(0, 14, 0, y), Size = UDim2.new(1, -28, 0, 34), TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, TextWrapped = true, TextSize = 12, TextColor3 = MUTED,
+			Text = brD and (it.desc .. "\n" .. brD.name .. ": " .. brD.tag) or it.desc, Parent = detail })
 		d.Size = UDim2.new(1, -28, 0, 46)
 		y += 50
 		if #it.stats > 0 then
@@ -5381,7 +5553,9 @@ do
 			pill(card, "기본", Color3.fromRGB(70, 76, 96), UDim2.new(1, -8, 0, 8), Vector2.new(1, 0))
 		end
 		label({ Position = UDim2.new(0, 10, 0, 132), Size = UDim2.new(1, -20, 0, 20), TextXAlignment = Enum.TextXAlignment.Left, TextSize = 15, Font = Enum.Font.GothamBlack, Text = it.name, TextTruncate = Enum.TextTruncate.AtEnd, Parent = card })
-		label({ Position = UDim2.new(0, 10, 0, 152), Size = UDim2.new(1, -20, 0, 14), TextXAlignment = Enum.TextXAlignment.Left, TextSize = 11, TextColor3 = tr.color, Text = it.kind, TextTruncate = Enum.TextTruncate.AtEnd, Parent = card })
+		local brC = Config.brandOf(shopCat, it.id)
+		label({ Position = UDim2.new(0, 10, 0, 152), Size = UDim2.new(1, -20, 0, 14), TextXAlignment = Enum.TextXAlignment.Left, TextSize = 11, TextColor3 = brC and brC.c or tr.color,
+			Text = brC and (brC.name .. "  " .. it.kind) or it.kind, TextTruncate = Enum.TextTruncate.AtEnd, Parent = card })
 		local box = new("Frame", { Position = UDim2.new(0, 10, 0, 170), Size = UDim2.new(1, -20, 0, 42), BackgroundTransparency = 1, Parent = card })
 		for i, s0 in ipairs(it.stats) do
 			statBar(box, (i - 1) * 14, 0, s0.n, s0.v, s0.t, nil, tr.color, false)
@@ -5642,6 +5816,62 @@ button({ Size = UDim2.new(1, 0, 1, 0), Text = "🛒 상점 · 👟 탁구화", B
 	openShop("shoe")
 end)
 
+-- 관리자 (테스트용) 창: 관리자에게만 버튼이 보인다 (Studio 에선 늘). F2 로도 연다. 서버가 다시 확인한다
+local adminBtn: TextButton
+do
+	local menu4 = new("Frame", { Position = UDim2.new(0, 12, 0, 266), Size = UDim2.new(0, 230, 0, 34), BackgroundTransparency = 1, Parent = gui })
+	local win = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(0, 380, 0, 400), BackgroundColor3 = DARK, Visible = false, ZIndex = 60, Parent = gui }, { corner(4), stroke(GOLD, 2) })
+	label({ Position = UDim2.new(0, 16, 0, 10), Size = UDim2.new(1, -70, 0, 30), TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.GothamBlack, TextSize = 22, TextColor3 = GOLD, Text = "관리자 · 테스트", ZIndex = 61, Parent = win })
+	button({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 0, 10), Size = UDim2.new(0, 36, 0, 32), Text = "X", ZIndex = 61, Parent = win }, function()
+		win.Visible = false
+	end)
+	label({ Position = UDim2.new(0, 16, 0, 42), Size = UDim2.new(1, -32, 0, 18), TextXAlignment = Enum.TextXAlignment.Left, TextSize = 12, TextColor3 = Color3.fromRGB(150, 150, 140), Text = "테스트용. 누르면 바로 저장돼요", ZIndex = 61, Parent = win })
+	local grid = new("Frame", { Position = UDim2.new(0, 16, 0, 68), Size = UDim2.new(1, -32, 1, -84), BackgroundTransparency = 1, ZIndex = 61, Parent = win })
+	new("UIGridLayout", { CellSize = UDim2.new(0.5, -5, 0, 44), CellPadding = UDim2.new(0, 10, 0, 8), SortOrder = Enum.SortOrder.LayoutOrder, Parent = grid })
+	local cmds = {
+		{ "돈 +100,000", "coins" }, { "레벨 +5", "level" },
+		{ "능력 전부 최대", "stats" }, { "기술 전부 배우기", "skills" },
+		{ "장비 전부 열기", "gear" }, { "패스 효과 켜기", "passes" },
+		{ "속도 x1", "speed", 1 }, { "속도 x2", "speed", 2 },
+		{ "속도 x3", "speed", 3 }, { "이번 경기 이기기", "win" },
+	}
+	for i, c in ipairs(cmds) do
+		local b = button({ Text = c[1], TextSize = 15, LayoutOrder = i, ZIndex = 62, Parent = grid }, function()
+			Request:FireServer("admin", c[2], c[3])
+		end)
+		local _ = b
+	end
+	-- 기록 지우기는 두 번 눌러야
+	local armed = 0
+	local resetB: TextButton
+	resetB = button({ Text = "기록 처음으로", TextSize = 15, LayoutOrder = 99, ZIndex = 62, BackgroundColor3 = Color3.fromRGB(120, 40, 40), Parent = grid }, function()
+		if os.clock() - armed < 3 then
+			armed = 0
+			resetB.Text = "기록 처음으로"
+			Request:FireServer("admin", "reset")
+		else
+			armed = os.clock()
+			resetB.Text = "한 번 더 누르면 지워요"
+			task.delay(3, function()
+				if armed ~= 0 and os.clock() - armed >= 3 then
+					resetB.Text = "기록 처음으로"
+				end
+			end)
+		end
+	end)
+	adminBtn = button({ Size = UDim2.new(1, 0, 1, 0), Text = "관리자 (F2)", TextSize = 14, Visible = false, BackgroundColor3 = Color3.fromRGB(70, 70, 64), Parent = menu4 }, function()
+		win.Visible = not win.Visible
+	end)
+	UserInputService.InputBegan:Connect(function(input, processed)
+		if processed or input.KeyCode ~= Enum.KeyCode.F2 then
+			return
+		end
+		if adminBtn.Visible then
+			win.Visible = not win.Visible
+		end
+	end)
+end
+
 local rebuildBarRef: (() -> ())? = nil
 local selShot = "drive"
 local selServe = "basic"
@@ -5651,6 +5881,7 @@ local function refreshMe()
 	xpLbl.Text = string.format("경험치 %d / %d", me.xp, me.xpNeed)
 	statsBtn.Text = me.points > 0 and string.format("📊 선수 (+%d)", me.points) or "📊 선수"
 	statsBtn.BackgroundColor3 = me.points > 0 and Color3.fromRGB(150, 110, 30) or DARK
+	adminBtn.Visible = me.admin == true
 	if panel.Visible then
 		renderPanel()
 	end

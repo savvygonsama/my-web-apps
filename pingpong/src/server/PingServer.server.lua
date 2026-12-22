@@ -183,6 +183,30 @@ local function save(player: Player)
 	end)
 end
 
+-- 관리자 (테스트용): Studio 에선 누구나, 라이브에선 게임 만든 사람 (그룹 게임이면 그룹 주인) · Config.ADMINS
+local adminCache: { [Player]: boolean } = setmetatable({}, { __mode = "k" }) :: any
+local adminSpeed: { [Player]: number } = setmetatable({}, { __mode = "k" }) :: any
+local function isAdmin(player: Player): boolean
+	local c = adminCache[player]
+	if c ~= nil then
+		return c
+	end
+	local ok = RunService:IsStudio() or table.find(Config.ADMINS, player.UserId) ~= nil
+	if not ok and game.CreatorType == Enum.CreatorType.User then
+		ok = player.UserId == game.CreatorId
+	elseif not ok and game.CreatorType == Enum.CreatorType.Group then
+		local s0, rank = pcall(function()
+			return player:GetRankInGroup(game.CreatorId)
+		end)
+		ok = s0 and rank == 255
+	end
+	adminCache[player] = ok
+	return ok
+end
+local function adminMul(player: Player): number
+	return adminSpeed[player] or 1
+end
+
 local function pushState(player: Player)
 	local p = profiles[player]
 	if not p then
@@ -193,6 +217,7 @@ local function pushState(player: Player)
 		coins = p.coins, rackets = p.rackets, racket = p.racket, wins = p.wins, losses = p.losses, owns = p.owns,
 		rubbers = p.rubbers, front = p.front, back = p.back, fc = p.fc, bc = p.bc,
 		skills = p.skills, story = p.story, shoes = p.shoes, shoe = p.shoe,
+		admin = isAdmin(player), adminSpeed = adminMul(player),
 	})
 	local ls = player:FindFirstChild("leaderstats")
 	if ls then
@@ -1318,7 +1343,7 @@ local function setWalk(player: Player)
 	local c = player.Character
 	local hum = c and c:FindFirstChildOfClass("Humanoid")
 	if hum then
-		hum.WalkSpeed = playerStats(player).walk * Config.VIS_XZ -- 탁구대가 커진 만큼
+		hum.WalkSpeed = playerStats(player).walk * Config.VIS_XZ * adminMul(player) -- 탁구대가 커진 만큼 (관리자 속도 배율)
 		hum.JumpHeight = 0 -- 경기 중엔 점프 없음 (스페이스는 서브)
 	end
 end
@@ -1389,7 +1414,7 @@ local function clearTable(t: Tbl)
 			local c = s.player.Character
 			local hum = c and c:FindFirstChildOfClass("Humanoid")
 			if hum then
-				hum.WalkSpeed = Config.LOBBY_WALK
+				hum.WalkSpeed = Config.LOBBY_WALK * adminMul(s.player)
 				hum.JumpHeight = Config.LOBBY_JUMP
 			end
 		end
@@ -1908,6 +1933,90 @@ Request.OnServerEvent:Connect(function(player, action, a1, a2, a3)
 		if c then
 			SwingEv:FireAllClients(c, "dash")
 		end
+	elseif action == "admin" then
+		-- 관리자 (테스트용) 기능. 서버가 다시 확인한다
+		if not isAdmin(player) or type(a1) ~= "string" then
+			return
+		end
+		local msg = ""
+		if a1 == "coins" then
+			p.coins += 100000
+			msg = "돈 +100,000"
+		elseif a1 == "level" then
+			for _ = 1, 5 do
+				p.level += 1
+				p.points += 1
+			end
+			p.xp = 0
+			msg = "레벨 +5 (능력 점수 +5)"
+		elseif a1 == "stats" then
+			for _, sd in ipairs(Config.Stats) do
+				p.stats[sd.id] = Config.STAT_MAX
+			end
+			msg = "능력 전부 최대"
+		elseif a1 == "skills" then
+			for _, L in ipairs(Config.Lessons) do
+				p.skills[L.id] = true
+			end
+			msg = "기술 전부 배움"
+		elseif a1 == "gear" then
+			for _, b in ipairs(Config.Blades) do
+				p.rackets[b.id] = true
+			end
+			for _, r in ipairs(Config.Rubbers) do
+				p.rubbers[r.id] = true
+			end
+			for _, x in ipairs(Config.Shoes) do
+				p.shoes[x.id] = true
+			end
+			msg = "장비 전부 열림"
+		elseif a1 == "passes" then
+			for _, ps in ipairs(Config.Passes) do
+				p.owns[ps.id] = true
+			end
+			msg = "게임 패스 효과 전부 켬 (테스트용, 실제 구매 아님)"
+		elseif a1 == "speed" then
+			local m = tonumber(a2) or 1
+			adminSpeed[player] = math.clamp(m, 0.5, 4)
+			local t0 = seatOf(player)
+			local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+			if t0 then
+				setWalk(player)
+			elseif hum then
+				hum.WalkSpeed = Config.LOBBY_WALK * adminMul(player)
+			end
+			msg = string.format("이동 속도 x%g", adminMul(player))
+		elseif a1 == "win" then
+			local t0, side = seatOf(player)
+			if t0 and side and not (t0 :: any).drill and t0.phase ~= "idle" and t0.phase ~= "over" then
+				t0.score[side] = Config.POINTS_TO_WIN
+				finishMatch(t0, side)
+				msg = "이번 경기 이김 처리"
+			else
+				msg = "경기 중이 아니에요"
+			end
+		elseif a1 == "reset" then
+			profiles[player] = newProfile()
+			p = profiles[player]
+			local ch = player.Character
+			if ch then
+				attachRacket(ch, p)
+				attachShoes(ch, p.shoe)
+			end
+			msg = "기록 처음으로 (저장됨)"
+		else
+			return
+		end
+		local t1 = seatOf(player)
+		if t1 then
+			local seat = (t1.seats :: any)[select(2, seatOf(player))]
+			if seat then
+				seat.stats = playerStats(player)
+			end
+		end
+		ToastEv:FireClient(player, { text = "[관리자] " .. msg })
+		pushState(player)
+		save(player)
 	elseif action == "leave" then
 		leaveTable(player, "경기를 그만뒀어요")
 	elseif action == "stat" then

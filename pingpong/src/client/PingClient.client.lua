@@ -238,11 +238,20 @@ do
 				o.Transparency = 0
 			end
 		elseif o:IsA("UIGradient") then
-			o.Enabled = false -- 그라데이션은 빼고 단색으로 (흰 판 위에 칠한 그라데이션이면 그 끝 색을 판 색으로)
-			local par = o.Parent
-			if par and par:IsA("GuiObject") then
-				local ks = o.Color.Keypoints
-				par.BackgroundColor3 = mapBg(ks[#ks].Value)
+			-- 색 그라데이션은 빼고 단색으로 (흰 판 위에 칠한 것이면 그 끝 색을 판 색으로). 투명도만 바꾸는 것 (빛 번짐) 은 그대로
+			local ks = o.Color.Keypoints
+			local colored = false
+			for _, kp in ipairs(ks) do
+				if lum(kp.Value) < 0.98 then
+					colored = true
+				end
+			end
+			if colored then
+				o.Enabled = false
+				local par = o.Parent
+				if par and par:IsA("GuiObject") then
+					par.BackgroundColor3 = mapBg(ks[#ks].Value)
+				end
 			end
 		end
 	end
@@ -920,9 +929,12 @@ do
 		y += 26
 		label({ Position = UDim2.new(0, 14, 0, y), Size = UDim2.new(1, -28, 0, 26), TextXAlignment = Enum.TextXAlignment.Left, TextSize = 22, Font = Enum.Font.GothamBlack, Text = it.name, TextScaled = true, Parent = detail })
 		y += 28
-		label({ Position = UDim2.new(0, 14, 0, y), Size = UDim2.new(1, -28, 0, 16), TextXAlignment = Enum.TextXAlignment.Left, TextSize = 12, TextColor3 = tr.color, Font = Enum.Font.GothamBold, Text = it.kind, Parent = detail })
+		local brD = Config.brandOf(shopCat, it.id)
+		label({ Position = UDim2.new(0, 14, 0, y), Size = UDim2.new(1, -28, 0, 16), TextXAlignment = Enum.TextXAlignment.Left, TextSize = 12, TextColor3 = brD and brD.c or tr.color, Font = Enum.Font.GothamBold,
+			Text = brD and (brD.name .. "  ·  " .. it.kind) or it.kind, Parent = detail })
 		y += 20
-		local d = label({ Position = UDim2.new(0, 14, 0, y), Size = UDim2.new(1, -28, 0, 34), TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, TextWrapped = true, TextSize = 12, TextColor3 = MUTED, Text = it.desc, Parent = detail })
+		local d = label({ Position = UDim2.new(0, 14, 0, y), Size = UDim2.new(1, -28, 0, 34), TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, TextWrapped = true, TextSize = 12, TextColor3 = MUTED,
+			Text = brD and (it.desc .. "\n" .. brD.name .. ": " .. brD.tag) or it.desc, Parent = detail })
 		d.Size = UDim2.new(1, -28, 0, 46)
 		y += 50
 		if #it.stats > 0 then
@@ -972,7 +984,9 @@ do
 			pill(card, "기본", Color3.fromRGB(70, 76, 96), UDim2.new(1, -8, 0, 8), Vector2.new(1, 0))
 		end
 		label({ Position = UDim2.new(0, 10, 0, 132), Size = UDim2.new(1, -20, 0, 20), TextXAlignment = Enum.TextXAlignment.Left, TextSize = 15, Font = Enum.Font.GothamBlack, Text = it.name, TextTruncate = Enum.TextTruncate.AtEnd, Parent = card })
-		label({ Position = UDim2.new(0, 10, 0, 152), Size = UDim2.new(1, -20, 0, 14), TextXAlignment = Enum.TextXAlignment.Left, TextSize = 11, TextColor3 = tr.color, Text = it.kind, TextTruncate = Enum.TextTruncate.AtEnd, Parent = card })
+		local brC = Config.brandOf(shopCat, it.id)
+		label({ Position = UDim2.new(0, 10, 0, 152), Size = UDim2.new(1, -20, 0, 14), TextXAlignment = Enum.TextXAlignment.Left, TextSize = 11, TextColor3 = brC and brC.c or tr.color,
+			Text = brC and (brC.name .. "  " .. it.kind) or it.kind, TextTruncate = Enum.TextTruncate.AtEnd, Parent = card })
 		local box = new("Frame", { Position = UDim2.new(0, 10, 0, 170), Size = UDim2.new(1, -20, 0, 42), BackgroundTransparency = 1, Parent = card })
 		for i, s0 in ipairs(it.stats) do
 			statBar(box, (i - 1) * 14, 0, s0.n, s0.v, s0.t, nil, tr.color, false)
@@ -1233,6 +1247,62 @@ button({ Size = UDim2.new(1, 0, 1, 0), Text = "🛒 상점 · 👟 탁구화", B
 	openShop("shoe")
 end)
 
+-- 관리자 (테스트용) 창: 관리자에게만 버튼이 보인다 (Studio 에선 늘). F2 로도 연다. 서버가 다시 확인한다
+local adminBtn: TextButton
+do
+	local menu4 = new("Frame", { Position = UDim2.new(0, 12, 0, 266), Size = UDim2.new(0, 230, 0, 34), BackgroundTransparency = 1, Parent = gui })
+	local win = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(0, 380, 0, 400), BackgroundColor3 = DARK, Visible = false, ZIndex = 60, Parent = gui }, { corner(4), stroke(GOLD, 2) })
+	label({ Position = UDim2.new(0, 16, 0, 10), Size = UDim2.new(1, -70, 0, 30), TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.GothamBlack, TextSize = 22, TextColor3 = GOLD, Text = "관리자 · 테스트", ZIndex = 61, Parent = win })
+	button({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 0, 10), Size = UDim2.new(0, 36, 0, 32), Text = "X", ZIndex = 61, Parent = win }, function()
+		win.Visible = false
+	end)
+	label({ Position = UDim2.new(0, 16, 0, 42), Size = UDim2.new(1, -32, 0, 18), TextXAlignment = Enum.TextXAlignment.Left, TextSize = 12, TextColor3 = Color3.fromRGB(150, 150, 140), Text = "테스트용. 누르면 바로 저장돼요", ZIndex = 61, Parent = win })
+	local grid = new("Frame", { Position = UDim2.new(0, 16, 0, 68), Size = UDim2.new(1, -32, 1, -84), BackgroundTransparency = 1, ZIndex = 61, Parent = win })
+	new("UIGridLayout", { CellSize = UDim2.new(0.5, -5, 0, 44), CellPadding = UDim2.new(0, 10, 0, 8), SortOrder = Enum.SortOrder.LayoutOrder, Parent = grid })
+	local cmds = {
+		{ "돈 +100,000", "coins" }, { "레벨 +5", "level" },
+		{ "능력 전부 최대", "stats" }, { "기술 전부 배우기", "skills" },
+		{ "장비 전부 열기", "gear" }, { "패스 효과 켜기", "passes" },
+		{ "속도 x1", "speed", 1 }, { "속도 x2", "speed", 2 },
+		{ "속도 x3", "speed", 3 }, { "이번 경기 이기기", "win" },
+	}
+	for i, c in ipairs(cmds) do
+		local b = button({ Text = c[1], TextSize = 15, LayoutOrder = i, ZIndex = 62, Parent = grid }, function()
+			Request:FireServer("admin", c[2], c[3])
+		end)
+		local _ = b
+	end
+	-- 기록 지우기는 두 번 눌러야
+	local armed = 0
+	local resetB: TextButton
+	resetB = button({ Text = "기록 처음으로", TextSize = 15, LayoutOrder = 99, ZIndex = 62, BackgroundColor3 = Color3.fromRGB(120, 40, 40), Parent = grid }, function()
+		if os.clock() - armed < 3 then
+			armed = 0
+			resetB.Text = "기록 처음으로"
+			Request:FireServer("admin", "reset")
+		else
+			armed = os.clock()
+			resetB.Text = "한 번 더 누르면 지워요"
+			task.delay(3, function()
+				if armed ~= 0 and os.clock() - armed >= 3 then
+					resetB.Text = "기록 처음으로"
+				end
+			end)
+		end
+	end)
+	adminBtn = button({ Size = UDim2.new(1, 0, 1, 0), Text = "관리자 (F2)", TextSize = 14, Visible = false, BackgroundColor3 = Color3.fromRGB(70, 70, 64), Parent = menu4 }, function()
+		win.Visible = not win.Visible
+	end)
+	UserInputService.InputBegan:Connect(function(input, processed)
+		if processed or input.KeyCode ~= Enum.KeyCode.F2 then
+			return
+		end
+		if adminBtn.Visible then
+			win.Visible = not win.Visible
+		end
+	end)
+end
+
 local rebuildBarRef: (() -> ())? = nil
 local selShot = "drive"
 local selServe = "basic"
@@ -1242,6 +1312,7 @@ local function refreshMe()
 	xpLbl.Text = string.format("경험치 %d / %d", me.xp, me.xpNeed)
 	statsBtn.Text = me.points > 0 and string.format("📊 선수 (+%d)", me.points) or "📊 선수"
 	statsBtn.BackgroundColor3 = me.points > 0 and Color3.fromRGB(150, 110, 30) or DARK
+	adminBtn.Visible = me.admin == true
 	if panel.Visible then
 		renderPanel()
 	end

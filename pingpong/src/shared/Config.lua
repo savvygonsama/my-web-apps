@@ -1,7 +1,7 @@
 -- 탁구 설정: 대 크기와 물리, 기술, 서브, 선수 능력, 라켓
 local Config = {}
 
-Config.VERSION = "0.16.0"
+Config.VERSION = "0.17.0"
 
 ------------------------------------------------------------------------
 -- 탁구대와 공 (칸 단위. 실제 비율 그대로, 시간은 조금 느리게 해서 받아칠 여유를 준다)
@@ -328,6 +328,55 @@ Config.LOBBY_WALK = 10
 Config.LOBBY_JUMP = 3.5 -- 원래 7.2
 Config.POINTS_TO_WIN = 11
 Config.SERVES_EACH = 2
+-- ── 가상 브랜드 (전부 이 게임에서 만든 것. 실제 회사 · 상표와 관계없음) ──
+--   name = 장비에 찍히는 이름 · tag = 한 줄 소개 · c = 상표 색
+Config.Brands = {
+	pingpro = { name = "PING PRO", tag = "동네 탁구장 기본 장비. 무난하고 튼튼하다", c = Color3.fromRGB(238, 234, 222) },
+	dongne = { name = "DONGNE", tag = "문방구 · 시장표. 싸고 그만큼 대충이다", c = Color3.fromRGB(240, 200, 60) },
+	moku = { name = "MOKU WORKS", tag = "나무만 깎는 장인 공방. 손맛 · 회전 위주", c = Color3.fromRGB(196, 150, 96) },
+	kairo = { name = "KAIRO", tag = "카본 공격 전문. 빠르고 거칠다", c = Color3.fromRGB(230, 50, 50) },
+	surge = { name = "SURGE", tag = "고탄성 러버. 맞으면 튀어 나간다", c = Color3.fromRGB(70, 160, 255) },
+	mochi = { name = "MOCHI", tag = "끈적한 점착 러버. 공이 붙었다 떨어진다", c = Color3.fromRGB(255, 120, 180) },
+	glitch = { name = "GLITCH", tag = "핌플 · 안티. 상대 회전을 엉망으로 만든다", c = Color3.fromRGB(212, 255, 64) },
+	backcourt = { name = "BACKCOURT", tag = "실내 코트화. 미끄러지지 않고 버틴다", c = Color3.fromRGB(255, 140, 50) },
+	hopstep = { name = "HOPSTEP", tag = "가볍게 통통. 빠른 발 전문", c = Color3.fromRGB(80, 230, 220) },
+}
+-- 장비 → 브랜드
+local BRAND_OF = {
+	blade = {
+		toy = "dongne", plywood = "dongne", basic = "pingpro", allround = "pingpro",
+		spinner = "moku", defender = "moku", balsa = "moku", koto = "moku", ebony = "moku", sunking = "moku",
+		carbon = "kairo", titanium = "kairo", thunder = "kairo", phoenix = "kairo", galaxy = "kairo",
+	},
+	rubber = {
+		cheap = "dongne", sand = "dongne", flat = "pingpro", tension = "pingpro",
+		hitension = "surge", storm = "surge", divine = "surge",
+		tacky = "mochi", tackypro = "mochi", frost = "mochi",
+		anti = "glitch", short = "glitch", long = "glitch", shortpro = "glitch", phantom = "glitch",
+	},
+	shoe = {
+		slipper = "dongne", sneaker = "pingpro", canvas = "pingpro",
+		court = "backcourt", grip = "backcourt", pro = "backcourt",
+		feather = "hopstep", lightning = "hopstep", cloud = "hopstep", rocket = "hopstep", wings = "hopstep",
+	},
+}
+for cat, list in pairs({ blade = Config.Blades, rubber = Config.Rubbers, shoe = Config.Shoes }) do
+	for _, it in ipairs(list) do
+		local b = Config.Brands[(BRAND_OF :: any)[cat][it.id] or "pingpro"]
+		it.brand = (BRAND_OF :: any)[cat][it.id] or "pingpro"
+		it.brandName = b.name
+	end
+end
+-- 카테고리 (blade · rubber · shoe) 와 id 로 브랜드 찾기 (없으면 nil)
+function Config.brandOf(cat: string, id: string): { name: string, tag: string, c: Color3 }?
+	local m = (BRAND_OF :: any)[cat]
+	local key = m and m[id]
+	return key and Config.Brands[key] or nil
+end
+
+-- 관리자 (테스트용 기능). Studio 에서는 늘 관리자, 게임을 만든 사람도 관리자. 더 넣으려면 UserId 를 여기에
+Config.ADMINS = {} :: { number }
+
 Config.AI = {
 	{ id = "easy", name = "쉬움", lo = { racket = "basic", front = "flat", back = "flat", fc = "red", bc = "black" }, walk = 9, reach = 3.6, err = 1.0, miss = 0.18, shots = { "block", "drive", "cut" }, xp = 20, coins = 15 },
 	{ id = "normal", name = "보통", lo = { racket = "allround", front = "tacky", back = "flat", fc = "red", bc = "black" }, walk = 11.5, reach = 4.0, err = 0.6, miss = 0.08, shots = { "drive", "block", "cut", "flick" }, xp = 35, coins = 30 },
