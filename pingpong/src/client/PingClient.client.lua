@@ -1792,7 +1792,7 @@ end
 
 type Rig = {
 	char: Model, rs: Motor6D?, lsm: Motor6D?, waist: Motor6D?, rh: Motor6D?, lh: Motor6D?, rkn: Motor6D?, lkn: Motor6D?, root: Motor6D?,
-	rel: Motor6D?, lel: Motor6D?, rank: Motor6D?, lank: Motor6D?,
+	rel: Motor6D?, lel: Motor6D?, rank: Motor6D?, lank: Motor6D?, neck: Motor6D?, lookY: number, lookP: number, tid: number?,
 	ph: number, vl: Vector2, mv: number, air: number, lastLat: number, sqT: number,
 	base: { [Motor6D]: CFrame }, start: number, anim: string, dur: number, from: Pose, cur: Pose, active: boolean,
 	inMatch: boolean, isAI: boolean, stance: number, stride: number,
@@ -1822,11 +1822,12 @@ local function rigOf(char: Model): Rig?
 		rkn = motor("RightLowerLeg", "RightKnee"), lkn = motor("LeftLowerLeg", "LeftKnee"), root = motor("LowerTorso", "Root"),
 		rel = motor("RightLowerArm", "RightElbow"), lel = motor("LeftLowerArm", "LeftElbow"), rank = motor("RightFoot", "RightAnkle"), lank = motor("LeftFoot", "LeftAnkle"),
 		ph = 0, vl = Vector2.zero, mv = 0, air = 0, lastLat = 0, sqT = 0,
+		neck = motor("Head", "Neck"), lookY = 0, lookP = 0, tid = nil,
 		base = {}, start = 0, anim = "", dur = 0.4, from = REST, cur = REST, active = false,
 		inMatch = false, isAI = Players:GetPlayerFromCharacter(char) == nil, stance = 0, stride = 0,
 		prepN = -1, whoosh = 0, trail = nil, trailOn = false,
 	}
-	for _, m in ipairs({ nr.rs, nr.lsm, nr.waist, nr.rh, nr.lh, nr.rkn, nr.lkn, nr.root, nr.rel, nr.lel, nr.rank, nr.lank }) do
+	for _, m in ipairs({ nr.rs, nr.lsm, nr.waist, nr.rh, nr.lh, nr.rkn, nr.lkn, nr.root, nr.rel, nr.lel, nr.rank, nr.lank, nr.neck }) do
 		if m then
 			nr.base[m] = m.C0
 		end
@@ -1840,7 +1841,7 @@ end
 --   옆으로 움직이면 발을 엇갈리지 않고 벌렸다 모았다 하는 사이드 스텝 (한 걸음마다 살짝 뜬다)
 --   앞뒤로는 짧은 잔발, 대시 (도약) 중엔 두 무릎을 접는다
 --   치는 동작의 왼발 내딛기 (step) · 오른발 넣기 (rstep) · 뜀 (hop) · 발 벌리기 (wide) 를 위에 더한다
-local STANCE_HIP, STANCE_KNEE, STANCE_DROP, STANCE_WIDE = 24, -42, 0.2, 9
+local STANCE_HIP, STANCE_KNEE, STANCE_DROP, STANCE_WIDE = 24, -42, 0.2, 16
 local STEP_LEN = 1.6 -- 한 걸음 거리 (스터드)
 local function applyLegs(r: Rig, lat: number, fwd: number, nowC: number)
 	local rad = math.rad
@@ -1985,6 +1986,7 @@ local function markMatchRigs()
 					local r = rigOf(m)
 					if r then
 						r.inMatch = true
+						r.tid = t.id
 					end
 				end
 			end
@@ -2122,6 +2124,25 @@ RunService.RenderStepped:Connect(function(dt)
 			end
 		end
 		applyLegs(r, lat, fwd, nowC)
+		-- 얼굴이 공을 따라간다 (공이 없으면 앞을 본다)
+		if r.neck and r.base[r.neck] then
+			local gy, gp = 0, 0
+			local b = r.inMatch and r.tid and balls[r.tid]
+			local head = char:FindFirstChild("Head")
+			local ut = char:FindFirstChild("UpperTorso")
+			if b and b.part and b.part.Transparency < 1 and head and head:IsA("BasePart") and ut and ut:IsA("BasePart") then
+				local d = ut.CFrame:VectorToObjectSpace(b.part.Position - head.Position)
+				local hz = math.sqrt(d.X * d.X + d.Z * d.Z)
+				if hz > 0.05 then
+					gy = math.clamp(math.atan2(-d.X, -d.Z), math.rad(-75), math.rad(75))
+					gp = math.clamp(math.atan2(d.Y, hz), math.rad(-55), math.rad(40))
+				end
+			end
+			local f = math.clamp(dt * 14, 0, 1)
+			r.lookY += (gy - r.lookY) * f
+			r.lookP += (gp - r.lookP) * f
+			r.neck.C0 = r.base[r.neck] * CFrame.fromEulerAnglesYXZ(r.lookP * r.stance, r.lookY * r.stance, 0)
+		end
 		local restPose = r.inMatch and REST or Po({ 0, 0, 0 }, { 0, 0, 0 }, { 0, 0, 0 }, 0, 0)
 		if r.active then
 			local a = (nowC - r.start) / r.dur
