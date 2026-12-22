@@ -106,9 +106,9 @@ function Club.build(parent: Instance, origin: Vector3): Model
 		local len = (b - a).Magnitude
 		local mid = (a + b) / 2
 		local cf = faceCF(mid, face)
-		p({ Name = "WallLow", Size = Vector3.new(len, LOW, 1), CFrame = cf * CFrame.new(0, LOW / 2, -0.5), Color = W(40, 48, 42), Material = Enum.Material.Plastic })
+		p({ Name = "WallLow", Size = Vector3.new(len, LOW, 1), CFrame = cf * CFrame.new(0, LOW / 2, -0.5), Color = W(52, 62, 55), Material = Enum.Material.Plastic })
 		p({ Name = "WallBand", Size = Vector3.new(len, 0.14, 1.08), CFrame = cf * CFrame.new(0, LOW, -0.5), Color = W(22, 24, 22) })
-		p({ Name = "WallHigh", Size = Vector3.new(len, H - LOW, 1), CFrame = cf * CFrame.new(0, LOW + (H - LOW) / 2, -0.5), Color = W(68, 60, 52), Material = Enum.Material.Fabric })
+		p({ Name = "WallHigh", Size = Vector3.new(len, H - LOW, 1), CFrame = cf * CFrame.new(0, LOW + (H - LOW) / 2, -0.5), Color = W(86, 77, 66), Material = Enum.Material.Fabric })
 	end
 	wall(Vector3.new(X0, 0, Z0), Vector3.new(X1, 0, Z0), Vector3.new(0, 0, 1)) -- 안쪽 벽
 	wall(Vector3.new(X0, 0, Z0), Vector3.new(X0, 0, Z1), Vector3.new(1, 0, 0))
@@ -117,7 +117,7 @@ function Club.build(parent: Instance, origin: Vector3): Model
 	local DOOR = 7
 	wall(Vector3.new(X0, 0, Z1), Vector3.new(cx - DOOR / 2, 0, Z1), Vector3.new(0, 0, -1))
 	wall(Vector3.new(cx + DOOR / 2, 0, Z1), Vector3.new(X1, 0, Z1), Vector3.new(0, 0, -1))
-	p({ Name = "Lintel", Size = Vector3.new(DOOR, H - 8, 1), Position = Vector3.new(cx, 8 + (H - 8) / 2, Z1 - 0.5), Color = W(68, 60, 52), Material = Enum.Material.Fabric })
+	p({ Name = "Lintel", Size = Vector3.new(DOOR, H - 8, 1), Position = Vector3.new(cx, 8 + (H - 8) / 2, Z1 - 0.5), Color = W(86, 77, 66), Material = Enum.Material.Fabric })
 	-- 유리문 두 짝 (닫혀 있다) + 손잡이 + "영업중" 종이
 	for sx = -1, 1, 2 do
 		p({ Name = "DoorFrame", Size = Vector3.new(DOOR / 2, 8, 0.3), Position = Vector3.new(cx + sx * DOOR / 4, 4, Z1 - 0.5), Color = W(170, 172, 176), Material = Enum.Material.Metal })
@@ -155,8 +155,8 @@ function Club.build(parent: Instance, origin: Vector3): Model
 		local lamp = p({ Name = "Tube", Size = Vector3.new(0.35, 0.2, 8), Position = Vector3.new(x, H - 0.4, Z1 - 12), Color = W(236, 246, 240), Material = Enum.Material.Neon, CanCollide = false })
 		local sl = Instance.new("SurfaceLight")
 		sl.Face = Enum.NormalId.Bottom
-		sl.Range = 22
-		sl.Brightness = 1.4
+		sl.Range = 26
+		sl.Brightness = 2.2
 		sl.Angle = 120
 		sl.Color = W(232, 244, 236)
 		sl.Parent = lamp
@@ -304,9 +304,10 @@ function Club.build(parent: Instance, origin: Vector3): Model
 	-- ── 실내 빛: 조금 누렇고 어둑하게 + 네온만 살짝 번지게 + 색은 살짝 바래게 ──
 	local L = game:GetService("Lighting")
 	-- 전체는 어둑하게, 탁구대 위 형광등 아래만 환하게 (빛 웅덩이) · 그림자는 부드럽게
-	L.Ambient = W(70, 66, 60)
-	L.OutdoorAmbient = W(96, 94, 88)
+	L.Ambient = W(118, 112, 102)
+	L.OutdoorAmbient = W(140, 136, 128)
 	L.Brightness = 1
+	L.ExposureCompensation = 0.4 -- 너무 어둡다는 의견: 전체를 한 단계 밝게
 	L.GlobalShadows = true
 	L.ShadowSoftness = 0.3
 	L.EnvironmentDiffuseScale = 0.4
@@ -320,17 +321,18 @@ function Club.build(parent: Instance, origin: Vector3): Model
 		bloom.Parent = L
 		local cc = Instance.new("ColorCorrectionEffect")
 		cc.Name = "ClubColor"
-		cc.Contrast = 0.1
-		cc.Saturation = -0.08
+		cc.Contrast = 0.06
+		cc.Brightness = 0.03
+		cc.Saturation = -0.06
 		cc.TintColor = W(255, 244, 228)
 		cc.Parent = L
 		-- 실내 공기: 먼 곳이 살짝 뿌옇게 (깊이감)
 		local atm = Instance.new("Atmosphere")
 		atm.Name = "ClubAir"
-		atm.Density = 0.3
+		atm.Density = 0.16
 		atm.Offset = 0
-		atm.Color = W(150, 140, 122)
-		atm.Decay = W(80, 72, 62)
+		atm.Color = W(190, 180, 160)
+		atm.Decay = W(150, 138, 120)
 		atm.Glare = 0
 		atm.Haze = 1.2
 		atm.Parent = L
