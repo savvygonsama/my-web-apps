@@ -47,6 +47,7 @@ type Profile = {
 	tut: number, -- 튜토리얼: 끝낸 단계 수 (99 = 끝 · 건너뜀)
 	dDay: string, dWin: number, dRally: number, dPerf: number, dGot: { [string]: boolean }, -- 오늘의 미션 (날짜 · 진행 · 받은 것)
 	npc: { [string]: boolean }, -- 탁구 배틀: 이긴 고수
+	slots: { fh: { string }, bh: { string } }, -- 기술 슬롯 (포핸드 3 · 백핸드 3)
 }
 local profiles: { [Player]: Profile } = {}
 local loaded: { [Player]: boolean } = {}
@@ -73,7 +74,7 @@ local function newProfile(): Profile
 		rubbers = { flat = true }, front = "flat", back = "flat", fc = "red", bc = "black",
 		skills = table.clone(Config.START_SKILLS), story = 0,
 		shoes = { sneaker = true }, shoe = "sneaker", tut = 0,
-		dDay = "", dWin = 0, dRally = 0, dPerf = 0, dGot = {}, npc = {},
+		dDay = "", dWin = 0, dRally = 0, dPerf = 0, dGot = {}, npc = {}, slots = Config.cleanSlots(nil),
 	}
 end
 
@@ -128,6 +129,7 @@ local function load(player: Player): Profile
 					p.npc[c.id] = data.npc[c.id] == true
 				end
 			end
+			p.slots = Config.cleanSlots(data.slots)
 			if type(data.dDay) == "string" then
 				p.dDay = data.dDay
 				p.dWin = num(data.dWin, 0, 9999)
@@ -205,7 +207,7 @@ local function save(player: Player)
 			rackets = p.rackets, racket = p.racket, wins = p.wins, losses = p.losses,
 			rubbers = p.rubbers, front = p.front, back = p.back, fc = p.fc, bc = p.bc,
 			skills = p.skills, story = p.story, shoes = p.shoes, shoe = p.shoe, tut = p.tut,
-			dDay = p.dDay, dWin = p.dWin, dRally = p.dRally, dPerf = p.dPerf, dGot = p.dGot, npc = p.npc,
+			dDay = p.dDay, dWin = p.dWin, dRally = p.dRally, dPerf = p.dPerf, dGot = p.dGot, npc = p.npc, slots = p.slots,
 		})
 	end)
 end
@@ -252,7 +254,7 @@ local function pushState(player: Player)
 		coins = p.coins, rackets = p.rackets, racket = p.racket, wins = p.wins, losses = p.losses, owns = p.owns,
 		rubbers = p.rubbers, front = p.front, back = p.back, fc = p.fc, bc = p.bc,
 		skills = p.skills, story = p.story, shoes = p.shoes, shoe = p.shoe, tut = p.tut,
-		dDay = p.dDay, dWin = p.dWin, dRally = p.dRally, dPerf = p.dPerf, dGot = p.dGot, npc = p.npc,
+		dDay = p.dDay, dWin = p.dWin, dRally = p.dRally, dPerf = p.dPerf, dGot = p.dGot, npc = p.npc, slots = p.slots,
 		admin = isAdmin(player), adminSpeed = adminMul(player),
 	})
 	local ls = player:FindFirstChild("leaderstats")
@@ -2973,6 +2975,24 @@ Request.OnServerEvent:Connect(function(player, action, a1, a2, a3, a4)
 		save(player)
 	elseif action == "leave" then
 		leaveTable(player, "경기를 그만뒀어요")
+	elseif action == "slots" then
+		-- 기술 슬롯 바꾸기: 경기 중엔 안 된다 (한 판이 끝나야)
+		if seatOf(player) then
+			ToastEv:FireClient(player, { text = "경기가 끝나면 바꿀 수 있어요" })
+			return
+		end
+		local sd = (a1 == "fh" or a1 == "bh") and a1 or nil
+		local i = num(a2, 1, 3)
+		if not sd or not Config.isShot(a3) or not p.skills[a3] then
+			return
+		end
+		local arr = (p.slots :: any)[sd]
+		local was = table.find(arr, a3)
+		if was and was ~= i then
+			arr[was] = arr[i] -- 같은 쪽에 이미 있으면 자리를 바꾼다
+		end
+		arr[i] = a3
+		pushState(player)
 	elseif action == "stat" then
 		if type(a1) ~= "string" or p.points <= 0 then
 			return

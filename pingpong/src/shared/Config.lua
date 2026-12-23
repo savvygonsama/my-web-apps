@@ -1,7 +1,7 @@
 -- 탁구 설정: 대 크기와 물리, 기술, 서브, 선수 능력, 라켓
 local Config = {}
 
-Config.VERSION = "0.37.5"
+Config.VERSION = "0.38.0"
 
 ------------------------------------------------------------------------
 -- 탁구대와 공 (칸 단위. 실제 비율 그대로, 시간은 조금 느리게 해서 받아칠 여유를 준다)
@@ -56,6 +56,35 @@ Config.Shots = {
 	{ id = "lob", key = "6", name = "로브", icon = "🌙", speed = 9, top = 60, side = 0, readTop = 0.85, readBack = 0.7, err = 0.9, lob = true,
 		desc = "멀리서 높이 띄워 버틴다" },
 }
+
+-- 기술 슬롯: 포핸드 3칸 · 백핸드 3칸 (모두 6개). 받을 때 포핸드 · 백핸드는 공 위치로 저절로, 1 · 2 · 3 으로 칸을 골라 친다
+--   경기 밖에서만 바꿀 수 있다. 아직 안 배운 기술은 칸에 있어도 드라이브로 나간다
+Config.SLOTS_DEFAULT = { fh = { "drive", "cut", "block" }, bh = { "drive", "cut", "block" } }
+function Config.isShot(id: any): boolean
+	for _, d in ipairs(Config.Shots) do
+		if d.id == id then
+			return true
+		end
+	end
+	return false
+end
+-- 저장된 값이 이상하면 기본으로 채운다
+function Config.cleanSlots(v: any): { fh: { string }, bh: { string } }
+	local out = { fh = table.clone(Config.SLOTS_DEFAULT.fh), bh = table.clone(Config.SLOTS_DEFAULT.bh) }
+	if type(v) == "table" then
+		for _, sd in ipairs({ "fh", "bh" }) do
+			local arr = v[sd]
+			if type(arr) == "table" then
+				for i = 1, 3 do
+					if Config.isShot(arr[i]) then
+						out[sd][i] = arr[i]
+					end
+				end
+			end
+		end
+	end
+	return out
+end
 
 ------------------------------------------------------------------------
 -- 서브: toss = 공을 띄우는 높이 속도, depth = 떨어뜨릴 깊이 범위 (상대 반쪽의 비율, 0 = 네트, 1 = 끝줄)

@@ -324,7 +324,7 @@ return Ball
         <string name="Source"><![CDATA[-- 탁구 설정: 대 크기와 물리, 기술, 서브, 선수 능력, 라켓
 local Config = {}
 
-Config.VERSION = "0.37.5"
+Config.VERSION = "0.38.0"
 
 ------------------------------------------------------------------------
 -- 탁구대와 공 (칸 단위. 실제 비율 그대로, 시간은 조금 느리게 해서 받아칠 여유를 준다)
@@ -379,6 +379,35 @@ Config.Shots = {
 	{ id = "lob", key = "6", name = "로브", icon = "🌙", speed = 9, top = 60, side = 0, readTop = 0.85, readBack = 0.7, err = 0.9, lob = true,
 		desc = "멀리서 높이 띄워 버틴다" },
 }
+
+-- 기술 슬롯: 포핸드 3칸 · 백핸드 3칸 (모두 6개). 받을 때 포핸드 · 백핸드는 공 위치로 저절로, 1 · 2 · 3 으로 칸을 골라 친다
+--   경기 밖에서만 바꿀 수 있다. 아직 안 배운 기술은 칸에 있어도 드라이브로 나간다
+Config.SLOTS_DEFAULT = { fh = { "drive", "cut", "block" }, bh = { "drive", "cut", "block" } }
+function Config.isShot(id: any): boolean
+	for _, d in ipairs(Config.Shots) do
+		if d.id == id then
+			return true
+		end
+	end
+	return false
+end
+-- 저장된 값이 이상하면 기본으로 채운다
+function Config.cleanSlots(v: any): { fh: { string }, bh: { string } }
+	local out = { fh = table.clone(Config.SLOTS_DEFAULT.fh), bh = table.clone(Config.SLOTS_DEFAULT.bh) }
+	if type(v) == "table" then
+		for _, sd in ipairs({ "fh", "bh" }) do
+			local arr = v[sd]
+			if type(arr) == "table" then
+				for i = 1, 3 do
+					if Config.isShot(arr[i]) then
+						out[sd][i] = arr[i]
+					end
+				end
+			end
+		end
+	end
+	return out
+end
 
 ------------------------------------------------------------------------
 -- 서브: toss = 공을 띄우는 높이 속도, depth = 떨어뜨릴 깊이 범위 (상대 반쪽의 비율, 0 = 네트, 1 = 끝줄)
@@ -2677,6 +2706,7 @@ type Profile = {
 	tut: number, -- 튜토리얼: 끝낸 단계 수 (99 = 끝 · 건너뜀)
 	dDay: string, dWin: number, dRally: number, dPerf: number, dGot: { [string]: boolean }, -- 오늘의 미션 (날짜 · 진행 · 받은 것)
 	npc: { [string]: boolean }, -- 탁구 배틀: 이긴 고수
+	slots: { fh: { string }, bh: { string } }, -- 기술 슬롯 (포핸드 3 · 백핸드 3)
 }
 local profiles: { [Player]: Profile } = {}
 local loaded: { [Player]: boolean } = {}
@@ -2703,7 +2733,7 @@ local function newProfile(): Profile
 		rubbers = { flat = true }, front = "flat", back = "flat", fc = "red", bc = "black",
 		skills = table.clone(Config.START_SKILLS), story = 0,
 		shoes = { sneaker = true }, shoe = "sneaker", tut = 0,
-		dDay = "", dWin = 0, dRally = 0, dPerf = 0, dGot = {}, npc = {},
+		dDay = "", dWin = 0, dRally = 0, dPerf = 0, dGot = {}, npc = {}, slots = Config.cleanSlots(nil),
 	}
 end
 
@@ -2758,6 +2788,7 @@ local function load(player: Player): Profile
 					p.npc[c.id] = data.npc[c.id] == true
 				end
 			end
+			p.slots = Config.cleanSlots(data.slots)
 			if type(data.dDay) == "string" then
 				p.dDay = data.dDay
 				p.dWin = num(data.dWin, 0, 9999)
@@ -2835,7 +2866,7 @@ local function save(player: Player)
 			rackets = p.rackets, racket = p.racket, wins = p.wins, losses = p.losses,
 			rubbers = p.rubbers, front = p.front, back = p.back, fc = p.fc, bc = p.bc,
 			skills = p.skills, story = p.story, shoes = p.shoes, shoe = p.shoe, tut = p.tut,
-			dDay = p.dDay, dWin = p.dWin, dRally = p.dRally, dPerf = p.dPerf, dGot = p.dGot, npc = p.npc,
+			dDay = p.dDay, dWin = p.dWin, dRally = p.dRally, dPerf = p.dPerf, dGot = p.dGot, npc = p.npc, slots = p.slots,
 		})
 	end)
 end
@@ -2882,7 +2913,7 @@ local function pushState(player: Player)
 		coins = p.coins, rackets = p.rackets, racket = p.racket, wins = p.wins, losses = p.losses, owns = p.owns,
 		rubbers = p.rubbers, front = p.front, back = p.back, fc = p.fc, bc = p.bc,
 		skills = p.skills, story = p.story, shoes = p.shoes, shoe = p.shoe, tut = p.tut,
-		dDay = p.dDay, dWin = p.dWin, dRally = p.dRally, dPerf = p.dPerf, dGot = p.dGot, npc = p.npc,
+		dDay = p.dDay, dWin = p.dWin, dRally = p.dRally, dPerf = p.dPerf, dGot = p.dGot, npc = p.npc, slots = p.slots,
 		admin = isAdmin(player), adminSpeed = adminMul(player),
 	})
 	local ls = player:FindFirstChild("leaderstats")
@@ -5603,6 +5634,24 @@ Request.OnServerEvent:Connect(function(player, action, a1, a2, a3, a4)
 		save(player)
 	elseif action == "leave" then
 		leaveTable(player, "경기를 그만뒀어요")
+	elseif action == "slots" then
+		-- 기술 슬롯 바꾸기: 경기 중엔 안 된다 (한 판이 끝나야)
+		if seatOf(player) then
+			ToastEv:FireClient(player, { text = "경기가 끝나면 바꿀 수 있어요" })
+			return
+		end
+		local sd = (a1 == "fh" or a1 == "bh") and a1 or nil
+		local i = num(a2, 1, 3)
+		if not sd or not Config.isShot(a3) or not p.skills[a3] then
+			return
+		end
+		local arr = (p.slots :: any)[sd]
+		local was = table.find(arr, a3)
+		if was and was ~= i then
+			arr[was] = arr[i] -- 같은 쪽에 이미 있으면 자리를 바꾼다
+		end
+		arr[i] = a3
+		pushState(player)
 	elseif action == "stat" then
 		if type(a1) ~= "string" or p.points <= 0 then
 			return
@@ -7646,11 +7695,57 @@ end
 local function knows(id: string): boolean
 	return me.skills ~= nil and me.skills[id] == true
 end
+-- 기술 슬롯 상태: 고른 칸 (1 · 2 · 3) · 지금 쪽 (fh / bh) · 경기 중인지 · 편집 중인 칸
+local SL: any = { slot = 1, side = "fh", btns = {}, edit = { "fh", 1 }, playing = false }
+function SL.slots(sd: string): { string }
+	local v = me.slots and me.slots[sd]
+	return type(v) == "table" and v or Config.SLOTS_DEFAULT[sd]
+end
+function SL.def(id: string): any
+	for _, d in ipairs(Config.Shots) do
+		if d.id == id then
+			return d
+		end
+	end
+	return Config.Shots[1]
+end
 
 -- 🎓 기술 배우기
 local function renderSkills()
 	clearBody()
-	panelTitle.Text = string.format("🎓 기술 배우기  (💰 %d)", me.coins)
+	panelTitle.Text = string.format("🎓 기술  (💰 %d)", me.coins)
+	-- 🎒 기술 슬롯: 칸을 누르고 → 아래 기술을 누르면 그 칸에 들어간다
+	label({ Size = UDim2.new(1, -8, 0, 24), TextSize = 16, Font = Enum.Font.GothamBlack, TextColor3 = GOLD, TextXAlignment = Enum.TextXAlignment.Left, Text = "🎒 기술 슬롯", Parent = body })
+	label({ Size = UDim2.new(1, -8, 0, 34), TextWrapped = true, TextSize = 13, TextColor3 = Color3.fromRGB(200, 210, 230), TextXAlignment = Enum.TextXAlignment.Left,
+		Text = SL.playing and "⛔ 경기 중엔 바꿀 수 없어요. 한 판이 끝나면 바꿔요" or "받을 때 포핸드, 백핸드는 공 위치로 저절로 정해져요. 경기 중 1, 2, 3 을 누르고 있다가 떼면 그 칸 기술로 쳐요. 칸을 누른 뒤 아래 기술을 고르세요", Parent = body })
+	local slotBox = new("Frame", { Size = UDim2.new(1, -8, 0, 172), BackgroundColor3 = Color3.fromRGB(30, 34, 48), Parent = body }, { corner(10) })
+	for r, sd in ipairs({ "fh", "bh" }) do
+		local y = 8 + (r - 1) * 50
+		label({ Position = UDim2.new(0, 10, 0, y), Size = UDim2.new(0, 64, 0, 42), TextXAlignment = Enum.TextXAlignment.Left, TextSize = 15, Font = Enum.Font.GothamBlack, Text = sd == "fh" and "포핸드" or "백핸드", Parent = slotBox })
+		for i = 1, 3 do
+			local d = SL.def(SL.slots(sd)[i])
+			local on = SL.edit[1] == sd and SL.edit[2] == i
+			button({ Position = UDim2.new(0, 78 + (i - 1) * 112, 0, y), Size = UDim2.new(0, 106, 0, 42), TextSize = 13, Text = string.format("%d  %s %s", i, d.icon, d.name),
+				BackgroundColor3 = on and Color3.fromRGB(200, 140, 30) or DARK, Parent = slotBox }, function()
+				SL.edit = { sd, i }
+				renderSkills()
+			end)
+		end
+	end
+	local chips = new("Frame", { Position = UDim2.new(0, 8, 0, 112), Size = UDim2.new(1, -16, 0, 52), BackgroundTransparency = 1, Parent = slotBox })
+	new("UIGridLayout", { CellSize = UDim2.new(1 / 3, -6, 0, 24), CellPadding = UDim2.new(0, 6, 0, 4), Parent = chips })
+	for _, d in ipairs(Config.Shots) do
+		local ok = knows(d.id)
+		button({ TextSize = 12, Text = (ok and d.icon or "🔒") .. " " .. d.name, TextTransparency = ok and 0 or 0.45, BackgroundColor3 = Color3.fromRGB(44, 50, 70), Parent = chips }, function()
+			if SL.playing then
+				toast("경기가 끝나면 바꿀 수 있어요")
+			elseif not ok then
+				toast("🎓 아래에서 먼저 배워요")
+			else
+				Request:FireServer("slots", SL.edit[1], SL.edit[2], d.id)
+			end
+		end)
+	end
 	label({ Size = UDim2.new(1, -8, 0, 36), TextWrapped = true, TextSize = 13, TextColor3 = Color3.fromRGB(200, 210, 230), TextXAlignment = Enum.TextXAlignment.Left,
 		Text = "연습대에서 🤖 공 기계가 공을 줘요. 정해진 횟수만큼 성공하면 그 기술을 경기에서 쓸 수 있어요. 배운 기술도 다시 연습할 수 있어요.", Parent = body })
 	for _, kind in ipairs({ "shot", "serve" }) do
@@ -8843,6 +8938,26 @@ local function buildBar(mode: string)
 		end
 	end
 	barBtns = {}
+	table.clear(SL.btns)
+	if mode == "shot" then
+		-- 받기: 슬롯 3칸. 누르고 있다가 떼면 그 칸 기술로 친다 (화면 버튼도 같다)
+		for i = 1, 3 do
+			local b = button({ Size = UDim2.new(0, touch and 112 or 124, 0, touch and 78 or 70), TextSize = 14, TextWrapped = true, Text = "", Parent = bar }, function() end)
+			b.MouseButton1Down:Connect(function()
+				SL.slot = i
+				if SL.press then
+					SL.press(i)
+				end
+			end)
+			b.MouseButton1Up:Connect(function()
+				if SL.release then
+					SL.release(i)
+				end
+			end)
+			SL.btns[i] = b
+		end
+		return
+	end
 	local list = mode == "serve" and Config.Serves or Config.Shots
 	local w = touch and 96 or 104
 	for _, d in ipairs(list) do
@@ -8870,6 +8985,20 @@ rebuildBarRef = function()
 end
 
 local function paintBar()
+	if barMode == "shot" then
+		local sd = SL.sideFor and SL.sideFor() or "fh"
+		local arr = SL.slots(sd)
+		barTitle.Text = (sd == "fh" and "포핸드" or "백핸드") .. "  ·  1, 2, 3 누르고 있다가 떼기"
+		for i, b in ipairs(SL.btns) do
+			local d = SL.def(arr[i])
+			local on = i == SL.slot
+			local ok = knows(d.id)
+			b.Text = string.format("%s\n%s\n[%d]", ok and d.icon or "🔒", d.name, i)
+			b.TextTransparency = ok and 0 or 0.45
+			b.BackgroundColor3 = on and Color3.fromRGB(200, 140, 30) or (sd == "fh" and DARK or Color3.fromRGB(34, 40, 70))
+		end
+		return
+	end
 	local sel = barMode == "serve" and selServe or selShot
 	local list = barMode == "serve" and Config.Serves or Config.Shots
 	for _, d in ipairs(list) do
@@ -9003,8 +9132,8 @@ for i, st in ipairs({
 	{ "🏓", touch and "직접 움직여 공을 발밑 원 안에 두고, 🏓 버튼을 누르고 있다가 떼면 쳐요" or "WASD 로 직접 움직여 공을 발밑 원 안에 두고, 클릭 (스페이스, F) 을 누르고 있다가 떼면 쳐요", "공은 마우스가 가리키는 곳으로. 오래 누를수록 세게 (강타는 빗나가기 쉬움). 공이 꼭대기 근처에서 몸 가까이 있을 때 떼면 PERFECT" },
 	{ "🟢", "공이 오면 바닥에 초록 동그라미가 떠요. 거기 서 있어야 팔이 닿아요", touch and "💨 대시 버튼으로 확 달려가요, 가만히 있으면 자동으로 걸어가요" or "Shift (또는 Q) = 💨 대시, 가만히 있으면 자동으로 걸어가요" },
 	{ "🎯", touch and "치는 순간 조이스틱 방향으로 보내요" or "치는 순간 누른 방향으로 보내요", "앞(W) 깊게, 뒤(S) 짧게, 옆(A/D) 구석, 안 누르면 가운데 (파란 동그라미)" },
-	{ "🔥", touch and "아래 버튼으로 기술 고르기" or "1~6 으로 기술 고르기", "🔒 기술은 🎓 기술 에서 배워요" },
-	{ "🌀", touch and "내 서브: 서브 고르고 빨간 버튼" or "내 서브: 1~5 로 고르고 스페이스", "공 꼬리 색 = 회전, 위에 뜨는 글자로 회전을 읽어요" },
+	{ "🔥", touch and "받을 땐 아래 1, 2, 3 칸 버튼을 누르고 있다가 떼기" or "받을 땐 1, 2, 3 을 누르고 있다가 떼면 그 칸 기술로", "포핸드, 백핸드는 저절로. 칸에 넣을 기술은 🎓 기술 에서 (경기 밖에서만)" },
+	{ "🌀", touch and "내 서브: 서브 고르고 빨간 버튼" or "내 서브: 1~6 으로 고르고 스페이스", "공 꼬리 색 = 회전, 위에 뜨는 글자로 회전을 읽어요" },
 }) do
 	local r = new("Frame", { Size = UDim2.new(1, 0, 0, 46), BackgroundColor3 = Color3.fromRGB(30, 36, 54), ZIndex = 16, Parent = howList }, { corner(10) })
 	label({ Position = UDim2.new(0, 8, 0, 0), Size = UDim2.new(0, 40, 1, 0), TextSize = 24, Text = st[1], ZIndex = 17, Parent = r })
@@ -9619,6 +9748,7 @@ type Rig = {
 	prepN: number, whoosh: number, trail: Trail?, trailOn: boolean,
 	leanF: number, leanS: number, land: number, hp: number,
 	sp: { [string]: { number } }, dt: number, hs: number, -- 관절 용수철 (값 · 속도) · 이번 프레임 시간 · 멈칫한 동작
+	split: number?, splitN: number?, -- 스플릿 스텝 (1 → 0) · 마지막으로 반응한 공
 }
 local rigs: { [Model]: Rig } = {}
 local warnedRig: { [Model]: boolean } = setmetatable({}, { __mode = "k" }) :: any
@@ -9701,7 +9831,7 @@ end
 --   앞뒤로는 짧은 잔발, 대시 (도약) 중엔 두 무릎을 접는다
 --   치는 동작의 왼발 내딛기 (step) · 오른발 넣기 (rstep) · 뜀 (hop) · 발 벌리기 (wide) 를 위에 더한다
 local STANCE_HIP, STANCE_KNEE, STANCE_DROP, STANCE_WIDE = 24, -42, 0.2, 22
-local STEP_LEN = 1.6 -- 한 걸음 거리 (스터드)
+local STEP_LEN = 3 -- 한 걸음 거리 (스터드). 짧으면 발이 파닥거린다
 local function applyLegs(r: Rig, lat: number, fwd: number, nowC: number)
 	local rad = math.rad
 	local k = r.stance
@@ -9719,28 +9849,39 @@ local function applyLegs(r: Rig, lat: number, fwd: number, nowC: number)
 	local rF, lF = STANCE_HIP * k, STANCE_HIP * k
 	local rK, lK = STANCE_KNEE * k, STANCE_KNEE * k
 	local rA, lA = (STANCE_WIDE + p.wide * 12) * k, (STANCE_WIDE + p.wide * 12) * k
-	-- 통통 뛰기: 걷지 않고 두 발로 가볍게 튄다 (가만히 있어도 제자리에서, 움직이면 더 빠르고 높게)
-	--   hu = 떠 있는 정도 (0 ~ 1), hc = 바닥을 누르는 정도 (0 ~ 1)
-	local hs = math.sin(r.hp)
-	local hu, hc = math.max(0, hs), math.max(0, -hs)
-	rK -= hc * (14 + 10 * mv) * k
-	lK -= hc * (14 + 10 * mv) * k
-	rF += hc * (7 + 5 * mv) * k
-	lF += hc * (7 + 5 * mv) * k
-	-- 옆으로: 떠 있는 동안 가는 쪽 발을 벌려 뻗고 뒷발은 따라 붙는다 (셔플)
+	-- 발걸음: 움직인 거리만큼 박자가 간다 (r.ph, 반 바퀴 = 한 걸음). 가만히 있으면 발은 바닥에 그대로
+	--   sw > 0 이면 오른발이, sw < 0 이면 왼발이 떠서 옮겨진다
+	local sw = math.sin(r.ph)
+	local up = math.abs(sw)
 	local lead = lat >= 0 and 1 or -1 -- 1 = 오른쪽으로
-	local sideK = mv * ls * hu
+	-- 옆으로 (셔플): 가는 쪽 발이 먼저 벌어져 나가고, 뒷발이 따라 붙는다. 발을 들 땐 무릎을 살짝 접는다
+	local side = mv * ls * (1 - air)
+	local leadOut = math.max(0, sw * lead) -- 가는 쪽 발이 나가는 중
+	local trailIn = math.max(0, -sw * lead) -- 뒷발이 따라오는 중
 	if lead > 0 then
-		rA += sideK * 16
-		lA -= sideK * 6
+		rA += side * leadOut * 13
+		lA -= side * trailIn * 7
+		rK -= side * leadOut * 16
+		lK -= side * trailIn * 14
 	else
-		lA += sideK * 16
-		rA -= sideK * 6
+		lA += side * leadOut * 13
+		rA -= side * trailIn * 7
+		lK -= side * leadOut * 16
+		rK -= side * trailIn * 14
 	end
-	-- 앞뒤: 떠 있는 동안 두 발을 살짝 엇갈린다
-	local fwK = mv * fs * hu * (fwd >= 0 and 1 or -1)
-	rF += fwK * 16
-	lF -= fwK * 16
+	-- 앞뒤: 걷듯이 번갈아 (뜬 발은 무릎을 접어 앞으로)
+	local fw = mv * fs * (1 - air) * (fwd >= 0 and 1 or -1)
+	rF += fw * sw * 20
+	lF -= fw * sw * 20
+	rK -= mv * fs * math.max(0, sw) * 22
+	lK -= mv * fs * math.max(0, -sw) * 22
+	-- 스플릿 스텝: 상대가 치는 순간 살짝 떴다 내려앉으며 무릎을 굽힌다 (r.split: 1 → 0)
+	local spl = r.split or 0
+	local splUp = math.sin(math.clamp(1 - spl, 0, 1) * math.pi) * (spl > 0 and 1 or 0)
+	rK += splUp * 12 * k
+	lK += splUp * 12 * k
+	rA += splUp * 4 * k
+	lA += splUp * 4 * k
 	-- 치는 동작: 왼발 내딛기 / 오른발 넣기
 	lF += st * 40
 	lK -= math.max(0, st) * 22
@@ -9782,14 +9923,15 @@ local function applyLegs(r: Rig, lat: number, fwd: number, nowC: number)
 	set(r.rkn, CFrame.Angles(rad(rK), 0, 0))
 	set(r.lkn, CFrame.Angles(rad(lK), 0, 0))
 	-- 발바닥은 바닥에 평평하게
-	local toe = hu * 14 * k
+	local toe = splUp * 10 * k
 	set(r.rank, CFrame.Angles(rad(-(rF + rK) * 0.85 * (1 - air) - toe), 0, rad(-rA)))
 	set(r.lank, CFrame.Angles(rad(-(lF + lK) * 0.85 * (1 - air) - toe), 0, rad(lA)))
 	-- 몸 높이: 낮게 + 앞꿈치로 통통 (멈춰 있을 때) + 스텝마다 살짝 뜀 + 기술의 뜀 · 낮춤
-	local jump = hu * (0.11 + 0.17 * mv) * k * (1 - air)
-	local y = -STANCE_DROP * k - math.max(0, st) * 0.16 - math.max(0, rst) * 0.14 - hc * 0.05 * k + jump + p.hop * k - land * 0.3
+	-- 걸음마다 아주 살짝 내려앉고, 가만히 있을 땐 숨 쉬듯 천천히
+	local breathe = (1 - mv) * k * 0.025 * math.sin(nowC * 2.1)
+	local y = -STANCE_DROP * k - math.max(0, st) * 0.16 - math.max(0, rst) * 0.14 - up * mv * 0.07 * k + splUp * 0.16 * k + breathe + p.hop * k - land * 0.3
 	-- 가는 쪽으로 몸을 기울인다 (빠를수록 · 떠 있을 때 더). 멈춰 있을 땐 좌우로 체중을 살짝 옮긴다
-	local sway = (1 - r.mv) * k * 1.5 * math.sin(nowC * 3.2)
+	local sway = (1 - r.mv) * k * 1.2 * math.sin(nowC * 0.9) -- 천천히 체중 옮기기
 	set(r.root, CFrame.new(0, y, 0) * CFrame.Angles(0, rad(p.hip * k), 0) * CFrame.Angles(rad(-r.leanF * k), 0, rad(-(r.leanS + sway) * k)))
 end
 
@@ -10025,12 +10167,12 @@ RunService.RenderStepped:Connect(function(dt)
 			r.air += ((inAir and 1 or 0) - r.air) * math.clamp(dt * 16, 0, 1)
 			local spd = r.vl.Magnitude
 			r.mv += (math.clamp((spd - 0.6) / 3, 0, 1) - r.mv) * math.clamp(dt * 10, 0, 1)
-			r.ph += dt * spd / STEP_LEN * math.pi
+			r.ph += dt * math.min(spd / STEP_LEN, 4.2) * math.pi -- 한 걸음 = 반 바퀴, 1초에 4걸음 남짓까지
 			r.hp += dt * (12.5 + 6 * r.mv) -- 통통 박자: 가만히 약 2번/초, 움직이면 약 3번/초
 			-- 기울기: 빠르기에 비례 (옆 최대 16도, 앞뒤 10도). 떠 있으면 더 (대시)
-			local airB = 1 + r.air * 0.9
-			local tS = math.clamp(lat * 1.1, -16, 16) * airB
-			local tF = math.clamp(fwd * 0.8, -10, 10) * airB
+			local airB = 1 + r.air * 0.5
+			local tS = math.clamp(lat * 0.6, -7, 7) * airB
+			local tF = math.clamp(fwd * 0.45, -5, 5) * airB
 			local fL = math.clamp(dt * 10, 0, 1)
 			r.leanS += (tS - r.leanS) * fL
 			r.leanF += (tF - r.leanF) * fL
@@ -10042,6 +10184,16 @@ RunService.RenderStepped:Connect(function(dt)
 				end
 			end
 			r.land = math.max(0, r.land - dt * 5)
+			-- 상대가 쳐서 공이 나한테 오기 시작하면 스플릿 스텝 한 번
+			local bt = r.inMatch and r.tid and balls[r.tid]
+			if bt and bt.sim and bt.kind ~= "toss" and bt.launchN ~= r.splitN and TABLE_POS[r.tid] then
+				local rl = Config.toLocal(TABLE_POS[r.tid], rootPart.Position)
+				if bt.sim.v.Z * rl.Z > 0 then
+					r.splitN = bt.launchN
+					r.split = 1
+				end
+			end
+			r.split = math.max(0, (r.split or 0) - dt / 0.32)
 			if r.inMatch then
 				-- 삐익: 옆으로 가다 멈추거나 방향을 바꿀 때 · 도약하고 내려설 때
 				if math.abs(lat) > 3 then
@@ -10164,6 +10316,13 @@ end
 
 MatchEv.OnClientEvent:Connect(function(d)
 	tstate[d.id] = d
+	task.defer(function()
+		local was = SL.playing
+		SL.playing = myId ~= nil
+		if was ~= SL.playing and panel.Visible and panelMode == "skills" then
+			renderPanel()
+		end
+	end)
 	task.defer(tensionOnMatch, d) -- 내 자리 (myId) 가 정해진 뒤에
 	local uid = player.UserId
 	if d.userA == uid then
@@ -10437,7 +10596,15 @@ function H.doSwing(power: number, q: string)
 		showJudge("OK", Color3.new(1, 1, 1))
 	end
 	-- 상황 따라 저절로: 높이 뜬 공 + 강타 = 스매시, 멀리 뒤에서 낮은 공 + 약하게 = 높이 띄워 넘기기 (로브)
+	-- 칠 기술: 포핸드 · 백핸드는 공 위치로 저절로, 그쪽 슬롯의 고른 칸 (연습대에선 배우는 기술)
 	local shotId = selShot
+	local tsd = myId and tstate[myId]
+	if not (tsd and tsd.drill) then
+		shotId = SL.slots(SL.sideFor())[SL.slot] or "drive"
+		if not knows(shotId) then
+			shotId = "drive"
+		end
+	end
 	local b = myId and balls[myId]
 	if b and b.sim then
 		local sp = (b.sim :: Ball.State).p
@@ -10493,6 +10660,26 @@ local function releaseHit(src: any?)
 	local pw = H.chargeNow()
 	H.charge.on = false
 	H.releaseSwing(pw)
+end
+-- 포핸드 · 백핸드: 오는 공이 몸 오른쪽이면 포핸드, 왼쪽이면 백핸드 (오른손잡이). 경계에서 깜빡이지 않게 여유를 둔다
+function SL.sideFor(): string
+	local b = myId and balls[myId]
+	local root = myRoot()
+	if b and b.sim and b.toMe and root and mySide then
+		local rel = (b.sim.p.X - Config.toLocal(TABLE_POS[myId], root.Position).X) * -sideSign(mySide)
+		if SL.side == "bh" then
+			SL.side = rel > 0.15 and "bh" or "fh"
+		else
+			SL.side = rel > 0.55 and "bh" or "fh"
+		end
+	end
+	return SL.side
+end
+SL.press = function(i: number)
+	pressHit("slot" .. i)
+end
+SL.release = function(i: number)
+	releaseHit("slot" .. i)
 end
 
 -- 매 프레임: 발밑 원 · 힘 막대 · 기다리던 휘두르기
@@ -10791,6 +10978,19 @@ UserInputService.InputBegan:Connect(function(input, processed)
 	if input.UserInputType == Enum.UserInputType.Keyboard then
 		local names = { One = "1", Two = "2", Three = "3", Four = "4", Five = "5", Six = "6" }
 		local key = names[input.KeyCode.Name]
+		if key and barMode ~= "serve" then
+			-- 받기: 1 · 2 · 3 = 그 칸으로 누르고 있다가 떼기
+			local n = tonumber(key) :: number
+			if n <= 3 then
+				SL.slot = n
+				if SL.press then
+					SL.press(n)
+				end
+			else
+				toast("받을 땐 1, 2, 3 칸만 써요. 칸은 🎓 기술에서 바꿔요")
+			end
+			return
+		end
 		if key then
 			local list = barMode == "serve" and Config.Serves or Config.Shots
 			for _, d in ipairs(list) do
@@ -10812,6 +11012,10 @@ end)
 -- 떼면 휘두른다 (스페이스 · F · 클릭 · 화면 · 패드)
 UserInputService.InputEnded:Connect(function(input)
 	local k = input.KeyCode
+	local slotKey = ({ One = 1, Two = 2, Three = 3 } :: any)[k.Name]
+	if slotKey and SL.release then
+		SL.release(slotKey)
+	end
 	if k == Enum.KeyCode.Space or k == Enum.KeyCode.F or k == Enum.KeyCode.ButtonA or k == Enum.KeyCode.ButtonR2 then
 		releaseHit(k)
 	elseif input.UserInputType == Enum.UserInputType.MouseButton1 then
