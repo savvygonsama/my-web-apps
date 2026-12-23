@@ -332,7 +332,8 @@ local ShoeModel = require(ReplicatedStorage:WaitForChild("ShoeModel"))
 ShoeModel.preload()
 -- 손잡이는 손바닥을 가로질러, 날은 손끝에서 110° 위로 세운다 (팔을 앞으로 들면 날이 몸 앞에 선다)
 -- 화면 쪽 (PingClient 의 GRIP) 과 같아야 한다
-local RACKET_GRIP = CFrame.new(0, -0.2, -0.05) * CFrame.Angles(math.rad(-70), 0, 0)
+-- 악수 그립: 라켓은 팔뚝을 따라 손가락 쪽으로 뻗고 엄지 쪽으로 25° 들린다. 면은 손바닥 (포핸드) / 손등 (백핸드) 을 본다
+local RACKET_GRIP = CFrame.new(0, -0.2, -0.05) * CFrame.fromMatrix(Vector3.zero, Vector3.new(0, math.sin(math.rad(25)), -math.cos(math.rad(25))), Vector3.new(0, -math.cos(math.rad(25)), -math.sin(math.rad(25))))
 
 local function attachRacket(char: Model, lo: any)
 	local hand = char:FindFirstChild("RightHand") or char:FindFirstChild("Right Arm")
@@ -1405,11 +1406,12 @@ local function swingFx(t: Tbl, side: string, kind: string, ballX: number?)
 	end
 	local hand = kind
 	local root = c:FindFirstChild("HumanoidRootPart")
-	if ballX and root and root:IsA("BasePart") and (kind == "drive" or kind == "block" or kind == "flick") then
+	local BACK = { drive = "back", block = "bblock", flick = "bflick", cut = "bcut" }
+	if ballX and root and root:IsA("BasePart") and BACK[kind] then
 		-- 공이 몸 왼쪽이면 백핸드
 		local rel = (ballX - toLocal(t, root.Position).X) * -sideSign(side)
 		if rel > 0.4 then
-			hand = "back"
+			hand = BACK[kind]
 		end
 	end
 	SwingEv:FireAllClients(c, hand)
