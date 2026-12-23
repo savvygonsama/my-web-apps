@@ -346,26 +346,7 @@ function Club.build(parent: Instance, origin: Vector3): Model
 		dof.Parent = L
 	end
 
-	-- ── 떠다니는 먼지: 불빛 아래에서만 반짝 보인다 ──
-	local dust = p({ Name = "DustVolume", Size = Vector3.new(SX - 8, H - 5, SZ - 20), Position = Vector3.new(cx, 3 + (H - 5) / 2, cz - 6), Transparency = 1, CanCollide = false, CastShadow = false })
-	dust.CanQuery = false
-	dust.CanTouch = false
-	local pe = Instance.new("ParticleEmitter")
-	pe.Texture = "rbxasset://textures/particles/sparkles_main.dds"
-	pe.Shape = Enum.ParticleEmitterShape.Box
-	pe.ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume
-	pe.Rate = 28
-	pe.Lifetime = NumberRange.new(10, 16)
-	pe.Speed = NumberRange.new(0.1, 0.35)
-	pe.SpreadAngle = Vector2.new(180, 180)
-	pe.Acceleration = Vector3.new(0, -0.02, 0)
-	pe.RotSpeed = NumberRange.new(-20, 20)
-	pe.Size = NumberSequence.new(0.09)
-	pe.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.2, 0.55), NumberSequenceKeypoint.new(0.8, 0.55), NumberSequenceKeypoint.new(1, 1) })
-	pe.LightEmission = 0.2
-	pe.LightInfluence = 1
-	pe.Color = ColorSequence.new(W(255, 246, 226))
-	pe.Parent = dust
+	-- (떠다니던 먼지 반짝이는 화면 글리치처럼 보여서 뺐다)
 
 	m.Parent = parent
 	return m
