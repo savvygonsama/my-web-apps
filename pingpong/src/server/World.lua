@@ -116,9 +116,8 @@ function World.build(parent: Instance, origin: Vector3): Model
 	p({ Name = "Sidewalk", Size = Vector3.new(XE * 2, 0.6, FRONT - SW2), Position = Vector3.new(cx, -0.3, (SW2 + FRONT) / 2), Color = W(144, 142, 138), Material = Enum.Material.Concrete })
 	p({ Name = "Curb", Size = Vector3.new(XE * 2, 0.62, 0.6), Position = Vector3.new(cx, -0.3, SW2 + 0.3), Color = W(176, 174, 168), Material = Enum.Material.Concrete })
 	-- 끝: 보이지 않는 벽 (길 양끝)
-	for sx = -1, 1, 2 do
-		p({ Name = "Edge", Size = Vector3.new(1, 60, FRONT - Z1 + 44), Position = Vector3.new(cx + sx * XE, 30, (Z1 - 42 + FRONT + 2) / 2), Transparency = 1, CanCollide = true, CastShadow = false })
-	end
+	-- 오른쪽 끝은 강변 (RIVERSIDE, 아래에서 짓는다) 으로 이어진다
+	p({ Name = "Edge", Size = Vector3.new(1, 60, FRONT - Z1 + 44), Position = Vector3.new(cx - XE, 30, (Z1 - 42 + FRONT + 2) / 2), Transparency = 1, CanCollide = true, CastShadow = false })
 
 	-- ── 탁구장 겉모습: 낡은 벽돌 앞면 (문 자리 · 간판은 비운다) ──
 	local DOOR, H = 7, C.h
@@ -687,6 +686,7 @@ function World.build(parent: Instance, origin: Vector3): Model
 			cm:SetAttribute("Speed", rnd:NextNumber(26, 36))
 			cm:SetAttribute("Start", -XE + (i - 1) * (2 * XE / 6) + rnd:NextNumber(-20, 20))
 			cm:SetAttribute("Span", XE + 12)
+			cm:SetAttribute("SpanR", 585 - cx) -- 오른쪽은 강변 막다른 길 앞까지
 			cm:SetAttribute("CX", origin.X + cx) -- Start · Span 은 이 x 기준
 			cm.Parent = traffic
 		end
@@ -1013,6 +1013,224 @@ function World.build(parent: Instance, origin: Vector3): Model
 		pt.Brightness = 1.6
 		pt.Color = W(255, 214, 150)
 		pt.Parent = globe
+	end
+
+
+	-- ── 강변 (RIVERSIDE): 공원 오른쪽으로 길이 이어진다. 야외 탁구 코트 3면 · 관중석 · 푸드트럭 · 강변 데크 · 강 · 건너편 도시 ──
+	do
+		local XR = 600 -- 새 끝
+		local rx0, rcx = XE, (XE + XR) / 2
+		local rw = XR - XE
+		local wood, woodDark = W(150, 112, 78), W(96, 70, 50)
+		-- 땅 · 길 · 인도 이어 붙이기
+		p({ Name = "Ground", Size = Vector3.new(rw + 10, 1, 310), Position = Vector3.new(rcx + 5, -1.1, 17), Color = W(70, 68, 64), Material = Enum.Material.Ground })
+		p({ Name = "Road", Size = Vector3.new(rw, 0.35, ROAD), Position = Vector3.new(rcx, -0.43, SW1 + ROAD / 2), Color = W(54, 54, 58), Material = Enum.Material.Asphalt })
+		for x = rx0 + 8, XR - 14, 12 do
+			p({ Name = "LaneDash", Size = Vector3.new(6, 0.02, 0.35), Position = Vector3.new(x, -0.25, mid), Color = W(214, 180, 60), CanCollide = false, Transparency = 0.15 })
+		end
+		for sz = -1, 1, 2 do
+			p({ Name = "EdgeLine", Size = Vector3.new(rw, 0.02, 0.3), Position = Vector3.new(rcx, -0.25, mid + sz * (ROAD / 2 - 1.2)), Color = W(220, 220, 214), CanCollide = false, Transparency = 0.3 })
+			p({ Name = "Curb", Size = Vector3.new(rw, 0.62, 0.6), Position = Vector3.new(rcx, -0.3, sz < 0 and SW1 - 0.3 or SW2 + 0.3), Color = W(176, 174, 168), Material = Enum.Material.Concrete })
+		end
+		p({ Name = "Sidewalk", Size = Vector3.new(rw, 0.6, 24), Position = Vector3.new(rcx, -0.3, Z1 + 13), Color = W(150, 150, 146), Material = Enum.Material.Concrete })
+		-- 길 끝: 막다른 길 가드레일 · 줄무늬 판
+		for i = 0, 5 do
+			p({ Name = "Barrier", Size = Vector3.new(0.6, 1.4, ROAD / 6 - 0.3), Position = Vector3.new(XR - 3, 0.6, SW1 + 2.1 + i * (ROAD / 6)), Color = i % 2 == 0 and W(230, 90, 40) or W(240, 240, 236), Material = Enum.Material.SmoothPlastic })
+		end
+		local endSign = p({ Name = "RoadEnd", Size = Vector3.new(0.3, 2.2, 7), Position = Vector3.new(XR - 3.2, 3.4, mid), Color = W(30, 30, 34) })
+		write(endSign, Enum.NormalId.Left, "DEAD END", W(255, 220, 120), PRINT)
+		p({ Name = "Edge", Size = Vector3.new(1, 60, 150), Position = Vector3.new(XR, 30, 100), Transparency = 1, CanCollide = true, CastShadow = false })
+
+		-- 광장 (탁구장 쪽): 바닥 타일 · 뒤 옹벽 · 왼쪽 벽
+		local pz0, pz1 = Z1 - 68, Z1 + 1
+		p({ Name = "Plaza", Size = Vector3.new(rw, 0.3, pz1 - pz0), Position = Vector3.new(rcx, -0.12, (pz0 + pz1) / 2), Color = W(128, 122, 114), Material = Enum.Material.Slate })
+		for x = rx0 + 10, XR - 10, 10 do
+			p({ Name = "PlazaSeam", Size = Vector3.new(0.12, 0.02, pz1 - pz0), Position = Vector3.new(x, 0.04, (pz0 + pz1) / 2), Color = W(100, 96, 90), CanCollide = false })
+		end
+		local wall = p({ Name = "RiverWall", Size = Vector3.new(rw, 12, 1.6), Position = Vector3.new(rcx, 6, pz0 - 0.8), Color = W(118, 112, 104), Material = Enum.Material.Concrete })
+		local _ = wall
+		p({ Name = "RiverWall", Size = Vector3.new(1.6, 12, Z1 - 40 - pz0), Position = Vector3.new(rx0, 6, (pz0 + Z1 - 40) / 2), Color = W(118, 112, 104), Material = Enum.Material.Concrete })
+		-- 옹벽 벽화: 큰 글씨 + 색 띠 (스프레이 느낌)
+		local mural = p({ Name = "Mural", Size = Vector3.new(120, 9, 0.1), Position = Vector3.new(440, 6.2, pz0 + 0.05), Color = W(0, 0, 0), Transparency = 1, CanCollide = false })
+		write(mural, Enum.NormalId.Back, "STREET PING", W(255, 214, 90), MARKER, { rot = -3 })
+		for i, c in ipairs({ W(255, 80, 120), W(70, 225, 255), W(150, 255, 110) }) do
+			p({ Name = "MuralStripe", Size = Vector3.new(150, 0.7, 0.06), Position = Vector3.new(440, 1.6 + i * 0.85, pz0 + 0.04), Color = c, CanCollide = false })
+		end
+		local tag = p({ Name = "MuralTag", Size = Vector3.new(26, 4, 0.1), Position = Vector3.new(545, 7.5, pz0 + 0.05), Color = W(0, 0, 0), Transparency = 1, CanCollide = false })
+		write(tag, Enum.NormalId.Back, "since 1998", W(240, 240, 236), HAND, { rot = 4 })
+
+		-- 코트 3면 (탁구대는 서버가 놓는다: x 390 / 440 / 490, z 70). 바닥 칠 · 흰 테두리 · 낮은 펜스 · 조명탑
+		for _, tx in ipairs({ 390, 440, 490 }) do
+			local tz = 70
+			p({ Name = "CourtFloor", Size = Vector3.new(30, 0.05, 54), Position = Vector3.new(tx, 0.05, tz), Color = W(42, 92, 120), Material = Enum.Material.SmoothPlastic, CanCollide = false })
+			for sx = -1, 1, 2 do
+				p({ Name = "CourtLine", Size = Vector3.new(0.3, 0.02, 54), Position = Vector3.new(tx + sx * 14.8, 0.09, tz), Color = W(236, 236, 230), CanCollide = false })
+				p({ Name = "CourtLine", Size = Vector3.new(30, 0.02, 0.3), Position = Vector3.new(tx, 0.09, tz + sx * 26.8), Color = W(236, 236, 230), CanCollide = false })
+			end
+			-- 코트 옆 낮은 펜스 (앞뒤는 비워서 물러날 자리)
+			for sx = -1, 1, 2 do
+				p({ Name = "CourtFence", Size = Vector3.new(0.12, 2.4, 30), Position = Vector3.new(tx + sx * 15.6, 1.2, tz), Color = W(40, 46, 50), Material = Enum.Material.DiamondPlate, Transparency = 0.55, CanCollide = false })
+				p({ Name = "CourtFenceTop", Size = Vector3.new(0.25, 0.25, 30), Position = Vector3.new(tx + sx * 15.6, 2.45, tz), Color = W(30, 34, 36), Material = Enum.Material.Metal })
+			end
+			-- 조명탑 2개 (코트를 비춘다)
+			for sz = -1, 1, 2 do
+				local lx, lz = tx + 15.6, tz + sz * 20
+				p({ Name = "LightPole", Size = Vector3.new(0.5, 18, 0.5), Position = Vector3.new(lx, 9, lz), Color = W(60, 64, 66), Material = Enum.Material.Metal })
+				local head = p({ Name = "FloodHead", Size = Vector3.new(2.6, 1, 1.2), CFrame = CFrame.new(lx - 1, 18, lz) * CFrame.Angles(0, 0, math.rad(-25)), Color = W(250, 246, 230), Material = Enum.Material.Neon })
+				local sl = Instance.new("SpotLight")
+				sl.Face = Enum.NormalId.Bottom
+				sl.Angle = 75
+				sl.Range = 34
+				sl.Brightness = 2.2
+				sl.Color = W(255, 244, 220)
+				sl.Shadows = true
+				sl.Parent = head
+			end
+		end
+		-- 관중석 (옹벽 앞, 코트를 본다)
+		for row = 0, 3 do
+			p({ Name = "Bleacher", Size = Vector3.new(130, 0.8 + row * 0.9, 2.6), Position = Vector3.new(440, (0.8 + row * 0.9) / 2, pz0 + 3 + (3 - row) * 2.6), Color = row % 2 == 0 and W(196, 70, 60) or W(220, 214, 200), Material = Enum.Material.SmoothPlastic })
+		end
+		-- 머리 위 전구 줄 (코트 사이를 지그재그)
+		for i = 0, 26 do
+			local x = 372 + i * 5
+			local y = 11.5 - math.abs(math.sin(i * 0.9)) * 1.2
+			local bulb = p({ Name = "StringBulb", Shape = Enum.PartType.Ball, Size = Vector3.new(0.5, 0.5, 0.5), Position = Vector3.new(x, y, 98), Color = i % 3 == 0 and W(255, 200, 120) or W(255, 236, 190), Material = Enum.Material.Neon, CanCollide = false, CastShadow = false })
+			if i % 6 == 0 then
+				local pl = Instance.new("PointLight")
+				pl.Range = 12
+				pl.Brightness = 0.9
+				pl.Color = W(255, 214, 160)
+				pl.Parent = bulb
+			end
+		end
+		p({ Name = "StringWire", Size = Vector3.new(132, 0.05, 0.05), Position = Vector3.new(437, 11.6, 98), Color = W(30, 30, 30), CanCollide = false, CastShadow = false })
+		-- 입구 아치
+		for sx = -1, 1, 2 do
+			p({ Name = "ArchPost", Size = Vector3.new(1, 10, 1), Position = Vector3.new(352 + sx * 7, 5, 101), Color = W(40, 44, 46), Material = Enum.Material.Metal })
+		end
+		local arch = p({ Name = "ArchSign", Size = Vector3.new(15.6, 2.4, 0.6), Position = Vector3.new(352, 10.6, 101), Color = W(24, 26, 28), Material = Enum.Material.Metal })
+		write(arch, Enum.NormalId.Back, "RIVERSIDE COURTS", W(120, 230, 255), PRINT, { neon = true })
+		write(arch, Enum.NormalId.Front, "RIVERSIDE COURTS", W(120, 230, 255), PRINT, { neon = true })
+		-- 푸드트럭 2대
+		for i, ft in ipairs({ { x = 548, name = "TAKO TRUCK", c = W(255, 140, 60) }, { x = 576, name = "ICE & SODA", c = W(90, 200, 255) } }) do
+			local fx, tzc = ft.x, 84
+			local col = ft.c
+			p({ Name = "TruckBody", Size = Vector3.new(9, 7, 16), Position = Vector3.new(fx, 4.2, tzc), Color = col, Material = Enum.Material.SmoothPlastic })
+			p({ Name = "TruckCab", Size = Vector3.new(8.6, 4.6, 4), Position = Vector3.new(fx, 3, tzc - 9.8), Color = col:Lerp(W(255, 255, 255), 0.2), Material = Enum.Material.SmoothPlastic })
+			p({ Name = "TruckWindow", Size = Vector3.new(0.1, 3, 9), Position = Vector3.new(fx - 4.55, 4.6, tzc + 1), Color = W(30, 34, 40), Material = Enum.Material.Glass, Transparency = 0.2 })
+			local awn = p({ Name = "TruckAwning", Size = Vector3.new(3, 0.2, 10), CFrame = CFrame.new(fx - 5.8, 6.8, tzc + 1) * CFrame.Angles(0, 0, math.rad(-12)), Color = W(240, 240, 236), Material = Enum.Material.Fabric })
+			local _2 = awn
+			local sign = p({ Name = "TruckSign", Size = Vector3.new(0.1, 1.6, 10), Position = Vector3.new(fx - 4.56, 7.1, tzc + 1), Color = W(20, 20, 22) })
+			write(sign, Enum.NormalId.Left, ft.name, col:Lerp(W(255, 255, 255), 0.35), MARKER, { neon = true })
+			for _, wz in ipairs({ -7, 6 }) do
+				p({ Name = "TruckWheel", Shape = Enum.PartType.Cylinder, Size = Vector3.new(1.2, 2.2, 2.2), CFrame = CFrame.new(fx - 4.2, 1.1, tzc + wz) * CFrame.Angles(0, 0, 0), Color = W(24, 24, 26) })
+				p({ Name = "TruckWheel", Shape = Enum.PartType.Cylinder, Size = Vector3.new(1.2, 2.2, 2.2), CFrame = CFrame.new(fx + 4.2, 1.1, tzc + wz), Color = W(24, 24, 26) })
+			end
+			local glow = p({ Name = "TruckGlow", Size = Vector3.new(0.2, 0.2, 9), Position = Vector3.new(fx - 4.7, 6.2, tzc + 1), Color = W(255, 230, 170), Material = Enum.Material.Neon, CanCollide = false })
+			light(glow, Enum.NormalId.Bottom, 14, 1.4, W(255, 220, 170))
+			-- 테이블 · 의자
+			for k = 0, 1 do
+				local tx2, tz2 = fx - 12, tzc - 4 + k * 9
+				p({ Name = "CafeTable", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.2, 3, 3), CFrame = CFrame.new(tx2, 2.4, tz2) * CFrame.Angles(0, 0, math.rad(90)), Color = W(240, 240, 236) })
+				p({ Name = "CafeLeg", Size = Vector3.new(0.25, 2.3, 0.25), Position = Vector3.new(tx2, 1.15, tz2), Color = W(40, 40, 44), Material = Enum.Material.Metal })
+				local _3 = i
+			end
+		end
+		-- 화분 나무 (인도 쪽)
+		for x = rx0 + 20, XR - 20, 34 do
+			p({ Name = "Planter", Size = Vector3.new(4, 1.4, 4), Position = Vector3.new(x, 0.7, Z1 + 20), Color = W(90, 86, 80), Material = Enum.Material.Concrete })
+			p({ Name = "Trunk", Size = Vector3.new(0.8, 8, 0.8), Position = Vector3.new(x, 5, Z1 + 20), Color = W(88, 66, 48), Material = Enum.Material.Wood })
+			p({ Name = "Leaves", Shape = Enum.PartType.Ball, Size = Vector3.new(7, 6, 7), Position = Vector3.new(x, 10, Z1 + 20), Color = W(76, 110, 60), Material = Enum.Material.Grass, CanCollide = false })
+			p({ Name = "Leaves", Shape = Enum.PartType.Ball, Size = Vector3.new(4.8, 4.4, 4.8), Position = Vector3.new(x + 1, 12.4, Z1 + 19.4), Color = W(92, 128, 70), Material = Enum.Material.Grass, CanCollide = false })
+		end
+		-- 사람이 걷는 길 (서버가 걷는 사람을 놓는다)
+		local lane = p({ Name = "WalkLane", Size = Vector3.new(rw - 30, 0.2, 1), Position = Vector3.new(rcx, 0.05, Z1 + 15), Transparency = 1, CanCollide = false, CanQuery = false })
+		lane:SetAttribute("ShopSide", -1)
+
+		-- 건너편: 강변 나무 데크 + 난간 + 전구 · 가로등
+		local bz0, bz1 = SW2 + 0.6, FRONT + 6
+		p({ Name = "Boardwalk", Size = Vector3.new(rw + 1, 0.5, bz1 - bz0), Position = Vector3.new(rcx + 0.5, -0.25, (bz0 + bz1) / 2), Color = wood, Material = Enum.Material.WoodPlanks })
+		p({ Name = "Rail", Size = Vector3.new(rw, 0.3, 0.3), Position = Vector3.new(rcx, 3.4, bz1 - 0.3), Color = woodDark, Material = Enum.Material.Wood })
+		p({ Name = "Rail", Size = Vector3.new(rw, 0.15, 0.15), Position = Vector3.new(rcx, 1.9, bz1 - 0.3), Color = W(60, 64, 66), Material = Enum.Material.Metal })
+		for x = rx0 + 2, XR - 2, 4 do
+			p({ Name = "RailPost", Size = Vector3.new(0.3, 3.6, 0.3), Position = Vector3.new(x, 1.6, bz1 - 0.3), Color = woodDark, Material = Enum.Material.Wood })
+		end
+		p({ Name = "RiverEdge", Size = Vector3.new(rw, 40, 1), Position = Vector3.new(rcx, 20, bz1 + 0.6), Transparency = 1, CanCollide = true, CastShadow = false })
+		for x = rx0 + 14, XR - 10, 30 do
+			p({ Name = "LampPole", Size = Vector3.new(0.35, 10, 0.35), Position = Vector3.new(x, 5, bz1 - 1.4), Color = W(40, 44, 42), Material = Enum.Material.Metal })
+			local gl = p({ Name = "LampBulb", Shape = Enum.PartType.Ball, Size = Vector3.new(1.2, 1.2, 1.2), Position = Vector3.new(x, 10.3, bz1 - 1.4), Color = W(255, 220, 160), Material = Enum.Material.Neon, CanCollide = false })
+			local pl = Instance.new("PointLight")
+			pl.Range = 22
+			pl.Brightness = 1.3
+			pl.Color = W(255, 210, 150)
+			pl.Parent = gl
+		end
+		for x = rx0 + 20, XR - 20, 40 do
+			p({ Name = "Bench", Size = Vector3.new(6, 0.3, 1.4), Position = Vector3.new(x, 1.6, bz1 - 2.6), Color = wood, Material = Enum.Material.Wood })
+			p({ Name = "BenchBack", Size = Vector3.new(6, 1.4, 0.3), Position = Vector3.new(x, 2.4, bz1 - 2), Color = wood, Material = Enum.Material.Wood })
+			p({ Name = "BenchLeg", Size = Vector3.new(5.4, 1.5, 1.2), Position = Vector3.new(x, 0.75, bz1 - 2.6), Color = W(50, 50, 52), Material = Enum.Material.Metal })
+		end
+
+		-- 강: 진짜 물 (지형). 아래 강바닥 판은 물이 안 보이는 곳에서도 강처럼 보이게
+		local rz0, rz1 = bz1 + 1, bz1 + 86
+		p({ Name = "RiverBed", Size = Vector3.new(rw + 140, 1, rz1 - rz0 + 4), Position = Vector3.new(rcx + 40, -8, (rz0 + rz1) / 2), Color = W(40, 62, 78), Material = Enum.Material.SmoothPlastic, CanCollide = false })
+		p({ Name = "Embankment", Size = Vector3.new(rw + 1, 7.5, 1.2), Position = Vector3.new(rcx + 0.5, -4.2, bz1 + 0.4), Color = W(110, 106, 98), Material = Enum.Material.Cobblestone })
+		pcall(function()
+			local terrain = workspace.Terrain
+			terrain:FillBlock(CFrame.new(origin + Vector3.new(rcx + 40, -4.6, (rz0 + rz1) / 2)), Vector3.new(rw + 140, 6.4, rz1 - rz0), Enum.Material.Water)
+			terrain.WaterColor = W(46, 84, 100)
+			terrain.WaterReflectance = 0.6
+			terrain.WaterTransparency = 0.35
+			terrain.WaterWaveSize = 0.12
+			terrain.WaterWaveSpeed = 8
+		end)
+		-- 건너편 강둑: 풀 · 나무 줄
+		p({ Name = "FarBank", Size = Vector3.new(rw + 140, 2, 60), Position = Vector3.new(rcx + 40, -0.6, rz1 + 30), Color = W(64, 88, 56), Material = Enum.Material.Grass })
+		for i = 0, 22 do
+			local x = rx0 - 20 + i * 14 + rnd:NextNumber(-3, 3)
+			local z = rz1 + 8 + rnd:NextNumber(0, 10)
+			local hgt = rnd:NextNumber(8, 13)
+			p({ Name = "Trunk", Size = Vector3.new(0.9, hgt, 0.9), Position = Vector3.new(x, hgt / 2, z), Color = W(80, 60, 44), Material = Enum.Material.Wood })
+			p({ Name = "Leaves", Shape = Enum.PartType.Ball, Size = Vector3.new(9, 8, 9), Position = Vector3.new(x, hgt + 2.4, z), Color = W(58 + i % 3 * 8, 92 + i % 4 * 6, 52), Material = Enum.Material.Grass, CanCollide = false })
+		end
+		-- 멀리 도시 (창문 불빛 줄)
+		for i = 0, 15 do
+			local bw, bh = rnd:NextNumber(18, 34), rnd:NextNumber(40, 110)
+			local x = rx0 - 30 + i * 24
+			local z = rz1 + 70 + rnd:NextNumber(0, 30)
+			local tower = p({ Name = "Skyline", Size = Vector3.new(bw, bh, 20), Position = Vector3.new(x, bh / 2, z), Color = W(48 + i % 3 * 6, 52 + i % 2 * 6, 64), Material = Enum.Material.Concrete, CastShadow = false })
+			local _4 = tower
+			for fy = 6, bh - 4, 7 do
+				if rnd:NextNumber() < 0.7 then
+					p({ Name = "SkyWin", Size = Vector3.new(bw * rnd:NextNumber(0.3, 0.85), 0.9, 0.1), Position = Vector3.new(x + rnd:NextNumber(-2, 2), fy, z - 10.05), Color = rnd:NextNumber() < 0.8 and W(255, 214, 150) or W(170, 220, 255), Material = Enum.Material.Neon, CanCollide = false, CastShadow = false })
+				end
+			end
+			if i % 5 == 2 then
+				p({ Name = "SkyBlink", Shape = Enum.PartType.Ball, Size = Vector3.new(1, 1, 1), Position = Vector3.new(x, bh + 1, z), Color = W(255, 60, 60), Material = Enum.Material.Neon, CanCollide = false })
+			end
+		end
+		-- 아치 다리 (강을 건넌다, 보기만)
+		local bx = XR - 30
+		p({ Name = "BridgeDeck", Size = Vector3.new(14, 1.4, rz1 - rz0 + 10), Position = Vector3.new(bx, 9, (rz0 + rz1) / 2), Color = W(70, 74, 80), Material = Enum.Material.Concrete })
+		for k = 0, 16 do
+			local a = k / 16
+			local z = rz0 - 2 + a * (rz1 - rz0 + 4)
+			local y = 9.7 + math.sin(a * math.pi) * 16
+			for sx = -1, 1, 2 do
+				p({ Name = "BridgeArch", Size = Vector3.new(0.9, 1.2, (rz1 - rz0 + 4) / 16 + 0.6), CFrame = CFrame.new(bx + sx * 6.6, y, z) * CFrame.Angles(-math.cos(a * math.pi) * 0.9, 0, 0), Color = W(220, 90, 60), Material = Enum.Material.Metal })
+				if k % 2 == 0 and k > 0 and k < 16 then
+					p({ Name = "BridgeCable", Size = Vector3.new(0.12, y - 9.7, 0.12), Position = Vector3.new(bx + sx * 6.6, (y + 9.7) / 2, z), Color = W(200, 200, 204), Material = Enum.Material.Metal, CanCollide = false })
+				end
+			end
+			if k % 4 == 0 then
+				local lb = p({ Name = "BridgeLight", Shape = Enum.PartType.Ball, Size = Vector3.new(0.6, 0.6, 0.6), Position = Vector3.new(bx, 10.2, z), Color = W(255, 230, 170), Material = Enum.Material.Neon, CanCollide = false })
+				local _5 = lb
+			end
+		end
+		for _, pz in ipairs({ rz0 + 18, rz1 - 18 }) do
+			p({ Name = "BridgePier", Size = Vector3.new(8, 20, 4), Position = Vector3.new(bx, -1.5, pz), Color = W(120, 116, 108), Material = Enum.Material.Concrete })
+		end
 	end
 
 	-- 해 질 녘: 하늘은 노을, 가로등 · 간판 불이 켜져 있다 (실내는 천장이 막아 그대로)

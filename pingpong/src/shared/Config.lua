@@ -1,7 +1,7 @@
 -- 탁구 설정: 대 크기와 물리, 기술, 서브, 선수 능력, 라켓
 local Config = {}
 
-Config.VERSION = "0.35.0"
+Config.VERSION = "0.36.0"
 
 ------------------------------------------------------------------------
 -- 탁구대와 공 (칸 단위. 실제 비율 그대로, 시간은 조금 느리게 해서 받아칠 여유를 준다)
@@ -677,6 +677,10 @@ Config.Tables = {
 	{ kind = "robot", pos = O + Vector3.new(132, 0, 203.5), club = "lab" },
 	{ kind = "pvp", pos = O + Vector3.new(169, 0, 203.5), club = "lab" },
 	{ kind = "ai", ai = 4, pos = O + Vector3.new(206, 0, 203.5), club = "lab" },
+	-- 강변 야외 코트 (RIVERSIDE): 동네 탁구 고수들과 배틀하는 곳 (노란 자리 없음, 사람에게 말을 걸면 시작)
+	{ kind = "street", pos = O + Vector3.new(390, 0, 70) },
+	{ kind = "street", pos = O + Vector3.new(440, 0, 70) },
+	{ kind = "street", pos = O + Vector3.new(490, 0, 70) },
 }
 
 ------------------------------------------------------------------------
@@ -781,5 +785,54 @@ Config.Story = {
 		intro = { { "coach", "…저분이 탁신이다. 나도 한 번도 못 이겼지." }, { "them", "오랜만이군, 제자를 데려왔나. 덤벼 보거라." }, { "me", "전부 쏟아붓겠습니다!" } },
 		win = { "them", "…훌륭하다. 이제 네가 전설이다." }, lose = { "them", "아직 멀었다. 하지만 눈빛은 좋구나." } },
 }
+
+
+------------------------------------------------------------------------
+-- 탁구 배틀: 동네 곳곳에 서 있는 고수들. 말을 걸면 강변 코트에서 한 판 (11점)
+--   처음 이기면 bonus 코인 · 경험치 더. 다시 이겨도 보통 보상은 받는다
+--   spot = 서 있는 자리 (세계 좌표), face = 보는 방향 (도)
+------------------------------------------------------------------------
+Config.Challengers = {
+	{ id = "jaeho", name = "재호", title = "공원 아침 탁구 반장", spot = Vector3.new(300, 0, 96), face = 200, stars = 1,
+		walk = 9.5, reach = 3.6, err = 1.0, miss = 0.16, shots = { "block", "drive" }, serves = { "basic" }, statLv = 2, shirt = Color3.fromRGB(90, 160, 110),
+		lo = { racket = "basic", front = "flat", back = "flat", fc = "red", bc = "black", shoe = "sneaker" }, xp = 40, coins = 50, bonus = 200,
+		hi = "아침마다 여기서 치는데, 한 판 할래?", win = "오, 제법인데? 내일 아침에 또 와!", lose = "하하, 아침 운동 좀 더 하고 와" },
+	{ id = "mina", name = "미나", title = "카페 알바생, 숨은 커트 장인", spot = Vector3.new(-197, 0, 112), face = 180, stars = 2,
+		walk = 10.5, reach = 3.8, err = 0.8, miss = 0.1, shots = { "cut", "cut", "block", "drive" }, serves = { "basic", "shortback" }, statLv = 5, shirt = Color3.fromRGB(230, 200, 150),
+		lo = { racket = "allround", front = "tacky", back = "flat", fc = "red", bc = "black", shoe = "canvas" }, xp = 60, coins = 80, bonus = 300,
+		hi = "쉬는 시간 10분! 그 안에 끝내 줄게", win = "아… 커트가 다 읽혔어", lose = "쉬는 시간 끝! 다음에 또" },
+	{ id = "gun", name = "건", title = "PC방 단골, 반응속도 괴물", spot = Vector3.new(-6, 0, 160), face = 0, stars = 2,
+		walk = 12.5, reach = 3.9, err = 0.7, miss = 0.08, shots = { "block", "block", "flick", "drive" }, serves = { "shortback", "reverse" }, statLv = 7, shirt = Color3.fromRGB(70, 90, 200),
+		lo = { racket = "balsa", front = "short", back = "flat", fc = "red", bc = "black", shoe = "court" }, xp = 70, coins = 100, bonus = 350,
+		hi = "게임이랑 똑같아. 반응 빠른 사람이 이겨", win = "렉 걸렸어… 아니 인정", lose = "GG. 연습하고 와" },
+	{ id = "boram", name = "보람", title = "강변 코트 관리인", spot = Vector3.new(372, 0, 98), face = 160, stars = 3,
+		walk = 12, reach = 4.0, err = 0.55, miss = 0.06, shots = { "drive", "block", "cut", "lob" }, serves = { "basic", "shortback", "fastlong" }, statLv = 9, shirt = Color3.fromRGB(40, 120, 150),
+		lo = { racket = "allround", front = "tension", back = "flat", fc = "red", bc = "black", shoe = "grip" }, xp = 90, coins = 130, bonus = 450,
+		hi = "여기 코트 내가 관리해. 쓰려면 나부터 이겨 봐", win = "좋아, 코트 마음껏 써!", lose = "코트는 아직 내 거야" },
+	{ id = "kang", name = "강 사장", title = "버거집 사장, 왕년의 선수", spot = Vector3.new(246, 0, 160), face = 0, stars = 3,
+		walk = 11, reach = 4.2, err = 0.5, miss = 0.05, shots = { "drive", "drive", "smash", "block" }, serves = { "fastlong", "pendulum" }, statLv = 11, shirt = Color3.fromRGB(255, 170, 60),
+		lo = { racket = "carbon", front = "tension", back = "tension", fc = "red", bc = "black", shoe = "pro" }, xp = 110, coins = 160, bonus = 600,
+		hi = "가게 한가할 때만 친다. 지금이 딱이야", win = "허허, 버거 하나 공짜로 줄게… 말로만", lose = "왕년 실력 아직 안 죽었지?" },
+	{ id = "shadow", name = "그림자", title = "뒷골목의 소문", spot = Vector3.new(-233, 0, 108), face = 180, stars = 4,
+		walk = 13.5, reach = 4.3, err = 0.38, miss = 0.04, shots = { "drive", "flick", "cut", "block", "smash" }, serves = { "reverse", "pendulum", "shortback" }, statLv = 14, shirt = Color3.fromRGB(28, 28, 32),
+		lo = { racket = "defender", front = "tackypro", back = "long", fc = "red", bc = "black", shoe = "feather" }, xp = 150, coins = 220, bonus = 900,
+		hi = "…골목 안 가게를 찾았다면, 나도 찾은 거지", win = "…좋은 손이다", lose = "…아직이다" },
+	{ id = "yuna", name = "유나", title = "SPIN LAB 연습생", spot = Vector3.new(150, 0, 159), face = 0, stars = 4,
+		walk = 14, reach = 4.4, err = 0.32, miss = 0.03, shots = { "drive", "drive", "flick", "smash", "cut" }, serves = { "hightoss", "shortback", "fastlong" }, statLv = 15, shirt = Color3.fromRGB(212, 255, 64),
+		lo = { racket = "koto", front = "hitension", back = "tension", fc = "red", bc = "black", shoe = "grip" }, xp = 170, coins = 260, bonus = 1000,
+		hi = "진 언니한테 도전하기 전에 저부터요!", win = "언니한테 혼나겠다…", lose = "이 정도면 언니는 아직 무리예요" },
+	{ id = "river", name = "리버", title = "강변의 왕", spot = Vector3.new(512, 0, 160), face = 0, stars = 5,
+		walk = 15, reach = 4.6, err = 0.24, miss = 0.02, shots = { "drive", "drive", "smash", "flick", "cut", "block", "lob" }, serves = { "hightoss", "shortback", "fastlong", "reverse", "pendulum" }, statLv = 18, shirt = Color3.fromRGB(240, 240, 236),
+		lo = { racket = "thunder", front = "storm", back = "hitension", fc = "red", bc = "black", shoe = "lightning" }, xp = 300, coins = 450, bonus = 2500,
+		hi = "강바람 맞으면서 치는 탁구가 진짜야", win = "…강변의 왕 자리는 이제 네 거다", lose = "강은 쉽게 건너는 게 아니야" },
+}
+function Config.challenger(id: string?): any?
+	for _, c in ipairs(Config.Challengers) do
+		if c.id == id then
+			return c
+		end
+	end
+	return nil
+end
 
 return Config

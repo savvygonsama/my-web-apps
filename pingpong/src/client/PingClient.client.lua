@@ -4068,7 +4068,7 @@ task.spawn(function()
 			if cm:IsA("Model") then
 				local piv = cm:GetPivot()
 				table.insert(cars, { m = cm, base = piv, dir = cm:GetAttribute("Dir") or 1, spd = 0, top = cm:GetAttribute("Speed") or 30,
-					x = cm:GetAttribute("Start") or 0, span = cm:GetAttribute("Span") or 340, cx = cm:GetAttribute("CX") or 0 })
+					x = cm:GetAttribute("Start") or 0, span = cm:GetAttribute("Span") or 340, spanR = cm:GetAttribute("SpanR") or cm:GetAttribute("Span") or 340, cx = cm:GetAttribute("CX") or 0 })
 			end
 		end
 	end)
@@ -4143,10 +4143,10 @@ task.spawn(function()
 				local target = block and 0 or c.top
 				c.spd += (target - c.spd) * math.clamp(dt * (block and 3.5 or 0.8), 0, 1)
 				c.x += c.dir * c.spd * dt
-				if c.x > c.span then
+				if c.x > c.spanR then
 					c.x = -c.span
 				elseif c.x < -c.span then
-					c.x = c.span
+					c.x = c.spanR
 				end
 				c.m:PivotTo(CFrame.new(wx - c.base.Position.X, 0, 0) * c.base)
 			end

@@ -46,6 +46,7 @@ type Profile = {
 	shoes: { [string]: boolean }, shoe: string, -- 가진 탁구화 · 신은 것
 	tut: number, -- 튜토리얼: 끝낸 단계 수 (99 = 끝 · 건너뜀)
 	dDay: string, dWin: number, dRally: number, dPerf: number, dGot: { [string]: boolean }, -- 오늘의 미션 (날짜 · 진행 · 받은 것)
+	npc: { [string]: boolean }, -- 탁구 배틀: 이긴 고수
 }
 local profiles: { [Player]: Profile } = {}
 local loaded: { [Player]: boolean } = {}
@@ -72,7 +73,7 @@ local function newProfile(): Profile
 		rubbers = { flat = true }, front = "flat", back = "flat", fc = "red", bc = "black",
 		skills = table.clone(Config.START_SKILLS), story = 0,
 		shoes = { sneaker = true }, shoe = "sneaker", tut = 0,
-		dDay = "", dWin = 0, dRally = 0, dPerf = 0, dGot = {},
+		dDay = "", dWin = 0, dRally = 0, dPerf = 0, dGot = {}, npc = {},
 	}
 end
 
@@ -122,6 +123,11 @@ local function load(player: Player): Profile
 				end
 			end
 			p.story = num(data.story, 0, #Config.Story)
+			if type(data.npc) == "table" then
+				for _, c in ipairs(Config.Challengers) do
+					p.npc[c.id] = data.npc[c.id] == true
+				end
+			end
 			if type(data.dDay) == "string" then
 				p.dDay = data.dDay
 				p.dWin = num(data.dWin, 0, 9999)
@@ -199,7 +205,7 @@ local function save(player: Player)
 			rackets = p.rackets, racket = p.racket, wins = p.wins, losses = p.losses,
 			rubbers = p.rubbers, front = p.front, back = p.back, fc = p.fc, bc = p.bc,
 			skills = p.skills, story = p.story, shoes = p.shoes, shoe = p.shoe, tut = p.tut,
-			dDay = p.dDay, dWin = p.dWin, dRally = p.dRally, dPerf = p.dPerf, dGot = p.dGot,
+			dDay = p.dDay, dWin = p.dWin, dRally = p.dRally, dPerf = p.dPerf, dGot = p.dGot, npc = p.npc,
 		})
 	end)
 end
@@ -246,7 +252,7 @@ local function pushState(player: Player)
 		coins = p.coins, rackets = p.rackets, racket = p.racket, wins = p.wins, losses = p.losses, owns = p.owns,
 		rubbers = p.rubbers, front = p.front, back = p.back, fc = p.fc, bc = p.bc,
 		skills = p.skills, story = p.story, shoes = p.shoes, shoe = p.shoe, tut = p.tut,
-		dDay = p.dDay, dWin = p.dWin, dRally = p.dRally, dPerf = p.dPerf, dGot = p.dGot,
+		dDay = p.dDay, dWin = p.dWin, dRally = p.dRally, dPerf = p.dPerf, dGot = p.dGot, npc = p.npc,
 		admin = isAdmin(player), adminSpeed = adminMul(player),
 	})
 	local ls = player:FindFirstChild("leaderstats")
@@ -978,8 +984,8 @@ local TABLE_DEFS = Config.Tables
 
 local startMatch, leaveTable -- 아래에서 채운다
 
-local KIND_LABEL = { pvp = "🏓 사람끼리 대결", train = "🎓 기술 연습대", story = "📖 스토리 경기장", robot = "🤖 탁구 로봇" }
-local KIND_COLOR = { ai = Color3.fromRGB(44, 62, 96), robot = Color3.fromRGB(44, 62, 96), pvp = Color3.fromRGB(70, 48, 52), train = Color3.fromRGB(44, 80, 62), story = Color3.fromRGB(96, 76, 40) } -- 바랜 천 칸막이
+local KIND_LABEL = { pvp = "🏓 사람끼리 대결", train = "🎓 기술 연습대", story = "📖 스토리 경기장", robot = "🤖 탁구 로봇", street = "⚔ RIVERSIDE COURT" }
+local KIND_COLOR = { street = Color3.fromRGB(30, 70, 58), ai = Color3.fromRGB(44, 62, 96), robot = Color3.fromRGB(44, 62, 96), pvp = Color3.fromRGB(70, 48, 52), train = Color3.fromRGB(44, 80, 62), story = Color3.fromRGB(96, 76, 40) } -- 바랜 천 칸막이
 for i, d in ipairs(TABLE_DEFS) do
 	local aiDef = d.ai and Config.AI[d.ai] or nil
 	local label = d.kind == "ai" and (aiDef.title and ("👑 " .. aiDef.title .. ", " .. aiDef.name .. " 에게 도전") or ("🤖 컴퓨터, " .. aiDef.name)) or KIND_LABEL[d.kind]
@@ -993,7 +999,7 @@ for i, d in ipairs(TABLE_DEFS) do
 	(t :: any).prompts = {};
 	(t :: any).robotF = model:FindFirstChild("Robot")
 	-- 끝의 노란 동그라미: 다가가서 E (휴대폰은 눌러서). 연습대 · 스토리는 A 쪽 하나만
-	for _, side in ipairs((d.kind == "train" or d.kind == "story" or d.kind == "robot") and { "A" } or { "A", "B" }) do
+	for _, side in ipairs(d.kind == "street" and {} or ((d.kind == "train" or d.kind == "story" or d.kind == "robot") and { "A" } or { "A", "B" })) do
 		local pad = part({ Name = "Pad" .. side, Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.1, 3.4, 3.4), CFrame = CFrame.new(Config.toWorld(d.pos, Vector3.new(0, 0, sideSign(side) * (P.L / 2 + 3.2))) + Vector3.new(0, 0.12, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = Color3.fromRGB(255, 214, 90), Material = Enum.Material.Neon, Transparency = 0.35, CanCollide = false, Parent = model })
 		local pr = Instance.new("ProximityPrompt")
 		pr.ActionText = d.kind == "robot" and "로봇 메뉴" or d.kind == "ai" and (aiDef and aiDef.title and "에이스에게 도전" or "컴퓨터와 치기") or (d.kind == "pvp" and "여기서 치기" or (d.kind == "train" and "기술 배우기" or "스토리 보기"))
@@ -1121,6 +1127,7 @@ end
 -- 점수
 ------------------------------------------------------------------------
 local aiPlan -- 아래에서 채운다
+local npcB: any = {} -- 탁구 배틀 (맨 아래에서 채운다): onClear(t), onEnd(t, player, won)
 local aiServe
 
 local function serverFor(t: Tbl): string
@@ -1613,7 +1620,7 @@ local function makeAI(t: Tbl, side: string, def: any): Model
 		hum.Parent = m
 		m.PrimaryPart = rootP
 	end
-	m.Name = (def.id == "story" or def.id == "ace") and def.name or ("컴퓨터 (" .. def.name .. ")")
+	m.Name = (def.id == "story" or def.id == "ace" or def.id == "npc") and def.name or ("컴퓨터 (" .. def.name .. ")")
 	local hum = m:FindFirstChildOfClass("Humanoid")
 	if hum then
 		hum.WalkSpeed = def.walk * Config.VIS_XZ * Config.WALK_SCALE -- 탁구대가 커진 만큼 · 전체 배율
@@ -1922,7 +1929,10 @@ local function clearTable(t: Tbl)
 	t.score = { A = 0, B = 0 };
 	(t :: any).drill = nil;
 	(t :: any).story = nil
-	if t.kind == "story" or t.kind == "robot" then
+	if npcB.onClear then
+		npcB.onClear(t)
+	end
+	if t.kind == "story" or t.kind == "robot" or t.kind == "street" then
 		t.aiDef = nil
 	end
 	setRobot(t, false)
@@ -1945,7 +1955,7 @@ finishMatch = function(t: Tbl, winner: string)
 		if seat and seat.player then
 			local pf = profiles[seat.player]
 			local xp, coins
-			if t.kind == "ai" or t.kind == "story" or t.kind == "robot" then
+			if t.kind == "ai" or t.kind == "story" or t.kind == "robot" or t.kind == "street" then
 				local d = t.aiDef
 				xp = won and d.xp or math.floor(d.xp * Config.LOSE_RATE)
 				coins = won and d.coins or math.floor(d.coins * Config.LOSE_RATE)
@@ -1983,6 +1993,9 @@ finishMatch = function(t: Tbl, winner: string)
 			end
 			ToastEv:FireClient(seat.player, { text = string.format("%s  +%d 경험치, +%d 코인", won and "🏆 승리!" or "패배…", xp, coins), big = true })
 			giveXp(seat.player, xp, coins)
+			if npcB.onEnd then
+				npcB.onEnd(t, seat.player, won)
+			end
 		end
 	end
 	task.delay(storyIdx and 7 or 4, function()
@@ -2359,6 +2372,331 @@ local function startStory(player: Player, idx: number)
 		end
 	end)
 end
+
+------------------------------------------------------------------------
+-- 탁구 배틀: 동네 곳곳의 고수 (Config.Challengers). 말을 걸면 강변 코트에서 11점 한 판
+--   처음 이기면 보너스. 배틀 중에는 그 사람이 제자리에서 사라졌다가 (코트에 가 있다) 끝나면 돌아온다
+--   + 강변 관중 · 푸드트럭 직원 (구경꾼 NPC)
+------------------------------------------------------------------------
+task.spawn(function()
+	local IDLE = "rbxassetid://507766666"
+	local ORIGIN = Config.CLUB_ORIGIN
+	local TweenService = game:GetService("TweenService")
+	type Npc = { model: Model, root: BasePart, spot: Vector3, home: CFrame, busy: boolean, say: (string, number) -> (), lastHi: number }
+	local npcs: { [string]: Npc } = {}
+	local folder = Instance.new("Folder")
+	folder.Name = "Challengers"
+	folder.Parent = workspace
+
+	npcB.onClear = function(t: Tbl)
+		local id = (t :: any).npc
+		if not id then
+			return
+		end
+		;(t :: any).npc = nil
+		local n = npcs[id]
+		if n then
+			n.busy = false
+			n.model.Parent = folder
+		end
+	end
+	npcB.onEnd = function(t: Tbl, player: Player, won: boolean)
+		local id = (t :: any).npc
+		local c = id and Config.challenger(id)
+		local pf = profiles[player]
+		if not c or not pf then
+			return
+		end
+		task.delay(1.4, function()
+			ToastEv:FireClient(player, { text = "💬 " .. c.name .. ": " .. (won and c.win or c.lose) })
+		end)
+		if won and not pf.npc[c.id] then
+			pf.npc[c.id] = true
+			pf.coins += c.bonus
+			local n = 0
+			for _, cc in ipairs(Config.Challengers) do
+				if pf.npc[cc.id] then
+					n += 1
+				end
+			end
+			task.delay(3.4, function()
+				ToastEv:FireClient(player, { text = string.format("⚔ %s 첫 승리! 보너스 +%d 코인  (고수 %d / %d)", c.name, c.bonus, n, #Config.Challengers), big = true })
+				pushState(player)
+			end)
+		end
+	end
+
+	local function freeCourt(from: Vector3): Tbl?
+		local best, bd = nil, math.huge
+		for _, x in ipairs(tables) do
+			if x.kind == "street" and x.phase == "idle" and not x.seats.A and not x.seats.B then
+				local d = (x.origin - from).Magnitude
+				if d < bd then
+					best, bd = x, d
+				end
+			end
+		end
+		return best
+	end
+
+	local function startBattle(player: Player, c: any)
+		local pf = profiles[player]
+		local n = npcs[c.id]
+		if not pf or not n or not player.Parent then
+			return
+		end
+		if n.busy then
+			ToastEv:FireClient(player, { text = c.name .. " 은 (는) 지금 다른 사람과 치는 중이에요" })
+			return
+		end
+		local t = freeCourt(n.spot)
+		if not t then
+			ToastEv:FireClient(player, { text = "강변 코트가 다 찼어요. 잠깐 뒤에 다시" })
+			return
+		end
+		local tb = t :: Tbl
+		if seatOf(player) then
+			leaveTable(player, nil)
+		end
+		local def = {
+			id = "npc", name = c.name, walk = c.walk, reach = c.reach, err = c.err, miss = c.miss, shots = c.shots, serves = c.serves,
+			lo = c.lo, xp = c.xp, coins = c.coins, statLv = c.statLv, shirt = c.shirt,
+		}
+		tb.aiDef = def
+		;(tb :: any).npc = c.id
+		n.busy = true
+		n.model.Parent = nil
+		tb.seats.A = { player = player, stats = playerStats(player), lo = pf }
+		setWalk(player)
+		makeAI(tb, "B", def)
+		tb.score = { A = 0, B = 0 }
+		tb.over = false
+		;(tb :: any).firstServer = "A"
+		tb.server = "A"
+		tb.gen += 1
+		tb.phase = "starting"
+		stand(tb, "A", 0, 2.5)
+		stand(tb, "B", 0, 2.5)
+		broadcast(tb, "⚔ " .. c.name .. " 와 (과) 배틀! 11점 내기")
+		local g = tb.gen
+		task.delay(2, function()
+			if tb.gen == g then
+				readyServe(tb)
+			end
+		end)
+	end
+
+	-- 사람 몸 만들기 (고정, 부딪히지 않음, 가만히 숨 쉬는 동작)
+	local tones = { Color3.fromRGB(234, 192, 160), Color3.fromRGB(214, 170, 136), Color3.fromRGB(176, 124, 90), Color3.fromRGB(240, 204, 176), Color3.fromRGB(120, 84, 60) }
+	local rr = Random.new(91)
+	local function rig(top: Color3, leg: Color3, name: string): (Model?, Humanoid?, BasePart?)
+		local desc = Instance.new("HumanoidDescription")
+		local skin = tones[rr:NextInteger(1, #tones)]
+		desc.HeadColor, desc.LeftArmColor, desc.RightArmColor = skin, skin, skin
+		desc.TorsoColor = top
+		desc.LeftLegColor, desc.RightLegColor = leg, leg
+		desc.HeightScale = rr:NextNumber(0.94, 1.05)
+		local ok, r = pcall(function()
+			return Players:CreateHumanoidModelFromDescription(desc, Enum.HumanoidRigType.R15)
+		end)
+		if not ok or not r then
+			return nil, nil, nil
+		end
+		local m = r :: Model
+		m.Name = name
+		local hum = m:FindFirstChildOfClass("Humanoid")
+		local root = m:FindFirstChild("HumanoidRootPart") :: BasePart?
+		local an = m:FindFirstChild("Animate")
+		if an then
+			an:Destroy()
+		end
+		if not hum or not root then
+			m:Destroy()
+			return nil, nil, nil
+		end
+		hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+		hum.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
+		for _, q in ipairs(m:GetDescendants()) do
+			if q:IsA("BasePart") then
+				q.CanCollide = false
+			end
+		end
+		root.Anchored = true
+		local animator = hum:FindFirstChildOfClass("Animator") or Instance.new("Animator")
+		animator.Parent = hum
+		local a = Instance.new("Animation")
+		a.AnimationId = IDLE
+		task.defer(function()
+			pcall(function()
+				local tr = (animator :: Animator):LoadAnimation(a)
+				tr.Looped = true
+				tr:Play(0.2, 1, rr:NextNumber(0.85, 1.1))
+			end)
+		end)
+		return m, hum, root
+	end
+	local function place(hum: Humanoid, root: BasePart, at: Vector3, yaw: number): CFrame
+		local cf = CFrame.new(at + Vector3.new(0, hum.HipHeight + root.Size.Y / 2, 0)) * CFrame.Angles(0, math.rad(yaw), 0)
+		root.CFrame = cf
+		return cf
+	end
+	local function bubble(head: BasePart, col: Color3): (string, number) -> ()
+		local bb = Instance.new("BillboardGui")
+		bb.Size = UDim2.new(0, 260, 0, 54)
+		bb.StudsOffset = Vector3.new(0, 4.6, 0)
+		bb.MaxDistance = 45
+		bb.Enabled = false
+		bb.Parent = head
+		local tl = Instance.new("TextLabel")
+		tl.Size = UDim2.fromScale(1, 1)
+		tl.BackgroundColor3 = Color3.fromRGB(250, 250, 246)
+		tl.TextColor3 = Color3.fromRGB(24, 24, 28)
+		tl.Font = Enum.Font.GothamBold
+		tl.TextSize = 15
+		tl.TextWrapped = true
+		tl.Parent = bb
+		local cr = Instance.new("UICorner")
+		cr.CornerRadius = UDim.new(0, 10)
+		cr.Parent = tl
+		local st = Instance.new("UIStroke")
+		st.Color = col
+		st.Thickness = 2
+		st.Parent = tl
+		local pad = Instance.new("UIPadding")
+		pad.PaddingLeft = UDim.new(0, 10)
+		pad.PaddingRight = UDim.new(0, 10)
+		pad.Parent = tl
+		local n = 0
+		return function(text: string, dur: number)
+			n += 1
+			local my = n
+			tl.Text = text
+			bb.Enabled = true
+			task.delay(dur, function()
+				if my == n then
+					bb.Enabled = false
+				end
+			end)
+		end
+	end
+
+	-- 고수들
+	for _, c in ipairs(Config.Challengers) do
+		local m, hum, root = rig(c.shirt, Color3.fromRGB(30, 30, 36), c.name)
+		local head = m and m:FindFirstChild("Head") :: BasePart?
+		if m and hum and root and head then
+			local spot = ORIGIN + c.spot
+			local home = place(hum, root, spot, c.face)
+			pcall(attachRacket, m, c.lo)
+			-- 머리 위 이름표: 이름 · 별명 · 별
+			local tag = Instance.new("BillboardGui")
+			tag.Size = UDim2.new(0, 240, 0, 52)
+			tag.StudsOffset = Vector3.new(0, 3, 0)
+			tag.MaxDistance = 70
+			tag.Parent = head
+			local nm = Instance.new("TextLabel")
+			nm.BackgroundTransparency = 1
+			nm.Size = UDim2.new(1, 0, 0, 26)
+			nm.Font = Enum.Font.GothamBlack
+			nm.TextSize = 22
+			nm.TextColor3 = Color3.new(1, 1, 1)
+			nm.TextStrokeTransparency = 0.4
+			nm.Text = c.name .. "  " .. string.rep("★", c.stars)
+			nm.Parent = tag
+			local tt = Instance.new("TextLabel")
+			tt.BackgroundTransparency = 1
+			tt.Position = UDim2.new(0, 0, 0, 26)
+			tt.Size = UDim2.new(1, 0, 0, 20)
+			tt.Font = Enum.Font.GothamBold
+			tt.TextSize = 14
+			tt.TextColor3 = Color3.fromRGB(255, 214, 110)
+			tt.TextStrokeTransparency = 0.5
+			tt.Text = c.title
+			tt.Parent = tag
+			local say = bubble(head, c.shirt)
+			local pr = Instance.new("ProximityPrompt")
+			pr.ActionText = "탁구 배틀"
+			pr.ObjectText = c.name .. "  " .. string.rep("★", c.stars) .. "  (처음 이기면 +" .. c.bonus .. ")"
+			pr.HoldDuration = 0.3
+			pr.MaxActivationDistance = 10
+			pr.RequiresLineOfSight = false
+			pr.Parent = root
+			pr.Triggered:Connect(function(player)
+				local n = npcs[c.id]
+				if not n or n.busy then
+					return
+				end
+				if seatOf(player) then
+					ToastEv:FireClient(player, { text = "경기를 먼저 끝내고 와요" })
+					return
+				end
+				say(c.hi, 2.2)
+				task.delay(1.4, function()
+					startBattle(player, c)
+				end)
+			end)
+			m.Parent = folder
+			npcs[c.id] = { model = m, root = root, spot = spot, home = home, busy = false, say = say, lastHi = 0 }
+		end
+	end
+
+	-- 구경꾼: 강변 관중석 · 푸드트럭 앞
+	local crowd = Instance.new("Folder")
+	crowd.Name = "Crowd"
+	crowd.Parent = workspace
+	local tops = { Color3.fromRGB(230, 230, 226), Color3.fromRGB(30, 30, 34), Color3.fromRGB(180, 50, 50), Color3.fromRGB(60, 90, 150), Color3.fromRGB(240, 170, 60), Color3.fromRGB(70, 120, 80), Color3.fromRGB(200, 120, 170) }
+	local legs = { Color3.fromRGB(34, 34, 40), Color3.fromRGB(50, 70, 110), Color3.fromRGB(150, 140, 120) }
+	local pz0 = Config.CLUB.z1 - 68
+	local spots = {}
+	for i = 1, 12 do
+		local row = rr:NextInteger(1, 3)
+		local h = 0.8 + row * 0.9
+		table.insert(spots, { at = Vector3.new(rr:NextNumber(380, 500), h, pz0 + 3 + (3 - row) * 2.6), yaw = 0 })
+		local _ = i
+	end
+	table.insert(spots, { at = Vector3.new(541, 0, 86), yaw = -90 })
+	table.insert(spots, { at = Vector3.new(569, 0, 84), yaw = -90 })
+	for _, sp in ipairs(spots) do
+		local m, hum, root = rig(tops[rr:NextInteger(1, #tops)], legs[rr:NextInteger(1, #legs)], "Spectator")
+		if m and hum and root then
+			place(hum, root, ORIGIN + sp.at, sp.yaw + rr:NextNumber(-20, 20))
+			m.Parent = crowd
+		end
+	end
+
+	-- 고수: 사람이 가까이 오면 그쪽을 보고 인사 (한동안 한 번)
+	while true do
+		task.wait(0.5)
+		for id, n in pairs(npcs) do
+			if not n.busy then
+				local near: BasePart? = nil
+				local nd = 16
+				for _, pl in ipairs(Players:GetPlayers()) do
+					local r = pl.Character and pl.Character:FindFirstChild("HumanoidRootPart")
+					if r and r:IsA("BasePart") then
+						local d = (r.Position - n.root.Position).Magnitude
+						if d < nd then
+							near, nd = r, d
+						end
+					end
+				end
+				local goal = n.home
+				if near then
+					local p0 = n.root.Position
+					goal = CFrame.lookAt(p0, Vector3.new(near.Position.X, p0.Y, near.Position.Z))
+					if os.clock() - n.lastHi > 25 then
+						n.lastHi = os.clock()
+						local c = Config.challenger(id)
+						if c then
+							n.say(c.hi, 3)
+						end
+					end
+				end
+				TweenService:Create(n.root, TweenInfo.new(0.45, Enum.EasingStyle.Quad), { CFrame = goal }):Play()
+			end
+		end
+	end
+end)
 
 ------------------------------------------------------------------------
 -- 요청
