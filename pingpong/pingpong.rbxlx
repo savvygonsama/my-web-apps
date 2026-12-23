@@ -324,7 +324,7 @@ return Ball
         <string name="Source"><![CDATA[-- 탁구 설정: 대 크기와 물리, 기술, 서브, 선수 능력, 라켓
 local Config = {}
 
-Config.VERSION = "0.31.0"
+Config.VERSION = "0.32.0"
 
 ------------------------------------------------------------------------
 -- 탁구대와 공 (칸 단위. 실제 비율 그대로, 시간은 조금 느리게 해서 받아칠 여유를 준다)
@@ -825,7 +825,18 @@ end
 ------------------------------------------------------------------------
 Config.LOBBY_WALK = 24 -- 경기 밖 (동네 · 탁구장 안) 걷기. 경기 중은 능력 · 신발로 정해진다
 Config.LOBBY_JUMP = 3.5 -- 원래 7.2
-Config.POINTS_TO_WIN = 11
+Config.POINTS_TO_WIN = 7 -- 짧고 빠른 한 판 (듀스는 그대로: 2점 차)
+-- 보상 배율: 장비 값에 비해 판당 코인이 너무 적었다
+Config.COIN_MUL = 4
+Config.XP_MUL = 1.5
+-- 오늘의 미션 (매일 UTC 0시에 새로). 코인은 배율 없이 그대로
+Config.Missions = {
+	{ id = "win", name = "경기 한 판 이기기", need = 1, coins = 300 },
+	{ id = "rally", name = "랠리 12번 이어 가기", need = 12, coins = 200 },
+	{ id = "perfect", name = "PERFECT 15번", need = 15, coins = 250 },
+}
+-- 랠리 보너스: 한 점 안에서 공을 이만큼 주고받으면 (양쪽 합) 코인
+Config.RALLY_BONUS = { [10] = 10, [20] = 25, [30] = 50, [50] = 100 }
 Config.SERVES_EACH = 2
 -- ── 가상 브랜드 (전부 이 게임에서 만든 것. 실제 회사 · 상표와 관계없음) ──
 --   name = 장비에 찍히는 이름 · tag = 한 줄 소개 · c = 상표 색 · font = 간판 글꼴 (Enum.Font 이름) · hi = 매장에 들어가면 점원 한마디
@@ -2607,6 +2618,7 @@ type Profile = {
 	skills: { [string]: boolean }, story: number, -- 배운 기술 · 깬 스토리 장 수
 	shoes: { [string]: boolean }, shoe: string, -- 가진 탁구화 · 신은 것
 	tut: number, -- 튜토리얼: 끝낸 단계 수 (99 = 끝 · 건너뜀)
+	dDay: string, dWin: number, dRally: number, dPerf: number, dGot: { [string]: boolean }, -- 오늘의 미션 (날짜 · 진행 · 받은 것)
 }
 local profiles: { [Player]: Profile } = {}
 local loaded: { [Player]: boolean } = {}
@@ -2633,6 +2645,7 @@ local function newProfile(): Profile
 		rubbers = { flat = true }, front = "flat", back = "flat", fc = "red", bc = "black",
 		skills = table.clone(Config.START_SKILLS), story = 0,
 		shoes = { sneaker = true }, shoe = "sneaker", tut = 0,
+		dDay = "", dWin = 0, dRally = 0, dPerf = 0, dGot = {},
 	}
 end
 
@@ -2682,6 +2695,17 @@ local function load(player: Player): Profile
 				end
 			end
 			p.story = num(data.story, 0, #Config.Story)
+			if type(data.dDay) == "string" then
+				p.dDay = data.dDay
+				p.dWin = num(data.dWin, 0, 9999)
+				p.dRally = num(data.dRally, 0, 9999)
+				p.dPerf = num(data.dPerf, 0, 9999)
+				if type(data.dGot) == "table" then
+					for _, ms in ipairs(Config.Missions) do
+						p.dGot[ms.id] = data.dGot[ms.id] == true
+					end
+				end
+			end
 			-- 튜토리얼 기록이 없는 예전 사람: 이미 쳐 본 사람이면 끝난 걸로
 			if data.tut ~= nil then
 				p.tut = num(data.tut, 0, 99)
@@ -2748,6 +2772,7 @@ local function save(player: Player)
 			rackets = p.rackets, racket = p.racket, wins = p.wins, losses = p.losses,
 			rubbers = p.rubbers, front = p.front, back = p.back, fc = p.fc, bc = p.bc,
 			skills = p.skills, story = p.story, shoes = p.shoes, shoe = p.shoe, tut = p.tut,
+			dDay = p.dDay, dWin = p.dWin, dRally = p.dRally, dPerf = p.dPerf, dGot = p.dGot,
 		})
 	end)
 end
@@ -2776,16 +2801,25 @@ local function adminMul(player: Player): number
 	return adminSpeed[player] or 1
 end
 
+-- 오늘의 미션: 날짜가 바뀌면 새로
+local function daily(p: Profile)
+	local d = os.date("!%Y%m%d")
+	if p.dDay ~= d then
+		p.dDay, p.dWin, p.dRally, p.dPerf, p.dGot = d, 0, 0, 0, {}
+	end
+end
 local function pushState(player: Player)
 	local p = profiles[player]
 	if not p then
 		return
 	end
+	daily(p)
 	StateEv:FireClient(player, {
 		level = p.level, xp = p.xp, xpNeed = Config.xpNeed(p.level), points = p.points, stats = p.stats,
 		coins = p.coins, rackets = p.rackets, racket = p.racket, wins = p.wins, losses = p.losses, owns = p.owns,
 		rubbers = p.rubbers, front = p.front, back = p.back, fc = p.fc, bc = p.bc,
 		skills = p.skills, story = p.story, shoes = p.shoes, shoe = p.shoe, tut = p.tut,
+		dDay = p.dDay, dWin = p.dWin, dRally = p.dRally, dPerf = p.dPerf, dGot = p.dGot,
 		admin = isAdmin(player), adminSpeed = adminMul(player),
 	})
 	local ls = player:FindFirstChild("leaderstats")
@@ -2801,6 +2835,33 @@ local function pushState(player: Player)
 	end
 end
 
+-- 미션 진행: win · perfect 는 더하고, rally 는 오늘 최고 기록. 다 채우면 바로 코인
+local function mission(player: Player, id: string, v: number)
+	local p = profiles[player]
+	if not p then
+		return
+	end
+	daily(p)
+	if id == "win" then
+		p.dWin += v
+	elseif id == "perfect" then
+		p.dPerf += v
+	elseif id == "rally" then
+		if v <= p.dRally then
+			return
+		end
+		p.dRally = v
+	end
+	local prog = { win = p.dWin, rally = p.dRally, perfect = p.dPerf }
+	for _, ms in ipairs(Config.Missions) do
+		if not p.dGot[ms.id] and (prog[ms.id] or 0) >= ms.need then
+			p.dGot[ms.id] = true
+			p.coins += ms.coins
+			ToastEv:FireClient(player, { text = "오늘의 미션 완료: " .. ms.name .. "  +" .. ms.coins .. " 코인", big = true })
+		end
+	end
+	pushState(player)
+end
 local function giveXp(player: Player, xp: number, coins: number)
 	local p = profiles[player]
 	if not p then
@@ -3381,6 +3442,8 @@ local function buildTable(origin: Vector3, label: string, color: Color3, id: num
 		local nz = tp({ Name = "MachineSign", Size = Vector3.new(4, 1, 0.2), Position = Vector3.new(0, TT + 1.6, mz + 0.2), Color = Color3.fromRGB(20, 30, 40) })
 		surfaceText(nz, Enum.NormalId.Front, "🤖 공 기계", Color3.fromRGB(120, 255, 170))
 	end
+	-- 탁구대 위로 못 올라가게: 보이지 않는 높은 상자 (탁구대 크기 그대로, 카메라 · 마우스는 통과)
+	tp({ Name = "NoClimb", Size = Vector3.new(TW + 0.3, 14, TL + 0.3), Position = Vector3.new(0, 7, 0), Transparency = 1, CanCollide = true, CanQuery = false, CanTouch = false, CastShadow = false })
 	-- 탁구대 윗판 · 가장자리 틀 · 흰 줄
 	tp({ Name = "Top", Size = Vector3.new(TW, 0.16, TL), Position = Vector3.new(0, TT - 0.08, 0), Color = Color3.fromRGB(22, 62, 128), Material = Enum.Material.SmoothPlastic, Reflectance = 0.1 }) -- 윗판은 살짝 반들반들
 	tp({ Name = "Apron", Size = Vector3.new(TW - 0.1, 0.22, TL - 0.1), Position = Vector3.new(0, TT - 0.27, 0), Color = Color3.fromRGB(16, 40, 86), Material = Enum.Material.SmoothPlastic })
@@ -3671,6 +3734,17 @@ local function point(t: Tbl, winner: string, why: string)
 	if t.phase == "dead" or t.phase == "idle" then
 		return
 	end
+	-- 이번 점의 랠리 길이 → 사람 선수의 "랠리" 미션
+	local rallyN = (t :: any).rallyN or 0
+	;(t :: any).rallyN = 0
+	if rallyN > 0 then
+		for _, sd in ipairs({ "A", "B" }) do
+			local seat = (t.seats :: any)[sd]
+			if seat and seat.player then
+				task.defer(mission, seat.player, "rally", rallyN)
+			end
+		end
+	end
 	local dr = (t :: any).drill
 	if dr then
 		-- 기술 연습: 점수 대신 성공 수
@@ -3911,6 +3985,21 @@ local function doHit(t: Tbl, side: string, shotId: string, aim: Vector3, stAll: 
 	local s = t.sim
 	if not s then
 		return
+	end
+	-- 랠리 세기: 주고받을수록 보너스 (10 · 20 · 30 · 50번째)
+	local rn = ((t :: any).rallyN or 0) + 1
+	;(t :: any).rallyN = rn
+	local bonus = Config.RALLY_BONUS[rn]
+	if bonus then
+		for _, sd in ipairs({ "A", "B" }) do
+			local seat = (t.seats :: any)[sd]
+			local pf = seat and seat.player and profiles[seat.player]
+			if pf then
+				pf.coins += bonus
+				ToastEv:FireClient(seat.player, { text = string.format("랠리 %d!  +%d 코인", rn, bonus) })
+				pushState(seat.player)
+			end
+		end
 	end
 	local dr = (t :: any).drill
 	if dr and not dr.practice and Config.lesson(dr.id).kind == "shot" then
@@ -4355,6 +4444,11 @@ finishMatch = function(t: Tbl, winner: string)
 				xp = won and Config.PVP_REWARD.winXp or Config.PVP_REWARD.loseXp
 				coins = won and Config.PVP_REWARD.winCoins or Config.PVP_REWARD.loseCoins
 			end
+			xp = math.floor(xp * Config.XP_MUL)
+			coins = math.floor(coins * Config.COIN_MUL)
+			if won then
+				task.defer(mission, seat.player, "win", 1)
+			end
 			if pf then
 				if won then
 					pf.wins += 1
@@ -4576,7 +4670,7 @@ finishLesson = function(t: Tbl)
 		local rate = dr.done / math.max(1, dr.total)
 		local grade = rate >= 0.9 and "🏆 완벽해요!" or (rate >= 0.7 and "👍 잘했어요!" or (rate >= 0.4 and "🙂 괜찮아요" or "💪 다시 해 봐요"))
 		ToastEv:FireClient(player, { text = string.format("%s %s: %d개 중 %d개 성공  %s", pr.icon, pr.name, dr.total, dr.done, grade), big = true })
-		giveXp(player, 2 * dr.done, dr.done)
+		giveXp(player, math.floor(2 * dr.done * Config.XP_MUL), dr.done * Config.COIN_MUL)
 		pushState(player)
 		save(player)
 	elseif dr and player and profiles[player] then
@@ -4825,6 +4919,9 @@ Request.OnServerEvent:Connect(function(player, action, a1, a2, a3)
 		end
 		local shotId = p.skills[a1] and a1 or "drive" -- 안 배운 기술은 드라이브로
 		doHit(t, side, shotId, toLocal(t, aimW), st, p, (a3 == "perfect" or a3 == "ok") and a3 or "good")
+		if a3 == "perfect" then
+			mission(player, "perfect", 1)
+		end
 	elseif action == "serve" then
 		local t, side = seatOf(player)
 		local aimW = asVec(a2)
@@ -5739,17 +5836,17 @@ function World.build(parent: Instance, origin: Vector3): Model
 
 	-- 탁구장 쪽 줄 (탁구장 양옆, 정문 앞면 z = z1 에 맞춘다). 오른쪽 끝은 공원
 	local near = {
-		{ X1, X1 + 34, 26, W(150, 136, 118), { kind = "shop", name = "CORNER MART 24", col = CYAN, neon = true } },
-		{ X1 + 34, X1 + 76, 34, W(132, 128, 122), { kind = "brand", brand = "hopstep" } },
-		{ X1 + 76, X1 + 116, 22, W(124, 92, 78), { kind = "brand", brand = "backcourt" } },
-		{ X1 + 116, X1 + 146, 28, W(138, 130, 120), { kind = "shutter" } },
-		{ X1 + 146, X1 + 192, 38, W(96, 98, 102), { kind = "brand", brand = "pingpro" } },
-		{ X1 + 192, X1 + 222, 24, W(150, 126, 104), { kind = "shop", name = "LAUNDRY 24", col = CYAN, neon = true } },
-		{ X0 - 30, X0, 30, W(120, 112, 104), { kind = "shop", name = "NOODLE BAR", col = WARM, neon = true, font = MARKER } },
-		{ X0 - 68, X0 - 30, 22, W(140, 106, 86), { kind = "brand", brand = "dongne" } },
-		{ X0 - 110, X0 - 68, 28, W(110, 108, 106), { kind = "brand", brand = "glitch" } },
-		{ X0 - 140, X0 - 110, 24, W(146, 120, 100), { kind = "shop", name = "CAFE MOON", col = WARM, neon = true, font = HAND } },
-		{ X0 - 171, X0 - 140, 30, W(122, 118, 112), { kind = "shutter", name = "for rent" } }, -- 왼쪽 5 스터드는 뒷골목 입구
+		{ X1, X1 + 24, 26, W(150, 136, 118), { kind = "shop", name = "CORNER MART 24", col = CYAN, neon = true } },
+		{ X1 + 24, X1 + 78, 34, W(132, 128, 122), { kind = "brand", brand = "hopstep" } },
+		{ X1 + 78, X1 + 128, 22, W(124, 92, 78), { kind = "brand", brand = "backcourt" } },
+		{ X1 + 128, X1 + 144, 28, W(138, 130, 120), { kind = "shutter" } },
+		{ X1 + 144, X1 + 200, 38, W(96, 98, 102), { kind = "brand", brand = "pingpro" } },
+		{ X1 + 200, X1 + 222, 24, W(150, 126, 104), { kind = "shop", name = "LAUNDRY 24", col = CYAN, neon = true } },
+		{ X0 - 22, X0, 30, W(120, 112, 104), { kind = "shop", name = "NOODLE BAR", col = WARM, neon = true, font = MARKER } },
+		{ X0 - 72, X0 - 22, 22, W(140, 106, 86), { kind = "brand", brand = "dongne" } },
+		{ X0 - 124, X0 - 72, 28, W(110, 108, 106), { kind = "brand", brand = "glitch" } },
+		{ X0 - 150, X0 - 124, 24, W(146, 120, 100), { kind = "shop", name = "CAFE MOON", col = WARM, neon = true, font = HAND } },
+		{ X0 - 171, X0 - 150, 30, W(122, 118, 112), { kind = "shutter", name = "for rent" } }, -- 왼쪽 5 스터드는 뒷골목 입구
 		{ X0 - 210, X0 - 176, 26, W(136, 128, 118), { kind = "shop", name = "PHARMACY", col = W(120, 255, 150), neon = true } },
 		{ -XE - 1, X0 - 210, 34, W(116, 110, 104), { kind = "shop", name = "FLOWERS", col = PINK, neon = true, font = HAND } },
 	}
@@ -5760,16 +5857,16 @@ function World.build(parent: Instance, origin: Vector3): Model
 	-- 건너편 줄
 	local across = {
 		{ -XE - 1, -290, 30, W(120, 116, 110), { kind = "shutter" } },
-		{ -290, -250, 26, W(150, 128, 104), { kind = "shop", name = "BAKERY", col = WARM, neon = true, font = HAND } },
-		{ -250, -208, 30, W(126, 120, 112), { kind = "brand", brand = "surge" } },
-		{ -208, -176, 22, W(150, 120, 96), { kind = "shutter", name = "back in 10 min" } },
-		{ -176, -136, 40, W(112, 112, 116), { kind = "shop", name = "KARAOKE", col = PINK, neon = true, font = MARKER } },
-		{ -136, -96, 26, W(140, 128, 110), { kind = "brand", brand = "mochi" } },
-		{ -96, -60, 24, W(130, 124, 118), { kind = "shop", name = "ARCADE", col = W(200, 120, 255), neon = true } },
-		{ -60, -24, 22, W(146, 118, 98), { kind = "shop", name = "BOOKS", col = W(236, 232, 220) } },
-		{ -24, 24, 34, W(118, 98, 84), { kind = "shop", name = "PC ROOM", col = CYAN, neon = true } },
-		{ 24, 64, 22, W(134, 132, 128), { kind = "brand", brand = "moku" } },
-		{ 64, 112, 44, W(104, 102, 100), { kind = "brand", brand = "kairo" } },
+		{ -290, -262, 26, W(150, 128, 104), { kind = "shop", name = "BAKERY", col = WARM, neon = true, font = HAND } },
+		{ -262, -208, 30, W(126, 120, 112), { kind = "brand", brand = "surge" } },
+		{ -208, -190, 22, W(150, 120, 96), { kind = "shutter", name = "back in 10 min" } },
+		{ -190, -150, 40, W(112, 112, 116), { kind = "shop", name = "KARAOKE", col = PINK, neon = true, font = MARKER } },
+		{ -150, -96, 26, W(140, 128, 110), { kind = "brand", brand = "mochi" } },
+		{ -96, -66, 24, W(130, 124, 118), { kind = "shop", name = "ARCADE", col = W(200, 120, 255), neon = true } },
+		{ -66, -32, 22, W(146, 118, 98), { kind = "shop", name = "BOOKS", col = W(236, 232, 220) } },
+		{ -32, 12, 34, W(118, 98, 84), { kind = "shop", name = "PC ROOM", col = CYAN, neon = true } },
+		{ 12, 60, 22, W(134, 132, 128), { kind = "brand", brand = "moku" } },
+		{ 60, 112, 44, W(104, 102, 100), { kind = "brand", brand = "kairo" } },
 		-- 112 ~ 226: 두 번째 탁구장 SPIN LAB (아래 따로 짓는다)
 		{ 226, 266, 24, W(140, 112, 92), { kind = "shop", name = "BURGER JOINT", col = W(255, 170, 60), neon = true, font = MARKER } },
 		{ 266, XE + 1, 36, W(112, 108, 104), { kind = "shop", name = "GYM 52", col = W(255, 80, 80), neon = true } },
@@ -6185,6 +6282,7 @@ function World.build(parent: Instance, origin: Vector3): Model
 		end
 		p({ Name = "ParkTableLine", Size = Vector3.new(0.08, 0.02, 9), Position = Vector3.new(tx, 2.76, tz), Color = W(230, 230, 224), CanCollide = false })
 		p({ Name = "ParkNet", Size = Vector3.new(5.4, 0.55, 0.12), Position = Vector3.new(tx, 3.03, tz), Color = W(70, 72, 76), Material = Enum.Material.DiamondPlate })
+		p({ Name = "NoClimb", Size = Vector3.new(5.4, 14, 9.4), Position = Vector3.new(tx, 7, tz), Transparency = 1, CanCollide = true, CanQuery = false, CanTouch = false, CastShadow = false })
 		-- 벤치 · 나무 · 공원등
 		for i, bzz in ipairs({ pz0 + 8, pz0 + 26 }) do
 			local bx2 = pb - 8
@@ -7714,7 +7812,7 @@ do
 		new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 10), HorizontalAlignment = Enum.HorizontalAlignment.Center, Parent = f })
 		return f
 	end
-	section(80, "⚔ 로봇과 경기  (11점 내기)")
+	section(80, "⚔ 로봇과 경기  (" .. Config.POINTS_TO_WIN .. "점 내기)")
 	local r1 = row(108, 96)
 	local levels = { { "easy", "🟢", Color3.fromRGB(40, 120, 70) }, { "normal", "🟡", Color3.fromRGB(150, 120, 30) }, { "hard", "🔴", Color3.fromRGB(150, 40, 45) } }
 	for i, lv in ipairs(levels) do
@@ -10440,6 +10538,57 @@ task.spawn(function()
 			task.defer(fix, d)
 		end
 	end)
+end)
+
+------------------------------------------------------------------------
+-- 오늘의 미션 카드 (왼쪽 버튼 아래). 경기 중엔 숨긴다
+------------------------------------------------------------------------
+task.spawn(function()
+	local MUTED = Color3.fromRGB(170, 172, 182)
+	local card = new("Frame", { Position = UDim2.new(0, 12, 0, 322), Size = UDim2.new(0, 236, 0, 104), BackgroundColor3 = DARK, BackgroundTransparency = 0.18, Parent = gui }, {
+		new("UICorner", { CornerRadius = UDim.new(0, 10) }),
+		new("UIStroke", { Color = GOLD, Transparency = 0.7, Thickness = 1 }),
+	})
+	label({ Position = UDim2.new(0, 12, 0, 6), Size = UDim2.new(1, -24, 0, 20), TextXAlignment = Enum.TextXAlignment.Left, TextSize = 15, Font = Enum.Font.GothamBlack, TextColor3 = GOLD, Text = "TODAY", Parent = card })
+	local resetL = label({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 8), Size = UDim2.new(0, 120, 0, 16), TextXAlignment = Enum.TextXAlignment.Right, TextSize = 11, TextColor3 = MUTED, Text = "", Parent = card })
+	local rows = {}
+	for i, ms in ipairs(Config.Missions) do
+		local y = 30 + (i - 1) * 24
+		local nm = label({ Position = UDim2.new(0, 12, 0, y), Size = UDim2.new(1, -90, 0, 14), TextXAlignment = Enum.TextXAlignment.Left, TextSize = 12, Text = ms.name, TextTruncate = Enum.TextTruncate.AtEnd, Parent = card })
+		local val = label({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, y), Size = UDim2.new(0, 76, 0, 14), TextXAlignment = Enum.TextXAlignment.Right, TextSize = 12, TextColor3 = MUTED, Text = "", Parent = card })
+		local bar = new("Frame", { Position = UDim2.new(0, 12, 0, y + 16), Size = UDim2.new(1, -24, 0, 3), BackgroundColor3 = Color3.fromRGB(60, 60, 66), BorderSizePixel = 0, Parent = card })
+		local fill = new("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = GOLD, BorderSizePixel = 0, Parent = bar })
+		rows[ms.id] = { nm = nm, val = val, fill = fill, ms = ms }
+	end
+	local function render()
+		local m: any = me
+		if not m then
+			return
+		end
+		local today = os.date("!%Y%m%d")
+		local fresh = m.dDay == today
+		local prog = { win = fresh and m.dWin or 0, rally = fresh and m.dRally or 0, perfect = fresh and m.dPerf or 0 }
+		local got = fresh and m.dGot or {}
+		for id, r in pairs(rows) do
+			local v = math.min(prog[id] or 0, r.ms.need)
+			local done = got[id] == true
+			r.val.Text = done and "완료" or string.format("%d/%d  💰%d", v, r.ms.need, r.ms.coins)
+			r.val.TextColor3 = done and GOLD or MUTED
+			r.nm.TextTransparency = done and 0.5 or 0
+			r.fill.Size = UDim2.fromScale(v / r.ms.need, 1)
+		end
+	end
+	StateEv.OnClientEvent:Connect(function()
+		task.defer(render)
+	end)
+	render()
+	while true do
+		card.Visible = not board.Visible
+		local t = os.time()
+		local left = 86400 - t % 86400
+		resetL.Text = string.format("새 미션까지 %d:%02d", left // 3600, (left % 3600) // 60)
+		task.wait(1)
+	end
 end)
 ]]></string>
         </Properties>

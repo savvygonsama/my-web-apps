@@ -546,17 +546,17 @@ function World.build(parent: Instance, origin: Vector3): Model
 
 	-- 탁구장 쪽 줄 (탁구장 양옆, 정문 앞면 z = z1 에 맞춘다). 오른쪽 끝은 공원
 	local near = {
-		{ X1, X1 + 34, 26, W(150, 136, 118), { kind = "shop", name = "CORNER MART 24", col = CYAN, neon = true } },
-		{ X1 + 34, X1 + 76, 34, W(132, 128, 122), { kind = "brand", brand = "hopstep" } },
-		{ X1 + 76, X1 + 116, 22, W(124, 92, 78), { kind = "brand", brand = "backcourt" } },
-		{ X1 + 116, X1 + 146, 28, W(138, 130, 120), { kind = "shutter" } },
-		{ X1 + 146, X1 + 192, 38, W(96, 98, 102), { kind = "brand", brand = "pingpro" } },
-		{ X1 + 192, X1 + 222, 24, W(150, 126, 104), { kind = "shop", name = "LAUNDRY 24", col = CYAN, neon = true } },
-		{ X0 - 30, X0, 30, W(120, 112, 104), { kind = "shop", name = "NOODLE BAR", col = WARM, neon = true, font = MARKER } },
-		{ X0 - 68, X0 - 30, 22, W(140, 106, 86), { kind = "brand", brand = "dongne" } },
-		{ X0 - 110, X0 - 68, 28, W(110, 108, 106), { kind = "brand", brand = "glitch" } },
-		{ X0 - 140, X0 - 110, 24, W(146, 120, 100), { kind = "shop", name = "CAFE MOON", col = WARM, neon = true, font = HAND } },
-		{ X0 - 171, X0 - 140, 30, W(122, 118, 112), { kind = "shutter", name = "for rent" } }, -- 왼쪽 5 스터드는 뒷골목 입구
+		{ X1, X1 + 24, 26, W(150, 136, 118), { kind = "shop", name = "CORNER MART 24", col = CYAN, neon = true } },
+		{ X1 + 24, X1 + 78, 34, W(132, 128, 122), { kind = "brand", brand = "hopstep" } },
+		{ X1 + 78, X1 + 128, 22, W(124, 92, 78), { kind = "brand", brand = "backcourt" } },
+		{ X1 + 128, X1 + 144, 28, W(138, 130, 120), { kind = "shutter" } },
+		{ X1 + 144, X1 + 200, 38, W(96, 98, 102), { kind = "brand", brand = "pingpro" } },
+		{ X1 + 200, X1 + 222, 24, W(150, 126, 104), { kind = "shop", name = "LAUNDRY 24", col = CYAN, neon = true } },
+		{ X0 - 22, X0, 30, W(120, 112, 104), { kind = "shop", name = "NOODLE BAR", col = WARM, neon = true, font = MARKER } },
+		{ X0 - 72, X0 - 22, 22, W(140, 106, 86), { kind = "brand", brand = "dongne" } },
+		{ X0 - 124, X0 - 72, 28, W(110, 108, 106), { kind = "brand", brand = "glitch" } },
+		{ X0 - 150, X0 - 124, 24, W(146, 120, 100), { kind = "shop", name = "CAFE MOON", col = WARM, neon = true, font = HAND } },
+		{ X0 - 171, X0 - 150, 30, W(122, 118, 112), { kind = "shutter", name = "for rent" } }, -- 왼쪽 5 스터드는 뒷골목 입구
 		{ X0 - 210, X0 - 176, 26, W(136, 128, 118), { kind = "shop", name = "PHARMACY", col = W(120, 255, 150), neon = true } },
 		{ -XE - 1, X0 - 210, 34, W(116, 110, 104), { kind = "shop", name = "FLOWERS", col = PINK, neon = true, font = HAND } },
 	}
@@ -567,16 +567,16 @@ function World.build(parent: Instance, origin: Vector3): Model
 	-- 건너편 줄
 	local across = {
 		{ -XE - 1, -290, 30, W(120, 116, 110), { kind = "shutter" } },
-		{ -290, -250, 26, W(150, 128, 104), { kind = "shop", name = "BAKERY", col = WARM, neon = true, font = HAND } },
-		{ -250, -208, 30, W(126, 120, 112), { kind = "brand", brand = "surge" } },
-		{ -208, -176, 22, W(150, 120, 96), { kind = "shutter", name = "back in 10 min" } },
-		{ -176, -136, 40, W(112, 112, 116), { kind = "shop", name = "KARAOKE", col = PINK, neon = true, font = MARKER } },
-		{ -136, -96, 26, W(140, 128, 110), { kind = "brand", brand = "mochi" } },
-		{ -96, -60, 24, W(130, 124, 118), { kind = "shop", name = "ARCADE", col = W(200, 120, 255), neon = true } },
-		{ -60, -24, 22, W(146, 118, 98), { kind = "shop", name = "BOOKS", col = W(236, 232, 220) } },
-		{ -24, 24, 34, W(118, 98, 84), { kind = "shop", name = "PC ROOM", col = CYAN, neon = true } },
-		{ 24, 64, 22, W(134, 132, 128), { kind = "brand", brand = "moku" } },
-		{ 64, 112, 44, W(104, 102, 100), { kind = "brand", brand = "kairo" } },
+		{ -290, -262, 26, W(150, 128, 104), { kind = "shop", name = "BAKERY", col = WARM, neon = true, font = HAND } },
+		{ -262, -208, 30, W(126, 120, 112), { kind = "brand", brand = "surge" } },
+		{ -208, -190, 22, W(150, 120, 96), { kind = "shutter", name = "back in 10 min" } },
+		{ -190, -150, 40, W(112, 112, 116), { kind = "shop", name = "KARAOKE", col = PINK, neon = true, font = MARKER } },
+		{ -150, -96, 26, W(140, 128, 110), { kind = "brand", brand = "mochi" } },
+		{ -96, -66, 24, W(130, 124, 118), { kind = "shop", name = "ARCADE", col = W(200, 120, 255), neon = true } },
+		{ -66, -32, 22, W(146, 118, 98), { kind = "shop", name = "BOOKS", col = W(236, 232, 220) } },
+		{ -32, 12, 34, W(118, 98, 84), { kind = "shop", name = "PC ROOM", col = CYAN, neon = true } },
+		{ 12, 60, 22, W(134, 132, 128), { kind = "brand", brand = "moku" } },
+		{ 60, 112, 44, W(104, 102, 100), { kind = "brand", brand = "kairo" } },
 		-- 112 ~ 226: 두 번째 탁구장 SPIN LAB (아래 따로 짓는다)
 		{ 226, 266, 24, W(140, 112, 92), { kind = "shop", name = "BURGER JOINT", col = W(255, 170, 60), neon = true, font = MARKER } },
 		{ 266, XE + 1, 36, W(112, 108, 104), { kind = "shop", name = "GYM 52", col = W(255, 80, 80), neon = true } },
@@ -992,6 +992,7 @@ function World.build(parent: Instance, origin: Vector3): Model
 		end
 		p({ Name = "ParkTableLine", Size = Vector3.new(0.08, 0.02, 9), Position = Vector3.new(tx, 2.76, tz), Color = W(230, 230, 224), CanCollide = false })
 		p({ Name = "ParkNet", Size = Vector3.new(5.4, 0.55, 0.12), Position = Vector3.new(tx, 3.03, tz), Color = W(70, 72, 76), Material = Enum.Material.DiamondPlate })
+		p({ Name = "NoClimb", Size = Vector3.new(5.4, 14, 9.4), Position = Vector3.new(tx, 7, tz), Transparency = 1, CanCollide = true, CanQuery = false, CanTouch = false, CastShadow = false })
 		-- 벤치 · 나무 · 공원등
 		for i, bzz in ipairs({ pz0 + 8, pz0 + 26 }) do
 			local bx2 = pb - 8

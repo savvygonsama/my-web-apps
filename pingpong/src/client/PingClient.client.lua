@@ -1417,7 +1417,7 @@ do
 		new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 10), HorizontalAlignment = Enum.HorizontalAlignment.Center, Parent = f })
 		return f
 	end
-	section(80, "⚔ 로봇과 경기  (11점 내기)")
+	section(80, "⚔ 로봇과 경기  (" .. Config.POINTS_TO_WIN .. "점 내기)")
 	local r1 = row(108, 96)
 	local levels = { { "easy", "🟢", Color3.fromRGB(40, 120, 70) }, { "normal", "🟡", Color3.fromRGB(150, 120, 30) }, { "hard", "🔴", Color3.fromRGB(150, 40, 45) } }
 	for i, lv in ipairs(levels) do
@@ -4143,4 +4143,55 @@ task.spawn(function()
 			task.defer(fix, d)
 		end
 	end)
+end)
+
+------------------------------------------------------------------------
+-- 오늘의 미션 카드 (왼쪽 버튼 아래). 경기 중엔 숨긴다
+------------------------------------------------------------------------
+task.spawn(function()
+	local MUTED = Color3.fromRGB(170, 172, 182)
+	local card = new("Frame", { Position = UDim2.new(0, 12, 0, 322), Size = UDim2.new(0, 236, 0, 104), BackgroundColor3 = DARK, BackgroundTransparency = 0.18, Parent = gui }, {
+		new("UICorner", { CornerRadius = UDim.new(0, 10) }),
+		new("UIStroke", { Color = GOLD, Transparency = 0.7, Thickness = 1 }),
+	})
+	label({ Position = UDim2.new(0, 12, 0, 6), Size = UDim2.new(1, -24, 0, 20), TextXAlignment = Enum.TextXAlignment.Left, TextSize = 15, Font = Enum.Font.GothamBlack, TextColor3 = GOLD, Text = "TODAY", Parent = card })
+	local resetL = label({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 8), Size = UDim2.new(0, 120, 0, 16), TextXAlignment = Enum.TextXAlignment.Right, TextSize = 11, TextColor3 = MUTED, Text = "", Parent = card })
+	local rows = {}
+	for i, ms in ipairs(Config.Missions) do
+		local y = 30 + (i - 1) * 24
+		local nm = label({ Position = UDim2.new(0, 12, 0, y), Size = UDim2.new(1, -90, 0, 14), TextXAlignment = Enum.TextXAlignment.Left, TextSize = 12, Text = ms.name, TextTruncate = Enum.TextTruncate.AtEnd, Parent = card })
+		local val = label({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, y), Size = UDim2.new(0, 76, 0, 14), TextXAlignment = Enum.TextXAlignment.Right, TextSize = 12, TextColor3 = MUTED, Text = "", Parent = card })
+		local bar = new("Frame", { Position = UDim2.new(0, 12, 0, y + 16), Size = UDim2.new(1, -24, 0, 3), BackgroundColor3 = Color3.fromRGB(60, 60, 66), BorderSizePixel = 0, Parent = card })
+		local fill = new("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = GOLD, BorderSizePixel = 0, Parent = bar })
+		rows[ms.id] = { nm = nm, val = val, fill = fill, ms = ms }
+	end
+	local function render()
+		local m: any = me
+		if not m then
+			return
+		end
+		local today = os.date("!%Y%m%d")
+		local fresh = m.dDay == today
+		local prog = { win = fresh and m.dWin or 0, rally = fresh and m.dRally or 0, perfect = fresh and m.dPerf or 0 }
+		local got = fresh and m.dGot or {}
+		for id, r in pairs(rows) do
+			local v = math.min(prog[id] or 0, r.ms.need)
+			local done = got[id] == true
+			r.val.Text = done and "완료" or string.format("%d/%d  💰%d", v, r.ms.need, r.ms.coins)
+			r.val.TextColor3 = done and GOLD or MUTED
+			r.nm.TextTransparency = done and 0.5 or 0
+			r.fill.Size = UDim2.fromScale(v / r.ms.need, 1)
+		end
+	end
+	StateEv.OnClientEvent:Connect(function()
+		task.defer(render)
+	end)
+	render()
+	while true do
+		card.Visible = not board.Visible
+		local t = os.time()
+		local left = 86400 - t % 86400
+		resetL.Text = string.format("새 미션까지 %d:%02d", left // 3600, (left % 3600) // 60)
+		task.wait(1)
+	end
 end)

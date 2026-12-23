@@ -45,6 +45,7 @@ type Profile = {
 	skills: { [string]: boolean }, story: number, -- 배운 기술 · 깬 스토리 장 수
 	shoes: { [string]: boolean }, shoe: string, -- 가진 탁구화 · 신은 것
 	tut: number, -- 튜토리얼: 끝낸 단계 수 (99 = 끝 · 건너뜀)
+	dDay: string, dWin: number, dRally: number, dPerf: number, dGot: { [string]: boolean }, -- 오늘의 미션 (날짜 · 진행 · 받은 것)
 }
 local profiles: { [Player]: Profile } = {}
 local loaded: { [Player]: boolean } = {}
@@ -71,6 +72,7 @@ local function newProfile(): Profile
 		rubbers = { flat = true }, front = "flat", back = "flat", fc = "red", bc = "black",
 		skills = table.clone(Config.START_SKILLS), story = 0,
 		shoes = { sneaker = true }, shoe = "sneaker", tut = 0,
+		dDay = "", dWin = 0, dRally = 0, dPerf = 0, dGot = {},
 	}
 end
 
@@ -120,6 +122,17 @@ local function load(player: Player): Profile
 				end
 			end
 			p.story = num(data.story, 0, #Config.Story)
+			if type(data.dDay) == "string" then
+				p.dDay = data.dDay
+				p.dWin = num(data.dWin, 0, 9999)
+				p.dRally = num(data.dRally, 0, 9999)
+				p.dPerf = num(data.dPerf, 0, 9999)
+				if type(data.dGot) == "table" then
+					for _, ms in ipairs(Config.Missions) do
+						p.dGot[ms.id] = data.dGot[ms.id] == true
+					end
+				end
+			end
 			-- 튜토리얼 기록이 없는 예전 사람: 이미 쳐 본 사람이면 끝난 걸로
 			if data.tut ~= nil then
 				p.tut = num(data.tut, 0, 99)
@@ -186,6 +199,7 @@ local function save(player: Player)
 			rackets = p.rackets, racket = p.racket, wins = p.wins, losses = p.losses,
 			rubbers = p.rubbers, front = p.front, back = p.back, fc = p.fc, bc = p.bc,
 			skills = p.skills, story = p.story, shoes = p.shoes, shoe = p.shoe, tut = p.tut,
+			dDay = p.dDay, dWin = p.dWin, dRally = p.dRally, dPerf = p.dPerf, dGot = p.dGot,
 		})
 	end)
 end
@@ -214,16 +228,25 @@ local function adminMul(player: Player): number
 	return adminSpeed[player] or 1
 end
 
+-- 오늘의 미션: 날짜가 바뀌면 새로
+local function daily(p: Profile)
+	local d = os.date("!%Y%m%d")
+	if p.dDay ~= d then
+		p.dDay, p.dWin, p.dRally, p.dPerf, p.dGot = d, 0, 0, 0, {}
+	end
+end
 local function pushState(player: Player)
 	local p = profiles[player]
 	if not p then
 		return
 	end
+	daily(p)
 	StateEv:FireClient(player, {
 		level = p.level, xp = p.xp, xpNeed = Config.xpNeed(p.level), points = p.points, stats = p.stats,
 		coins = p.coins, rackets = p.rackets, racket = p.racket, wins = p.wins, losses = p.losses, owns = p.owns,
 		rubbers = p.rubbers, front = p.front, back = p.back, fc = p.fc, bc = p.bc,
 		skills = p.skills, story = p.story, shoes = p.shoes, shoe = p.shoe, tut = p.tut,
+		dDay = p.dDay, dWin = p.dWin, dRally = p.dRally, dPerf = p.dPerf, dGot = p.dGot,
 		admin = isAdmin(player), adminSpeed = adminMul(player),
 	})
 	local ls = player:FindFirstChild("leaderstats")
@@ -239,6 +262,33 @@ local function pushState(player: Player)
 	end
 end
 
+-- 미션 진행: win · perfect 는 더하고, rally 는 오늘 최고 기록. 다 채우면 바로 코인
+local function mission(player: Player, id: string, v: number)
+	local p = profiles[player]
+	if not p then
+		return
+	end
+	daily(p)
+	if id == "win" then
+		p.dWin += v
+	elseif id == "perfect" then
+		p.dPerf += v
+	elseif id == "rally" then
+		if v <= p.dRally then
+			return
+		end
+		p.dRally = v
+	end
+	local prog = { win = p.dWin, rally = p.dRally, perfect = p.dPerf }
+	for _, ms in ipairs(Config.Missions) do
+		if not p.dGot[ms.id] and (prog[ms.id] or 0) >= ms.need then
+			p.dGot[ms.id] = true
+			p.coins += ms.coins
+			ToastEv:FireClient(player, { text = "오늘의 미션 완료: " .. ms.name .. "  +" .. ms.coins .. " 코인", big = true })
+		end
+	end
+	pushState(player)
+end
 local function giveXp(player: Player, xp: number, coins: number)
 	local p = profiles[player]
 	if not p then
@@ -819,6 +869,8 @@ local function buildTable(origin: Vector3, label: string, color: Color3, id: num
 		local nz = tp({ Name = "MachineSign", Size = Vector3.new(4, 1, 0.2), Position = Vector3.new(0, TT + 1.6, mz + 0.2), Color = Color3.fromRGB(20, 30, 40) })
 		surfaceText(nz, Enum.NormalId.Front, "🤖 공 기계", Color3.fromRGB(120, 255, 170))
 	end
+	-- 탁구대 위로 못 올라가게: 보이지 않는 높은 상자 (탁구대 크기 그대로, 카메라 · 마우스는 통과)
+	tp({ Name = "NoClimb", Size = Vector3.new(TW + 0.3, 14, TL + 0.3), Position = Vector3.new(0, 7, 0), Transparency = 1, CanCollide = true, CanQuery = false, CanTouch = false, CastShadow = false })
 	-- 탁구대 윗판 · 가장자리 틀 · 흰 줄
 	tp({ Name = "Top", Size = Vector3.new(TW, 0.16, TL), Position = Vector3.new(0, TT - 0.08, 0), Color = Color3.fromRGB(22, 62, 128), Material = Enum.Material.SmoothPlastic, Reflectance = 0.1 }) -- 윗판은 살짝 반들반들
 	tp({ Name = "Apron", Size = Vector3.new(TW - 0.1, 0.22, TL - 0.1), Position = Vector3.new(0, TT - 0.27, 0), Color = Color3.fromRGB(16, 40, 86), Material = Enum.Material.SmoothPlastic })
@@ -1109,6 +1161,17 @@ local function point(t: Tbl, winner: string, why: string)
 	if t.phase == "dead" or t.phase == "idle" then
 		return
 	end
+	-- 이번 점의 랠리 길이 → 사람 선수의 "랠리" 미션
+	local rallyN = (t :: any).rallyN or 0
+	;(t :: any).rallyN = 0
+	if rallyN > 0 then
+		for _, sd in ipairs({ "A", "B" }) do
+			local seat = (t.seats :: any)[sd]
+			if seat and seat.player then
+				task.defer(mission, seat.player, "rally", rallyN)
+			end
+		end
+	end
 	local dr = (t :: any).drill
 	if dr then
 		-- 기술 연습: 점수 대신 성공 수
@@ -1349,6 +1412,21 @@ local function doHit(t: Tbl, side: string, shotId: string, aim: Vector3, stAll: 
 	local s = t.sim
 	if not s then
 		return
+	end
+	-- 랠리 세기: 주고받을수록 보너스 (10 · 20 · 30 · 50번째)
+	local rn = ((t :: any).rallyN or 0) + 1
+	;(t :: any).rallyN = rn
+	local bonus = Config.RALLY_BONUS[rn]
+	if bonus then
+		for _, sd in ipairs({ "A", "B" }) do
+			local seat = (t.seats :: any)[sd]
+			local pf = seat and seat.player and profiles[seat.player]
+			if pf then
+				pf.coins += bonus
+				ToastEv:FireClient(seat.player, { text = string.format("랠리 %d!  +%d 코인", rn, bonus) })
+				pushState(seat.player)
+			end
+		end
 	end
 	local dr = (t :: any).drill
 	if dr and not dr.practice and Config.lesson(dr.id).kind == "shot" then
@@ -1793,6 +1871,11 @@ finishMatch = function(t: Tbl, winner: string)
 				xp = won and Config.PVP_REWARD.winXp or Config.PVP_REWARD.loseXp
 				coins = won and Config.PVP_REWARD.winCoins or Config.PVP_REWARD.loseCoins
 			end
+			xp = math.floor(xp * Config.XP_MUL)
+			coins = math.floor(coins * Config.COIN_MUL)
+			if won then
+				task.defer(mission, seat.player, "win", 1)
+			end
 			if pf then
 				if won then
 					pf.wins += 1
@@ -2014,7 +2097,7 @@ finishLesson = function(t: Tbl)
 		local rate = dr.done / math.max(1, dr.total)
 		local grade = rate >= 0.9 and "🏆 완벽해요!" or (rate >= 0.7 and "👍 잘했어요!" or (rate >= 0.4 and "🙂 괜찮아요" or "💪 다시 해 봐요"))
 		ToastEv:FireClient(player, { text = string.format("%s %s: %d개 중 %d개 성공  %s", pr.icon, pr.name, dr.total, dr.done, grade), big = true })
-		giveXp(player, 2 * dr.done, dr.done)
+		giveXp(player, math.floor(2 * dr.done * Config.XP_MUL), dr.done * Config.COIN_MUL)
 		pushState(player)
 		save(player)
 	elseif dr and player and profiles[player] then
@@ -2263,6 +2346,9 @@ Request.OnServerEvent:Connect(function(player, action, a1, a2, a3)
 		end
 		local shotId = p.skills[a1] and a1 or "drive" -- 안 배운 기술은 드라이브로
 		doHit(t, side, shotId, toLocal(t, aimW), st, p, (a3 == "perfect" or a3 == "ok") and a3 or "good")
+		if a3 == "perfect" then
+			mission(player, "perfect", 1)
+		end
 	elseif action == "serve" then
 		local t, side = seatOf(player)
 		local aimW = asVec(a2)
