@@ -140,6 +140,13 @@ local function load(player: Player): Profile
 					end
 				end
 				p.sp = num(data.sp, 0, 99999)
+				-- 없앤 기술에 쓴 SP 돌려주기
+				for id, tier in pairs(Config.REMOVED_TIER) do
+					local r = num(data.rank[id], 0, Config.RANK_MAX)
+					for k = 1, r do
+						p.sp += tier + k - 1
+					end
+				end
 			else
 				local earned, spent = 0, 0
 				for lv = 2, p.level do
@@ -1518,11 +1525,9 @@ local function doHit(t: Tbl, side: string, shotId: string, aim: Vector3, stAll: 
 		errR *= 2.6 -- 낮은 공 스매시
 	end
 	errR *= qm.err
-	-- 넉클 샷을 받는 쪽: 회전을 잘못 읽어 더 빗나간다
-	if (t :: any).knuckleFor == side then
-		errR *= 1.8
+	if shot.needLow and p0.Y > P.TOP + 0.5 then
+		errR *= 2.4 -- 높은 공 다리 사이 샷
 	end
-	;(t :: any).knuckleFor = shot.knuckle and toSide or nil
 	-- 멀리 뒤에서 · 아주 낮은 공을 치면 조금 더 빗나간다 (그래도 넘길 수는 있다: 높이 띄워 보낸다)
 	local depth = math.max(0, math.abs(p0.Z) - P.L / 2)
 	errR *= 1 + math.clamp(depth - 5, 0, 10) * 0.06 -- 보통 받는 자리 (끝에서 2~5칸 뒤) 는 벌 없음
@@ -1558,7 +1563,36 @@ local function doHit(t: Tbl, side: string, shotId: string, aim: Vector3, stAll: 
 	if st.keep > 0 then
 		w += win * st.keep
 	end
-	local v = Ball.shot(p0, target, w, speed, P, shot.lob and 1.6 or (shot.arc or 0.15))
+	local v: Vector3? = nil
+	if shot.around and math.abs(p0.X) > P.W / 2 + 0.9 then
+		-- 어라운드 더 네트: 네트 기둥 바깥으로 낮게, 옆회전으로 대 안쪽으로 휘어 들어간다
+		local sx = p0.X > 0 and 1 or -1
+		local dz = target.Z - p0.Z
+		local tg = Vector3.new(sx * (P.W / 2 - 0.7), target.Y, target.Z)
+		local wa = spinVec(tg - p0, top, 0) * st.own + UP * (-sx * (dz > 0 and 1 or -1) * shot.side * st.spinMul)
+		local dist = Vector3.new(tg.X - p0.X, 0, tg.Z - p0.Z).Magnitude
+		for _, k in ipairs({ 1, 1.15, 1.3, 1.5 }) do
+			local vt = Ball.flyTo(p0, tg, wa, math.max(0.25, dist / speed) * k, P)
+			local fs: Ball.State = { p = p0, v = vt, w = wa }
+			for _ = 1, 600 do
+				local z0 = fs.p.Z
+				Ball.fly(fs, P)
+				if (z0 < 0) ~= (fs.p.Z < 0) then
+					if math.abs(fs.p.X) > P.W / 2 + 0.6 and fs.p.Y > P.TOP - 0.2 then
+						v, w, target = vt, wa, tg
+					end
+					break
+				end
+			end
+			if v then
+				break
+			end
+		end
+	end
+	if not v then
+		v = Ball.shot(p0, target, w, speed, P, shot.lob and 1.6 or (shot.arc or 0.15))
+	end
+	assert(v)
 	-- 상대 회전을 다 못 이겨 내면: 윗회전 → 뜬다, 아랫회전 → 처진다, 옆회전 → 옆으로 샌다
 	local comp = math.clamp((tsIn >= 0 and shot.readTop or shot.readBack) + st.read, 0, 0.97)
 	local outDir = Vector3.new(v.X, 0, v.Z)
@@ -1572,21 +1606,6 @@ local function doHit(t: Tbl, side: string, shotId: string, aim: Vector3, stAll: 
 	swingFx(t, side, shot.id, p0.X)
 	launch(t, { p = p0, v = v, w = w }, shot.id)
 	aiPlan(t)
-	-- 스네이크: 네트를 넘는 순간 옆회전이 반대로 → 휘는 방향이 꺾인다 (AI 는 조금 늦게 다시 본다)
-	if shot.bend and math.abs(v.Z) > 0.5 then
-		local g = t.gen
-		task.delay(math.clamp(-p0.Z / v.Z, 0.05, 1.5), function()
-			if t.gen == g and t.sim and t.phase == "toB" then
-				local cs = t.sim
-				launch(t, { p = cs.p, v = cs.v, w = Vector3.new(cs.w.X, -cs.w.Y * 1.3, cs.w.Z) }, "bend")
-				task.delay(0.18, function()
-					if t.gen == g then
-						aiPlan(t)
-					end
-				end)
-			end
-		end)
-	end
 end
 
 -- side 가 서브: 공을 띄우고, 떨어질 때 친다
@@ -1736,7 +1755,7 @@ aiPlan = function(t: Tbl)
 	end
 	local def = seat.aiDef
 	local g = t.gen
-	-- 같은 공을 다시 볼 때 (스네이크가 꺾임) 앞 계획은 버린다
+	-- 같은 공을 다시 볼 때 앞 계획은 버린다
 	local pn = ((t :: any).aiPlanN or 0) + 1
 	;(t :: any).aiPlanN = pn
 	local sg = sideSign(R)

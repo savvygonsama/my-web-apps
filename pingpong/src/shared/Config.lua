@@ -1,7 +1,7 @@
 -- 탁구 설정: 대 크기와 물리, 기술, 서브, 선수 능력, 라켓
 local Config = {}
 
-Config.VERSION = "0.41.0"
+Config.VERSION = "0.42.0"
 
 ------------------------------------------------------------------------
 -- 탁구대와 공 (칸 단위. 실제 비율 그대로, 시간은 조금 느리게 해서 받아칠 여유를 준다)
@@ -42,7 +42,7 @@ end
 --   readTop / readBack: 들어오는 윗회전 / 아랫회전을 얼마나 이겨 내는지 (0~1), err: 빗나가는 정도 배율
 --   (블록은 윗회전에 강하고 아랫회전에 약하다. 커트 · 드라이브 · 플릭은 아랫회전을 잘 걷어 낸다)
 ------------------------------------------------------------------------
--- 치기 기술: 포핸드 (fh) · 백핸드 (bh) 는 실제 탁구에서 쓰는 이름만. 시그니처 (sp) 는 화려한 필살기
+-- 치기 기술: 포핸드 (fh) · 백핸드 (bh) 는 실제 탁구에서 쓰는 이름만. 시그니처 (sp) 는 선수들이 실제로 보여 주는 묘기
 --   cat = 어느 슬롯에 들어가나, anim = 휘두르는 동작 (banim = 공이 백핸드 쪽일 때. 스페셜 · AI 만)
 --   tier = 단계 (찍는 값), lv = 처음 찍을 수 있는 레벨, req = 먼저 찍어야 하는 기술 { id, 등급 }
 --   arc = 네트 위로 띄우는 여유 (클수록 높이 넘어간다)
@@ -86,19 +86,20 @@ Config.Shots = {
 	{ id = "bcounter", cat = "bh", anim = "back", tier = 3, lv = 15, req = { "bdrive", 3 }, counter = true, name = "백핸드 카운터 드라이브", icon = "🎯", speed = 0, top = 135, side = 0, readTop = 0.85, readBack = 0.35, err = 1.15,
 		desc = "빠른 공을 몸 앞에서 맞받아 더 빠르게 되돌린다" },
 	-- 시그니처 (4 · 5 · 6): 기세가 꽉 차야 쓴다 (PERFECT +1, GOOD +0.5, 3 이면 한 번)
-	{ id = "snake", cat = "sp", sig = true, anim = "servehit", tier = 2, lv = 10, req = { "flick", 1 }, bend = true, name = "스네이크", icon = "🐍", speed = 19, top = 50, side = 150, readTop = 0.6, readBack = 0.7, err = 1.0,
-		desc = "몸 바깥에서 안으로 쓸어 친다. 네트를 넘는 순간 휘는 방향이 반대로 꺾인다" },
 	{ id = "switch", cat = "sp", sig = true, anim = "switch", tier = 2, lv = 8, req = { "drive", 2 }, reach = 2.2, name = "핸드 스위치", icon = "🔁", speed = 23, top = 110, side = 0, readTop = 0.65, readBack = 0.7, err = 0.95,
 		desc = "라켓을 왼손으로 바꿔 쥐고 친다. 멀리 왼쪽으로 빠지는 공도 닿는다 (팔 닿는 곳 +2.2)" },
-	{ id = "knuckle", cat = "sp", sig = true, anim = "block", tier = 2, lv = 12, req = { "block", 2 }, knuckle = true, name = "넉클 샷", icon = "🎭", speed = 17, top = 0, side = 0, readTop = 0.85, readBack = 0.85, err = 0.85,
-		desc = "회전이 없는 공. 상대 눈엔 센 아랫회전으로 보이고, 받는 쪽은 잘 빗나간다" },
+	{ id = "behind", cat = "sp", sig = true, anim = "behind", tier = 2, lv = 10, req = { "block", 2 }, reach = 1.8, name = "비하인드 백", icon = "🙃", speed = 15, top = 45, side = 0, readTop = 0.7, readBack = 0.7, err = 1.1,
+		desc = "몸을 지나친 공을 라켓을 등 뒤로 돌려 쳐 넘긴다 (팔 닿는 곳 +1.8)" },
+	{ id = "tweener", cat = "sp", sig = true, anim = "tweener", tier = 2, lv = 12, req = { "lob", 2 }, reach = 1.5, lob = true, needLow = true, name = "다리 사이 샷", icon = "🦵", speed = 10, top = 55, side = 0, readTop = 0.8, readBack = 0.75, err = 1.0,
+		desc = "멀리 물러나 낮게 떨어지는 공을 다리 사이로 쳐 높이 넘긴다. 높은 공엔 잘 빗나간다" },
 	{ id = "jsmash", cat = "sp", sig = true, anim = "jsmash", tier = 3, lv = 14, req = { "smash", 2 }, needHigh = true, name = "점프 스매시", icon = "🦅", speed = 42, top = 40, side = 0, readTop = 0.5, readBack = 0.45, err = 1.0,
 		desc = "뛰어올라 높은 공을 위에서 내리꽂는다. 스매시보다 훨씬 빠르다" },
-	{ id = "ghost", cat = "sp", sig = true, anim = "drive", tier = 3, lv = 18, req = { "drive", 3 }, ghost = true, name = "고스트 볼", icon = "👻", speed = 21, top = 95, side = 0, readTop = 0.65, readBack = 0.7, err = 1.0,
-		desc = "네트 근처에서 공이 사라졌다가 상대 쪽에서 다시 나타난다" },
+	{ id = "around", cat = "sp", sig = true, anim = "drive", tier = 3, lv = 16, req = { "loop", 1 }, reach = 1.6, around = true, name = "어라운드 더 네트", icon = "🌀", speed = 22, top = 70, side = 170, readTop = 0.6, readBack = 0.6, err = 1.05,
+		desc = "탁구대 옆으로 크게 빠진 공을 네트 기둥 바깥으로 낮게 돌려 넣는다. 공이 대 밖 멀리 있어야 된다" },
 }
 Config.SHOT_CATS = { { id = "fh", name = "포핸드" }, { id = "bh", name = "백핸드" }, { id = "sp", name = "시그니처" } }
 Config.SIG_NEED = 3 -- 시그니처 기세: PERFECT +1, GOOD +0.5. 꽉 차면 한 번 쓰고 0
+Config.REMOVED_TIER = { snake = 2, knuckle = 2, ghost = 3 } -- 없앤 기술: 찍었던 SP 를 돌려준다
 Config.BASIC_SHOT = { fh = "drive", bh = "bdrive", sp = "drive" } -- 안 찍은 기술 대신 나가는 것
 function Config.shotDef(id: any): any?
 	for _, d in ipairs(Config.Shots) do
@@ -130,7 +131,7 @@ end
 
 -- 기술 슬롯: 포핸드 3칸 (1 · 2 · 3) · 백핸드 3칸 (1 · 2 · 3) · 시그니처 3칸 (4 · 5 · 6)
 --   받을 때 포핸드 · 백핸드는 공 위치로 저절로. 경기 밖에서만 바꿀 수 있다. 안 찍은 기술은 기본 기술로 나간다
-Config.SLOTS_DEFAULT = { fh = { "drive", "block", "cut" }, bh = { "bdrive", "bshort", "bpush" }, sp = { "switch", "snake", "knuckle" } }
+Config.SLOTS_DEFAULT = { fh = { "drive", "block", "cut" }, bh = { "bdrive", "bshort", "bpush" }, sp = { "switch", "behind", "tweener" } }
 function Config.isShot(id: any): boolean
 	return Config.shotDef(id) ~= nil
 end

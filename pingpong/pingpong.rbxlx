@@ -324,7 +324,7 @@ return Ball
         <string name="Source"><![CDATA[-- 탁구 설정: 대 크기와 물리, 기술, 서브, 선수 능력, 라켓
 local Config = {}
 
-Config.VERSION = "0.41.0"
+Config.VERSION = "0.42.0"
 
 ------------------------------------------------------------------------
 -- 탁구대와 공 (칸 단위. 실제 비율 그대로, 시간은 조금 느리게 해서 받아칠 여유를 준다)
@@ -365,7 +365,7 @@ end
 --   readTop / readBack: 들어오는 윗회전 / 아랫회전을 얼마나 이겨 내는지 (0~1), err: 빗나가는 정도 배율
 --   (블록은 윗회전에 강하고 아랫회전에 약하다. 커트 · 드라이브 · 플릭은 아랫회전을 잘 걷어 낸다)
 ------------------------------------------------------------------------
--- 치기 기술: 포핸드 (fh) · 백핸드 (bh) 는 실제 탁구에서 쓰는 이름만. 시그니처 (sp) 는 화려한 필살기
+-- 치기 기술: 포핸드 (fh) · 백핸드 (bh) 는 실제 탁구에서 쓰는 이름만. 시그니처 (sp) 는 선수들이 실제로 보여 주는 묘기
 --   cat = 어느 슬롯에 들어가나, anim = 휘두르는 동작 (banim = 공이 백핸드 쪽일 때. 스페셜 · AI 만)
 --   tier = 단계 (찍는 값), lv = 처음 찍을 수 있는 레벨, req = 먼저 찍어야 하는 기술 { id, 등급 }
 --   arc = 네트 위로 띄우는 여유 (클수록 높이 넘어간다)
@@ -409,19 +409,20 @@ Config.Shots = {
 	{ id = "bcounter", cat = "bh", anim = "back", tier = 3, lv = 15, req = { "bdrive", 3 }, counter = true, name = "백핸드 카운터 드라이브", icon = "🎯", speed = 0, top = 135, side = 0, readTop = 0.85, readBack = 0.35, err = 1.15,
 		desc = "빠른 공을 몸 앞에서 맞받아 더 빠르게 되돌린다" },
 	-- 시그니처 (4 · 5 · 6): 기세가 꽉 차야 쓴다 (PERFECT +1, GOOD +0.5, 3 이면 한 번)
-	{ id = "snake", cat = "sp", sig = true, anim = "servehit", tier = 2, lv = 10, req = { "flick", 1 }, bend = true, name = "스네이크", icon = "🐍", speed = 19, top = 50, side = 150, readTop = 0.6, readBack = 0.7, err = 1.0,
-		desc = "몸 바깥에서 안으로 쓸어 친다. 네트를 넘는 순간 휘는 방향이 반대로 꺾인다" },
 	{ id = "switch", cat = "sp", sig = true, anim = "switch", tier = 2, lv = 8, req = { "drive", 2 }, reach = 2.2, name = "핸드 스위치", icon = "🔁", speed = 23, top = 110, side = 0, readTop = 0.65, readBack = 0.7, err = 0.95,
 		desc = "라켓을 왼손으로 바꿔 쥐고 친다. 멀리 왼쪽으로 빠지는 공도 닿는다 (팔 닿는 곳 +2.2)" },
-	{ id = "knuckle", cat = "sp", sig = true, anim = "block", tier = 2, lv = 12, req = { "block", 2 }, knuckle = true, name = "넉클 샷", icon = "🎭", speed = 17, top = 0, side = 0, readTop = 0.85, readBack = 0.85, err = 0.85,
-		desc = "회전이 없는 공. 상대 눈엔 센 아랫회전으로 보이고, 받는 쪽은 잘 빗나간다" },
+	{ id = "behind", cat = "sp", sig = true, anim = "behind", tier = 2, lv = 10, req = { "block", 2 }, reach = 1.8, name = "비하인드 백", icon = "🙃", speed = 15, top = 45, side = 0, readTop = 0.7, readBack = 0.7, err = 1.1,
+		desc = "몸을 지나친 공을 라켓을 등 뒤로 돌려 쳐 넘긴다 (팔 닿는 곳 +1.8)" },
+	{ id = "tweener", cat = "sp", sig = true, anim = "tweener", tier = 2, lv = 12, req = { "lob", 2 }, reach = 1.5, lob = true, needLow = true, name = "다리 사이 샷", icon = "🦵", speed = 10, top = 55, side = 0, readTop = 0.8, readBack = 0.75, err = 1.0,
+		desc = "멀리 물러나 낮게 떨어지는 공을 다리 사이로 쳐 높이 넘긴다. 높은 공엔 잘 빗나간다" },
 	{ id = "jsmash", cat = "sp", sig = true, anim = "jsmash", tier = 3, lv = 14, req = { "smash", 2 }, needHigh = true, name = "점프 스매시", icon = "🦅", speed = 42, top = 40, side = 0, readTop = 0.5, readBack = 0.45, err = 1.0,
 		desc = "뛰어올라 높은 공을 위에서 내리꽂는다. 스매시보다 훨씬 빠르다" },
-	{ id = "ghost", cat = "sp", sig = true, anim = "drive", tier = 3, lv = 18, req = { "drive", 3 }, ghost = true, name = "고스트 볼", icon = "👻", speed = 21, top = 95, side = 0, readTop = 0.65, readBack = 0.7, err = 1.0,
-		desc = "네트 근처에서 공이 사라졌다가 상대 쪽에서 다시 나타난다" },
+	{ id = "around", cat = "sp", sig = true, anim = "drive", tier = 3, lv = 16, req = { "loop", 1 }, reach = 1.6, around = true, name = "어라운드 더 네트", icon = "🌀", speed = 22, top = 70, side = 170, readTop = 0.6, readBack = 0.6, err = 1.05,
+		desc = "탁구대 옆으로 크게 빠진 공을 네트 기둥 바깥으로 낮게 돌려 넣는다. 공이 대 밖 멀리 있어야 된다" },
 }
 Config.SHOT_CATS = { { id = "fh", name = "포핸드" }, { id = "bh", name = "백핸드" }, { id = "sp", name = "시그니처" } }
 Config.SIG_NEED = 3 -- 시그니처 기세: PERFECT +1, GOOD +0.5. 꽉 차면 한 번 쓰고 0
+Config.REMOVED_TIER = { snake = 2, knuckle = 2, ghost = 3 } -- 없앤 기술: 찍었던 SP 를 돌려준다
 Config.BASIC_SHOT = { fh = "drive", bh = "bdrive", sp = "drive" } -- 안 찍은 기술 대신 나가는 것
 function Config.shotDef(id: any): any?
 	for _, d in ipairs(Config.Shots) do
@@ -453,7 +454,7 @@ end
 
 -- 기술 슬롯: 포핸드 3칸 (1 · 2 · 3) · 백핸드 3칸 (1 · 2 · 3) · 시그니처 3칸 (4 · 5 · 6)
 --   받을 때 포핸드 · 백핸드는 공 위치로 저절로. 경기 밖에서만 바꿀 수 있다. 안 찍은 기술은 기본 기술로 나간다
-Config.SLOTS_DEFAULT = { fh = { "drive", "block", "cut" }, bh = { "bdrive", "bshort", "bpush" }, sp = { "switch", "snake", "knuckle" } }
+Config.SLOTS_DEFAULT = { fh = { "drive", "block", "cut" }, bh = { "bdrive", "bshort", "bpush" }, sp = { "switch", "behind", "tweener" } }
 function Config.isShot(id: any): boolean
 	return Config.shotDef(id) ~= nil
 end
@@ -2866,6 +2867,13 @@ local function load(player: Player): Profile
 					end
 				end
 				p.sp = num(data.sp, 0, 99999)
+				-- 없앤 기술에 쓴 SP 돌려주기
+				for id, tier in pairs(Config.REMOVED_TIER) do
+					local r = num(data.rank[id], 0, Config.RANK_MAX)
+					for k = 1, r do
+						p.sp += tier + k - 1
+					end
+				end
 			else
 				local earned, spent = 0, 0
 				for lv = 2, p.level do
@@ -4244,11 +4252,9 @@ local function doHit(t: Tbl, side: string, shotId: string, aim: Vector3, stAll: 
 		errR *= 2.6 -- 낮은 공 스매시
 	end
 	errR *= qm.err
-	-- 넉클 샷을 받는 쪽: 회전을 잘못 읽어 더 빗나간다
-	if (t :: any).knuckleFor == side then
-		errR *= 1.8
+	if shot.needLow and p0.Y > P.TOP + 0.5 then
+		errR *= 2.4 -- 높은 공 다리 사이 샷
 	end
-	;(t :: any).knuckleFor = shot.knuckle and toSide or nil
 	-- 멀리 뒤에서 · 아주 낮은 공을 치면 조금 더 빗나간다 (그래도 넘길 수는 있다: 높이 띄워 보낸다)
 	local depth = math.max(0, math.abs(p0.Z) - P.L / 2)
 	errR *= 1 + math.clamp(depth - 5, 0, 10) * 0.06 -- 보통 받는 자리 (끝에서 2~5칸 뒤) 는 벌 없음
@@ -4284,7 +4290,36 @@ local function doHit(t: Tbl, side: string, shotId: string, aim: Vector3, stAll: 
 	if st.keep > 0 then
 		w += win * st.keep
 	end
-	local v = Ball.shot(p0, target, w, speed, P, shot.lob and 1.6 or (shot.arc or 0.15))
+	local v: Vector3? = nil
+	if shot.around and math.abs(p0.X) > P.W / 2 + 0.9 then
+		-- 어라운드 더 네트: 네트 기둥 바깥으로 낮게, 옆회전으로 대 안쪽으로 휘어 들어간다
+		local sx = p0.X > 0 and 1 or -1
+		local dz = target.Z - p0.Z
+		local tg = Vector3.new(sx * (P.W / 2 - 0.7), target.Y, target.Z)
+		local wa = spinVec(tg - p0, top, 0) * st.own + UP * (-sx * (dz > 0 and 1 or -1) * shot.side * st.spinMul)
+		local dist = Vector3.new(tg.X - p0.X, 0, tg.Z - p0.Z).Magnitude
+		for _, k in ipairs({ 1, 1.15, 1.3, 1.5 }) do
+			local vt = Ball.flyTo(p0, tg, wa, math.max(0.25, dist / speed) * k, P)
+			local fs: Ball.State = { p = p0, v = vt, w = wa }
+			for _ = 1, 600 do
+				local z0 = fs.p.Z
+				Ball.fly(fs, P)
+				if (z0 < 0) ~= (fs.p.Z < 0) then
+					if math.abs(fs.p.X) > P.W / 2 + 0.6 and fs.p.Y > P.TOP - 0.2 then
+						v, w, target = vt, wa, tg
+					end
+					break
+				end
+			end
+			if v then
+				break
+			end
+		end
+	end
+	if not v then
+		v = Ball.shot(p0, target, w, speed, P, shot.lob and 1.6 or (shot.arc or 0.15))
+	end
+	assert(v)
 	-- 상대 회전을 다 못 이겨 내면: 윗회전 → 뜬다, 아랫회전 → 처진다, 옆회전 → 옆으로 샌다
 	local comp = math.clamp((tsIn >= 0 and shot.readTop or shot.readBack) + st.read, 0, 0.97)
 	local outDir = Vector3.new(v.X, 0, v.Z)
@@ -4298,21 +4333,6 @@ local function doHit(t: Tbl, side: string, shotId: string, aim: Vector3, stAll: 
 	swingFx(t, side, shot.id, p0.X)
 	launch(t, { p = p0, v = v, w = w }, shot.id)
 	aiPlan(t)
-	-- 스네이크: 네트를 넘는 순간 옆회전이 반대로 → 휘는 방향이 꺾인다 (AI 는 조금 늦게 다시 본다)
-	if shot.bend and math.abs(v.Z) > 0.5 then
-		local g = t.gen
-		task.delay(math.clamp(-p0.Z / v.Z, 0.05, 1.5), function()
-			if t.gen == g and t.sim and t.phase == "toB" then
-				local cs = t.sim
-				launch(t, { p = cs.p, v = cs.v, w = Vector3.new(cs.w.X, -cs.w.Y * 1.3, cs.w.Z) }, "bend")
-				task.delay(0.18, function()
-					if t.gen == g then
-						aiPlan(t)
-					end
-				end)
-			end
-		end)
-	end
 end
 
 -- side 가 서브: 공을 띄우고, 떨어질 때 친다
@@ -4462,7 +4482,7 @@ aiPlan = function(t: Tbl)
 	end
 	local def = seat.aiDef
 	local g = t.gen
-	-- 같은 공을 다시 볼 때 (스네이크가 꺾임) 앞 계획은 버린다
+	-- 같은 공을 다시 볼 때 앞 계획은 버린다
 	local pn = ((t :: any).aiPlanN or 0) + 1
 	;(t :: any).aiPlanN = pn
 	local sg = sideSign(R)
@@ -10168,19 +10188,6 @@ end
 
 LaunchEv.OnClientEvent:Connect(function(id: number, d)
 	local b = ballOf(id)
-	if d.kind == "bend" then
-		-- 스네이크가 네트 위에서 꺾였다: 소리 · 번쩍 없이 공 길만 바꾼다
-		b.sim = { p = d.p, v = d.v, w = d.w }
-		b.simT = d.t0
-		local ts, sd = spinOf(b.sim)
-		b.trail.Color = ColorSequence.new(Color3.fromRGB(120, 255, 140), spinColor(ts, sd))
-		FX.puff(W(TABLE_POS[id], d.p), 3, 0.4)
-		if id == myId and mySide and b.toMe then
-			spinLbl.Text = "🐍 꺾였다! " .. spinText(ts, sd)
-			predict(id, mySide, b.sim)
-		end
-		return
-	end
 	b.sim = { p = d.p, v = d.v, w = d.w }
 	b.simT = d.t0
 	b.kind = d.kind
@@ -10208,9 +10215,6 @@ LaunchEv.OnClientEvent:Connect(function(id: number, d)
 	b.part.Transparency = 0
 	b.trail.Enabled = d.kind ~= "toss"
 	local ts, sd = spinOf(b.sim)
-	if d.kind == "knuckle" then
-		ts, sd = -150, 0 -- 넉클: 회전이 없는데 센 아랫회전처럼 보인다
-	end
 	b.trail.Color = ColorSequence.new(spinColor(ts, sd))
 	landMark.Transparency = 1
 	footMark.Transparency = 1
@@ -10381,6 +10385,20 @@ do
 		table.insert(sw, { t = k.t, ease = k.ease, pose = q })
 	end
 	ANIMS.switch = { dur = 0.55, keys = sw }
+	-- 비하인드 백: 몸을 반쯤 돌려 라켓을 등 뒤로 넘겨 친다
+	ANIMS.behind = { dur = 0.6, keys = {
+		{ t = 0, ease = "out", pose = REST },
+		{ t = 0.22, ease = "windup", pose = E(Po({ 20, 30, -40 }, { 40, 0, 20 }, { 10, -60, 0 }, 40, 10, -40, 0.2), 70, -0.3, -0.05, 0.3) },
+		{ t = 0.36, ease = "strike", pose = E(Po({ -30, -10, -95 }, { 45, 0, 25 }, { 5, -85, 0 }, -40, 30, -55, 0.3), 40, -0.4, 0, 0.3) },
+		{ t = 0.6, ease = "follow", pose = E(Po({ -20, -20, -70 }, { 30, 0, 15 }, { 8, -60, 0 }, -20, 10, -35, 0.15), 50, -0.2, 0, 0.2) },
+	} }
+	-- 다리 사이 샷: 공을 등지고 허리를 깊이 숙여 다리 사이로 위로 쳐 올린다
+	ANIMS.tweener = { dur = 0.6, keys = {
+		{ t = 0, ease = "out", pose = REST },
+		{ t = 0.22, ease = "windup", pose = E(Po({ -10, 0, 0 }, { 20, 0, 20 }, { 50, 0, 0 }, 20, -20, 0, 0), 30, 0, -0.45, 0.8) },
+		{ t = 0.36, ease = "strike", pose = E(Po({ -50, 0, 5 }, { 25, 0, 20 }, { 62, 0, 0 }, 0, -50, 0, 0), 15, 0, -0.55, 0.9) },
+		{ t = 0.6, ease = "follow", pose = E(Po({ -20, 0, 0 }, { 15, 0, 10 }, { 25, 0, 0 }, 0, -10, 0, 0), 35, 0, -0.2, 0.4) },
+	} }
 end
 -- 맞는 순간 멈칫하는 시간 (초): 셀수록 길게
 local HITSTOP: { [string]: number } = { drive = 0.045, smash = 0.07, back = 0.035, cut = 0.03, flick = 0.03, lob = 0.03, servehit = 0.03 }
@@ -11802,12 +11820,6 @@ RunService.RenderStepped:Connect(function(dt)
 			-- 남은 짧은 시간만큼 앞으로 그려서 부드럽게
 			local frac = math.clamp(tn - b.simT, 0, Ball.DT)
 			b.part.Position = W(o, s.p + s.v * frac)
-			if b.kind == "ghost" and b.hideAt == 0 then
-				-- 고스트 볼: 네트 근처에서 사라졌다가 다시 나타난다
-				local hid = math.abs(s.p.Z) < P.L * 0.3
-				b.part.Transparency = hid and 0.94 or 0
-				b.trail.Enabled = not hid
-			end
 		end
 	end
 	-- 내 경기

@@ -2379,19 +2379,6 @@ end
 
 LaunchEv.OnClientEvent:Connect(function(id: number, d)
 	local b = ballOf(id)
-	if d.kind == "bend" then
-		-- 스네이크가 네트 위에서 꺾였다: 소리 · 번쩍 없이 공 길만 바꾼다
-		b.sim = { p = d.p, v = d.v, w = d.w }
-		b.simT = d.t0
-		local ts, sd = spinOf(b.sim)
-		b.trail.Color = ColorSequence.new(Color3.fromRGB(120, 255, 140), spinColor(ts, sd))
-		FX.puff(W(TABLE_POS[id], d.p), 3, 0.4)
-		if id == myId and mySide and b.toMe then
-			spinLbl.Text = "🐍 꺾였다! " .. spinText(ts, sd)
-			predict(id, mySide, b.sim)
-		end
-		return
-	end
 	b.sim = { p = d.p, v = d.v, w = d.w }
 	b.simT = d.t0
 	b.kind = d.kind
@@ -2419,9 +2406,6 @@ LaunchEv.OnClientEvent:Connect(function(id: number, d)
 	b.part.Transparency = 0
 	b.trail.Enabled = d.kind ~= "toss"
 	local ts, sd = spinOf(b.sim)
-	if d.kind == "knuckle" then
-		ts, sd = -150, 0 -- 넉클: 회전이 없는데 센 아랫회전처럼 보인다
-	end
 	b.trail.Color = ColorSequence.new(spinColor(ts, sd))
 	landMark.Transparency = 1
 	footMark.Transparency = 1
@@ -2592,6 +2576,20 @@ do
 		table.insert(sw, { t = k.t, ease = k.ease, pose = q })
 	end
 	ANIMS.switch = { dur = 0.55, keys = sw }
+	-- 비하인드 백: 몸을 반쯤 돌려 라켓을 등 뒤로 넘겨 친다
+	ANIMS.behind = { dur = 0.6, keys = {
+		{ t = 0, ease = "out", pose = REST },
+		{ t = 0.22, ease = "windup", pose = E(Po({ 20, 30, -40 }, { 40, 0, 20 }, { 10, -60, 0 }, 40, 10, -40, 0.2), 70, -0.3, -0.05, 0.3) },
+		{ t = 0.36, ease = "strike", pose = E(Po({ -30, -10, -95 }, { 45, 0, 25 }, { 5, -85, 0 }, -40, 30, -55, 0.3), 40, -0.4, 0, 0.3) },
+		{ t = 0.6, ease = "follow", pose = E(Po({ -20, -20, -70 }, { 30, 0, 15 }, { 8, -60, 0 }, -20, 10, -35, 0.15), 50, -0.2, 0, 0.2) },
+	} }
+	-- 다리 사이 샷: 공을 등지고 허리를 깊이 숙여 다리 사이로 위로 쳐 올린다
+	ANIMS.tweener = { dur = 0.6, keys = {
+		{ t = 0, ease = "out", pose = REST },
+		{ t = 0.22, ease = "windup", pose = E(Po({ -10, 0, 0 }, { 20, 0, 20 }, { 50, 0, 0 }, 20, -20, 0, 0), 30, 0, -0.45, 0.8) },
+		{ t = 0.36, ease = "strike", pose = E(Po({ -50, 0, 5 }, { 25, 0, 20 }, { 62, 0, 0 }, 0, -50, 0, 0), 15, 0, -0.55, 0.9) },
+		{ t = 0.6, ease = "follow", pose = E(Po({ -20, 0, 0 }, { 15, 0, 10 }, { 25, 0, 0 }, 0, -10, 0, 0), 35, 0, -0.2, 0.4) },
+	} }
 end
 -- 맞는 순간 멈칫하는 시간 (초): 셀수록 길게
 local HITSTOP: { [string]: number } = { drive = 0.045, smash = 0.07, back = 0.035, cut = 0.03, flick = 0.03, lob = 0.03, servehit = 0.03 }
@@ -4013,12 +4011,6 @@ RunService.RenderStepped:Connect(function(dt)
 			-- 남은 짧은 시간만큼 앞으로 그려서 부드럽게
 			local frac = math.clamp(tn - b.simT, 0, Ball.DT)
 			b.part.Position = W(o, s.p + s.v * frac)
-			if b.kind == "ghost" and b.hideAt == 0 then
-				-- 고스트 볼: 네트 근처에서 사라졌다가 다시 나타난다
-				local hid = math.abs(s.p.Z) < P.L * 0.3
-				b.part.Transparency = hid and 0.94 or 0
-				b.trail.Enabled = not hid
-			end
 		end
 	end
 	-- 내 경기
