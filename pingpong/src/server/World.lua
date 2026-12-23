@@ -200,7 +200,7 @@ function World.build(parent: Instance, origin: Vector3): Model
 		end
 		p({ Name = "StoreBack", Size = Vector3.new(w - 1.2, GF, 0.3), Position = Vector3.new(x, GF / 2, zi(D - 0.15)), Color = wall, Material = bid == "moku" and Enum.Material.Wood or Enum.Material.SmoothPlastic })
 		p({ Name = "BackStripe", Size = Vector3.new(w - 1.2, 0.14, 0.1), Position = Vector3.new(x, GF - 0.5, zi(D - 0.34)), Color = bc, Material = Enum.Material.Neon, CanCollide = false, CastShadow = false })
-		for _, dz in ipairs({ 0.3, 0.72 }) do
+		for _, dz in ipairs({ 0.18, 0.5, 0.82 }) do
 			local strip = p({ Name = "CeilLight", Size = Vector3.new(sw - 2, 0.12, 0.5), Position = Vector3.new(x, GF - 0.06, zi(D * dz)), Color = W(255, 248, 236), Material = Enum.Material.Neon, CanCollide = false, CastShadow = false })
 			light(strip, Enum.NormalId.Bottom, 18, 1.7, W(255, 244, 226), 130)
 		end
@@ -227,8 +227,8 @@ function World.build(parent: Instance, origin: Vector3): Model
 		write(sign, faceN, b.name, bc, (Enum.Font :: any)[b.font] or PRINT, { neon = true, fade = 0 })
 		local tagP = p({ Name = "BrandTag", Size = Vector3.new(math.min(w - 2, 22) * 0.6, 0.6, 0.2), Position = Vector3.new(x, GF + 0.62, zFront + face * 0.55), Color = W(16, 16, 18), Material = Enum.Material.Metal, CanCollide = false })
 		write(tagP, faceN, "OFFICIAL STORE", W(220, 216, 206), PRINT)
-		local flag = p({ Name = "BrandFlag", Size = Vector3.new(0.1, 7, 2.4), Position = Vector3.new(x + w / 2 - 1.2, 13.6, zFront + face * 1.6), Color = bc:Lerp(W(20, 20, 20), 0.2), Material = Enum.Material.Fabric, CanCollide = false })
-		p({ Name = "FlagArm", Size = Vector3.new(0.15, 0.15, 3), Position = Vector3.new(x + w / 2 - 1.2, 17.2, zFront + face * 1.5), Color = W(60, 60, 62), Material = Enum.Material.Metal, CanCollide = false })
+		local flag = p({ Name = "BrandFlag", Size = Vector3.new(0.1, 7, 2.4), Position = Vector3.new(x + w / 2 - 1.2, GF + 6.2, zFront + face * 1.6), Color = bc:Lerp(W(20, 20, 20), 0.2), Material = Enum.Material.Fabric, CanCollide = false })
+		p({ Name = "FlagArm", Size = Vector3.new(0.15, 0.15, 3), Position = Vector3.new(x + w / 2 - 1.2, GF + 9.8, zFront + face * 1.5), Color = W(60, 60, 62), Material = Enum.Material.Metal, CanCollide = false })
 		for _, fc in ipairs({ Enum.NormalId.Left, Enum.NormalId.Right }) do
 			local t = write(flag, fc, b.name, W(250, 250, 246), PRINT)
 			t.Rotation = 90
@@ -349,18 +349,18 @@ function World.build(parent: Instance, origin: Vector3): Model
 			local sl = Instance.new("SpotLight")
 			sl.Face = Enum.NormalId.Bottom
 			sl.Angle = 50
-			sl.Range = 10
+			sl.Range = 15
 			sl.Brightness = 1.6
 			sl.Color = W(255, 240, 220)
 			sl.Parent = can
 		end
 		-- 가운데 진열대: 이 브랜드 최고급 날 하나를 유리 상자 안에 세워 둔다 + 위에 펜던트 등 두 개
-		local ix0, iz0 = x - 3, zi(D * 0.52)
+		local ix0, iz0 = x - 3, zi(D * 0.46)
 		local IW = 4.6
 		local plinthC = bc:Lerp(W(20, 20, 22), 0.75)
 		p({ Name = "Plinth", Size = Vector3.new(IW, 1.1, 2), Position = Vector3.new(ix0, 0.55, iz0), Color = plinthC, Material = Enum.Material.SmoothPlastic })
 		p({ Name = "PlinthTop", Size = Vector3.new(IW + 0.1, 0.08, 2.1), Position = Vector3.new(ix0, 1.14, iz0), Color = bc:Lerp(W(245, 245, 245), 0.7), Material = Enum.Material.Marble })
-		p({ Name = "PlinthLED", Size = Vector3.new(IW - 0.2, 0.05, 0.05), Position = Vector3.new(ix0, 0.1, zi(D * 0.52 - 1.02)), Color = bc, Material = Enum.Material.Neon, CanCollide = false, CastShadow = false })
+		p({ Name = "PlinthLED", Size = Vector3.new(IW - 0.2, 0.05, 0.05), Position = Vector3.new(ix0, 0.1, zi(D * 0.46 - 1.02)), Color = bc, Material = Enum.Material.Neon, CanCollide = false, CastShadow = false })
 		local best = blades[#blades]
 		if best then
 			local caseX = ix0 - IW / 2 + 1.05
@@ -374,8 +374,8 @@ function World.build(parent: Instance, origin: Vector3): Model
 			pl.Brightness = 1.2
 			pl.Color = bc:Lerp(W(255, 255, 255), 0.5)
 			pl.Parent = glowP
-			priceTag(best, caseX, 1.45, zi(D * 0.52 - 0.82), 1.7, rot)
-			local badge = p({ Name = "FeaturedSign", Size = Vector3.new(1.6, 0.4, 0.05), Position = Vector3.new(caseX, 3.9, zi(D * 0.52 - 0.82)), Color = W(14, 14, 16), CanCollide = false, CastShadow = false })
+			priceTag(best, caseX, 1.45, zi(D * 0.46 - 0.82), 1.7, rot)
+			local badge = p({ Name = "FeaturedSign", Size = Vector3.new(1.6, 0.4, 0.05), Position = Vector3.new(caseX, 3.9, zi(D * 0.46 - 0.82)), Color = W(14, 14, 16), CanCollide = false, CastShadow = false })
 			write(badge, faceN, "BEST", bc, Enum.Font.GothamBlack, { neon = true, fade = 0 })
 		end
 		-- 진열대 나머지: 러버 포장 세 장 (눕혀 펼침) + 공 한 통
@@ -408,17 +408,55 @@ function World.build(parent: Instance, origin: Vector3): Model
 		end
 		-- 왼쪽 벽: 큰 브랜드 포스터 (브랜드 글꼴 · 한 줄 소개) + 거울 · 신어 보는 의자
 		local lx = x - w / 2 + 0.6
-		local poster = p({ Name = "BrandPoster", Size = Vector3.new(0.06, 3.6, 5), Position = Vector3.new(lx + 0.03, 4.3, zi(D * 0.58)), Color = bc:Lerp(W(16, 16, 18), 0.82), Material = Enum.Material.SmoothPlastic, CanCollide = false, CastShadow = false })
+		local poster = p({ Name = "BrandPoster", Size = Vector3.new(0.06, 3.6, 5), Position = Vector3.new(lx + 0.03, 4.3, zi(D * 0.4)), Color = bc:Lerp(W(16, 16, 18), 0.82), Material = Enum.Material.SmoothPlastic, CanCollide = false, CastShadow = false })
 		write(poster, Enum.NormalId.Right, b.name, bc, (Enum.Font :: any)[b.font] or PRINT, { neon = true, fade = 0 })
-		local posterSub = p({ Name = "PosterSub", Size = Vector3.new(0.07, 0.5, 4.4), Position = Vector3.new(lx + 0.04, 2.85, zi(D * 0.58)), Color = W(0, 0, 0), Transparency = 1, CanCollide = false, CastShadow = false })
+		local posterSub = p({ Name = "PosterSub", Size = Vector3.new(0.07, 0.5, 4.4), Position = Vector3.new(lx + 0.04, 2.85, zi(D * 0.4)), Color = W(0, 0, 0), Transparency = 1, CanCollide = false, CastShadow = false })
 		write(posterSub, Enum.NormalId.Right, b.tag, W(226, 222, 212), PRINT)
-		p({ Name = "PosterFrame", Size = Vector3.new(0.05, 3.8, 5.2), Position = Vector3.new(lx + 0.01, 4.3, zi(D * 0.58)), Color = W(24, 24, 26), Material = Enum.Material.Metal, CanCollide = false, CastShadow = false })
+		p({ Name = "PosterFrame", Size = Vector3.new(0.05, 3.8, 5.2), Position = Vector3.new(lx + 0.01, 4.3, zi(D * 0.4)), Color = W(24, 24, 26), Material = Enum.Material.Metal, CanCollide = false, CastShadow = false })
 		p({ Name = "Mirror", Size = Vector3.new(0.08, 4, 1.7), Position = Vector3.new(lx + 0.04, 2.6, zi(2.8)), Color = W(200, 214, 220), Material = Enum.Material.Glass, Reflectance = 0.55, Transparency = 0.05, CastShadow = false })
 		p({ Name = "MirrorFrame", Size = Vector3.new(0.06, 4.2, 1.9), Position = Vector3.new(lx + 0.01, 2.6, zi(2.8)), Color = W(24, 24, 26), Material = Enum.Material.Metal, CanCollide = false, CastShadow = false })
 		p({ Name = "TryBench", Size = Vector3.new(1.3, 0.55, 2.6), Position = Vector3.new(lx + 1.1, 0.75, zi(4.6)), Color = bc:Lerp(W(40, 40, 40), 0.45), Material = Enum.Material.Fabric })
 		for k = -1, 1, 2 do
 			p({ Name = "BenchLeg", Size = Vector3.new(1.1, 0.5, 0.12), Position = Vector3.new(lx + 1.1, 0.25, zi(4.6 + k * 1.1)), Color = W(26, 26, 28), Material = Enum.Material.Metal })
 		end
+		-- 왼쪽 벽 안쪽 절반: 러버 벽 (이 브랜드 러버 포장을 고리에 두 줄로 건다)
+		do
+			local wallRubs = mine(Config.Rubbers, "rubber")
+			local zA, zB = D * 0.62, D - 1.3
+			local perRow = math.max(1, math.floor((zB - zA) / 1.6))
+			local rot2 = CFrame.Angles(0, math.rad(90), 0) -- 앞면이 +x (가게 안쪽)
+			local wx = x - w / 2 + 0.6
+			if #wallRubs > 0 then
+				p({ Name = "RubberWall", Size = Vector3.new(0.1, 5.8, zB - zA + 1), Position = Vector3.new(wx + 0.05, 3.6, zi((zA + zB) / 2)), Color = bc:Lerp(W(20, 20, 22), 0.72), Material = Enum.Material.SmoothPlastic, CanCollide = false, CastShadow = false })
+				p({ Name = "RubberWallLED", Size = Vector3.new(0.06, 0.06, zB - zA + 0.8), Position = Vector3.new(wx + 0.12, 6.45, zi((zA + zB) / 2)), Color = bc, Material = Enum.Material.Neon, CanCollide = false, CastShadow = false })
+				local head = p({ Name = "RubberWallHead", Size = Vector3.new(0.08, 0.7, 4), Position = Vector3.new(wx + 0.12, 7.1, zi((zA + zB) / 2)), Color = W(0, 0, 0), Transparency = 1, CanCollide = false, CastShadow = false })
+				write(head, Enum.NormalId.Right, "RUBBER", W(236, 232, 222), PRINT)
+			end
+			for i, it in ipairs(wallRubs) do
+				if i > perRow * 2 then
+					break
+				end
+				local rowI = (i - 1) // perRow
+				local col = (i - 1) % perRow
+				local dz = zA + 0.8 + col * ((zB - zA - 1.6) / math.max(1, perRow - 1))
+				local y = rowI == 0 and 4.9 or 2.5
+				p({ Name = "Peg", Size = Vector3.new(0.5, 0.05, 0.05), Position = Vector3.new(wx + 0.3, y + 0.85, zi(dz)), Color = W(200, 200, 204), Material = Enum.Material.Metal, CanCollide = false, CastShadow = false })
+				local box = p({ Name = "RubberPack", Size = Vector3.new(1.3, 1.6, 0.14), CFrame = CFrame.new(wx + 0.3, y, zi(dz)) * rot2, Color = W(20, 20, 24), CanCollide = false, CastShadow = false })
+				local sg = Instance.new("SurfaceGui")
+				sg.Face = Enum.NormalId.Back
+				sg.SizingMode = Enum.SurfaceGuiSizingMode.FixedSize
+				sg.CanvasSize = Vector2.new(130, 160)
+				sg.LightInfluence = 0.6
+				sg.Parent = box
+				RacketModel.paintPack(sg, it.id, 130, 160)
+				priceTag(it, wx + 0.38, y - 1.05, zi(dz), 1.4, rot2)
+			end
+		end
+		-- 계산대 뒤 오른쪽 벽: 뒤에서 빛나는 브랜드 판
+		local rwx = x + w / 2 - 0.6
+		local lb = p({ Name = "LogoBox", Size = Vector3.new(0.14, 2.2, 6), Position = Vector3.new(rwx - 0.07, 6, zi(D * 0.4)), Color = W(14, 14, 16), Material = Enum.Material.SmoothPlastic, CanCollide = false, CastShadow = false })
+		write(lb, Enum.NormalId.Left, b.name, bc, (Enum.Font :: any)[b.font] or PRINT, { neon = true, fade = 0 })
+		p({ Name = "LogoHalo", Size = Vector3.new(0.06, 2.6, 6.4), Position = Vector3.new(rwx - 0.02, 6, zi(D * 0.4)), Color = bc, Material = Enum.Material.Neon, Transparency = 0.35, CanCollide = false, CastShadow = false })
 		-- 화분 (앞 오른쪽 구석) · 들어오는 곳 깔개
 		local pX, pZ = x + w / 2 - 1.3, zi(1.3)
 		p({ Name = "Pot", Shape = Enum.PartType.Cylinder, Size = Vector3.new(1.1, 1, 1), CFrame = CFrame.new(pX, 0.55, pZ) * CFrame.Angles(0, 0, math.rad(90)), Color = W(232, 228, 220), Material = Enum.Material.SmoothPlastic })
@@ -431,7 +469,7 @@ function World.build(parent: Instance, origin: Vector3): Model
 		-- 가게 전체를 고르게 밝히는 불 하나 (어두운 구석 없게)
 		local fill = p({ Name = "StoreFill", Size = Vector3.new(0.2, 0.2, 0.2), Position = Vector3.new(x, GF - 1, zi(D * 0.5)), Transparency = 1, CanCollide = false, CastShadow = false })
 		local fl = Instance.new("PointLight")
-		fl.Range = 22
+		fl.Range = 30
 		fl.Brightness = 0.9
 		fl.Color = W(255, 246, 232)
 		fl.Shadows = false
@@ -443,7 +481,7 @@ function World.build(parent: Instance, origin: Vector3): Model
 		local x = (xa + xb) / 2
 		local zc = zFront - face * depth / 2
 		local bodyMat = height > 26 and Enum.Material.Concrete or Enum.Material.Brick
-		local GF, D = 7.4, 12 -- 브랜드 매장: 1층 높이 · 안쪽 깊이 (걸어 들어간다)
+		local GF, D = 10, 20 -- 브랜드 매장: 1층 높이 · 안쪽 깊이 (걸어 들어간다. 넓고 높게)
 		if shop.kind == "brand" then
 			p({ Name = "Building", Size = Vector3.new(w, height - GF, depth), Position = Vector3.new(x, GF + (height - GF) / 2, zc), Color = col, Material = bodyMat })
 			p({ Name = "Building", Size = Vector3.new(w, GF, depth - D), Position = Vector3.new(x, GF / 2, zc - face * D / 2), Color = col, Material = bodyMat })
@@ -456,8 +494,9 @@ function World.build(parent: Instance, origin: Vector3): Model
 		-- 위층 창문
 		local cols = math.max(1, math.floor((w - 4) / 6))
 		local gap = (w - cols * 3) / (cols + 1)
-		for fl = 1, math.floor((height - 10) / 8) do
-			local y = 10 + (fl - 1) * 8 + 2.5
+		local wy0 = shop.kind == "brand" and 14 or 10 -- 브랜드 매장은 1층이 높고 간판이 커서 창을 위로
+		for fl = 1, math.floor((height - wy0) / 8) do
+			local y = wy0 + (fl - 1) * 8 + 2.5
 			for i = 1, cols do
 				local wx = xa + gap * i + 3 * (i - 0.5)
 				local lit = rnd:NextNumber() < 0.32
@@ -977,8 +1016,18 @@ function World.build(parent: Instance, origin: Vector3): Model
 
 	-- 해 질 녘: 하늘은 노을, 가로등 · 간판 불이 켜져 있다 (실내는 천장이 막아 그대로)
 	local L = game:GetService("Lighting")
-	L.ClockTime = 17.9
+	L.ClockTime = 17.3 -- 노을빛은 그대로, 너무 어둡지 않게
 	L.GeographicLatitude = 37
+	-- 재질이 하늘 · 주변을 비추게 (유리 · 매끈한 바닥 · 차가 진짜처럼) + 노을 햇살
+	L.EnvironmentDiffuseScale = 1
+	L.EnvironmentSpecularScale = 1
+	if not L:FindFirstChild("TownSunRays") then
+		local sr = Instance.new("SunRaysEffect")
+		sr.Name = "TownSunRays"
+		sr.Intensity = 0.05
+		sr.Spread = 0.55
+		sr.Parent = L
+	end
 
 	m.Parent = parent
 	return m

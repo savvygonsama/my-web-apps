@@ -686,7 +686,7 @@ local function storeOk(player: Player, cat: string, id: string): boolean
 		return true
 	end
 	local r = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
-	if r and r:IsA("BasePart") and (r.Position - brandDoors[bid]).Magnitude < 30 then
+	if r and r:IsA("BasePart") and (r.Position - brandDoors[bid]).Magnitude < 42 then
 		return true
 	end
 	ToastEv:FireClient(player, { text = Config.Brands[bid].name .. " 매장에서만 팔아요. 상점에서 '길 안내' 를 눌러 보세요" })
