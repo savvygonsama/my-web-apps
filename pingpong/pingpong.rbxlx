@@ -324,7 +324,7 @@ return Ball
         <string name="Source"><![CDATA[-- 탁구 설정: 대 크기와 물리, 기술, 서브, 선수 능력, 라켓
 local Config = {}
 
-Config.VERSION = "0.39.0"
+Config.VERSION = "0.40.0"
 
 ------------------------------------------------------------------------
 -- 탁구대와 공 (칸 단위. 실제 비율 그대로, 시간은 조금 느리게 해서 받아칠 여유를 준다)
@@ -365,41 +365,91 @@ end
 --   readTop / readBack: 들어오는 윗회전 / 아랫회전을 얼마나 이겨 내는지 (0~1), err: 빗나가는 정도 배율
 --   (블록은 윗회전에 강하고 아랫회전에 약하다. 커트 · 드라이브 · 플릭은 아랫회전을 잘 걷어 낸다)
 ------------------------------------------------------------------------
+-- 치기 기술: 포핸드 (fh) · 백핸드 (bh) · 스페셜 (sp). 이름은 실제 탁구에서 쓰는 이름만
+--   cat = 어느 슬롯에 들어가나, anim = 휘두르는 동작 (banim = 공이 백핸드 쪽일 때. 스페셜 · AI 만)
+--   tier = 단계 (찍는 값), lv = 처음 찍을 수 있는 레벨, req = 먼저 찍어야 하는 기술 { id, 등급 }
+--   arc = 네트 위로 띄우는 여유 (클수록 높이 넘어간다)
 Config.Shots = {
-	{ id = "drive", key = "1", name = "드라이브", icon = "🔥", speed = 22, top = 120, side = 0, readTop = 0.65, readBack = 0.7, err = 1.0,
+	-- 포핸드
+	{ id = "drive", cat = "fh", anim = "drive", banim = "back", tier = 1, lv = 1, key = "1", name = "포핸드 드라이브", icon = "🔥", speed = 22, top = 120, side = 0, readTop = 0.65, readBack = 0.7, err = 1.0,
 		desc = "강한 윗회전. 상대 쪽에서 낮게 꺾여 앞으로 뻗는다" },
-	{ id = "smash", key = "2", name = "스매시", icon = "💥", speed = 34, top = 30, side = 0, readTop = 0.5, readBack = 0.45, err = 1.1, needHigh = true,
+	{ id = "block", cat = "fh", anim = "block", banim = "bblock", tier = 1, lv = 1, key = "4", name = "포핸드 블록", icon = "🛡", speed = 0, top = 25, side = 0, readTop = 0.75, readBack = 0.3, err = 0.7, useIncoming = true,
+		desc = "빠른 공의 힘을 그대로 돌려준다. 실수가 적다. 아랫회전엔 약하다" },
+	{ id = "cut", cat = "fh", anim = "cut", banim = "bcut", tier = 1, lv = 2, key = "3", name = "포핸드 커트", icon = "🔪", speed = 12, top = -110, side = 0, readTop = 0.8, readBack = 0.9, err = 0.8,
+		desc = "면을 열고 공 밑을 깎는다 (아랫회전). 느리고 낮게, 상대가 들어 올리기 어렵다" },
+	{ id = "long", cat = "fh", anim = "drive", tier = 1, lv = 3, req = { "drive", 1 }, name = "포핸드 롱", icon = "➰", speed = 26, top = 45, side = 0, readTop = 0.72, readBack = 0.4, err = 0.9,
+		desc = "회전을 적게, 평평하고 빠르게 받아친다. 아랫회전 공엔 걸리기 쉽다" },
+	{ id = "flick", cat = "fh", anim = "flick", banim = "bflick", tier = 2, lv = 6, req = { "cut", 1 }, key = "5", name = "포핸드 플릭", icon = "⚡", speed = 18, top = 70, side = 55, readTop = 0.45, readBack = 0.75, err = 0.95,
+		desc = "네트 앞 짧은 공을 손목으로 튕긴다. 옆회전이 섞여 휜다" },
+	{ id = "loop", cat = "fh", anim = "drive", tier = 3, lv = 12, req = { "drive", 2 }, arc = 0.7, name = "루프 드라이브", icon = "🌀", speed = 15, top = 200, side = 0, readTop = 0.55, readBack = 0.92, err = 0.85,
+		desc = "느리지만 아주 센 윗회전. 높이 넘어가 상대 쪽에서 뚝 떨어지며 튄다. 아랫회전도 걷어 올린다" },
+	-- 백핸드
+	{ id = "bdrive", cat = "bh", anim = "back", tier = 1, lv = 1, name = "백핸드 드라이브", icon = "🔥", speed = 20, top = 105, side = 0, readTop = 0.6, readBack = 0.65, err = 1.0,
+		desc = "몸 앞에서 팔뚝을 펴며 윗회전을 건다" },
+	{ id = "bshort", cat = "bh", anim = "bblock", tier = 1, lv = 1, name = "백핸드 쇼트", icon = "🛡", speed = 0, top = 30, side = 0, readTop = 0.8, readBack = 0.3, err = 0.65, useIncoming = true,
+		desc = "몸 앞에서 짧게 대 주며 상대 힘으로 돌려보낸다. 가장 안정적" },
+	{ id = "bpush", cat = "bh", anim = "bcut", tier = 1, lv = 2, name = "백핸드 커트", icon = "🔪", speed = 11, top = -100, side = 0, readTop = 0.8, readBack = 0.9, err = 0.75,
+		desc = "배 앞에서 면을 열고 밀어 깎는다. 짧은 아랫회전 공을 받을 때" },
+	{ id = "bflick", cat = "bh", anim = "bflick", tier = 2, lv = 6, req = { "bpush", 1 }, name = "백핸드 플릭", icon = "⚡", speed = 17, top = 75, side = 40, readTop = 0.45, readBack = 0.75, err = 0.95,
+		desc = "손목을 감았다가 튕겨 짧은 공을 공격한다" },
+	{ id = "chiquita", cat = "bh", anim = "bflick", tier = 3, lv = 14, req = { "bflick", 2 }, name = "치키타", icon = "🍌", speed = 19, top = 95, side = 85, readTop = 0.5, readBack = 0.9, err = 1.0,
+		desc = "손목을 크게 감아 공 옆을 긁는 백핸드 플릭. 옆회전이 아주 세서 크게 휜다" },
+	-- 스페셜 (4 · 5 · 6)
+	{ id = "lob", cat = "sp", anim = "lob", tier = 1, lv = 4, key = "6", name = "로브", icon = "🌙", speed = 9, top = 60, side = 0, readTop = 0.85, readBack = 0.7, err = 0.9, lob = true,
+		desc = "멀리 물러나 높이 띄워 버틴다. 스매시를 받아낼 때" },
+	{ id = "smash", cat = "sp", anim = "smash", tier = 2, lv = 5, req = { "drive", 1 }, key = "2", name = "스매시", icon = "💥", speed = 34, top = 30, side = 0, readTop = 0.5, readBack = 0.45, err = 1.1, needHigh = true,
 		desc = "높이 뜬 공을 내리꽂는다. 낮은 공에 쓰면 잘 빗나간다" },
-	{ id = "cut", key = "3", name = "커트", icon = "🔪", speed = 12, top = -110, side = 0, readTop = 0.8, readBack = 0.9, err = 0.8,
-		desc = "아랫회전. 느리고 낮게, 상대가 들어 올리기 어렵다" },
-	{ id = "block", key = "4", name = "블록", icon = "🛡", speed = 0, top = 25, side = 0, readTop = 0.75, readBack = 0.3, err = 0.7, useIncoming = true,
-		desc = "빠른 공의 힘을 그대로 돌려준다. 실수가 적다" },
-	{ id = "flick", key = "5", name = "플릭", icon = "⚡", speed = 18, top = 70, side = 55, readTop = 0.45, readBack = 0.75, err = 0.95,
-		desc = "짧은 공을 손목으로 튕겨 옆회전을 섞어 공격" },
-	{ id = "lob", key = "6", name = "로브", icon = "🌙", speed = 9, top = 60, side = 0, readTop = 0.85, readBack = 0.7, err = 0.9, lob = true,
-		desc = "멀리서 높이 띄워 버틴다" },
+	{ id = "chop", cat = "sp", anim = "cut", banim = "bcut", tier = 2, lv = 8, req = { "cut", 1 }, arc = 0.45, name = "커트 수비", icon = "🪓", speed = 12, top = -175, side = 0, readTop = 0.92, readBack = 0.85, err = 0.85,
+		desc = "탁구대에서 멀리 떨어져 위에서 아래로 크게 깎아 넘긴다. 센 드라이브도 아랫회전으로 돌려준다" },
+	{ id = "counter", cat = "sp", anim = "drive", banim = "back", tier = 3, lv = 15, req = { "drive", 3 }, counter = true, name = "카운터 드라이브", icon = "🎯", speed = 0, top = 150, side = 0, readTop = 0.85, readBack = 0.35, err = 1.15,
+		desc = "상대 드라이브를 맞받아 더 빠르게 되돌린다. 들어온 공이 빠를수록 세다" },
 }
-
--- 기술 슬롯: 포핸드 3칸 · 백핸드 3칸 (모두 6개). 받을 때 포핸드 · 백핸드는 공 위치로 저절로, 1 · 2 · 3 으로 칸을 골라 친다
---   경기 밖에서만 바꿀 수 있다. 아직 안 배운 기술은 칸에 있어도 드라이브로 나간다
-Config.SLOTS_DEFAULT = { fh = { "drive", "cut", "block" }, bh = { "drive", "cut", "block" } }
-function Config.isShot(id: any): boolean
+Config.SHOT_CATS = { { id = "fh", name = "포핸드" }, { id = "bh", name = "백핸드" }, { id = "sp", name = "스페셜" } }
+Config.BASIC_SHOT = { fh = "drive", bh = "bdrive", sp = "drive" } -- 안 찍은 기술 대신 나가는 것
+function Config.shotDef(id: any): any?
 	for _, d in ipairs(Config.Shots) do
 		if d.id == id then
-			return true
+			return d
 		end
 	end
-	return false
+	return nil
 end
--- 저장된 값이 이상하면 기본으로 채운다
-function Config.cleanSlots(v: any): { fh: { string }, bh: { string } }
-	local out = { fh = table.clone(Config.SLOTS_DEFAULT.fh), bh = table.clone(Config.SLOTS_DEFAULT.bh) }
+
+-- 기술 포인트 (SP): 레벨이 오를 때마다 1, 5 레벨마다 1 더. 기술은 3등급까지 찍는다
+--   찍는 값 = 단계 + 등급 - 1 (1단계: 1 · 2 · 3, 2단계: 2 · 3 · 4, 3단계: 3 · 4 · 5)
+--   등급마다 필요한 레벨 = 처음 레벨 + (등급 - 1) × 5
+Config.RANK_MAX = 3
+function Config.spForLevel(level: number): number
+	return 1 + (level % 5 == 0 and 1 or 0)
+end
+function Config.skillCost(d: any, rank: number): number
+	return d.tier + rank - 1
+end
+function Config.skillLv(d: any, rank: number): number
+	return d.lv + (rank - 1) * 5
+end
+-- 등급이 오를수록: 빠르기 +5%, 회전 +8%, 빗나감 -10% (한 등급마다)
+function Config.rankMul(rank: number): (number, number, number)
+	local r = math.clamp(rank, 1, Config.RANK_MAX) - 1
+	return 1 + 0.05 * r, 1 + 0.08 * r, 1 - 0.1 * r
+end
+
+-- 기술 슬롯: 포핸드 3칸 (1 · 2 · 3) · 백핸드 3칸 (1 · 2 · 3) · 스페셜 3칸 (4 · 5 · 6)
+--   받을 때 포핸드 · 백핸드는 공 위치로 저절로. 경기 밖에서만 바꿀 수 있다. 안 찍은 기술은 기본 기술로 나간다
+Config.SLOTS_DEFAULT = { fh = { "drive", "block", "cut" }, bh = { "bdrive", "bshort", "bpush" }, sp = { "smash", "lob", "chop" } }
+function Config.isShot(id: any): boolean
+	return Config.shotDef(id) ~= nil
+end
+-- 저장된 값이 이상하면 기본으로 채운다 (칸마다 그 쪽 기술만)
+function Config.cleanSlots(v: any): { fh: { string }, bh: { string }, sp: { string } }
+	local out = { fh = table.clone(Config.SLOTS_DEFAULT.fh), bh = table.clone(Config.SLOTS_DEFAULT.bh), sp = table.clone(Config.SLOTS_DEFAULT.sp) }
 	if type(v) == "table" then
-		for _, sd in ipairs({ "fh", "bh" }) do
+		for _, sd in ipairs({ "fh", "bh", "sp" }) do
 			local arr = v[sd]
 			if type(arr) == "table" then
 				for i = 1, 3 do
-					if Config.isShot(arr[i]) then
+					local d = Config.shotDef(arr[i])
+					if d and d.cat == sd then
 						out[sd][i] = arr[i]
 					end
 				end
@@ -1039,7 +1089,7 @@ Config.Tables = {
 -- 기술 배우기: 연습대에서 공 기계가 주는 공으로 정해진 만큼 성공하면 배운다
 --   feed = 기계가 주는 공 (speed · top 윗회전(-면 아랫회전) · depth 내 반쪽 깊이 · margin 네트 위 여유 · mix 회전 섞기)
 ------------------------------------------------------------------------
-Config.START_SKILLS = { drive = true, block = true, basic = true }
+Config.START_SKILLS = { drive = true, block = true, bdrive = true, bshort = true, basic = true }
 -- 탁구 로봇 연습 (점수 대신 성공 수. total 번 하면 끝)
 Config.Practice = {
 	{ id = "p_serve", name = "서브 연습", icon = "🎯", total = 10, desc = "배운 서브를 골라 10번. 상대 쪽에 제대로 들어가면 성공" },
@@ -1066,10 +1116,10 @@ Config.Feeds = {
 Config.Lessons = {
 	{ id = "drive", kind = "shot", level = 1, price = 0, need = 5, feed = "mixed", tips = { "공이 튀어 올라 꼭대기를 지날 때 친다", "아래에서 위로 감아 올리듯 (윗회전)", "아랫회전 공도 드라이브면 걷어 올린다" } },
 	{ id = "block", kind = "shot", level = 1, price = 0, need = 5, feed = "fast", tips = { "빠른 윗회전 공을 짧게 대 준다", "상대 힘을 그대로 돌려보낸다", "아랫회전엔 약하니 조심" } },
-	{ id = "cut", kind = "shot", level = 2, price = 100, need = 5, feed = "backspin", tips = { "라켓을 눕혀 공 밑을 깎는다 (아랫회전)", "낮고 느리게 상대 쪽 깊숙이", "어떤 회전도 잘 받아낸다" } },
-	{ id = "smash", kind = "shot", level = 3, price = 150, need = 4, feed = "high", tips = { "높이 뜬 공을 위에서 내리친다", "공이 낮으면 잘 빗나간다", "W 를 누르고 치면 깊게 꽂힌다" } },
-	{ id = "lob", kind = "shot", level = 4, price = 200, need = 4, feed = "smashed", tips = { "뒤로 물러나 높이 띄워 버틴다", "스매시를 받아낼 때 쓴다", "깊이 띄울수록 안전하다" } },
-	{ id = "flick", kind = "shot", level = 5, price = 300, need = 4, feed = "shortback", tips = { "네트 앞 짧은 공을 손목으로 튕긴다", "옆회전이 섞여 휜다", "짧은 아랫회전 서브를 공격할 때" } },
+	{ id = "cut", kind = "shot", level = 1, price = 0, need = 5, feed = "backspin", tips = { "라켓을 눕혀 공 밑을 깎는다 (아랫회전)", "낮고 느리게 상대 쪽 깊숙이", "어떤 회전도 잘 받아낸다" } },
+	{ id = "smash", kind = "shot", level = 1, price = 0, need = 4, feed = "high", tips = { "높이 뜬 공을 위에서 내리친다", "공이 낮으면 잘 빗나간다", "W 를 누르고 치면 깊게 꽂힌다" } },
+	{ id = "lob", kind = "shot", level = 1, price = 0, need = 4, feed = "smashed", tips = { "뒤로 물러나 높이 띄워 버틴다", "스매시를 받아낼 때 쓴다", "깊이 띄울수록 안전하다" } },
+	{ id = "flick", kind = "shot", level = 1, price = 0, need = 4, feed = "shortback", tips = { "네트 앞 짧은 공을 손목으로 튕긴다", "옆회전이 섞여 휜다", "짧은 아랫회전 서브를 공격할 때" } },
 	{ id = "basic", kind = "serve", level = 1, price = 0, need = 3, tips = { "공을 살짝 띄우고 앞으로 밀어 넣는다", "S 를 누르면 짧게, W 는 길게", "스페이스로 서브" } },
 	{ id = "shortback", kind = "serve", level = 2, price = 120, need = 4, tips = { "네트 앞에 짧게 떨어지는 아랫회전", "상대가 공격하기 어렵다", "S 를 누르고 서브" } },
 	{ id = "fastlong", kind = "serve", level = 3, price = 180, need = 4, tips = { "끝줄까지 빠르게 찌르는 서브", "W 를 누르고 서브", "기습으로 쓴다" } },
@@ -2706,7 +2756,7 @@ type Profile = {
 	tut: number, -- 튜토리얼: 끝낸 단계 수 (99 = 끝 · 건너뜀)
 	dDay: string, dWin: number, dRally: number, dPerf: number, dGot: { [string]: boolean }, -- 오늘의 미션 (날짜 · 진행 · 받은 것)
 	npc: { [string]: boolean }, -- 탁구 배틀: 이긴 고수
-	slots: { fh: { string }, bh: { string } }, -- 기술 슬롯 (포핸드 3 · 백핸드 3)
+	slots: { fh: { string }, bh: { string }, sp: { string } }, rank: { [string]: number }, sp: number, -- 기술 슬롯 (포핸드 3 · 백핸드 3)
 }
 local profiles: { [Player]: Profile } = {}
 local loaded: { [Player]: boolean } = {}
@@ -2733,7 +2783,7 @@ local function newProfile(): Profile
 		rubbers = { flat = true }, front = "flat", back = "flat", fc = "red", bc = "black",
 		skills = table.clone(Config.START_SKILLS), story = 0,
 		shoes = { sneaker = true }, shoe = "sneaker", tut = 0,
-		dDay = "", dWin = 0, dRally = 0, dPerf = 0, dGot = {}, npc = {}, slots = Config.cleanSlots(nil),
+		dDay = "", dWin = 0, dRally = 0, dPerf = 0, dGot = {}, npc = {}, slots = Config.cleanSlots(nil), rank = { drive = 1, block = 1, bdrive = 1, bshort = 1 }, sp = 0,
 	}
 end
 
@@ -2789,6 +2839,39 @@ local function load(player: Player): Profile
 				end
 			end
 			p.slots = Config.cleanSlots(data.slots)
+			-- 기술 등급 · 기술 포인트. 예전 기록엔 없다: 배운 치기 기술은 1등급, 지금까지 오른 레벨만큼 포인트를 주고 배운 값은 뺀다
+			p.rank = {}
+			if type(data.rank) == "table" then
+				for _, d in ipairs(Config.Shots) do
+					local r = num(data.rank[d.id], 0, Config.RANK_MAX)
+					if r > 0 then
+						p.rank[d.id] = r
+					end
+				end
+				p.sp = num(data.sp, 0, 99999)
+			else
+				local earned, spent = 0, 0
+				for lv = 2, p.level do
+					earned += Config.spForLevel(lv)
+				end
+				for _, d in ipairs(Config.Shots) do
+					if p.skills[d.id] then
+						p.rank[d.id] = 1
+						if not Config.START_SKILLS[d.id] then
+							spent += Config.skillCost(d, 1)
+						end
+					end
+				end
+				p.sp = math.max(0, earned - spent)
+			end
+			for id in pairs(Config.START_SKILLS) do
+				if Config.shotDef(id) and not p.rank[id] then
+					p.rank[id] = 1
+				end
+			end
+			for _, d in ipairs(Config.Shots) do
+				p.skills[d.id] = (p.rank[d.id] or 0) >= 1 or nil
+			end
 			if type(data.dDay) == "string" then
 				p.dDay = data.dDay
 				p.dWin = num(data.dWin, 0, 9999)
@@ -2866,7 +2949,7 @@ local function save(player: Player)
 			rackets = p.rackets, racket = p.racket, wins = p.wins, losses = p.losses,
 			rubbers = p.rubbers, front = p.front, back = p.back, fc = p.fc, bc = p.bc,
 			skills = p.skills, story = p.story, shoes = p.shoes, shoe = p.shoe, tut = p.tut,
-			dDay = p.dDay, dWin = p.dWin, dRally = p.dRally, dPerf = p.dPerf, dGot = p.dGot, npc = p.npc, slots = p.slots,
+			dDay = p.dDay, dWin = p.dWin, dRally = p.dRally, dPerf = p.dPerf, dGot = p.dGot, npc = p.npc, slots = p.slots, rank = p.rank, sp = p.sp,
 		})
 	end)
 end
@@ -2913,7 +2996,7 @@ local function pushState(player: Player)
 		coins = p.coins, rackets = p.rackets, racket = p.racket, wins = p.wins, losses = p.losses, owns = p.owns,
 		rubbers = p.rubbers, front = p.front, back = p.back, fc = p.fc, bc = p.bc,
 		skills = p.skills, story = p.story, shoes = p.shoes, shoe = p.shoe, tut = p.tut,
-		dDay = p.dDay, dWin = p.dWin, dRally = p.dRally, dPerf = p.dPerf, dGot = p.dGot, npc = p.npc, slots = p.slots,
+		dDay = p.dDay, dWin = p.dWin, dRally = p.dRally, dPerf = p.dPerf, dGot = p.dGot, npc = p.npc, slots = p.slots, rank = p.rank, sp = p.sp,
 		admin = isAdmin(player), adminSpeed = adminMul(player),
 	})
 	local ls = player:FindFirstChild("leaderstats")
@@ -2969,15 +3052,18 @@ local function giveXp(player: Player, xp: number, coins: number)
 	end
 	p.xp += xp
 	p.coins += coins
-	local ups = 0
+	local ups, spUp = 0, 0
 	while p.xp >= Config.xpNeed(p.level) do
 		p.xp -= Config.xpNeed(p.level)
 		p.level += 1
 		p.points += 1
+		local g = Config.spForLevel(p.level)
+		p.sp += g
+		spUp += g
 		ups += 1
 	end
 	if ups > 0 then
-		ToastEv:FireClient(player, { text = string.format("⬆ 레벨 %d! 능력 점수 +%d", p.level, ups), big = true })
+		ToastEv:FireClient(player, { text = string.format("⬆ 레벨 %d! 능력 점수 +%d, 기술 포인트 +%d", p.level, ups, spUp), big = true })
 	end
 	pushState(player)
 end
@@ -4058,19 +4144,21 @@ local function findServe(id: string): any
 	return Config.Serves[1]
 end
 
+-- 휘두르는 동작: 기술의 동작. 사람이 친 포핸드 · 백핸드 기술은 그대로, 스페셜과 AI 는 공이 몸 왼쪽이면 백핸드 동작
 local function swingFx(t: Tbl, side: string, kind: string, ballX: number?)
-	local c = charOf((t.seats :: any)[side])
+	local seat = (t.seats :: any)[side]
+	local c = charOf(seat)
 	if not c then
 		return
 	end
-	local hand = kind
+	local d = Config.shotDef(kind)
+	local hand = d and d.anim or kind
 	local root = c:FindFirstChild("HumanoidRootPart")
-	local BACK = { drive = "back", block = "bblock", flick = "bflick", cut = "bcut" }
-	if ballX and root and root:IsA("BasePart") and BACK[kind] then
-		-- 공이 몸 왼쪽이면 백핸드
+	local free = not (seat and seat.player) or (d ~= nil and d.cat == "sp")
+	if d and d.banim and free and ballX and root and root:IsA("BasePart") then
 		local rel = (ballX - toLocal(t, root.Position).X) * -sideSign(side)
 		if rel > 0.4 then
-			hand = BACK[kind]
+			hand = d.banim
 		end
 	end
 	SwingEv:FireAllClients(c, hand)
@@ -4114,11 +4202,18 @@ local function doHit(t: Tbl, side: string, shotId: string, aim: Vector3, stAll: 
 	local vin, win = s.v, s.w
 	-- 공이 몸 왼쪽이면 백핸드 → 뒷면 러버, 아니면 앞면 (화면의 휘두르는 동작과 같은 기준)
 	local face = "front"
-	local hc = charOf((t.seats :: any)[side])
+	local hseat = (t.seats :: any)[side]
+	local hc = charOf(hseat)
 	local hroot = hc and hc:FindFirstChild("HumanoidRootPart")
-	if hroot and hroot:IsA("BasePart") and (p0.X - toLocal(t, hroot.Position).X) * -sideSign(side) > 0.4 then
+	if hseat and hseat.player and shot.cat == "fh" then
+		face = "front"
+	elseif hseat and hseat.player and shot.cat == "bh" then
+		face = "back"
+	elseif hroot and hroot:IsA("BasePart") and (p0.X - toLocal(t, hroot.Position).X) * -sideSign(side) > 0.4 then
 		face = "back"
 	end
+	-- 기술 등급 (사람만. AI · 공 기계는 1등급)
+	local rkSpeed, rkSpin, rkErr = Config.rankMul((lo and lo.rank and lo.rank[shot.id]) or 1)
 	local st = Config.face(stAll, lo, face)
 	local target = clampAim(aim, toSide)
 	-- 들어온 공이 빠르고 회전이 셀수록, 그리고 능력이 낮을수록 빗나간다
@@ -4127,7 +4222,7 @@ local function doHit(t: Tbl, side: string, shotId: string, aim: Vector3, stAll: 
 	local tsIn = win:Dot(UP:Cross(dirIn)) -- + 윗회전 / - 아랫회전
 	local sideIn = win.Y
 	local hard = vin.Magnitude / 28 + (math.abs(tsIn) + math.abs(sideIn) * 0.6) / 160
-	local errR = st.err * shot.err * (0.75 + 0.5 * hard)
+	local errR = st.err * shot.err * rkErr * (0.75 + 0.5 * hard)
 	if shot.needHigh and p0.Y < P.TOP + 1.5 then
 		errR *= 2.6 -- 낮은 공 스매시
 	end
@@ -4154,8 +4249,11 @@ local function doHit(t: Tbl, side: string, shotId: string, aim: Vector3, stAll: 
 	end
 	if shot.useIncoming then
 		speed = math.clamp(vh.Magnitude * 0.85, 13, 28) * math.sqrt(st.speedMul)
+	elseif shot.counter then
+		speed = math.clamp(vh.Magnitude * 1.05, 18, 34) * math.sqrt(st.speedMul) * (power and (0.85 + 0.25 * power) or 1)
 	end
-	local top = shot.top * st.spinMul * qm.spin * (power and (0.9 + 0.2 * power) or 1)
+	speed *= rkSpeed
+	local top = shot.top * st.spinMul * qm.spin * rkSpin * (power and (0.9 + 0.2 * power) or 1)
 	if shot.id == "cut" and r.cutBonus then
 		top *= 1.25
 	end
@@ -4164,7 +4262,7 @@ local function doHit(t: Tbl, side: string, shotId: string, aim: Vector3, stAll: 
 	if st.keep > 0 then
 		w += win * st.keep
 	end
-	local v = Ball.shot(p0, target, w, speed, P, shot.lob and 1.6 or 0.15)
+	local v = Ball.shot(p0, target, w, speed, P, shot.lob and 1.6 or (shot.arc or 0.15))
 	-- 상대 회전을 다 못 이겨 내면: 윗회전 → 뜬다, 아랫회전 → 처진다, 옆회전 → 옆으로 샌다
 	local comp = math.clamp((tsIn >= 0 and shot.readTop or shot.readBack) + st.read, 0, 0.97)
 	local outDir = Vector3.new(v.X, 0, v.Z)
@@ -4892,6 +4990,10 @@ local function startLesson(player: Player, id: string)
 		ToastEv:FireClient(player, { text = string.format("레벨 %d 부터 배울 수 있어요", L.level) })
 		return
 	end
+	if L.kind == "shot" and not p.skills[id] then
+		ToastEv:FireClient(player, { text = "🎓 기술 트리에서 먼저 찍어야 연습할 수 있어요" })
+		return
+	end
 	if not p.skills[id] and p.coins < L.price then
 		ToastEv:FireClient(player, { text = "코인이 모자라요" })
 		return
@@ -5526,7 +5628,8 @@ Request.OnServerEvent:Connect(function(player, action, a1, a2, a3, a4)
 		if not ok then
 			return -- 헛스윙 (벌은 없음)
 		end
-		local shotId = p.skills[a1] and a1 or "drive" -- 안 배운 기술은 드라이브로
+		local hd = Config.shotDef(a1)
+		local shotId = (hd and (p.rank[a1] or 0) >= 1) and a1 or Config.BASIC_SHOT[hd and hd.cat or "fh"] -- 안 찍은 기술은 그 쪽 기본 기술로
 		local pw = (type(a4) == "number" and a4 == a4) and math.clamp(a4, 0, 1) or 0.5
 		doHit(t, side, shotId, toLocal(t, aimW), st, p, (a3 == "perfect" or a3 == "ok") and a3 or "good", pw)
 		if a3 == "perfect" then
@@ -5563,6 +5666,7 @@ Request.OnServerEvent:Connect(function(player, action, a1, a2, a3, a4)
 			for _ = 1, 5 do
 				p.level += 1
 				p.points += 1
+				p.sp += Config.spForLevel(p.level)
 			end
 			p.xp = 0
 			msg = "레벨 +5 (능력 점수 +5)"
@@ -5575,7 +5679,11 @@ Request.OnServerEvent:Connect(function(player, action, a1, a2, a3, a4)
 			for _, L in ipairs(Config.Lessons) do
 				p.skills[L.id] = true
 			end
-			msg = "기술 전부 배움"
+			for _, d in ipairs(Config.Shots) do
+				p.skills[d.id] = true
+				p.rank[d.id] = Config.RANK_MAX
+			end
+			msg = "기술 전부 배움 (치기 기술은 3등급)"
 		elseif a1 == "gear" then
 			for _, b in ipairs(Config.Blades) do
 				p.rackets[b.id] = true
@@ -5636,15 +5744,47 @@ Request.OnServerEvent:Connect(function(player, action, a1, a2, a3, a4)
 		save(player)
 	elseif action == "leave" then
 		leaveTable(player, "경기를 그만뒀어요")
+	elseif action == "skillup" then
+		-- 기술 찍기 · 등급 올리기 (SP)
+		local d = Config.shotDef(a1)
+		if not d then
+			return
+		end
+		local r = p.rank[d.id] or 0
+		if r >= Config.RANK_MAX then
+			ToastEv:FireClient(player, { text = "이미 최고 등급이에요" })
+			return
+		end
+		local cost, lv = Config.skillCost(d, r + 1), Config.skillLv(d, r + 1)
+		if p.level < lv then
+			ToastEv:FireClient(player, { text = string.format("레벨 %d 부터 찍을 수 있어요", lv) })
+			return
+		end
+		if d.req and (p.rank[d.req[1]] or 0) < d.req[2] then
+			local rd = Config.shotDef(d.req[1])
+			ToastEv:FireClient(player, { text = string.format("먼저 %s 를 %d등급까지 찍어요", rd and rd.name or d.req[1], d.req[2]) })
+			return
+		end
+		if p.sp < cost then
+			ToastEv:FireClient(player, { text = string.format("기술 포인트가 모자라요 (%d 필요)", cost) })
+			return
+		end
+		p.sp -= cost
+		p.rank[d.id] = r + 1
+		p.skills[d.id] = true
+		ToastEv:FireClient(player, { text = r == 0 and ("🎓 " .. d.icon .. " " .. d.name .. " 배웠어요! 슬롯에 넣어 쓰세요") or string.format("🎓 %s %s %d등급!", d.icon, d.name, r + 1), big = true })
+		pushState(player)
+		save(player)
 	elseif action == "slots" then
 		-- 기술 슬롯 바꾸기: 경기 중엔 안 된다 (한 판이 끝나야)
 		if seatOf(player) then
 			ToastEv:FireClient(player, { text = "경기가 끝나면 바꿀 수 있어요" })
 			return
 		end
-		local sd = (a1 == "fh" or a1 == "bh") and a1 or nil
+		local sd = (a1 == "fh" or a1 == "bh" or a1 == "sp") and a1 or nil
 		local i = num(a2, 1, 3)
-		if not sd or not Config.isShot(a3) or not p.skills[a3] then
+		local d = Config.shotDef(a3)
+		if not sd or not d or d.cat ~= sd or (p.rank[a3] or 0) < 1 then
 			return
 		end
 		local arr = (p.slots :: any)[sd]
@@ -7170,6 +7310,333 @@ function World.build(parent: Instance, origin: Vector3): Model
 		end
 	end
 
+	-- ── 디테일: 바닥 (보도블록 줄눈 · 빗물받이 · 물웅덩이 · 덧씌운 아스팔트) · 길가 물건 · 건물 겉 · 비둘기 · 낙엽 ──
+	--   지나다니는 데 걸리지 않게 거의 다 부딪히지 않는다 (벤치 · 자판기만 부딪힘)
+	do
+		local DECO = { CanCollide = false, CanQuery = false, CanTouch = false }
+		local function d(props: { [string]: any }): BasePart
+			for k, v in pairs(DECO) do
+				if props[k] == nil then
+					props[k] = v
+				end
+			end
+			return p(props)
+		end
+		-- 이미 무언가 서 있는 곳 (가로등 · 전봇대 · 탁구장 앞 · 공원) 은 피한다
+		local taken: { { number } } = {}
+		for x = -XE + 15, XE - 10, 34 do
+			table.insert(taken, { x, SW1 - 1.5 })
+			table.insert(taken, { x + 17, SW2 + 1.5 })
+		end
+		for x = -XE + 6, XE - 6, 40 do
+			table.insert(taken, { x, SW1 - 3.2 })
+		end
+		for _, x in ipairs({ cx - 270, cx - 156, cx - 78, cx - 42, cx + 104, cx + 234, cx + 300 }) do
+			table.insert(taken, { x, SW2 + 3 })
+		end
+		table.insert(taken, { cx + 246, SW2 + 6 }) -- 버스 정류장
+		local function free(x: number, z: number, r: number): boolean
+			if z < SW1 and (math.abs(x - cx) < X1 - cx + 12 or x > X1 + 220) then
+				return false -- 탁구장 앞 · 공원
+			end
+			for _, t in ipairs(taken) do
+				if math.abs(t[1] - x) < r + 2 and math.abs(t[2] - z) < r + 2 then
+					return false
+				end
+			end
+			return true
+		end
+		local function take(x: number, z: number)
+			table.insert(taken, { x, z })
+		end
+		-- 길가 물건을 놓을 x 를 찾는다 (가까운 빈 곳)
+		local function spot(x: number, z: number, r: number): number?
+			for k = 0, 12 do
+				for _, sgn in ipairs({ 1, -1 }) do
+					local xx = x + sgn * k * 2
+					if free(xx, z, r) then
+						take(xx, z)
+						return xx
+					end
+				end
+			end
+			return nil
+		end
+
+		-- 1) 보도블록 줄눈 · 연석 쪽 빗물받이
+		for x = -XE + 3, XE - 3, 6 do
+			if not (math.abs(x - cx) < X1 - cx + 10) and x < X1 + 222 then
+				d({ Name = "PaveSeam", Size = Vector3.new(0.1, 0.02, SW1 - Z1 - 1), Position = Vector3.new(x, 0.006, (Z1 + SW1) / 2), Color = W(120, 120, 116), Transparency = 0.35, CastShadow = false })
+			end
+			d({ Name = "PaveSeam", Size = Vector3.new(0.1, 0.02, FRONT - SW2 - 1), Position = Vector3.new(x + 3, 0.006, (SW2 + FRONT) / 2), Color = W(116, 114, 110), Transparency = 0.35, CastShadow = false })
+		end
+		for _, zz in ipairs({ Z1 + 6, Z1 + 19 }) do
+			for sx = -1, 1, 2 do
+				local a, b = sx < 0 and -XE or X1 + 10, sx < 0 and X0 - 10 or X1 + 222
+				d({ Name = "PaveSeam", Size = Vector3.new(b - a, 0.02, 0.1), Position = Vector3.new((a + b) / 2, 0.006, zz), Color = W(120, 120, 116), Transparency = 0.35, CastShadow = false })
+			end
+		end
+		d({ Name = "PaveSeam", Size = Vector3.new(XE * 2, 0.02, 0.1), Position = Vector3.new(cx, 0.006, SW2 + 6), Color = W(116, 114, 110), Transparency = 0.35, CastShadow = false })
+		for x = -XE + 20, XE - 20, 30 do
+			for _, zz in ipairs({ SW1 + 0.8, SW2 - 0.8 }) do
+				d({ Name = "Drain", Size = Vector3.new(2.6, 0.03, 1), Position = Vector3.new(x, -0.24, zz), Color = W(34, 34, 36), Material = Enum.Material.DiamondPlate, CastShadow = false })
+			end
+		end
+		-- 2) 찻길: 덧씌운 자국 · 기름 얼룩 · 횡단보도 앞 정지선 · 물웅덩이 (하늘을 비춘다)
+		for _ = 1, 10 do
+			local x = rnd:NextNumber(-XE + 20, XE - 20)
+			if math.abs(x - cx) > 14 then
+				d({ Name = "RoadPatch", Size = Vector3.new(rnd:NextNumber(5, 12), 0.02, rnd:NextNumber(3, 7)), Position = Vector3.new(x, -0.245, mid + rnd:NextNumber(-8, 8)), Color = W(44, 44, 47), Material = Enum.Material.Asphalt, CastShadow = false })
+			end
+		end
+		for _ = 1, 14 do
+			local x = rnd:NextNumber(-XE + 20, XE - 20)
+			if math.abs(x - cx) > 12 then
+				d({ Name = "OilStain", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.02, rnd:NextNumber(1.2, 2.6), rnd:NextNumber(1.2, 2.6)), CFrame = CFrame.new(x, -0.243, mid + rnd:NextNumber(-9, 9)) * CFrame.Angles(0, 0, math.rad(90)),
+					Color = W(26, 26, 30), Transparency = 0.45, CastShadow = false })
+			end
+		end
+		for sz = -1, 1, 2 do
+			d({ Name = "StopLine", Size = Vector3.new(0.6, 0.02, ROAD / 2 - 1.5), Position = Vector3.new(cx + sz * 11.5, -0.244, mid + sz * (ROAD / 4)), Color = W(226, 224, 216), Transparency = 0.15, CastShadow = false })
+		end
+		for _, pd in ipairs({ { cx - 96, SW1 + 2.2 }, { cx + 140, SW2 - 2.4 }, { cx - 210, SW2 - 2 }, { cx + 86, Z1 + 21 }, { cx - 180, Z1 + 20 }, { cx + 18, mid + 6 } }) do
+			d({ Name = "Puddle", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.02, rnd:NextNumber(2.5, 4.5), rnd:NextNumber(3.5, 6)), CFrame = CFrame.new(pd[1], pd[2] > SW1 and pd[2] < SW2 and -0.235 or 0.012, pd[2]) * CFrame.Angles(0, 0, math.rad(90)),
+				Color = W(70, 78, 92), Material = Enum.Material.Glass, Reflectance = 0.35, Transparency = 0.25, CastShadow = false })
+		end
+
+		-- 3) 길가 물건
+		local function hydrant(x: number, z: number)
+			d({ Name = "Hydrant", Shape = Enum.PartType.Cylinder, Size = Vector3.new(2, 0.9, 0.9), CFrame = CFrame.new(x, 1, z) * CFrame.Angles(0, 0, math.rad(90)), Color = W(180, 40, 36), Material = Enum.Material.Metal })
+			d({ Name = "HydrantCap", Shape = Enum.PartType.Ball, Size = Vector3.new(0.95, 0.7, 0.95), Position = Vector3.new(x, 2.05, z), Color = W(200, 170, 40), Material = Enum.Material.Metal })
+			for sx = -1, 1, 2 do
+				d({ Name = "HydrantNozzle", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.45, 0.4, 0.4), CFrame = CFrame.new(x + sx * 0.55, 1.35, z), Color = W(180, 40, 36), Material = Enum.Material.Metal })
+			end
+		end
+		local function bin(x: number, z: number)
+			d({ Name = "Bin", Shape = Enum.PartType.Cylinder, Size = Vector3.new(2.6, 1.5, 1.5), CFrame = CFrame.new(x, 1.3, z) * CFrame.Angles(0, 0, math.rad(90)), Color = W(46, 74, 60), Material = Enum.Material.Metal })
+			d({ Name = "BinLid", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.25, 1.65, 1.65), CFrame = CFrame.new(x, 2.7, z) * CFrame.Angles(0, 0, math.rad(90)), Color = W(36, 58, 48), Material = Enum.Material.Metal })
+			d({ Name = "BinBand", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.2, 1.56, 1.56), CFrame = CFrame.new(x, 2, z) * CFrame.Angles(0, 0, math.rad(90)), Color = W(200, 180, 90), Material = Enum.Material.Metal })
+		end
+		local function bike(x: number, z: number, col: Color3, yaw: number)
+			local b = CFrame.new(x, 0, z) * CFrame.Angles(0, math.rad(yaw), 0)
+			for k = -1, 1, 2 do
+				d({ Name = "BikeWheel", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.12, 2.2, 2.2), CFrame = b * CFrame.new(0, 1.1, k * 1.5), Color = W(24, 24, 26), Material = Enum.Material.Rubber })
+				d({ Name = "BikeHub", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.14, 0.9, 0.9), CFrame = b * CFrame.new(0, 1.1, k * 1.5), Color = W(170, 170, 172), Material = Enum.Material.Metal, Transparency = 0.5 })
+			end
+			d({ Name = "BikeFrame", Size = Vector3.new(0.14, 0.14, 2.2), CFrame = b * CFrame.new(0, 1.9, 0) * CFrame.Angles(math.rad(-8), 0, 0), Color = col, Material = Enum.Material.Metal })
+			d({ Name = "BikeFrame", Size = Vector3.new(0.14, 1.3, 0.14), CFrame = b * CFrame.new(0, 1.5, 0.3) * CFrame.Angles(math.rad(-20), 0, 0), Color = col, Material = Enum.Material.Metal })
+			d({ Name = "BikeSeat", Size = Vector3.new(0.4, 0.15, 0.8), CFrame = b * CFrame.new(0, 2.3, 0.55), Color = W(30, 28, 26), Material = Enum.Material.Leather })
+			d({ Name = "BikeBar", Size = Vector3.new(1.4, 0.12, 0.12), CFrame = b * CFrame.new(0, 2.4, -1.3), Color = W(40, 40, 42), Material = Enum.Material.Metal })
+			d({ Name = "BikeFork", Size = Vector3.new(0.12, 1.4, 0.12), CFrame = b * CFrame.new(0, 1.75, -1.4), Color = col, Material = Enum.Material.Metal })
+		end
+		local function rack(x: number, z: number)
+			for k = -1, 1 do
+				d({ Name = "BikeRack", Size = Vector3.new(0.18, 2.2, 0.18), Position = Vector3.new(x + k * 2.2, 1.1, z - 0.6), Color = W(150, 150, 152), Material = Enum.Material.Metal })
+				d({ Name = "BikeRack", Size = Vector3.new(0.18, 2.2, 0.18), Position = Vector3.new(x + k * 2.2, 1.1, z + 0.6), Color = W(150, 150, 152), Material = Enum.Material.Metal })
+				d({ Name = "BikeRack", Size = Vector3.new(0.18, 0.18, 1.38), Position = Vector3.new(x + k * 2.2, 2.2, z), Color = W(150, 150, 152), Material = Enum.Material.Metal })
+			end
+			local bcols = { W(60, 120, 170), W(200, 80, 60), W(230, 220, 200), W(40, 44, 50) }
+			bike(x - 1.1, z, bcols[rnd:NextInteger(1, 4)], 0)
+			if rnd:NextNumber() < 0.7 then
+				bike(x + 1.1, z, bcols[rnd:NextInteger(1, 4)], 180)
+			end
+		end
+		local function postbox(x: number, z: number, yaw: number)
+			local b = CFrame.new(x, 0, z) * CFrame.Angles(0, math.rad(yaw), 0)
+			d({ Name = "PostBox", Size = Vector3.new(1.6, 3.2, 1.4), CFrame = b * CFrame.new(0, 1.6, 0), Color = W(190, 40, 40), Material = Enum.Material.Metal, CanCollide = true })
+			d({ Name = "PostTop", Shape = Enum.PartType.Cylinder, Size = Vector3.new(1.6, 1.4, 1.4), CFrame = b * CFrame.new(0, 3.2, 0), Color = W(170, 34, 34), Material = Enum.Material.Metal })
+			d({ Name = "PostSlot", Size = Vector3.new(1, 0.14, 0.05), CFrame = b * CFrame.new(0, 2.5, -0.72), Color = W(20, 20, 22) })
+			local pl = d({ Name = "PostPlate", Size = Vector3.new(1.2, 0.5, 0.05), CFrame = b * CFrame.new(0, 1.9, -0.72), Color = W(236, 230, 210) })
+			write(pl, Enum.NormalId.Front, "POST", W(170, 34, 34), PRINT)
+		end
+		local function vending(x: number, z: number, face: number, col: Color3, label: string)
+			local b = CFrame.new(x, 0, z) * CFrame.Angles(0, face > 0 and math.pi or 0, 0)
+			d({ Name = "Vending", Size = Vector3.new(3.2, 6.4, 2.4), CFrame = b * CFrame.new(0, 3.2, 0), Color = col, Material = Enum.Material.SmoothPlastic, CanCollide = true })
+			local win = d({ Name = "VendingWindow", Size = Vector3.new(2.4, 3.2, 0.1), CFrame = b * CFrame.new(-0.2, 4, -1.22), Color = W(230, 240, 255), Material = Enum.Material.Neon, Transparency = 0.25, CastShadow = false })
+			light(win, Enum.NormalId.Front, 10, 0.9, W(220, 235, 255), 120)
+			for r = 0, 2 do
+				for c = 0, 3 do
+					local cans = { W(200, 40, 40), W(40, 120, 200), W(240, 200, 60), W(60, 170, 90) }
+					d({ Name = "Can", Size = Vector3.new(0.32, 0.6, 0.06), CFrame = b * CFrame.new(-1.05 + c * 0.55, 3.0 + r * 0.95, -1.28), Color = cans[(r + c) % 4 + 1], CastShadow = false })
+				end
+			end
+			d({ Name = "VendingSlot", Size = Vector3.new(2.2, 0.7, 0.1), CFrame = b * CFrame.new(-0.2, 1.1, -1.22), Color = W(20, 20, 22) })
+			local top = d({ Name = "VendingTop", Size = Vector3.new(3.2, 0.8, 0.08), CFrame = b * CFrame.new(0, 6, -1.24), Color = col:Lerp(W(255, 255, 255), 0.2) })
+			write(top, Enum.NormalId.Front, label, W(255, 255, 255), PRINT)
+		end
+		local function bench(x: number, z: number, face: number)
+			local b = CFrame.new(x, 0, z) * CFrame.Angles(0, face > 0 and math.pi or 0, 0)
+			d({ Name = "Bench", Size = Vector3.new(6, 0.3, 1.5), CFrame = b * CFrame.new(0, 1.6, 0), Color = W(150, 110, 70), Material = Enum.Material.Wood, CanCollide = true })
+			d({ Name = "BenchBack", Size = Vector3.new(6, 1.2, 0.25), CFrame = b * CFrame.new(0, 2.5, 0.7) * CFrame.Angles(math.rad(-10), 0, 0), Color = W(150, 110, 70), Material = Enum.Material.Wood })
+			for sx = -1, 1, 2 do
+				d({ Name = "BenchLeg", Size = Vector3.new(0.25, 1.5, 1.4), CFrame = b * CFrame.new(sx * 2.6, 0.75, 0), Color = W(46, 46, 50), Material = Enum.Material.Metal })
+			end
+		end
+		local function streetTree(x: number, z: number)
+			d({ Name = "TreeGrate", Size = Vector3.new(3.4, 0.04, 3.4), Position = Vector3.new(x, 0.02, z), Color = W(40, 40, 42), Material = Enum.Material.DiamondPlate, CastShadow = false })
+			d({ Name = "TreeSoil", Size = Vector3.new(2.6, 0.05, 2.6), Position = Vector3.new(x, 0.03, z), Color = W(70, 56, 44), Material = Enum.Material.Ground, CastShadow = false })
+			d({ Name = "Trunk", Size = Vector3.new(0.6, 8, 0.6), Position = Vector3.new(x, 4, z), Color = W(88, 66, 48), Material = Enum.Material.Wood })
+			d({ Name = "Leaves", Shape = Enum.PartType.Ball, Size = Vector3.new(6, 5, 6), Position = Vector3.new(x, 10, z), Color = W(96, 112, 58), Material = Enum.Material.Grass })
+			d({ Name = "Leaves", Shape = Enum.PartType.Ball, Size = Vector3.new(4, 3.6, 4), Position = Vector3.new(x + 1, 12, z - 0.6), Color = W(150, 120, 50), Material = Enum.Material.Grass }) -- 가을 기운
+		end
+		-- 탁구장 쪽 인도 (연석 쪽 띠)
+		local nz = SW1 - 2.4
+		for _, x in ipairs({ -300, -246, -170, -104, 100, 150, 214, 262 }) do
+			local xx = spot(cx + x, nz, 1.5)
+			if xx then
+				bin(xx, nz)
+			end
+		end
+		for _, x in ipairs({ -280, -196, -128, 118, 232 }) do
+			local xx = spot(cx + x, nz, 1.2)
+			if xx then
+				hydrant(xx, nz)
+			end
+		end
+		for _, x in ipairs({ -226, 176 }) do
+			local xx = spot(cx + x, nz, 4)
+			if xx then
+				rack(xx, nz)
+			end
+		end
+		for _, x in ipairs({ -316, -260, -214, -146, -90, 84, 132, 196, 248 }) do
+			local xx = spot(cx + x, SW1 - 5.5, 2.5)
+			if xx then
+				streetTree(xx, SW1 - 5.5)
+			end
+		end
+		do
+			local xx = spot(cx + 160, nz, 1.2)
+			if xx then
+				postbox(xx, nz, 0)
+			end
+		end
+		-- 자판기: 셔터 내린 가게 · 빨래방 앞 (가게 벽에 붙여)
+		vending(X1 + 130.5, Z1 + 1.4, 1, W(200, 40, 50), "COLD DRINKS")
+		vending(X1 + 134, Z1 + 1.4, 1, W(40, 90, 170), "ICE TEA")
+		vending(X1 + 216, Z1 + 1.4, 1, W(230, 230, 226), "COFFEE")
+		-- 건너편 인도
+		local az = SW2 + 2.6
+		for _, x in ipairs({ -310, -236, -160, -60, 30, 82, 260, 300 }) do
+			local xx = spot(cx + x, az, 1.5)
+			if xx then
+				bin(xx, az)
+			end
+		end
+		for _, x in ipairs({ -250, -120, 46, 284 }) do
+			local xx = spot(cx + x, az, 1.2)
+			if xx then
+				hydrant(xx, az)
+			end
+		end
+		for _, x in ipairs({ -284, -138, -20, 70, 270 }) do
+			local xx = spot(cx + x, az, 3.5)
+			if xx then
+				bench(xx, az, -1)
+			end
+		end
+		do
+			local xx = spot(cx - 100, az, 4)
+			if xx then
+				rack(xx, az)
+			end
+			xx = spot(cx + 8, az, 1.2)
+			if xx then
+				postbox(xx, az, 180)
+			end
+		end
+		-- 횡단보도: 볼라드 · 길 이름 · 건널목 표지
+		for _, zz in ipairs({ SW1 - 0.9, SW2 + 0.9 }) do
+			for _, ox in ipairs({ -10.5, -7.5, 7.5, 10.5 }) do
+				d({ Name = "Bollard", Shape = Enum.PartType.Cylinder, Size = Vector3.new(2.4, 0.7, 0.7), CFrame = CFrame.new(cx + ox, 1.2, zz) * CFrame.Angles(0, 0, math.rad(90)), Color = W(70, 72, 74), Material = Enum.Material.Metal })
+				d({ Name = "BollardBand", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.3, 0.74, 0.74), CFrame = CFrame.new(cx + ox, 2, zz) * CFrame.Angles(0, 0, math.rad(90)), Color = W(230, 200, 60), Material = Enum.Material.Neon, Transparency = 0.2, CastShadow = false })
+			end
+		end
+		local function signPost(x: number, z: number, text: string, col: Color3, w: number, hgt: number, yaw: number, txtCol: Color3?)
+			d({ Name = "SignPole", Size = Vector3.new(0.22, hgt, 0.22), Position = Vector3.new(x, hgt / 2, z), Color = W(110, 112, 114), Material = Enum.Material.Metal })
+			local sg = d({ Name = "StreetSign", Size = Vector3.new(w, 1.1, 0.12), CFrame = CFrame.new(x, hgt - 0.6, z) * CFrame.Angles(0, math.rad(yaw), 0), Color = col, Material = Enum.Material.Metal })
+			write(sg, Enum.NormalId.Front, text, txtCol or W(255, 255, 255), PRINT)
+			write(sg, Enum.NormalId.Back, text, txtCol or W(255, 255, 255), PRINT)
+		end
+		signPost(cx - 13, SW1 - 1.2, "52nd ST", W(30, 100, 60), 4.6, 10, 0)
+		signPost(cx + 13, SW2 + 1.2, "52nd ST", W(30, 100, 60), 4.6, 10, 0)
+		do -- 건널목 표지 (노란 마름모)
+			for _, sp in ipairs({ { cx - 30, SW1 - 1.2, 0 }, { cx + 30, SW2 + 1.2, 180 } }) do
+				d({ Name = "SignPole", Size = Vector3.new(0.22, 8, 0.22), Position = Vector3.new(sp[1], 4, sp[2]), Color = W(110, 112, 114), Material = Enum.Material.Metal })
+				local dm = d({ Name = "CrossingSign", Size = Vector3.new(2, 2, 0.1), CFrame = CFrame.new(sp[1], 8, sp[2] + (sp[3] == 0 and 0.15 or -0.15)) * CFrame.Angles(0, math.rad(sp[3]), math.rad(45)), Color = W(240, 200, 40), Material = Enum.Material.Metal })
+				write(dm, Enum.NormalId.Back, "SLOW", W(30, 30, 30), PRINT, { rot = -45 })
+			end
+		end
+		-- 가로등 기둥 깃발 (번갈아 두 색)
+		local bi = 0
+		for x = -XE + 15, XE - 10, 34 do
+			for _, lz in ipairs({ { x, SW1 - 1.5, 1 }, { x + 17, SW2 + 1.5, -1 } }) do
+				if math.abs(lz[1] - cx) > 10 then
+					bi += 1
+					local col = bi % 2 == 0 and W(170, 60, 50) or W(40, 80, 120)
+					d({ Name = "BannerArm", Size = Vector3.new(0.12, 0.12, 2), Position = Vector3.new(lz[1], 11, lz[2] - lz[3] * 1), Color = W(70, 74, 72), Material = Enum.Material.Metal })
+					local bn = d({ Name = "Banner", Size = Vector3.new(0.06, 3.6, 1.7), Position = Vector3.new(lz[1], 9.1, lz[2] - lz[3] * 1.05), Color = col, Material = Enum.Material.Fabric, CastShadow = false })
+					write(bn, Enum.NormalId.Left, bi % 2 == 0 and "PING\nWEEK" or "52\nST", W(250, 244, 230), PRINT)
+					write(bn, Enum.NormalId.Right, bi % 2 == 0 and "PING\nWEEK" or "52\nST", W(250, 244, 230), PRINT)
+				end
+			end
+		end
+
+		-- 4) 건물 겉: 빗물 홈통 · 계량기 상자 · 위성 안테나
+		local function facade(xa: number, xb: number, zFront: number, h: number, face: number)
+			local zz = zFront + face * 0.45
+			d({ Name = "DrainPipe", Size = Vector3.new(0.5, h, 0.5), Position = Vector3.new(xa + 0.6, h / 2, zz), Color = W(120, 122, 118), Material = Enum.Material.Metal })
+			d({ Name = "Gutter", Size = Vector3.new(xb - xa, 0.4, 0.5), Position = Vector3.new((xa + xb) / 2, h - 0.9, zFront + face * 0.75), Color = W(110, 112, 108), Material = Enum.Material.Metal })
+			if rnd:NextNumber() < 0.5 then
+				d({ Name = "MeterBox", Size = Vector3.new(1.4, 1.8, 0.5), Position = Vector3.new(xb - 1.6, 4.4, zFront + face * 0.35), Color = W(170, 168, 158), Material = Enum.Material.Metal })
+				for k = 0, 2 do
+					d({ Name = "Cable", Size = Vector3.new(0.08, 3.4, 0.08), Position = Vector3.new(xb - 2 + k * 0.4, 7, zFront + face * 0.2), Color = W(24, 24, 26), CastShadow = false })
+				end
+			end
+			if rnd:NextNumber() < 0.45 then
+				local dx = xa + (xb - xa) * rnd:NextNumber(0.55, 0.85)
+				d({ Name = "Dish", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.3, 2.4, 2.4), CFrame = CFrame.new(dx, h + 1.6, zFront - face * 2) * CFrame.Angles(0, math.rad(face > 0 and -60 or 120), math.rad(-25)), Color = W(220, 220, 216), Material = Enum.Material.Metal })
+				d({ Name = "DishArm", Size = Vector3.new(0.2, 1.6, 0.2), Position = Vector3.new(dx, h + 0.8, zFront - face * 2), Color = W(80, 80, 82), Material = Enum.Material.Metal })
+			end
+		end
+		for _, b in ipairs(near) do
+			local e = b :: { any }
+			facade(e[1], e[2], Z1, e[3], 1)
+		end
+		for _, b in ipairs(across) do
+			local e = b :: { any }
+			facade(e[1], e[2], FRONT, e[3], -1)
+		end
+
+		-- 5) 비둘기 (인도 · 전깃줄) · 낙엽
+		local function pigeon(pos: Vector3, yaw: number)
+			local b = CFrame.new(pos) * CFrame.Angles(0, yaw, 0)
+			d({ Name = "Pigeon", Shape = Enum.PartType.Ball, Size = Vector3.new(0.55, 0.5, 0.8), CFrame = b * CFrame.new(0, 0.3, 0), Color = W(120, 124, 136), Material = Enum.Material.SmoothPlastic, CastShadow = false })
+			d({ Name = "PigeonHead", Shape = Enum.PartType.Ball, Size = Vector3.new(0.3, 0.3, 0.3), CFrame = b * CFrame.new(0, 0.6, -0.35), Color = W(90, 110, 104), Material = Enum.Material.SmoothPlastic, CastShadow = false })
+			d({ Name = "PigeonBeak", Size = Vector3.new(0.06, 0.06, 0.14), CFrame = b * CFrame.new(0, 0.58, -0.52), Color = W(230, 160, 120), CastShadow = false })
+		end
+		for _, g in ipairs({ { cx - 120, Z1 + 20 }, { cx + 110, SW2 + 6 }, { cx - 240, SW2 + 5 } }) do
+			for _ = 1, 4 do
+				pigeon(Vector3.new(g[1] + rnd:NextNumber(-2.5, 2.5), 0, g[2] + rnd:NextNumber(-1.5, 1.5)), rnd:NextNumber(0, math.pi * 2))
+			end
+		end
+		for i = 1, #poles - 1, 3 do
+			local a, b2 = poles[i], poles[i + 1]
+			for k = 1, 3 do
+				local t2 = 0.3 + k * 0.08
+				local pos = a:Lerp(b2, t2) - Vector3.new(0, 1.2 * (t2 < 0.5 and 2 * t2 or 2 * (1 - t2)) + 0.05, 0) -- 전깃줄은 가운데가 1.2 처진 두 토막
+				pigeon(pos, math.rad(90))
+			end
+		end
+		local leafCols = { W(190, 120, 50), W(170, 80, 40), W(210, 160, 70), W(140, 110, 50) }
+		for _, c in ipairs({ { cx - 270, SW2 + 3 }, { cx - 156, SW2 + 3 }, { cx + 104, SW2 + 3 }, { cx + 234, SW2 + 3 }, { cx - 214, SW1 - 5.5 }, { cx + 132, SW1 - 5.5 }, { cx + 248, SW1 - 5.5 } }) do
+			for _ = 1, 9 do
+				d({ Name = "Leaf", Size = Vector3.new(0.5, 0.02, 0.35), CFrame = CFrame.new(c[1] + rnd:NextNumber(-5, 5), 0.02, c[2] + rnd:NextNumber(-4, 4)) * CFrame.Angles(0, rnd:NextNumber(0, math.pi), 0),
+					Color = leafCols[rnd:NextInteger(1, 4)], CastShadow = false })
+			end
+		end
+	end
+
 	-- 해 질 녘: 하늘은 노을, 가로등 · 간판 불이 켜져 있다 (실내는 천장이 막아 그대로)
 	local L = game:GetService("Lighting")
 	L.ClockTime = 17.3 -- 노을빛은 그대로, 너무 어둡지 않게
@@ -7698,60 +8165,129 @@ local function knows(id: string): boolean
 	return me.skills ~= nil and me.skills[id] == true
 end
 -- 기술 슬롯 상태: 고른 칸 (1 · 2 · 3) · 지금 쪽 (fh / bh) · 경기 중인지 · 편집 중인 칸
-local SL: any = { slot = 1, side = "fh", btns = {}, edit = { "fh", 1 }, playing = false }
+local SL: any = { slot = 1, side = "fh", btns = {}, edit = { "fh", 1 }, playing = false, tab = "fh" }
 function SL.slots(sd: string): { string }
 	local v = me.slots and me.slots[sd]
 	return type(v) == "table" and v or Config.SLOTS_DEFAULT[sd]
 end
 function SL.def(id: string): any
-	for _, d in ipairs(Config.Shots) do
-		if d.id == id then
-			return d
-		end
-	end
-	return Config.Shots[1]
+	return Config.shotDef(id) or Config.Shots[1]
+end
+function SL.rank(id: string): number
+	return (me.rank and me.rank[id]) or 0
 end
 
--- 🎓 기술 배우기
+-- 🎓 기술: 슬롯 (포핸드 · 백핸드 · 스페셜 3칸씩) + 기술 트리 (SP 로 찍고 등급 올리기) + 서브 배우기
 local function renderSkills()
 	clearBody()
-	panelTitle.Text = string.format("🎓 기술  (💰 %d)", me.coins)
-	-- 🎒 기술 슬롯: 칸을 누르고 → 아래 기술을 누르면 그 칸에 들어간다
+	local sp = me.sp or 0
+	panelTitle.Text = string.format("🎓 기술  (SP %d  ·  💰 %d)", sp, me.coins)
+	local SUB = Color3.fromRGB(200, 210, 230)
+	local CATCOL = { fh = Color3.fromRGB(200, 110, 40), bh = Color3.fromRGB(60, 110, 200), sp = Color3.fromRGB(150, 80, 200) }
+	-- 🎒 슬롯: 칸을 누르고 → 아래에서 그 쪽 기술을 누르면 그 칸에 들어간다
 	label({ Size = UDim2.new(1, -8, 0, 24), TextSize = 16, Font = Enum.Font.GothamBlack, TextColor3 = GOLD, TextXAlignment = Enum.TextXAlignment.Left, Text = "🎒 기술 슬롯", Parent = body })
-	label({ Size = UDim2.new(1, -8, 0, 34), TextWrapped = true, TextSize = 13, TextColor3 = Color3.fromRGB(200, 210, 230), TextXAlignment = Enum.TextXAlignment.Left,
-		Text = SL.playing and "⛔ 경기 중엔 바꿀 수 없어요. 한 판이 끝나면 바꿔요" or "받을 때 포핸드, 백핸드는 공 위치로 저절로 정해져요. 경기 중 1, 2, 3 을 누르고 있다가 떼면 그 칸 기술로 쳐요. 칸을 누른 뒤 아래 기술을 고르세요", Parent = body })
-	local slotBox = new("Frame", { Size = UDim2.new(1, -8, 0, 172), BackgroundColor3 = Color3.fromRGB(30, 34, 48), Parent = body }, { corner(10) })
-	for r, sd in ipairs({ "fh", "bh" }) do
-		local y = 8 + (r - 1) * 50
-		label({ Position = UDim2.new(0, 10, 0, y), Size = UDim2.new(0, 64, 0, 42), TextXAlignment = Enum.TextXAlignment.Left, TextSize = 15, Font = Enum.Font.GothamBlack, Text = sd == "fh" and "포핸드" or "백핸드", Parent = slotBox })
+	label({ Size = UDim2.new(1, -8, 0, 34), TextWrapped = true, TextSize = 13, TextColor3 = SUB, TextXAlignment = Enum.TextXAlignment.Left,
+		Text = SL.playing and "⛔ 경기 중엔 바꿀 수 없어요. 한 판이 끝나면 바꿔요" or "포핸드, 백핸드는 공 위치로 저절로 정해지고 1, 2, 3 으로 쳐요. 스페셜은 어느 쪽이든 4, 5, 6. 누르고 있다가 떼면 그 칸 기술로 나가요", Parent = body })
+	local slotBox = new("Frame", { Size = UDim2.new(1, -8, 0, 166), BackgroundColor3 = Color3.fromRGB(30, 34, 48), Parent = body }, { corner(10) })
+	for r, c in ipairs(Config.SHOT_CATS) do
+		local sd = c.id
+		local y = 8 + (r - 1) * 52
+		label({ Position = UDim2.new(0, 10, 0, y), Size = UDim2.new(0, 64, 0, 44), TextXAlignment = Enum.TextXAlignment.Left, TextSize = 15, Font = Enum.Font.GothamBlack, TextColor3 = CATCOL[sd]:Lerp(Color3.new(1, 1, 1), 0.45), Text = c.name, Parent = slotBox })
 		for i = 1, 3 do
 			local d = SL.def(SL.slots(sd)[i])
 			local on = SL.edit[1] == sd and SL.edit[2] == i
-			button({ Position = UDim2.new(0, 78 + (i - 1) * 112, 0, y), Size = UDim2.new(0, 106, 0, 42), TextSize = 13, Text = string.format("%d  %s %s", i, d.icon, d.name),
+			local has = SL.rank(d.id) > 0
+			button({ Position = UDim2.new(0, 78 + (i - 1) * 112, 0, y), Size = UDim2.new(0, 106, 0, 44), TextSize = 12, TextWrapped = true,
+				Text = string.format("[%d]  %s %s", sd == "sp" and i + 3 or i, has and d.icon or "🔒", d.name), TextTransparency = has and 0 or 0.4,
 				BackgroundColor3 = on and Color3.fromRGB(200, 140, 30) or DARK, Parent = slotBox }, function()
 				SL.edit = { sd, i }
+				SL.tab = sd
 				renderSkills()
 			end)
 		end
 	end
-	local chips = new("Frame", { Position = UDim2.new(0, 8, 0, 112), Size = UDim2.new(1, -16, 0, 52), BackgroundTransparency = 1, Parent = slotBox })
-	new("UIGridLayout", { CellSize = UDim2.new(1 / 3, -6, 0, 24), CellPadding = UDim2.new(0, 6, 0, 4), Parent = chips })
-	for _, d in ipairs(Config.Shots) do
-		local ok = knows(d.id)
-		button({ TextSize = 12, Text = (ok and d.icon or "🔒") .. " " .. d.name, TextTransparency = ok and 0 or 0.45, BackgroundColor3 = Color3.fromRGB(44, 50, 70), Parent = chips }, function()
-			if SL.playing then
-				toast("경기가 끝나면 바꿀 수 있어요")
-			elseif not ok then
-				toast("🎓 아래에서 먼저 배워요")
-			else
-				Request:FireServer("slots", SL.edit[1], SL.edit[2], d.id)
-			end
+	-- 🌳 기술 트리
+	label({ Size = UDim2.new(1, -8, 0, 24), TextSize = 16, Font = Enum.Font.GothamBlack, TextColor3 = GOLD, TextXAlignment = Enum.TextXAlignment.Left, Text = "🌳 기술 트리", Parent = body })
+	label({ Size = UDim2.new(1, -8, 0, 34), TextWrapped = true, TextSize = 13, TextColor3 = SUB, TextXAlignment = Enum.TextXAlignment.Left,
+		Text = string.format("레벨이 오를 때마다 기술 포인트 1 (5 레벨마다 1 더). 기술은 3등급까지, 등급이 오를수록 빠르고 회전이 세고 덜 빗나가요.  남은 SP: %d", sp), Parent = body })
+	local tabs = new("Frame", { Size = UDim2.new(1, -8, 0, 34), BackgroundTransparency = 1, Parent = body })
+	new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 6), Parent = tabs })
+	for _, c in ipairs(Config.SHOT_CATS) do
+		button({ Size = UDim2.new(1 / 3, -4, 1, 0), TextSize = 14, Font = Enum.Font.GothamBlack, Text = c.name,
+			BackgroundColor3 = SL.tab == c.id and CATCOL[c.id] or DARK, Parent = tabs }, function()
+			SL.tab = c.id
+			renderSkills()
 		end)
 	end
-	label({ Size = UDim2.new(1, -8, 0, 36), TextWrapped = true, TextSize = 13, TextColor3 = Color3.fromRGB(200, 210, 230), TextXAlignment = Enum.TextXAlignment.Left,
-		Text = "연습대에서 🤖 공 기계가 공을 줘요. 정해진 횟수만큼 성공하면 그 기술을 경기에서 쓸 수 있어요. 배운 기술도 다시 연습할 수 있어요.", Parent = body })
-	for _, kind in ipairs({ "shot", "serve" }) do
-		label({ Size = UDim2.new(1, -8, 0, 24), TextSize = 16, Font = Enum.Font.GothamBlack, TextColor3 = GOLD, TextXAlignment = Enum.TextXAlignment.Left, Text = kind == "shot" and "🏓 치기 기술" or "🌀 서브 기술", Parent = body })
+	for _, d in ipairs(Config.Shots) do
+		if d.cat == SL.tab then
+			local r = SL.rank(d.id)
+			local nextLv = r < Config.RANK_MAX and Config.skillLv(d, r + 1) or 0
+			local cost = r < Config.RANK_MAX and Config.skillCost(d, r + 1) or 0
+			local reqOk = not d.req or SL.rank(d.req[1]) >= d.req[2]
+			local lvOk = me.level >= nextLv
+			local rw = new("Frame", { Size = UDim2.new(1, -8, 0, 98), BackgroundColor3 = r > 0 and Color3.fromRGB(30, 46, 44) or Color3.fromRGB(32, 36, 50), Parent = body },
+				{ corner(10), stroke(r > 0 and CATCOL[d.cat]:Lerp(Color3.new(1, 1, 1), 0.3) or Color3.fromRGB(70, 78, 100), r > 0 and 2 or 1) })
+			label({ Position = UDim2.new(0, 10, 0, 8), Size = UDim2.new(0, 44, 0, 44), TextSize = 30, Text = d.icon, TextTransparency = r > 0 and 0 or 0.5, Parent = rw })
+			-- 등급 점
+			local pips = ""
+			for k = 1, Config.RANK_MAX do
+				pips ..= k <= r and "●" or "○"
+			end
+			label({ Position = UDim2.new(0, 6, 0, 56), Size = UDim2.new(0, 52, 0, 18), TextSize = 13, TextColor3 = GOLD, Text = pips, Parent = rw })
+			label({ Position = UDim2.new(0, 10, 0, 76), Size = UDim2.new(0, 44, 0, 16), TextSize = 11, TextColor3 = SUB, Text = string.rep("★", d.tier), Parent = rw })
+			label({ Position = UDim2.new(0, 64, 0, 6), Size = UDim2.new(1, -176, 0, 22), TextXAlignment = Enum.TextXAlignment.Left, TextSize = 17, Font = Enum.Font.GothamBlack, Text = d.name, Parent = rw })
+			local need = {}
+			if r < Config.RANK_MAX then
+				table.insert(need, (lvOk and "✅" or "⛔") .. " Lv " .. nextLv)
+				if d.req and r == 0 then
+					local rd = SL.def(d.req[1])
+					table.insert(need, (reqOk and "✅ " or "⛔ ") .. rd.name .. " " .. d.req[2] .. "등급")
+				end
+			end
+			label({ Position = UDim2.new(0, 64, 0, 28), Size = UDim2.new(1, -176, 0, 50), TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, TextWrapped = true, TextSize = 12, TextColor3 = SUB,
+				Text = d.desc, Parent = rw })
+			label({ Position = UDim2.new(0, 64, 1, -22), Size = UDim2.new(1, -176, 0, 18), TextXAlignment = Enum.TextXAlignment.Left, TextSize = 12, TextColor3 = Color3.fromRGB(240, 210, 140),
+				Text = table.concat(need, "   "), Parent = rw })
+			local txt, col
+			if r >= Config.RANK_MAX then
+				txt, col = "MAX", Color3.fromRGB(70, 70, 80)
+			else
+				local can = lvOk and reqOk and sp >= cost
+				txt = string.format("%s\nSP %d", r == 0 and "찍기" or "강화", cost)
+				col = can and Color3.fromRGB(60, 150, 80) or Color3.fromRGB(70, 60, 64)
+			end
+			button({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 0, 10), Size = UDim2.new(0, 96, 0, 46), Text = txt, TextSize = 14, BackgroundColor3 = col, Parent = rw }, function()
+				if r < Config.RANK_MAX then
+					Request:FireServer("skillup", d.id)
+				end
+			end)
+			-- 슬롯에 넣기 (경기 밖) · 연습대 (연습이 있는 기술)
+			if r > 0 then
+				button({ AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -10, 1, -8), Size = UDim2.new(0, 46, 0, 28), Text = "넣기", TextSize = 12, BackgroundColor3 = Color3.fromRGB(150, 110, 30), Parent = rw }, function()
+					if SL.playing then
+						toast("경기가 끝나면 바꿀 수 있어요")
+						return
+					end
+					local sd, i = SL.edit[1], SL.edit[2]
+					if sd ~= d.cat then
+						sd, i = d.cat, 1
+					end
+					Request:FireServer("slots", sd, i, d.id)
+				end)
+				if Config.lesson(d.id) then
+					button({ AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -60, 1, -8), Size = UDim2.new(0, 46, 0, 28), Text = "연습", TextSize = 12, BackgroundColor3 = Color3.fromRGB(60, 120, 180), Parent = rw }, function()
+						Request:FireServer("lesson", d.id)
+						panel.Visible = false
+					end)
+				end
+			end
+		end
+	end
+	label({ Size = UDim2.new(1, -8, 0, 36), TextWrapped = true, TextSize = 13, TextColor3 = SUB, TextXAlignment = Enum.TextXAlignment.Left,
+		Text = "서브는 연습대에서 🤖 공 기계로 배워요. 정해진 횟수만큼 성공하면 경기에서 쓸 수 있어요.", Parent = body })
+	for _, kind in ipairs({ "serve" }) do
+		label({ Size = UDim2.new(1, -8, 0, 24), TextSize = 16, Font = Enum.Font.GothamBlack, TextColor3 = GOLD, TextXAlignment = Enum.TextXAlignment.Left, Text = "🌀 서브 기술", Parent = body })
 		for _, L in ipairs(Config.Lessons) do
 			if L.kind == kind then
 				local d = skillDef(L.id)
@@ -8798,7 +9334,7 @@ button({ Size = UDim2.new(0, 111, 1, 0), Text = "🏓 라켓", Parent = menu }, 
 end)
 local menu2 = new("Frame", { Position = UDim2.new(0, 12, 0, 172), Size = UDim2.new(0, 230, 0, 40), BackgroundTransparency = 1, Parent = gui })
 new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 8), Parent = menu2 })
-button({ Size = UDim2.new(0, 111, 1, 0), Text = "🎓 기술", BackgroundColor3 = Color3.fromRGB(30, 100, 70), Parent = menu2 }, function()
+SL.skillBtn = button({ Size = UDim2.new(0, 111, 1, 0), Text = "🎓 기술", BackgroundColor3 = Color3.fromRGB(30, 100, 70), Parent = menu2 }, function()
 	openPanel("skills")
 end)
 button({ Size = UDim2.new(0, 111, 1, 0), Text = "📖 스토리", BackgroundColor3 = Color3.fromRGB(130, 90, 20), Parent = menu2 }, function()
@@ -8874,6 +9410,10 @@ local function refreshMe()
 	xpLbl.Text = string.format("경험치 %d / %d", me.xp, me.xpNeed)
 	statsBtn.Text = me.points > 0 and string.format("📊 선수 (+%d)", me.points) or "📊 선수"
 	statsBtn.BackgroundColor3 = me.points > 0 and Color3.fromRGB(150, 110, 30) or DARK
+	if SL.skillBtn then
+		SL.skillBtn.Text = (me.sp or 0) > 0 and string.format("🎓 기술 (SP %d)", me.sp) or "🎓 기술"
+		SL.skillBtn.BackgroundColor3 = (me.sp or 0) > 0 and Color3.fromRGB(150, 110, 30) or Color3.fromRGB(30, 100, 70)
+	end
 	adminBtn.Visible = me.admin == true
 	if panel.Visible then
 		renderPanel()
@@ -8942,9 +9482,9 @@ local function buildBar(mode: string)
 	barBtns = {}
 	table.clear(SL.btns)
 	if mode == "shot" then
-		-- 받기: 슬롯 3칸. 누르고 있다가 떼면 그 칸 기술로 친다 (화면 버튼도 같다)
-		for i = 1, 3 do
-			local b = button({ Size = UDim2.new(0, touch and 112 or 124, 0, touch and 78 or 70), TextSize = 14, TextWrapped = true, Text = "", Parent = bar }, function() end)
+		-- 받기: 그 쪽 슬롯 3칸 (1 · 2 · 3) + 스페셜 3칸 (4 · 5 · 6). 누르고 있다가 떼면 그 칸 기술로 친다 (화면 버튼도 같다)
+		for i = 1, 6 do
+			local b = button({ Size = UDim2.new(0, touch and 92 or 104, 0, touch and 74 or 66), TextSize = 13, TextWrapped = true, Text = "", Parent = bar }, function() end)
 			b.MouseButton1Down:Connect(function()
 				SL.slot = i
 				if SL.press then
@@ -8990,14 +9530,15 @@ local function paintBar()
 	if barMode == "shot" then
 		local sd = SL.sideFor and SL.sideFor() or "fh"
 		local arr = SL.slots(sd)
-		barTitle.Text = (sd == "fh" and "포핸드" or "백핸드") .. "  ·  1, 2, 3 누르고 있다가 떼기"
+		local spArr = SL.slots("sp")
+		barTitle.Text = (sd == "fh" and "포핸드" or "백핸드") .. "  1, 2, 3   ·   스페셜  4, 5, 6   (누르고 있다가 떼기)"
 		for i, b in ipairs(SL.btns) do
-			local d = SL.def(arr[i])
+			local d = SL.def(i <= 3 and arr[i] or spArr[i - 3])
 			local on = i == SL.slot
 			local ok = knows(d.id)
 			b.Text = string.format("%s\n%s\n[%d]", ok and d.icon or "🔒", d.name, i)
 			b.TextTransparency = ok and 0 or 0.45
-			b.BackgroundColor3 = on and Color3.fromRGB(200, 140, 30) or (sd == "fh" and DARK or Color3.fromRGB(34, 40, 70))
+			b.BackgroundColor3 = on and Color3.fromRGB(200, 140, 30) or (i > 3 and Color3.fromRGB(60, 34, 76) or (sd == "fh" and DARK or Color3.fromRGB(34, 40, 70)))
 		end
 		return
 	end
@@ -9134,7 +9675,7 @@ for i, st in ipairs({
 	{ "🏓", touch and "직접 움직여 공을 발밑 원 안에 두고, 🏓 버튼을 누르고 있다가 떼면 쳐요" or "WASD 로 직접 움직여 공을 발밑 원 안에 두고, 클릭 (스페이스, F) 을 누르고 있다가 떼면 쳐요", "공은 마우스가 가리키는 곳으로. 오래 누를수록 세게 (강타는 빗나가기 쉬움). 공이 꼭대기 근처에서 몸 가까이 있을 때 떼면 PERFECT" },
 	{ "🟢", "공이 오면 바닥에 초록 동그라미가 떠요. 거기 서 있어야 팔이 닿아요", touch and "💨 대시 버튼으로 확 달려가요, 가만히 있으면 자동으로 걸어가요" or "Shift (또는 Q) = 💨 대시, 가만히 있으면 자동으로 걸어가요" },
 	{ "🎯", touch and "치는 순간 조이스틱 방향으로 보내요" or "치는 순간 누른 방향으로 보내요", "앞(W) 깊게, 뒤(S) 짧게, 옆(A/D) 구석, 안 누르면 가운데 (파란 동그라미)" },
-	{ "🔥", touch and "받을 땐 아래 1, 2, 3 칸 버튼을 누르고 있다가 떼기" or "받을 땐 1, 2, 3 을 누르고 있다가 떼면 그 칸 기술로", "포핸드, 백핸드는 저절로. 칸에 넣을 기술은 🎓 기술 에서 (경기 밖에서만)" },
+	{ "🔥", touch and "받을 땐 아래 칸 버튼을 누르고 있다가 떼기" or "받을 땐 1, 2, 3 (포핸드 / 백핸드) · 4, 5, 6 (스페셜) 을 누르고 있다가 떼기", "포핸드, 백핸드는 저절로. 기술은 🎓 기술 트리에서 SP 로 찍고 슬롯에 넣어요 (경기 밖에서만)" },
 	{ "🌀", touch and "내 서브: 서브 고르고 빨간 버튼" or "내 서브: 1~6 으로 고르고 스페이스", "공 꼬리 색 = 회전, 위에 뜨는 글자로 회전을 읽어요" },
 }) do
 	local r = new("Frame", { Size = UDim2.new(1, 0, 0, 46), BackgroundColor3 = Color3.fromRGB(30, 36, 54), ZIndex = 16, Parent = howList }, { corner(10) })
@@ -10498,14 +11039,17 @@ local function swingAt(kindShot: string, quality: string?, power: number?)
 	local root = myRoot()
 	local o = TABLE_POS[myId]
 	if c then
-		local BACK = { drive = "back", block = "bblock", flick = "bflick", cut = "bcut" }
-		if BACK[kind] and b and b.sim and root then
+		-- 기술의 동작. 스페셜 · 연습대에선 공이 몸 왼쪽이면 백핸드 동작
+		local def = Config.shotDef(kind)
+		local anim = def and def.anim or kind
+		local free = def ~= nil and (def.cat == "sp" or (tstate[myId] ~= nil and tstate[myId].drill ~= nil))
+		if def and def.banim and free and b and b.sim and root then
 			local rel = (b.sim.p.X - Config.toLocal(o, root.Position).X) * -sideSign(mySide)
 			if rel > 0.4 then
-				kind = BACK[kind]
+				anim = def.banim
 			end
 		end
-		playAnim(c, kind)
+		playAnim(c, anim)
 		if kind == "smash" then
 			camFx.shake = math.max(camFx.shake, 0.35)
 			FX.flash(0.16)
@@ -10635,25 +11179,22 @@ function H.doSwing(power: number, q: string)
 		combo = 0
 		showJudge("OK", Color3.new(1, 1, 1))
 	end
-	-- 상황 따라 저절로: 높이 뜬 공 + 강타 = 스매시, 멀리 뒤에서 낮은 공 + 약하게 = 높이 띄워 넘기기 (로브)
-	-- 칠 기술: 포핸드 · 백핸드는 공 위치로 저절로, 그쪽 슬롯의 고른 칸 (연습대에선 배우는 기술)
+	-- 칠 기술: 1 · 2 · 3 = 공 위치로 정해진 쪽 (포핸드 / 백핸드) 슬롯, 4 · 5 · 6 = 스페셜 슬롯 (연습대에선 배우는 기술)
 	local shotId = selShot
 	local tsd = myId and tstate[myId]
 	if not (tsd and tsd.drill) then
-		shotId = SL.slots(SL.sideFor())[SL.slot] or "drive"
-		if not knows(shotId) then
-			shotId = "drive"
+		local side = SL.sideFor()
+		if SL.slot > 3 then
+			shotId = SL.slots("sp")[SL.slot - 3] or Config.BASIC_SHOT[side]
+		else
+			shotId = SL.slots(side)[SL.slot] or Config.BASIC_SHOT[side]
 		end
-	end
-	local b = myId and balls[myId]
-	if b and b.sim then
-		local sp = (b.sim :: Ball.State).p
-		if sp.Y > P.TOP + 2.4 and power >= 0.85 and knows("smash") and shotId ~= "smash" then
-			shotId = "smash"
-			showJudge("스매시!", Color3.fromRGB(255, 120, 80))
-		elseif math.abs(sp.Z) > P.L / 2 + 3.5 and sp.Y < P.TOP and power < 0.35 and knows("lob") then
-			shotId = "lob"
-			showJudge("높이 띄워 넘기기", Color3.fromRGB(150, 220, 255))
+		if not knows(shotId) then
+			shotId = Config.BASIC_SHOT[side]
+		end
+		local d = Config.shotDef(shotId)
+		if d and d.cat == "sp" then
+			showJudge(d.icon .. " " .. d.name, Color3.fromRGB(210, 150, 255))
 		end
 	end
 	swingAt(shotId, q, power)
@@ -11019,15 +11560,11 @@ UserInputService.InputBegan:Connect(function(input, processed)
 		local names = { One = "1", Two = "2", Three = "3", Four = "4", Five = "5", Six = "6" }
 		local key = names[input.KeyCode.Name]
 		if key and barMode ~= "serve" then
-			-- 받기: 1 · 2 · 3 = 그 칸으로 누르고 있다가 떼기
+			-- 받기: 1 · 2 · 3 = 그 쪽 칸, 4 · 5 · 6 = 스페셜. 누르고 있다가 떼기
 			local n = tonumber(key) :: number
-			if n <= 3 then
-				SL.slot = n
-				if SL.press then
-					SL.press(n)
-				end
-			else
-				toast("받을 땐 1, 2, 3 칸만 써요. 칸은 🎓 기술에서 바꿔요")
+			SL.slot = n
+			if SL.press then
+				SL.press(n)
 			end
 			return
 		end
@@ -11052,7 +11589,7 @@ end)
 -- 떼면 휘두른다 (스페이스 · F · 클릭 · 화면 · 패드)
 UserInputService.InputEnded:Connect(function(input)
 	local k = input.KeyCode
-	local slotKey = ({ One = 1, Two = 2, Three = 3 } :: any)[k.Name]
+	local slotKey = ({ One = 1, Two = 2, Three = 3, Four = 4, Five = 5, Six = 6 } :: any)[k.Name]
 	if slotKey and SL.release then
 		SL.release(slotKey)
 	end

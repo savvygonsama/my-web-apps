@@ -47,7 +47,7 @@ type Profile = {
 	tut: number, -- 튜토리얼: 끝낸 단계 수 (99 = 끝 · 건너뜀)
 	dDay: string, dWin: number, dRally: number, dPerf: number, dGot: { [string]: boolean }, -- 오늘의 미션 (날짜 · 진행 · 받은 것)
 	npc: { [string]: boolean }, -- 탁구 배틀: 이긴 고수
-	slots: { fh: { string }, bh: { string } }, -- 기술 슬롯 (포핸드 3 · 백핸드 3)
+	slots: { fh: { string }, bh: { string }, sp: { string } }, rank: { [string]: number }, sp: number, -- 기술 슬롯 (포핸드 3 · 백핸드 3)
 }
 local profiles: { [Player]: Profile } = {}
 local loaded: { [Player]: boolean } = {}
@@ -74,7 +74,7 @@ local function newProfile(): Profile
 		rubbers = { flat = true }, front = "flat", back = "flat", fc = "red", bc = "black",
 		skills = table.clone(Config.START_SKILLS), story = 0,
 		shoes = { sneaker = true }, shoe = "sneaker", tut = 0,
-		dDay = "", dWin = 0, dRally = 0, dPerf = 0, dGot = {}, npc = {}, slots = Config.cleanSlots(nil),
+		dDay = "", dWin = 0, dRally = 0, dPerf = 0, dGot = {}, npc = {}, slots = Config.cleanSlots(nil), rank = { drive = 1, block = 1, bdrive = 1, bshort = 1 }, sp = 0,
 	}
 end
 
@@ -130,6 +130,39 @@ local function load(player: Player): Profile
 				end
 			end
 			p.slots = Config.cleanSlots(data.slots)
+			-- 기술 등급 · 기술 포인트. 예전 기록엔 없다: 배운 치기 기술은 1등급, 지금까지 오른 레벨만큼 포인트를 주고 배운 값은 뺀다
+			p.rank = {}
+			if type(data.rank) == "table" then
+				for _, d in ipairs(Config.Shots) do
+					local r = num(data.rank[d.id], 0, Config.RANK_MAX)
+					if r > 0 then
+						p.rank[d.id] = r
+					end
+				end
+				p.sp = num(data.sp, 0, 99999)
+			else
+				local earned, spent = 0, 0
+				for lv = 2, p.level do
+					earned += Config.spForLevel(lv)
+				end
+				for _, d in ipairs(Config.Shots) do
+					if p.skills[d.id] then
+						p.rank[d.id] = 1
+						if not Config.START_SKILLS[d.id] then
+							spent += Config.skillCost(d, 1)
+						end
+					end
+				end
+				p.sp = math.max(0, earned - spent)
+			end
+			for id in pairs(Config.START_SKILLS) do
+				if Config.shotDef(id) and not p.rank[id] then
+					p.rank[id] = 1
+				end
+			end
+			for _, d in ipairs(Config.Shots) do
+				p.skills[d.id] = (p.rank[d.id] or 0) >= 1 or nil
+			end
 			if type(data.dDay) == "string" then
 				p.dDay = data.dDay
 				p.dWin = num(data.dWin, 0, 9999)
@@ -207,7 +240,7 @@ local function save(player: Player)
 			rackets = p.rackets, racket = p.racket, wins = p.wins, losses = p.losses,
 			rubbers = p.rubbers, front = p.front, back = p.back, fc = p.fc, bc = p.bc,
 			skills = p.skills, story = p.story, shoes = p.shoes, shoe = p.shoe, tut = p.tut,
-			dDay = p.dDay, dWin = p.dWin, dRally = p.dRally, dPerf = p.dPerf, dGot = p.dGot, npc = p.npc, slots = p.slots,
+			dDay = p.dDay, dWin = p.dWin, dRally = p.dRally, dPerf = p.dPerf, dGot = p.dGot, npc = p.npc, slots = p.slots, rank = p.rank, sp = p.sp,
 		})
 	end)
 end
@@ -254,7 +287,7 @@ local function pushState(player: Player)
 		coins = p.coins, rackets = p.rackets, racket = p.racket, wins = p.wins, losses = p.losses, owns = p.owns,
 		rubbers = p.rubbers, front = p.front, back = p.back, fc = p.fc, bc = p.bc,
 		skills = p.skills, story = p.story, shoes = p.shoes, shoe = p.shoe, tut = p.tut,
-		dDay = p.dDay, dWin = p.dWin, dRally = p.dRally, dPerf = p.dPerf, dGot = p.dGot, npc = p.npc, slots = p.slots,
+		dDay = p.dDay, dWin = p.dWin, dRally = p.dRally, dPerf = p.dPerf, dGot = p.dGot, npc = p.npc, slots = p.slots, rank = p.rank, sp = p.sp,
 		admin = isAdmin(player), adminSpeed = adminMul(player),
 	})
 	local ls = player:FindFirstChild("leaderstats")
@@ -310,15 +343,18 @@ local function giveXp(player: Player, xp: number, coins: number)
 	end
 	p.xp += xp
 	p.coins += coins
-	local ups = 0
+	local ups, spUp = 0, 0
 	while p.xp >= Config.xpNeed(p.level) do
 		p.xp -= Config.xpNeed(p.level)
 		p.level += 1
 		p.points += 1
+		local g = Config.spForLevel(p.level)
+		p.sp += g
+		spUp += g
 		ups += 1
 	end
 	if ups > 0 then
-		ToastEv:FireClient(player, { text = string.format("⬆ 레벨 %d! 능력 점수 +%d", p.level, ups), big = true })
+		ToastEv:FireClient(player, { text = string.format("⬆ 레벨 %d! 능력 점수 +%d, 기술 포인트 +%d", p.level, ups, spUp), big = true })
 	end
 	pushState(player)
 end
@@ -1399,19 +1435,21 @@ local function findServe(id: string): any
 	return Config.Serves[1]
 end
 
+-- 휘두르는 동작: 기술의 동작. 사람이 친 포핸드 · 백핸드 기술은 그대로, 스페셜과 AI 는 공이 몸 왼쪽이면 백핸드 동작
 local function swingFx(t: Tbl, side: string, kind: string, ballX: number?)
-	local c = charOf((t.seats :: any)[side])
+	local seat = (t.seats :: any)[side]
+	local c = charOf(seat)
 	if not c then
 		return
 	end
-	local hand = kind
+	local d = Config.shotDef(kind)
+	local hand = d and d.anim or kind
 	local root = c:FindFirstChild("HumanoidRootPart")
-	local BACK = { drive = "back", block = "bblock", flick = "bflick", cut = "bcut" }
-	if ballX and root and root:IsA("BasePart") and BACK[kind] then
-		-- 공이 몸 왼쪽이면 백핸드
+	local free = not (seat and seat.player) or (d ~= nil and d.cat == "sp")
+	if d and d.banim and free and ballX and root and root:IsA("BasePart") then
 		local rel = (ballX - toLocal(t, root.Position).X) * -sideSign(side)
 		if rel > 0.4 then
-			hand = BACK[kind]
+			hand = d.banim
 		end
 	end
 	SwingEv:FireAllClients(c, hand)
@@ -1455,11 +1493,18 @@ local function doHit(t: Tbl, side: string, shotId: string, aim: Vector3, stAll: 
 	local vin, win = s.v, s.w
 	-- 공이 몸 왼쪽이면 백핸드 → 뒷면 러버, 아니면 앞면 (화면의 휘두르는 동작과 같은 기준)
 	local face = "front"
-	local hc = charOf((t.seats :: any)[side])
+	local hseat = (t.seats :: any)[side]
+	local hc = charOf(hseat)
 	local hroot = hc and hc:FindFirstChild("HumanoidRootPart")
-	if hroot and hroot:IsA("BasePart") and (p0.X - toLocal(t, hroot.Position).X) * -sideSign(side) > 0.4 then
+	if hseat and hseat.player and shot.cat == "fh" then
+		face = "front"
+	elseif hseat and hseat.player and shot.cat == "bh" then
+		face = "back"
+	elseif hroot and hroot:IsA("BasePart") and (p0.X - toLocal(t, hroot.Position).X) * -sideSign(side) > 0.4 then
 		face = "back"
 	end
+	-- 기술 등급 (사람만. AI · 공 기계는 1등급)
+	local rkSpeed, rkSpin, rkErr = Config.rankMul((lo and lo.rank and lo.rank[shot.id]) or 1)
 	local st = Config.face(stAll, lo, face)
 	local target = clampAim(aim, toSide)
 	-- 들어온 공이 빠르고 회전이 셀수록, 그리고 능력이 낮을수록 빗나간다
@@ -1468,7 +1513,7 @@ local function doHit(t: Tbl, side: string, shotId: string, aim: Vector3, stAll: 
 	local tsIn = win:Dot(UP:Cross(dirIn)) -- + 윗회전 / - 아랫회전
 	local sideIn = win.Y
 	local hard = vin.Magnitude / 28 + (math.abs(tsIn) + math.abs(sideIn) * 0.6) / 160
-	local errR = st.err * shot.err * (0.75 + 0.5 * hard)
+	local errR = st.err * shot.err * rkErr * (0.75 + 0.5 * hard)
 	if shot.needHigh and p0.Y < P.TOP + 1.5 then
 		errR *= 2.6 -- 낮은 공 스매시
 	end
@@ -1495,8 +1540,11 @@ local function doHit(t: Tbl, side: string, shotId: string, aim: Vector3, stAll: 
 	end
 	if shot.useIncoming then
 		speed = math.clamp(vh.Magnitude * 0.85, 13, 28) * math.sqrt(st.speedMul)
+	elseif shot.counter then
+		speed = math.clamp(vh.Magnitude * 1.05, 18, 34) * math.sqrt(st.speedMul) * (power and (0.85 + 0.25 * power) or 1)
 	end
-	local top = shot.top * st.spinMul * qm.spin * (power and (0.9 + 0.2 * power) or 1)
+	speed *= rkSpeed
+	local top = shot.top * st.spinMul * qm.spin * rkSpin * (power and (0.9 + 0.2 * power) or 1)
 	if shot.id == "cut" and r.cutBonus then
 		top *= 1.25
 	end
@@ -1505,7 +1553,7 @@ local function doHit(t: Tbl, side: string, shotId: string, aim: Vector3, stAll: 
 	if st.keep > 0 then
 		w += win * st.keep
 	end
-	local v = Ball.shot(p0, target, w, speed, P, shot.lob and 1.6 or 0.15)
+	local v = Ball.shot(p0, target, w, speed, P, shot.lob and 1.6 or (shot.arc or 0.15))
 	-- 상대 회전을 다 못 이겨 내면: 윗회전 → 뜬다, 아랫회전 → 처진다, 옆회전 → 옆으로 샌다
 	local comp = math.clamp((tsIn >= 0 and shot.readTop or shot.readBack) + st.read, 0, 0.97)
 	local outDir = Vector3.new(v.X, 0, v.Z)
@@ -2233,6 +2281,10 @@ local function startLesson(player: Player, id: string)
 		ToastEv:FireClient(player, { text = string.format("레벨 %d 부터 배울 수 있어요", L.level) })
 		return
 	end
+	if L.kind == "shot" and not p.skills[id] then
+		ToastEv:FireClient(player, { text = "🎓 기술 트리에서 먼저 찍어야 연습할 수 있어요" })
+		return
+	end
 	if not p.skills[id] and p.coins < L.price then
 		ToastEv:FireClient(player, { text = "코인이 모자라요" })
 		return
@@ -2867,7 +2919,8 @@ Request.OnServerEvent:Connect(function(player, action, a1, a2, a3, a4)
 		if not ok then
 			return -- 헛스윙 (벌은 없음)
 		end
-		local shotId = p.skills[a1] and a1 or "drive" -- 안 배운 기술은 드라이브로
+		local hd = Config.shotDef(a1)
+		local shotId = (hd and (p.rank[a1] or 0) >= 1) and a1 or Config.BASIC_SHOT[hd and hd.cat or "fh"] -- 안 찍은 기술은 그 쪽 기본 기술로
 		local pw = (type(a4) == "number" and a4 == a4) and math.clamp(a4, 0, 1) or 0.5
 		doHit(t, side, shotId, toLocal(t, aimW), st, p, (a3 == "perfect" or a3 == "ok") and a3 or "good", pw)
 		if a3 == "perfect" then
@@ -2904,6 +2957,7 @@ Request.OnServerEvent:Connect(function(player, action, a1, a2, a3, a4)
 			for _ = 1, 5 do
 				p.level += 1
 				p.points += 1
+				p.sp += Config.spForLevel(p.level)
 			end
 			p.xp = 0
 			msg = "레벨 +5 (능력 점수 +5)"
@@ -2916,7 +2970,11 @@ Request.OnServerEvent:Connect(function(player, action, a1, a2, a3, a4)
 			for _, L in ipairs(Config.Lessons) do
 				p.skills[L.id] = true
 			end
-			msg = "기술 전부 배움"
+			for _, d in ipairs(Config.Shots) do
+				p.skills[d.id] = true
+				p.rank[d.id] = Config.RANK_MAX
+			end
+			msg = "기술 전부 배움 (치기 기술은 3등급)"
 		elseif a1 == "gear" then
 			for _, b in ipairs(Config.Blades) do
 				p.rackets[b.id] = true
@@ -2977,15 +3035,47 @@ Request.OnServerEvent:Connect(function(player, action, a1, a2, a3, a4)
 		save(player)
 	elseif action == "leave" then
 		leaveTable(player, "경기를 그만뒀어요")
+	elseif action == "skillup" then
+		-- 기술 찍기 · 등급 올리기 (SP)
+		local d = Config.shotDef(a1)
+		if not d then
+			return
+		end
+		local r = p.rank[d.id] or 0
+		if r >= Config.RANK_MAX then
+			ToastEv:FireClient(player, { text = "이미 최고 등급이에요" })
+			return
+		end
+		local cost, lv = Config.skillCost(d, r + 1), Config.skillLv(d, r + 1)
+		if p.level < lv then
+			ToastEv:FireClient(player, { text = string.format("레벨 %d 부터 찍을 수 있어요", lv) })
+			return
+		end
+		if d.req and (p.rank[d.req[1]] or 0) < d.req[2] then
+			local rd = Config.shotDef(d.req[1])
+			ToastEv:FireClient(player, { text = string.format("먼저 %s 를 %d등급까지 찍어요", rd and rd.name or d.req[1], d.req[2]) })
+			return
+		end
+		if p.sp < cost then
+			ToastEv:FireClient(player, { text = string.format("기술 포인트가 모자라요 (%d 필요)", cost) })
+			return
+		end
+		p.sp -= cost
+		p.rank[d.id] = r + 1
+		p.skills[d.id] = true
+		ToastEv:FireClient(player, { text = r == 0 and ("🎓 " .. d.icon .. " " .. d.name .. " 배웠어요! 슬롯에 넣어 쓰세요") or string.format("🎓 %s %s %d등급!", d.icon, d.name, r + 1), big = true })
+		pushState(player)
+		save(player)
 	elseif action == "slots" then
 		-- 기술 슬롯 바꾸기: 경기 중엔 안 된다 (한 판이 끝나야)
 		if seatOf(player) then
 			ToastEv:FireClient(player, { text = "경기가 끝나면 바꿀 수 있어요" })
 			return
 		end
-		local sd = (a1 == "fh" or a1 == "bh") and a1 or nil
+		local sd = (a1 == "fh" or a1 == "bh" or a1 == "sp") and a1 or nil
 		local i = num(a2, 1, 3)
-		if not sd or not Config.isShot(a3) or not p.skills[a3] then
+		local d = Config.shotDef(a3)
+		if not sd or not d or d.cat ~= sd or (p.rank[a3] or 0) < 1 then
 			return
 		end
 		local arr = (p.slots :: any)[sd]

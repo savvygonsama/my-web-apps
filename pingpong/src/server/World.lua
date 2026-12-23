@@ -1252,6 +1252,333 @@ function World.build(parent: Instance, origin: Vector3): Model
 		end
 	end
 
+	-- ── 디테일: 바닥 (보도블록 줄눈 · 빗물받이 · 물웅덩이 · 덧씌운 아스팔트) · 길가 물건 · 건물 겉 · 비둘기 · 낙엽 ──
+	--   지나다니는 데 걸리지 않게 거의 다 부딪히지 않는다 (벤치 · 자판기만 부딪힘)
+	do
+		local DECO = { CanCollide = false, CanQuery = false, CanTouch = false }
+		local function d(props: { [string]: any }): BasePart
+			for k, v in pairs(DECO) do
+				if props[k] == nil then
+					props[k] = v
+				end
+			end
+			return p(props)
+		end
+		-- 이미 무언가 서 있는 곳 (가로등 · 전봇대 · 탁구장 앞 · 공원) 은 피한다
+		local taken: { { number } } = {}
+		for x = -XE + 15, XE - 10, 34 do
+			table.insert(taken, { x, SW1 - 1.5 })
+			table.insert(taken, { x + 17, SW2 + 1.5 })
+		end
+		for x = -XE + 6, XE - 6, 40 do
+			table.insert(taken, { x, SW1 - 3.2 })
+		end
+		for _, x in ipairs({ cx - 270, cx - 156, cx - 78, cx - 42, cx + 104, cx + 234, cx + 300 }) do
+			table.insert(taken, { x, SW2 + 3 })
+		end
+		table.insert(taken, { cx + 246, SW2 + 6 }) -- 버스 정류장
+		local function free(x: number, z: number, r: number): boolean
+			if z < SW1 and (math.abs(x - cx) < X1 - cx + 12 or x > X1 + 220) then
+				return false -- 탁구장 앞 · 공원
+			end
+			for _, t in ipairs(taken) do
+				if math.abs(t[1] - x) < r + 2 and math.abs(t[2] - z) < r + 2 then
+					return false
+				end
+			end
+			return true
+		end
+		local function take(x: number, z: number)
+			table.insert(taken, { x, z })
+		end
+		-- 길가 물건을 놓을 x 를 찾는다 (가까운 빈 곳)
+		local function spot(x: number, z: number, r: number): number?
+			for k = 0, 12 do
+				for _, sgn in ipairs({ 1, -1 }) do
+					local xx = x + sgn * k * 2
+					if free(xx, z, r) then
+						take(xx, z)
+						return xx
+					end
+				end
+			end
+			return nil
+		end
+
+		-- 1) 보도블록 줄눈 · 연석 쪽 빗물받이
+		for x = -XE + 3, XE - 3, 6 do
+			if not (math.abs(x - cx) < X1 - cx + 10) and x < X1 + 222 then
+				d({ Name = "PaveSeam", Size = Vector3.new(0.1, 0.02, SW1 - Z1 - 1), Position = Vector3.new(x, 0.006, (Z1 + SW1) / 2), Color = W(120, 120, 116), Transparency = 0.35, CastShadow = false })
+			end
+			d({ Name = "PaveSeam", Size = Vector3.new(0.1, 0.02, FRONT - SW2 - 1), Position = Vector3.new(x + 3, 0.006, (SW2 + FRONT) / 2), Color = W(116, 114, 110), Transparency = 0.35, CastShadow = false })
+		end
+		for _, zz in ipairs({ Z1 + 6, Z1 + 19 }) do
+			for sx = -1, 1, 2 do
+				local a, b = sx < 0 and -XE or X1 + 10, sx < 0 and X0 - 10 or X1 + 222
+				d({ Name = "PaveSeam", Size = Vector3.new(b - a, 0.02, 0.1), Position = Vector3.new((a + b) / 2, 0.006, zz), Color = W(120, 120, 116), Transparency = 0.35, CastShadow = false })
+			end
+		end
+		d({ Name = "PaveSeam", Size = Vector3.new(XE * 2, 0.02, 0.1), Position = Vector3.new(cx, 0.006, SW2 + 6), Color = W(116, 114, 110), Transparency = 0.35, CastShadow = false })
+		for x = -XE + 20, XE - 20, 30 do
+			for _, zz in ipairs({ SW1 + 0.8, SW2 - 0.8 }) do
+				d({ Name = "Drain", Size = Vector3.new(2.6, 0.03, 1), Position = Vector3.new(x, -0.24, zz), Color = W(34, 34, 36), Material = Enum.Material.DiamondPlate, CastShadow = false })
+			end
+		end
+		-- 2) 찻길: 덧씌운 자국 · 기름 얼룩 · 횡단보도 앞 정지선 · 물웅덩이 (하늘을 비춘다)
+		for _ = 1, 10 do
+			local x = rnd:NextNumber(-XE + 20, XE - 20)
+			if math.abs(x - cx) > 14 then
+				d({ Name = "RoadPatch", Size = Vector3.new(rnd:NextNumber(5, 12), 0.02, rnd:NextNumber(3, 7)), Position = Vector3.new(x, -0.245, mid + rnd:NextNumber(-8, 8)), Color = W(44, 44, 47), Material = Enum.Material.Asphalt, CastShadow = false })
+			end
+		end
+		for _ = 1, 14 do
+			local x = rnd:NextNumber(-XE + 20, XE - 20)
+			if math.abs(x - cx) > 12 then
+				d({ Name = "OilStain", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.02, rnd:NextNumber(1.2, 2.6), rnd:NextNumber(1.2, 2.6)), CFrame = CFrame.new(x, -0.243, mid + rnd:NextNumber(-9, 9)) * CFrame.Angles(0, 0, math.rad(90)),
+					Color = W(26, 26, 30), Transparency = 0.45, CastShadow = false })
+			end
+		end
+		for sz = -1, 1, 2 do
+			d({ Name = "StopLine", Size = Vector3.new(0.6, 0.02, ROAD / 2 - 1.5), Position = Vector3.new(cx + sz * 11.5, -0.244, mid + sz * (ROAD / 4)), Color = W(226, 224, 216), Transparency = 0.15, CastShadow = false })
+		end
+		for _, pd in ipairs({ { cx - 96, SW1 + 2.2 }, { cx + 140, SW2 - 2.4 }, { cx - 210, SW2 - 2 }, { cx + 86, Z1 + 21 }, { cx - 180, Z1 + 20 }, { cx + 18, mid + 6 } }) do
+			d({ Name = "Puddle", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.02, rnd:NextNumber(2.5, 4.5), rnd:NextNumber(3.5, 6)), CFrame = CFrame.new(pd[1], pd[2] > SW1 and pd[2] < SW2 and -0.235 or 0.012, pd[2]) * CFrame.Angles(0, 0, math.rad(90)),
+				Color = W(70, 78, 92), Material = Enum.Material.Glass, Reflectance = 0.35, Transparency = 0.25, CastShadow = false })
+		end
+
+		-- 3) 길가 물건
+		local function hydrant(x: number, z: number)
+			d({ Name = "Hydrant", Shape = Enum.PartType.Cylinder, Size = Vector3.new(2, 0.9, 0.9), CFrame = CFrame.new(x, 1, z) * CFrame.Angles(0, 0, math.rad(90)), Color = W(180, 40, 36), Material = Enum.Material.Metal })
+			d({ Name = "HydrantCap", Shape = Enum.PartType.Ball, Size = Vector3.new(0.95, 0.7, 0.95), Position = Vector3.new(x, 2.05, z), Color = W(200, 170, 40), Material = Enum.Material.Metal })
+			for sx = -1, 1, 2 do
+				d({ Name = "HydrantNozzle", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.45, 0.4, 0.4), CFrame = CFrame.new(x + sx * 0.55, 1.35, z), Color = W(180, 40, 36), Material = Enum.Material.Metal })
+			end
+		end
+		local function bin(x: number, z: number)
+			d({ Name = "Bin", Shape = Enum.PartType.Cylinder, Size = Vector3.new(2.6, 1.5, 1.5), CFrame = CFrame.new(x, 1.3, z) * CFrame.Angles(0, 0, math.rad(90)), Color = W(46, 74, 60), Material = Enum.Material.Metal })
+			d({ Name = "BinLid", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.25, 1.65, 1.65), CFrame = CFrame.new(x, 2.7, z) * CFrame.Angles(0, 0, math.rad(90)), Color = W(36, 58, 48), Material = Enum.Material.Metal })
+			d({ Name = "BinBand", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.2, 1.56, 1.56), CFrame = CFrame.new(x, 2, z) * CFrame.Angles(0, 0, math.rad(90)), Color = W(200, 180, 90), Material = Enum.Material.Metal })
+		end
+		local function bike(x: number, z: number, col: Color3, yaw: number)
+			local b = CFrame.new(x, 0, z) * CFrame.Angles(0, math.rad(yaw), 0)
+			for k = -1, 1, 2 do
+				d({ Name = "BikeWheel", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.12, 2.2, 2.2), CFrame = b * CFrame.new(0, 1.1, k * 1.5), Color = W(24, 24, 26), Material = Enum.Material.Rubber })
+				d({ Name = "BikeHub", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.14, 0.9, 0.9), CFrame = b * CFrame.new(0, 1.1, k * 1.5), Color = W(170, 170, 172), Material = Enum.Material.Metal, Transparency = 0.5 })
+			end
+			d({ Name = "BikeFrame", Size = Vector3.new(0.14, 0.14, 2.2), CFrame = b * CFrame.new(0, 1.9, 0) * CFrame.Angles(math.rad(-8), 0, 0), Color = col, Material = Enum.Material.Metal })
+			d({ Name = "BikeFrame", Size = Vector3.new(0.14, 1.3, 0.14), CFrame = b * CFrame.new(0, 1.5, 0.3) * CFrame.Angles(math.rad(-20), 0, 0), Color = col, Material = Enum.Material.Metal })
+			d({ Name = "BikeSeat", Size = Vector3.new(0.4, 0.15, 0.8), CFrame = b * CFrame.new(0, 2.3, 0.55), Color = W(30, 28, 26), Material = Enum.Material.Leather })
+			d({ Name = "BikeBar", Size = Vector3.new(1.4, 0.12, 0.12), CFrame = b * CFrame.new(0, 2.4, -1.3), Color = W(40, 40, 42), Material = Enum.Material.Metal })
+			d({ Name = "BikeFork", Size = Vector3.new(0.12, 1.4, 0.12), CFrame = b * CFrame.new(0, 1.75, -1.4), Color = col, Material = Enum.Material.Metal })
+		end
+		local function rack(x: number, z: number)
+			for k = -1, 1 do
+				d({ Name = "BikeRack", Size = Vector3.new(0.18, 2.2, 0.18), Position = Vector3.new(x + k * 2.2, 1.1, z - 0.6), Color = W(150, 150, 152), Material = Enum.Material.Metal })
+				d({ Name = "BikeRack", Size = Vector3.new(0.18, 2.2, 0.18), Position = Vector3.new(x + k * 2.2, 1.1, z + 0.6), Color = W(150, 150, 152), Material = Enum.Material.Metal })
+				d({ Name = "BikeRack", Size = Vector3.new(0.18, 0.18, 1.38), Position = Vector3.new(x + k * 2.2, 2.2, z), Color = W(150, 150, 152), Material = Enum.Material.Metal })
+			end
+			local bcols = { W(60, 120, 170), W(200, 80, 60), W(230, 220, 200), W(40, 44, 50) }
+			bike(x - 1.1, z, bcols[rnd:NextInteger(1, 4)], 0)
+			if rnd:NextNumber() < 0.7 then
+				bike(x + 1.1, z, bcols[rnd:NextInteger(1, 4)], 180)
+			end
+		end
+		local function postbox(x: number, z: number, yaw: number)
+			local b = CFrame.new(x, 0, z) * CFrame.Angles(0, math.rad(yaw), 0)
+			d({ Name = "PostBox", Size = Vector3.new(1.6, 3.2, 1.4), CFrame = b * CFrame.new(0, 1.6, 0), Color = W(190, 40, 40), Material = Enum.Material.Metal, CanCollide = true })
+			d({ Name = "PostTop", Shape = Enum.PartType.Cylinder, Size = Vector3.new(1.6, 1.4, 1.4), CFrame = b * CFrame.new(0, 3.2, 0), Color = W(170, 34, 34), Material = Enum.Material.Metal })
+			d({ Name = "PostSlot", Size = Vector3.new(1, 0.14, 0.05), CFrame = b * CFrame.new(0, 2.5, -0.72), Color = W(20, 20, 22) })
+			local pl = d({ Name = "PostPlate", Size = Vector3.new(1.2, 0.5, 0.05), CFrame = b * CFrame.new(0, 1.9, -0.72), Color = W(236, 230, 210) })
+			write(pl, Enum.NormalId.Front, "POST", W(170, 34, 34), PRINT)
+		end
+		local function vending(x: number, z: number, face: number, col: Color3, label: string)
+			local b = CFrame.new(x, 0, z) * CFrame.Angles(0, face > 0 and math.pi or 0, 0)
+			d({ Name = "Vending", Size = Vector3.new(3.2, 6.4, 2.4), CFrame = b * CFrame.new(0, 3.2, 0), Color = col, Material = Enum.Material.SmoothPlastic, CanCollide = true })
+			local win = d({ Name = "VendingWindow", Size = Vector3.new(2.4, 3.2, 0.1), CFrame = b * CFrame.new(-0.2, 4, -1.22), Color = W(230, 240, 255), Material = Enum.Material.Neon, Transparency = 0.25, CastShadow = false })
+			light(win, Enum.NormalId.Front, 10, 0.9, W(220, 235, 255), 120)
+			for r = 0, 2 do
+				for c = 0, 3 do
+					local cans = { W(200, 40, 40), W(40, 120, 200), W(240, 200, 60), W(60, 170, 90) }
+					d({ Name = "Can", Size = Vector3.new(0.32, 0.6, 0.06), CFrame = b * CFrame.new(-1.05 + c * 0.55, 3.0 + r * 0.95, -1.28), Color = cans[(r + c) % 4 + 1], CastShadow = false })
+				end
+			end
+			d({ Name = "VendingSlot", Size = Vector3.new(2.2, 0.7, 0.1), CFrame = b * CFrame.new(-0.2, 1.1, -1.22), Color = W(20, 20, 22) })
+			local top = d({ Name = "VendingTop", Size = Vector3.new(3.2, 0.8, 0.08), CFrame = b * CFrame.new(0, 6, -1.24), Color = col:Lerp(W(255, 255, 255), 0.2) })
+			write(top, Enum.NormalId.Front, label, W(255, 255, 255), PRINT)
+		end
+		local function bench(x: number, z: number, face: number)
+			local b = CFrame.new(x, 0, z) * CFrame.Angles(0, face > 0 and math.pi or 0, 0)
+			d({ Name = "Bench", Size = Vector3.new(6, 0.3, 1.5), CFrame = b * CFrame.new(0, 1.6, 0), Color = W(150, 110, 70), Material = Enum.Material.Wood, CanCollide = true })
+			d({ Name = "BenchBack", Size = Vector3.new(6, 1.2, 0.25), CFrame = b * CFrame.new(0, 2.5, 0.7) * CFrame.Angles(math.rad(-10), 0, 0), Color = W(150, 110, 70), Material = Enum.Material.Wood })
+			for sx = -1, 1, 2 do
+				d({ Name = "BenchLeg", Size = Vector3.new(0.25, 1.5, 1.4), CFrame = b * CFrame.new(sx * 2.6, 0.75, 0), Color = W(46, 46, 50), Material = Enum.Material.Metal })
+			end
+		end
+		local function streetTree(x: number, z: number)
+			d({ Name = "TreeGrate", Size = Vector3.new(3.4, 0.04, 3.4), Position = Vector3.new(x, 0.02, z), Color = W(40, 40, 42), Material = Enum.Material.DiamondPlate, CastShadow = false })
+			d({ Name = "TreeSoil", Size = Vector3.new(2.6, 0.05, 2.6), Position = Vector3.new(x, 0.03, z), Color = W(70, 56, 44), Material = Enum.Material.Ground, CastShadow = false })
+			d({ Name = "Trunk", Size = Vector3.new(0.6, 8, 0.6), Position = Vector3.new(x, 4, z), Color = W(88, 66, 48), Material = Enum.Material.Wood })
+			d({ Name = "Leaves", Shape = Enum.PartType.Ball, Size = Vector3.new(6, 5, 6), Position = Vector3.new(x, 10, z), Color = W(96, 112, 58), Material = Enum.Material.Grass })
+			d({ Name = "Leaves", Shape = Enum.PartType.Ball, Size = Vector3.new(4, 3.6, 4), Position = Vector3.new(x + 1, 12, z - 0.6), Color = W(150, 120, 50), Material = Enum.Material.Grass }) -- 가을 기운
+		end
+		-- 탁구장 쪽 인도 (연석 쪽 띠)
+		local nz = SW1 - 2.4
+		for _, x in ipairs({ -300, -246, -170, -104, 100, 150, 214, 262 }) do
+			local xx = spot(cx + x, nz, 1.5)
+			if xx then
+				bin(xx, nz)
+			end
+		end
+		for _, x in ipairs({ -280, -196, -128, 118, 232 }) do
+			local xx = spot(cx + x, nz, 1.2)
+			if xx then
+				hydrant(xx, nz)
+			end
+		end
+		for _, x in ipairs({ -226, 176 }) do
+			local xx = spot(cx + x, nz, 4)
+			if xx then
+				rack(xx, nz)
+			end
+		end
+		for _, x in ipairs({ -316, -260, -214, -146, -90, 84, 132, 196, 248 }) do
+			local xx = spot(cx + x, SW1 - 5.5, 2.5)
+			if xx then
+				streetTree(xx, SW1 - 5.5)
+			end
+		end
+		do
+			local xx = spot(cx + 160, nz, 1.2)
+			if xx then
+				postbox(xx, nz, 0)
+			end
+		end
+		-- 자판기: 셔터 내린 가게 · 빨래방 앞 (가게 벽에 붙여)
+		vending(X1 + 130.5, Z1 + 1.4, 1, W(200, 40, 50), "COLD DRINKS")
+		vending(X1 + 134, Z1 + 1.4, 1, W(40, 90, 170), "ICE TEA")
+		vending(X1 + 216, Z1 + 1.4, 1, W(230, 230, 226), "COFFEE")
+		-- 건너편 인도
+		local az = SW2 + 2.6
+		for _, x in ipairs({ -310, -236, -160, -60, 30, 82, 260, 300 }) do
+			local xx = spot(cx + x, az, 1.5)
+			if xx then
+				bin(xx, az)
+			end
+		end
+		for _, x in ipairs({ -250, -120, 46, 284 }) do
+			local xx = spot(cx + x, az, 1.2)
+			if xx then
+				hydrant(xx, az)
+			end
+		end
+		for _, x in ipairs({ -284, -138, -20, 70, 270 }) do
+			local xx = spot(cx + x, az, 3.5)
+			if xx then
+				bench(xx, az, -1)
+			end
+		end
+		do
+			local xx = spot(cx - 100, az, 4)
+			if xx then
+				rack(xx, az)
+			end
+			xx = spot(cx + 8, az, 1.2)
+			if xx then
+				postbox(xx, az, 180)
+			end
+		end
+		-- 횡단보도: 볼라드 · 길 이름 · 건널목 표지
+		for _, zz in ipairs({ SW1 - 0.9, SW2 + 0.9 }) do
+			for _, ox in ipairs({ -10.5, -7.5, 7.5, 10.5 }) do
+				d({ Name = "Bollard", Shape = Enum.PartType.Cylinder, Size = Vector3.new(2.4, 0.7, 0.7), CFrame = CFrame.new(cx + ox, 1.2, zz) * CFrame.Angles(0, 0, math.rad(90)), Color = W(70, 72, 74), Material = Enum.Material.Metal })
+				d({ Name = "BollardBand", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.3, 0.74, 0.74), CFrame = CFrame.new(cx + ox, 2, zz) * CFrame.Angles(0, 0, math.rad(90)), Color = W(230, 200, 60), Material = Enum.Material.Neon, Transparency = 0.2, CastShadow = false })
+			end
+		end
+		local function signPost(x: number, z: number, text: string, col: Color3, w: number, hgt: number, yaw: number, txtCol: Color3?)
+			d({ Name = "SignPole", Size = Vector3.new(0.22, hgt, 0.22), Position = Vector3.new(x, hgt / 2, z), Color = W(110, 112, 114), Material = Enum.Material.Metal })
+			local sg = d({ Name = "StreetSign", Size = Vector3.new(w, 1.1, 0.12), CFrame = CFrame.new(x, hgt - 0.6, z) * CFrame.Angles(0, math.rad(yaw), 0), Color = col, Material = Enum.Material.Metal })
+			write(sg, Enum.NormalId.Front, text, txtCol or W(255, 255, 255), PRINT)
+			write(sg, Enum.NormalId.Back, text, txtCol or W(255, 255, 255), PRINT)
+		end
+		signPost(cx - 13, SW1 - 1.2, "52nd ST", W(30, 100, 60), 4.6, 10, 0)
+		signPost(cx + 13, SW2 + 1.2, "52nd ST", W(30, 100, 60), 4.6, 10, 0)
+		do -- 건널목 표지 (노란 마름모)
+			for _, sp in ipairs({ { cx - 30, SW1 - 1.2, 0 }, { cx + 30, SW2 + 1.2, 180 } }) do
+				d({ Name = "SignPole", Size = Vector3.new(0.22, 8, 0.22), Position = Vector3.new(sp[1], 4, sp[2]), Color = W(110, 112, 114), Material = Enum.Material.Metal })
+				local dm = d({ Name = "CrossingSign", Size = Vector3.new(2, 2, 0.1), CFrame = CFrame.new(sp[1], 8, sp[2] + (sp[3] == 0 and 0.15 or -0.15)) * CFrame.Angles(0, math.rad(sp[3]), math.rad(45)), Color = W(240, 200, 40), Material = Enum.Material.Metal })
+				write(dm, Enum.NormalId.Back, "SLOW", W(30, 30, 30), PRINT, { rot = -45 })
+			end
+		end
+		-- 가로등 기둥 깃발 (번갈아 두 색)
+		local bi = 0
+		for x = -XE + 15, XE - 10, 34 do
+			for _, lz in ipairs({ { x, SW1 - 1.5, 1 }, { x + 17, SW2 + 1.5, -1 } }) do
+				if math.abs(lz[1] - cx) > 10 then
+					bi += 1
+					local col = bi % 2 == 0 and W(170, 60, 50) or W(40, 80, 120)
+					d({ Name = "BannerArm", Size = Vector3.new(0.12, 0.12, 2), Position = Vector3.new(lz[1], 11, lz[2] - lz[3] * 1), Color = W(70, 74, 72), Material = Enum.Material.Metal })
+					local bn = d({ Name = "Banner", Size = Vector3.new(0.06, 3.6, 1.7), Position = Vector3.new(lz[1], 9.1, lz[2] - lz[3] * 1.05), Color = col, Material = Enum.Material.Fabric, CastShadow = false })
+					write(bn, Enum.NormalId.Left, bi % 2 == 0 and "PING\nWEEK" or "52\nST", W(250, 244, 230), PRINT)
+					write(bn, Enum.NormalId.Right, bi % 2 == 0 and "PING\nWEEK" or "52\nST", W(250, 244, 230), PRINT)
+				end
+			end
+		end
+
+		-- 4) 건물 겉: 빗물 홈통 · 계량기 상자 · 위성 안테나
+		local function facade(xa: number, xb: number, zFront: number, h: number, face: number)
+			local zz = zFront + face * 0.45
+			d({ Name = "DrainPipe", Size = Vector3.new(0.5, h, 0.5), Position = Vector3.new(xa + 0.6, h / 2, zz), Color = W(120, 122, 118), Material = Enum.Material.Metal })
+			d({ Name = "Gutter", Size = Vector3.new(xb - xa, 0.4, 0.5), Position = Vector3.new((xa + xb) / 2, h - 0.9, zFront + face * 0.75), Color = W(110, 112, 108), Material = Enum.Material.Metal })
+			if rnd:NextNumber() < 0.5 then
+				d({ Name = "MeterBox", Size = Vector3.new(1.4, 1.8, 0.5), Position = Vector3.new(xb - 1.6, 4.4, zFront + face * 0.35), Color = W(170, 168, 158), Material = Enum.Material.Metal })
+				for k = 0, 2 do
+					d({ Name = "Cable", Size = Vector3.new(0.08, 3.4, 0.08), Position = Vector3.new(xb - 2 + k * 0.4, 7, zFront + face * 0.2), Color = W(24, 24, 26), CastShadow = false })
+				end
+			end
+			if rnd:NextNumber() < 0.45 then
+				local dx = xa + (xb - xa) * rnd:NextNumber(0.55, 0.85)
+				d({ Name = "Dish", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.3, 2.4, 2.4), CFrame = CFrame.new(dx, h + 1.6, zFront - face * 2) * CFrame.Angles(0, math.rad(face > 0 and -60 or 120), math.rad(-25)), Color = W(220, 220, 216), Material = Enum.Material.Metal })
+				d({ Name = "DishArm", Size = Vector3.new(0.2, 1.6, 0.2), Position = Vector3.new(dx, h + 0.8, zFront - face * 2), Color = W(80, 80, 82), Material = Enum.Material.Metal })
+			end
+		end
+		for _, b in ipairs(near) do
+			local e = b :: { any }
+			facade(e[1], e[2], Z1, e[3], 1)
+		end
+		for _, b in ipairs(across) do
+			local e = b :: { any }
+			facade(e[1], e[2], FRONT, e[3], -1)
+		end
+
+		-- 5) 비둘기 (인도 · 전깃줄) · 낙엽
+		local function pigeon(pos: Vector3, yaw: number)
+			local b = CFrame.new(pos) * CFrame.Angles(0, yaw, 0)
+			d({ Name = "Pigeon", Shape = Enum.PartType.Ball, Size = Vector3.new(0.55, 0.5, 0.8), CFrame = b * CFrame.new(0, 0.3, 0), Color = W(120, 124, 136), Material = Enum.Material.SmoothPlastic, CastShadow = false })
+			d({ Name = "PigeonHead", Shape = Enum.PartType.Ball, Size = Vector3.new(0.3, 0.3, 0.3), CFrame = b * CFrame.new(0, 0.6, -0.35), Color = W(90, 110, 104), Material = Enum.Material.SmoothPlastic, CastShadow = false })
+			d({ Name = "PigeonBeak", Size = Vector3.new(0.06, 0.06, 0.14), CFrame = b * CFrame.new(0, 0.58, -0.52), Color = W(230, 160, 120), CastShadow = false })
+		end
+		for _, g in ipairs({ { cx - 120, Z1 + 20 }, { cx + 110, SW2 + 6 }, { cx - 240, SW2 + 5 } }) do
+			for _ = 1, 4 do
+				pigeon(Vector3.new(g[1] + rnd:NextNumber(-2.5, 2.5), 0, g[2] + rnd:NextNumber(-1.5, 1.5)), rnd:NextNumber(0, math.pi * 2))
+			end
+		end
+		for i = 1, #poles - 1, 3 do
+			local a, b2 = poles[i], poles[i + 1]
+			for k = 1, 3 do
+				local t2 = 0.3 + k * 0.08
+				local pos = a:Lerp(b2, t2) - Vector3.new(0, 1.2 * (t2 < 0.5 and 2 * t2 or 2 * (1 - t2)) + 0.05, 0) -- 전깃줄은 가운데가 1.2 처진 두 토막
+				pigeon(pos, math.rad(90))
+			end
+		end
+		local leafCols = { W(190, 120, 50), W(170, 80, 40), W(210, 160, 70), W(140, 110, 50) }
+		for _, c in ipairs({ { cx - 270, SW2 + 3 }, { cx - 156, SW2 + 3 }, { cx + 104, SW2 + 3 }, { cx + 234, SW2 + 3 }, { cx - 214, SW1 - 5.5 }, { cx + 132, SW1 - 5.5 }, { cx + 248, SW1 - 5.5 } }) do
+			for _ = 1, 9 do
+				d({ Name = "Leaf", Size = Vector3.new(0.5, 0.02, 0.35), CFrame = CFrame.new(c[1] + rnd:NextNumber(-5, 5), 0.02, c[2] + rnd:NextNumber(-4, 4)) * CFrame.Angles(0, rnd:NextNumber(0, math.pi), 0),
+					Color = leafCols[rnd:NextInteger(1, 4)], CastShadow = false })
+			end
+		end
+	end
+
 	-- 해 질 녘: 하늘은 노을, 가로등 · 간판 불이 켜져 있다 (실내는 천장이 막아 그대로)
 	local L = game:GetService("Lighting")
 	L.ClockTime = 17.3 -- 노을빛은 그대로, 너무 어둡지 않게

@@ -436,60 +436,129 @@ local function knows(id: string): boolean
 	return me.skills ~= nil and me.skills[id] == true
 end
 -- 기술 슬롯 상태: 고른 칸 (1 · 2 · 3) · 지금 쪽 (fh / bh) · 경기 중인지 · 편집 중인 칸
-local SL: any = { slot = 1, side = "fh", btns = {}, edit = { "fh", 1 }, playing = false }
+local SL: any = { slot = 1, side = "fh", btns = {}, edit = { "fh", 1 }, playing = false, tab = "fh" }
 function SL.slots(sd: string): { string }
 	local v = me.slots and me.slots[sd]
 	return type(v) == "table" and v or Config.SLOTS_DEFAULT[sd]
 end
 function SL.def(id: string): any
-	for _, d in ipairs(Config.Shots) do
-		if d.id == id then
-			return d
-		end
-	end
-	return Config.Shots[1]
+	return Config.shotDef(id) or Config.Shots[1]
+end
+function SL.rank(id: string): number
+	return (me.rank and me.rank[id]) or 0
 end
 
--- 🎓 기술 배우기
+-- 🎓 기술: 슬롯 (포핸드 · 백핸드 · 스페셜 3칸씩) + 기술 트리 (SP 로 찍고 등급 올리기) + 서브 배우기
 local function renderSkills()
 	clearBody()
-	panelTitle.Text = string.format("🎓 기술  (💰 %d)", me.coins)
-	-- 🎒 기술 슬롯: 칸을 누르고 → 아래 기술을 누르면 그 칸에 들어간다
+	local sp = me.sp or 0
+	panelTitle.Text = string.format("🎓 기술  (SP %d  ·  💰 %d)", sp, me.coins)
+	local SUB = Color3.fromRGB(200, 210, 230)
+	local CATCOL = { fh = Color3.fromRGB(200, 110, 40), bh = Color3.fromRGB(60, 110, 200), sp = Color3.fromRGB(150, 80, 200) }
+	-- 🎒 슬롯: 칸을 누르고 → 아래에서 그 쪽 기술을 누르면 그 칸에 들어간다
 	label({ Size = UDim2.new(1, -8, 0, 24), TextSize = 16, Font = Enum.Font.GothamBlack, TextColor3 = GOLD, TextXAlignment = Enum.TextXAlignment.Left, Text = "🎒 기술 슬롯", Parent = body })
-	label({ Size = UDim2.new(1, -8, 0, 34), TextWrapped = true, TextSize = 13, TextColor3 = Color3.fromRGB(200, 210, 230), TextXAlignment = Enum.TextXAlignment.Left,
-		Text = SL.playing and "⛔ 경기 중엔 바꿀 수 없어요. 한 판이 끝나면 바꿔요" or "받을 때 포핸드, 백핸드는 공 위치로 저절로 정해져요. 경기 중 1, 2, 3 을 누르고 있다가 떼면 그 칸 기술로 쳐요. 칸을 누른 뒤 아래 기술을 고르세요", Parent = body })
-	local slotBox = new("Frame", { Size = UDim2.new(1, -8, 0, 172), BackgroundColor3 = Color3.fromRGB(30, 34, 48), Parent = body }, { corner(10) })
-	for r, sd in ipairs({ "fh", "bh" }) do
-		local y = 8 + (r - 1) * 50
-		label({ Position = UDim2.new(0, 10, 0, y), Size = UDim2.new(0, 64, 0, 42), TextXAlignment = Enum.TextXAlignment.Left, TextSize = 15, Font = Enum.Font.GothamBlack, Text = sd == "fh" and "포핸드" or "백핸드", Parent = slotBox })
+	label({ Size = UDim2.new(1, -8, 0, 34), TextWrapped = true, TextSize = 13, TextColor3 = SUB, TextXAlignment = Enum.TextXAlignment.Left,
+		Text = SL.playing and "⛔ 경기 중엔 바꿀 수 없어요. 한 판이 끝나면 바꿔요" or "포핸드, 백핸드는 공 위치로 저절로 정해지고 1, 2, 3 으로 쳐요. 스페셜은 어느 쪽이든 4, 5, 6. 누르고 있다가 떼면 그 칸 기술로 나가요", Parent = body })
+	local slotBox = new("Frame", { Size = UDim2.new(1, -8, 0, 166), BackgroundColor3 = Color3.fromRGB(30, 34, 48), Parent = body }, { corner(10) })
+	for r, c in ipairs(Config.SHOT_CATS) do
+		local sd = c.id
+		local y = 8 + (r - 1) * 52
+		label({ Position = UDim2.new(0, 10, 0, y), Size = UDim2.new(0, 64, 0, 44), TextXAlignment = Enum.TextXAlignment.Left, TextSize = 15, Font = Enum.Font.GothamBlack, TextColor3 = CATCOL[sd]:Lerp(Color3.new(1, 1, 1), 0.45), Text = c.name, Parent = slotBox })
 		for i = 1, 3 do
 			local d = SL.def(SL.slots(sd)[i])
 			local on = SL.edit[1] == sd and SL.edit[2] == i
-			button({ Position = UDim2.new(0, 78 + (i - 1) * 112, 0, y), Size = UDim2.new(0, 106, 0, 42), TextSize = 13, Text = string.format("%d  %s %s", i, d.icon, d.name),
+			local has = SL.rank(d.id) > 0
+			button({ Position = UDim2.new(0, 78 + (i - 1) * 112, 0, y), Size = UDim2.new(0, 106, 0, 44), TextSize = 12, TextWrapped = true,
+				Text = string.format("[%d]  %s %s", sd == "sp" and i + 3 or i, has and d.icon or "🔒", d.name), TextTransparency = has and 0 or 0.4,
 				BackgroundColor3 = on and Color3.fromRGB(200, 140, 30) or DARK, Parent = slotBox }, function()
 				SL.edit = { sd, i }
+				SL.tab = sd
 				renderSkills()
 			end)
 		end
 	end
-	local chips = new("Frame", { Position = UDim2.new(0, 8, 0, 112), Size = UDim2.new(1, -16, 0, 52), BackgroundTransparency = 1, Parent = slotBox })
-	new("UIGridLayout", { CellSize = UDim2.new(1 / 3, -6, 0, 24), CellPadding = UDim2.new(0, 6, 0, 4), Parent = chips })
-	for _, d in ipairs(Config.Shots) do
-		local ok = knows(d.id)
-		button({ TextSize = 12, Text = (ok and d.icon or "🔒") .. " " .. d.name, TextTransparency = ok and 0 or 0.45, BackgroundColor3 = Color3.fromRGB(44, 50, 70), Parent = chips }, function()
-			if SL.playing then
-				toast("경기가 끝나면 바꿀 수 있어요")
-			elseif not ok then
-				toast("🎓 아래에서 먼저 배워요")
-			else
-				Request:FireServer("slots", SL.edit[1], SL.edit[2], d.id)
-			end
+	-- 🌳 기술 트리
+	label({ Size = UDim2.new(1, -8, 0, 24), TextSize = 16, Font = Enum.Font.GothamBlack, TextColor3 = GOLD, TextXAlignment = Enum.TextXAlignment.Left, Text = "🌳 기술 트리", Parent = body })
+	label({ Size = UDim2.new(1, -8, 0, 34), TextWrapped = true, TextSize = 13, TextColor3 = SUB, TextXAlignment = Enum.TextXAlignment.Left,
+		Text = string.format("레벨이 오를 때마다 기술 포인트 1 (5 레벨마다 1 더). 기술은 3등급까지, 등급이 오를수록 빠르고 회전이 세고 덜 빗나가요.  남은 SP: %d", sp), Parent = body })
+	local tabs = new("Frame", { Size = UDim2.new(1, -8, 0, 34), BackgroundTransparency = 1, Parent = body })
+	new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 6), Parent = tabs })
+	for _, c in ipairs(Config.SHOT_CATS) do
+		button({ Size = UDim2.new(1 / 3, -4, 1, 0), TextSize = 14, Font = Enum.Font.GothamBlack, Text = c.name,
+			BackgroundColor3 = SL.tab == c.id and CATCOL[c.id] or DARK, Parent = tabs }, function()
+			SL.tab = c.id
+			renderSkills()
 		end)
 	end
-	label({ Size = UDim2.new(1, -8, 0, 36), TextWrapped = true, TextSize = 13, TextColor3 = Color3.fromRGB(200, 210, 230), TextXAlignment = Enum.TextXAlignment.Left,
-		Text = "연습대에서 🤖 공 기계가 공을 줘요. 정해진 횟수만큼 성공하면 그 기술을 경기에서 쓸 수 있어요. 배운 기술도 다시 연습할 수 있어요.", Parent = body })
-	for _, kind in ipairs({ "shot", "serve" }) do
-		label({ Size = UDim2.new(1, -8, 0, 24), TextSize = 16, Font = Enum.Font.GothamBlack, TextColor3 = GOLD, TextXAlignment = Enum.TextXAlignment.Left, Text = kind == "shot" and "🏓 치기 기술" or "🌀 서브 기술", Parent = body })
+	for _, d in ipairs(Config.Shots) do
+		if d.cat == SL.tab then
+			local r = SL.rank(d.id)
+			local nextLv = r < Config.RANK_MAX and Config.skillLv(d, r + 1) or 0
+			local cost = r < Config.RANK_MAX and Config.skillCost(d, r + 1) or 0
+			local reqOk = not d.req or SL.rank(d.req[1]) >= d.req[2]
+			local lvOk = me.level >= nextLv
+			local rw = new("Frame", { Size = UDim2.new(1, -8, 0, 98), BackgroundColor3 = r > 0 and Color3.fromRGB(30, 46, 44) or Color3.fromRGB(32, 36, 50), Parent = body },
+				{ corner(10), stroke(r > 0 and CATCOL[d.cat]:Lerp(Color3.new(1, 1, 1), 0.3) or Color3.fromRGB(70, 78, 100), r > 0 and 2 or 1) })
+			label({ Position = UDim2.new(0, 10, 0, 8), Size = UDim2.new(0, 44, 0, 44), TextSize = 30, Text = d.icon, TextTransparency = r > 0 and 0 or 0.5, Parent = rw })
+			-- 등급 점
+			local pips = ""
+			for k = 1, Config.RANK_MAX do
+				pips ..= k <= r and "●" or "○"
+			end
+			label({ Position = UDim2.new(0, 6, 0, 56), Size = UDim2.new(0, 52, 0, 18), TextSize = 13, TextColor3 = GOLD, Text = pips, Parent = rw })
+			label({ Position = UDim2.new(0, 10, 0, 76), Size = UDim2.new(0, 44, 0, 16), TextSize = 11, TextColor3 = SUB, Text = string.rep("★", d.tier), Parent = rw })
+			label({ Position = UDim2.new(0, 64, 0, 6), Size = UDim2.new(1, -176, 0, 22), TextXAlignment = Enum.TextXAlignment.Left, TextSize = 17, Font = Enum.Font.GothamBlack, Text = d.name, Parent = rw })
+			local need = {}
+			if r < Config.RANK_MAX then
+				table.insert(need, (lvOk and "✅" or "⛔") .. " Lv " .. nextLv)
+				if d.req and r == 0 then
+					local rd = SL.def(d.req[1])
+					table.insert(need, (reqOk and "✅ " or "⛔ ") .. rd.name .. " " .. d.req[2] .. "등급")
+				end
+			end
+			label({ Position = UDim2.new(0, 64, 0, 28), Size = UDim2.new(1, -176, 0, 50), TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, TextWrapped = true, TextSize = 12, TextColor3 = SUB,
+				Text = d.desc, Parent = rw })
+			label({ Position = UDim2.new(0, 64, 1, -22), Size = UDim2.new(1, -176, 0, 18), TextXAlignment = Enum.TextXAlignment.Left, TextSize = 12, TextColor3 = Color3.fromRGB(240, 210, 140),
+				Text = table.concat(need, "   "), Parent = rw })
+			local txt, col
+			if r >= Config.RANK_MAX then
+				txt, col = "MAX", Color3.fromRGB(70, 70, 80)
+			else
+				local can = lvOk and reqOk and sp >= cost
+				txt = string.format("%s\nSP %d", r == 0 and "찍기" or "강화", cost)
+				col = can and Color3.fromRGB(60, 150, 80) or Color3.fromRGB(70, 60, 64)
+			end
+			button({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 0, 10), Size = UDim2.new(0, 96, 0, 46), Text = txt, TextSize = 14, BackgroundColor3 = col, Parent = rw }, function()
+				if r < Config.RANK_MAX then
+					Request:FireServer("skillup", d.id)
+				end
+			end)
+			-- 슬롯에 넣기 (경기 밖) · 연습대 (연습이 있는 기술)
+			if r > 0 then
+				button({ AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -10, 1, -8), Size = UDim2.new(0, 46, 0, 28), Text = "넣기", TextSize = 12, BackgroundColor3 = Color3.fromRGB(150, 110, 30), Parent = rw }, function()
+					if SL.playing then
+						toast("경기가 끝나면 바꿀 수 있어요")
+						return
+					end
+					local sd, i = SL.edit[1], SL.edit[2]
+					if sd ~= d.cat then
+						sd, i = d.cat, 1
+					end
+					Request:FireServer("slots", sd, i, d.id)
+				end)
+				if Config.lesson(d.id) then
+					button({ AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -60, 1, -8), Size = UDim2.new(0, 46, 0, 28), Text = "연습", TextSize = 12, BackgroundColor3 = Color3.fromRGB(60, 120, 180), Parent = rw }, function()
+						Request:FireServer("lesson", d.id)
+						panel.Visible = false
+					end)
+				end
+			end
+		end
+	end
+	label({ Size = UDim2.new(1, -8, 0, 36), TextWrapped = true, TextSize = 13, TextColor3 = SUB, TextXAlignment = Enum.TextXAlignment.Left,
+		Text = "서브는 연습대에서 🤖 공 기계로 배워요. 정해진 횟수만큼 성공하면 경기에서 쓸 수 있어요.", Parent = body })
+	for _, kind in ipairs({ "serve" }) do
+		label({ Size = UDim2.new(1, -8, 0, 24), TextSize = 16, Font = Enum.Font.GothamBlack, TextColor3 = GOLD, TextXAlignment = Enum.TextXAlignment.Left, Text = "🌀 서브 기술", Parent = body })
 		for _, L in ipairs(Config.Lessons) do
 			if L.kind == kind then
 				local d = skillDef(L.id)
@@ -1536,7 +1605,7 @@ button({ Size = UDim2.new(0, 111, 1, 0), Text = "🏓 라켓", Parent = menu }, 
 end)
 local menu2 = new("Frame", { Position = UDim2.new(0, 12, 0, 172), Size = UDim2.new(0, 230, 0, 40), BackgroundTransparency = 1, Parent = gui })
 new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 8), Parent = menu2 })
-button({ Size = UDim2.new(0, 111, 1, 0), Text = "🎓 기술", BackgroundColor3 = Color3.fromRGB(30, 100, 70), Parent = menu2 }, function()
+SL.skillBtn = button({ Size = UDim2.new(0, 111, 1, 0), Text = "🎓 기술", BackgroundColor3 = Color3.fromRGB(30, 100, 70), Parent = menu2 }, function()
 	openPanel("skills")
 end)
 button({ Size = UDim2.new(0, 111, 1, 0), Text = "📖 스토리", BackgroundColor3 = Color3.fromRGB(130, 90, 20), Parent = menu2 }, function()
@@ -1612,6 +1681,10 @@ local function refreshMe()
 	xpLbl.Text = string.format("경험치 %d / %d", me.xp, me.xpNeed)
 	statsBtn.Text = me.points > 0 and string.format("📊 선수 (+%d)", me.points) or "📊 선수"
 	statsBtn.BackgroundColor3 = me.points > 0 and Color3.fromRGB(150, 110, 30) or DARK
+	if SL.skillBtn then
+		SL.skillBtn.Text = (me.sp or 0) > 0 and string.format("🎓 기술 (SP %d)", me.sp) or "🎓 기술"
+		SL.skillBtn.BackgroundColor3 = (me.sp or 0) > 0 and Color3.fromRGB(150, 110, 30) or Color3.fromRGB(30, 100, 70)
+	end
 	adminBtn.Visible = me.admin == true
 	if panel.Visible then
 		renderPanel()
@@ -1680,9 +1753,9 @@ local function buildBar(mode: string)
 	barBtns = {}
 	table.clear(SL.btns)
 	if mode == "shot" then
-		-- 받기: 슬롯 3칸. 누르고 있다가 떼면 그 칸 기술로 친다 (화면 버튼도 같다)
-		for i = 1, 3 do
-			local b = button({ Size = UDim2.new(0, touch and 112 or 124, 0, touch and 78 or 70), TextSize = 14, TextWrapped = true, Text = "", Parent = bar }, function() end)
+		-- 받기: 그 쪽 슬롯 3칸 (1 · 2 · 3) + 스페셜 3칸 (4 · 5 · 6). 누르고 있다가 떼면 그 칸 기술로 친다 (화면 버튼도 같다)
+		for i = 1, 6 do
+			local b = button({ Size = UDim2.new(0, touch and 92 or 104, 0, touch and 74 or 66), TextSize = 13, TextWrapped = true, Text = "", Parent = bar }, function() end)
 			b.MouseButton1Down:Connect(function()
 				SL.slot = i
 				if SL.press then
@@ -1728,14 +1801,15 @@ local function paintBar()
 	if barMode == "shot" then
 		local sd = SL.sideFor and SL.sideFor() or "fh"
 		local arr = SL.slots(sd)
-		barTitle.Text = (sd == "fh" and "포핸드" or "백핸드") .. "  ·  1, 2, 3 누르고 있다가 떼기"
+		local spArr = SL.slots("sp")
+		barTitle.Text = (sd == "fh" and "포핸드" or "백핸드") .. "  1, 2, 3   ·   스페셜  4, 5, 6   (누르고 있다가 떼기)"
 		for i, b in ipairs(SL.btns) do
-			local d = SL.def(arr[i])
+			local d = SL.def(i <= 3 and arr[i] or spArr[i - 3])
 			local on = i == SL.slot
 			local ok = knows(d.id)
 			b.Text = string.format("%s\n%s\n[%d]", ok and d.icon or "🔒", d.name, i)
 			b.TextTransparency = ok and 0 or 0.45
-			b.BackgroundColor3 = on and Color3.fromRGB(200, 140, 30) or (sd == "fh" and DARK or Color3.fromRGB(34, 40, 70))
+			b.BackgroundColor3 = on and Color3.fromRGB(200, 140, 30) or (i > 3 and Color3.fromRGB(60, 34, 76) or (sd == "fh" and DARK or Color3.fromRGB(34, 40, 70)))
 		end
 		return
 	end
@@ -1872,7 +1946,7 @@ for i, st in ipairs({
 	{ "🏓", touch and "직접 움직여 공을 발밑 원 안에 두고, 🏓 버튼을 누르고 있다가 떼면 쳐요" or "WASD 로 직접 움직여 공을 발밑 원 안에 두고, 클릭 (스페이스, F) 을 누르고 있다가 떼면 쳐요", "공은 마우스가 가리키는 곳으로. 오래 누를수록 세게 (강타는 빗나가기 쉬움). 공이 꼭대기 근처에서 몸 가까이 있을 때 떼면 PERFECT" },
 	{ "🟢", "공이 오면 바닥에 초록 동그라미가 떠요. 거기 서 있어야 팔이 닿아요", touch and "💨 대시 버튼으로 확 달려가요, 가만히 있으면 자동으로 걸어가요" or "Shift (또는 Q) = 💨 대시, 가만히 있으면 자동으로 걸어가요" },
 	{ "🎯", touch and "치는 순간 조이스틱 방향으로 보내요" or "치는 순간 누른 방향으로 보내요", "앞(W) 깊게, 뒤(S) 짧게, 옆(A/D) 구석, 안 누르면 가운데 (파란 동그라미)" },
-	{ "🔥", touch and "받을 땐 아래 1, 2, 3 칸 버튼을 누르고 있다가 떼기" or "받을 땐 1, 2, 3 을 누르고 있다가 떼면 그 칸 기술로", "포핸드, 백핸드는 저절로. 칸에 넣을 기술은 🎓 기술 에서 (경기 밖에서만)" },
+	{ "🔥", touch and "받을 땐 아래 칸 버튼을 누르고 있다가 떼기" or "받을 땐 1, 2, 3 (포핸드 / 백핸드) · 4, 5, 6 (스페셜) 을 누르고 있다가 떼기", "포핸드, 백핸드는 저절로. 기술은 🎓 기술 트리에서 SP 로 찍고 슬롯에 넣어요 (경기 밖에서만)" },
 	{ "🌀", touch and "내 서브: 서브 고르고 빨간 버튼" or "내 서브: 1~6 으로 고르고 스페이스", "공 꼬리 색 = 회전, 위에 뜨는 글자로 회전을 읽어요" },
 }) do
 	local r = new("Frame", { Size = UDim2.new(1, 0, 0, 46), BackgroundColor3 = Color3.fromRGB(30, 36, 54), ZIndex = 16, Parent = howList }, { corner(10) })
@@ -3236,14 +3310,17 @@ local function swingAt(kindShot: string, quality: string?, power: number?)
 	local root = myRoot()
 	local o = TABLE_POS[myId]
 	if c then
-		local BACK = { drive = "back", block = "bblock", flick = "bflick", cut = "bcut" }
-		if BACK[kind] and b and b.sim and root then
+		-- 기술의 동작. 스페셜 · 연습대에선 공이 몸 왼쪽이면 백핸드 동작
+		local def = Config.shotDef(kind)
+		local anim = def and def.anim or kind
+		local free = def ~= nil and (def.cat == "sp" or (tstate[myId] ~= nil and tstate[myId].drill ~= nil))
+		if def and def.banim and free and b and b.sim and root then
 			local rel = (b.sim.p.X - Config.toLocal(o, root.Position).X) * -sideSign(mySide)
 			if rel > 0.4 then
-				kind = BACK[kind]
+				anim = def.banim
 			end
 		end
-		playAnim(c, kind)
+		playAnim(c, anim)
 		if kind == "smash" then
 			camFx.shake = math.max(camFx.shake, 0.35)
 			FX.flash(0.16)
@@ -3373,25 +3450,22 @@ function H.doSwing(power: number, q: string)
 		combo = 0
 		showJudge("OK", Color3.new(1, 1, 1))
 	end
-	-- 상황 따라 저절로: 높이 뜬 공 + 강타 = 스매시, 멀리 뒤에서 낮은 공 + 약하게 = 높이 띄워 넘기기 (로브)
-	-- 칠 기술: 포핸드 · 백핸드는 공 위치로 저절로, 그쪽 슬롯의 고른 칸 (연습대에선 배우는 기술)
+	-- 칠 기술: 1 · 2 · 3 = 공 위치로 정해진 쪽 (포핸드 / 백핸드) 슬롯, 4 · 5 · 6 = 스페셜 슬롯 (연습대에선 배우는 기술)
 	local shotId = selShot
 	local tsd = myId and tstate[myId]
 	if not (tsd and tsd.drill) then
-		shotId = SL.slots(SL.sideFor())[SL.slot] or "drive"
-		if not knows(shotId) then
-			shotId = "drive"
+		local side = SL.sideFor()
+		if SL.slot > 3 then
+			shotId = SL.slots("sp")[SL.slot - 3] or Config.BASIC_SHOT[side]
+		else
+			shotId = SL.slots(side)[SL.slot] or Config.BASIC_SHOT[side]
 		end
-	end
-	local b = myId and balls[myId]
-	if b and b.sim then
-		local sp = (b.sim :: Ball.State).p
-		if sp.Y > P.TOP + 2.4 and power >= 0.85 and knows("smash") and shotId ~= "smash" then
-			shotId = "smash"
-			showJudge("스매시!", Color3.fromRGB(255, 120, 80))
-		elseif math.abs(sp.Z) > P.L / 2 + 3.5 and sp.Y < P.TOP and power < 0.35 and knows("lob") then
-			shotId = "lob"
-			showJudge("높이 띄워 넘기기", Color3.fromRGB(150, 220, 255))
+		if not knows(shotId) then
+			shotId = Config.BASIC_SHOT[side]
+		end
+		local d = Config.shotDef(shotId)
+		if d and d.cat == "sp" then
+			showJudge(d.icon .. " " .. d.name, Color3.fromRGB(210, 150, 255))
 		end
 	end
 	swingAt(shotId, q, power)
@@ -3757,15 +3831,11 @@ UserInputService.InputBegan:Connect(function(input, processed)
 		local names = { One = "1", Two = "2", Three = "3", Four = "4", Five = "5", Six = "6" }
 		local key = names[input.KeyCode.Name]
 		if key and barMode ~= "serve" then
-			-- 받기: 1 · 2 · 3 = 그 칸으로 누르고 있다가 떼기
+			-- 받기: 1 · 2 · 3 = 그 쪽 칸, 4 · 5 · 6 = 스페셜. 누르고 있다가 떼기
 			local n = tonumber(key) :: number
-			if n <= 3 then
-				SL.slot = n
-				if SL.press then
-					SL.press(n)
-				end
-			else
-				toast("받을 땐 1, 2, 3 칸만 써요. 칸은 🎓 기술에서 바꿔요")
+			SL.slot = n
+			if SL.press then
+				SL.press(n)
 			end
 			return
 		end
@@ -3790,7 +3860,7 @@ end)
 -- 떼면 휘두른다 (스페이스 · F · 클릭 · 화면 · 패드)
 UserInputService.InputEnded:Connect(function(input)
 	local k = input.KeyCode
-	local slotKey = ({ One = 1, Two = 2, Three = 3 } :: any)[k.Name]
+	local slotKey = ({ One = 1, Two = 2, Three = 3, Four = 4, Five = 5, Six = 6 } :: any)[k.Name]
 	if slotKey and SL.release then
 		SL.release(slotKey)
 	end

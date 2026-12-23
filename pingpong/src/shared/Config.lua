@@ -1,7 +1,7 @@
 -- 탁구 설정: 대 크기와 물리, 기술, 서브, 선수 능력, 라켓
 local Config = {}
 
-Config.VERSION = "0.39.0"
+Config.VERSION = "0.40.0"
 
 ------------------------------------------------------------------------
 -- 탁구대와 공 (칸 단위. 실제 비율 그대로, 시간은 조금 느리게 해서 받아칠 여유를 준다)
@@ -42,41 +42,91 @@ end
 --   readTop / readBack: 들어오는 윗회전 / 아랫회전을 얼마나 이겨 내는지 (0~1), err: 빗나가는 정도 배율
 --   (블록은 윗회전에 강하고 아랫회전에 약하다. 커트 · 드라이브 · 플릭은 아랫회전을 잘 걷어 낸다)
 ------------------------------------------------------------------------
+-- 치기 기술: 포핸드 (fh) · 백핸드 (bh) · 스페셜 (sp). 이름은 실제 탁구에서 쓰는 이름만
+--   cat = 어느 슬롯에 들어가나, anim = 휘두르는 동작 (banim = 공이 백핸드 쪽일 때. 스페셜 · AI 만)
+--   tier = 단계 (찍는 값), lv = 처음 찍을 수 있는 레벨, req = 먼저 찍어야 하는 기술 { id, 등급 }
+--   arc = 네트 위로 띄우는 여유 (클수록 높이 넘어간다)
 Config.Shots = {
-	{ id = "drive", key = "1", name = "드라이브", icon = "🔥", speed = 22, top = 120, side = 0, readTop = 0.65, readBack = 0.7, err = 1.0,
+	-- 포핸드
+	{ id = "drive", cat = "fh", anim = "drive", banim = "back", tier = 1, lv = 1, key = "1", name = "포핸드 드라이브", icon = "🔥", speed = 22, top = 120, side = 0, readTop = 0.65, readBack = 0.7, err = 1.0,
 		desc = "강한 윗회전. 상대 쪽에서 낮게 꺾여 앞으로 뻗는다" },
-	{ id = "smash", key = "2", name = "스매시", icon = "💥", speed = 34, top = 30, side = 0, readTop = 0.5, readBack = 0.45, err = 1.1, needHigh = true,
+	{ id = "block", cat = "fh", anim = "block", banim = "bblock", tier = 1, lv = 1, key = "4", name = "포핸드 블록", icon = "🛡", speed = 0, top = 25, side = 0, readTop = 0.75, readBack = 0.3, err = 0.7, useIncoming = true,
+		desc = "빠른 공의 힘을 그대로 돌려준다. 실수가 적다. 아랫회전엔 약하다" },
+	{ id = "cut", cat = "fh", anim = "cut", banim = "bcut", tier = 1, lv = 2, key = "3", name = "포핸드 커트", icon = "🔪", speed = 12, top = -110, side = 0, readTop = 0.8, readBack = 0.9, err = 0.8,
+		desc = "면을 열고 공 밑을 깎는다 (아랫회전). 느리고 낮게, 상대가 들어 올리기 어렵다" },
+	{ id = "long", cat = "fh", anim = "drive", tier = 1, lv = 3, req = { "drive", 1 }, name = "포핸드 롱", icon = "➰", speed = 26, top = 45, side = 0, readTop = 0.72, readBack = 0.4, err = 0.9,
+		desc = "회전을 적게, 평평하고 빠르게 받아친다. 아랫회전 공엔 걸리기 쉽다" },
+	{ id = "flick", cat = "fh", anim = "flick", banim = "bflick", tier = 2, lv = 6, req = { "cut", 1 }, key = "5", name = "포핸드 플릭", icon = "⚡", speed = 18, top = 70, side = 55, readTop = 0.45, readBack = 0.75, err = 0.95,
+		desc = "네트 앞 짧은 공을 손목으로 튕긴다. 옆회전이 섞여 휜다" },
+	{ id = "loop", cat = "fh", anim = "drive", tier = 3, lv = 12, req = { "drive", 2 }, arc = 0.7, name = "루프 드라이브", icon = "🌀", speed = 15, top = 200, side = 0, readTop = 0.55, readBack = 0.92, err = 0.85,
+		desc = "느리지만 아주 센 윗회전. 높이 넘어가 상대 쪽에서 뚝 떨어지며 튄다. 아랫회전도 걷어 올린다" },
+	-- 백핸드
+	{ id = "bdrive", cat = "bh", anim = "back", tier = 1, lv = 1, name = "백핸드 드라이브", icon = "🔥", speed = 20, top = 105, side = 0, readTop = 0.6, readBack = 0.65, err = 1.0,
+		desc = "몸 앞에서 팔뚝을 펴며 윗회전을 건다" },
+	{ id = "bshort", cat = "bh", anim = "bblock", tier = 1, lv = 1, name = "백핸드 쇼트", icon = "🛡", speed = 0, top = 30, side = 0, readTop = 0.8, readBack = 0.3, err = 0.65, useIncoming = true,
+		desc = "몸 앞에서 짧게 대 주며 상대 힘으로 돌려보낸다. 가장 안정적" },
+	{ id = "bpush", cat = "bh", anim = "bcut", tier = 1, lv = 2, name = "백핸드 커트", icon = "🔪", speed = 11, top = -100, side = 0, readTop = 0.8, readBack = 0.9, err = 0.75,
+		desc = "배 앞에서 면을 열고 밀어 깎는다. 짧은 아랫회전 공을 받을 때" },
+	{ id = "bflick", cat = "bh", anim = "bflick", tier = 2, lv = 6, req = { "bpush", 1 }, name = "백핸드 플릭", icon = "⚡", speed = 17, top = 75, side = 40, readTop = 0.45, readBack = 0.75, err = 0.95,
+		desc = "손목을 감았다가 튕겨 짧은 공을 공격한다" },
+	{ id = "chiquita", cat = "bh", anim = "bflick", tier = 3, lv = 14, req = { "bflick", 2 }, name = "치키타", icon = "🍌", speed = 19, top = 95, side = 85, readTop = 0.5, readBack = 0.9, err = 1.0,
+		desc = "손목을 크게 감아 공 옆을 긁는 백핸드 플릭. 옆회전이 아주 세서 크게 휜다" },
+	-- 스페셜 (4 · 5 · 6)
+	{ id = "lob", cat = "sp", anim = "lob", tier = 1, lv = 4, key = "6", name = "로브", icon = "🌙", speed = 9, top = 60, side = 0, readTop = 0.85, readBack = 0.7, err = 0.9, lob = true,
+		desc = "멀리 물러나 높이 띄워 버틴다. 스매시를 받아낼 때" },
+	{ id = "smash", cat = "sp", anim = "smash", tier = 2, lv = 5, req = { "drive", 1 }, key = "2", name = "스매시", icon = "💥", speed = 34, top = 30, side = 0, readTop = 0.5, readBack = 0.45, err = 1.1, needHigh = true,
 		desc = "높이 뜬 공을 내리꽂는다. 낮은 공에 쓰면 잘 빗나간다" },
-	{ id = "cut", key = "3", name = "커트", icon = "🔪", speed = 12, top = -110, side = 0, readTop = 0.8, readBack = 0.9, err = 0.8,
-		desc = "아랫회전. 느리고 낮게, 상대가 들어 올리기 어렵다" },
-	{ id = "block", key = "4", name = "블록", icon = "🛡", speed = 0, top = 25, side = 0, readTop = 0.75, readBack = 0.3, err = 0.7, useIncoming = true,
-		desc = "빠른 공의 힘을 그대로 돌려준다. 실수가 적다" },
-	{ id = "flick", key = "5", name = "플릭", icon = "⚡", speed = 18, top = 70, side = 55, readTop = 0.45, readBack = 0.75, err = 0.95,
-		desc = "짧은 공을 손목으로 튕겨 옆회전을 섞어 공격" },
-	{ id = "lob", key = "6", name = "로브", icon = "🌙", speed = 9, top = 60, side = 0, readTop = 0.85, readBack = 0.7, err = 0.9, lob = true,
-		desc = "멀리서 높이 띄워 버틴다" },
+	{ id = "chop", cat = "sp", anim = "cut", banim = "bcut", tier = 2, lv = 8, req = { "cut", 1 }, arc = 0.45, name = "커트 수비", icon = "🪓", speed = 12, top = -175, side = 0, readTop = 0.92, readBack = 0.85, err = 0.85,
+		desc = "탁구대에서 멀리 떨어져 위에서 아래로 크게 깎아 넘긴다. 센 드라이브도 아랫회전으로 돌려준다" },
+	{ id = "counter", cat = "sp", anim = "drive", banim = "back", tier = 3, lv = 15, req = { "drive", 3 }, counter = true, name = "카운터 드라이브", icon = "🎯", speed = 0, top = 150, side = 0, readTop = 0.85, readBack = 0.35, err = 1.15,
+		desc = "상대 드라이브를 맞받아 더 빠르게 되돌린다. 들어온 공이 빠를수록 세다" },
 }
-
--- 기술 슬롯: 포핸드 3칸 · 백핸드 3칸 (모두 6개). 받을 때 포핸드 · 백핸드는 공 위치로 저절로, 1 · 2 · 3 으로 칸을 골라 친다
---   경기 밖에서만 바꿀 수 있다. 아직 안 배운 기술은 칸에 있어도 드라이브로 나간다
-Config.SLOTS_DEFAULT = { fh = { "drive", "cut", "block" }, bh = { "drive", "cut", "block" } }
-function Config.isShot(id: any): boolean
+Config.SHOT_CATS = { { id = "fh", name = "포핸드" }, { id = "bh", name = "백핸드" }, { id = "sp", name = "스페셜" } }
+Config.BASIC_SHOT = { fh = "drive", bh = "bdrive", sp = "drive" } -- 안 찍은 기술 대신 나가는 것
+function Config.shotDef(id: any): any?
 	for _, d in ipairs(Config.Shots) do
 		if d.id == id then
-			return true
+			return d
 		end
 	end
-	return false
+	return nil
 end
--- 저장된 값이 이상하면 기본으로 채운다
-function Config.cleanSlots(v: any): { fh: { string }, bh: { string } }
-	local out = { fh = table.clone(Config.SLOTS_DEFAULT.fh), bh = table.clone(Config.SLOTS_DEFAULT.bh) }
+
+-- 기술 포인트 (SP): 레벨이 오를 때마다 1, 5 레벨마다 1 더. 기술은 3등급까지 찍는다
+--   찍는 값 = 단계 + 등급 - 1 (1단계: 1 · 2 · 3, 2단계: 2 · 3 · 4, 3단계: 3 · 4 · 5)
+--   등급마다 필요한 레벨 = 처음 레벨 + (등급 - 1) × 5
+Config.RANK_MAX = 3
+function Config.spForLevel(level: number): number
+	return 1 + (level % 5 == 0 and 1 or 0)
+end
+function Config.skillCost(d: any, rank: number): number
+	return d.tier + rank - 1
+end
+function Config.skillLv(d: any, rank: number): number
+	return d.lv + (rank - 1) * 5
+end
+-- 등급이 오를수록: 빠르기 +5%, 회전 +8%, 빗나감 -10% (한 등급마다)
+function Config.rankMul(rank: number): (number, number, number)
+	local r = math.clamp(rank, 1, Config.RANK_MAX) - 1
+	return 1 + 0.05 * r, 1 + 0.08 * r, 1 - 0.1 * r
+end
+
+-- 기술 슬롯: 포핸드 3칸 (1 · 2 · 3) · 백핸드 3칸 (1 · 2 · 3) · 스페셜 3칸 (4 · 5 · 6)
+--   받을 때 포핸드 · 백핸드는 공 위치로 저절로. 경기 밖에서만 바꿀 수 있다. 안 찍은 기술은 기본 기술로 나간다
+Config.SLOTS_DEFAULT = { fh = { "drive", "block", "cut" }, bh = { "bdrive", "bshort", "bpush" }, sp = { "smash", "lob", "chop" } }
+function Config.isShot(id: any): boolean
+	return Config.shotDef(id) ~= nil
+end
+-- 저장된 값이 이상하면 기본으로 채운다 (칸마다 그 쪽 기술만)
+function Config.cleanSlots(v: any): { fh: { string }, bh: { string }, sp: { string } }
+	local out = { fh = table.clone(Config.SLOTS_DEFAULT.fh), bh = table.clone(Config.SLOTS_DEFAULT.bh), sp = table.clone(Config.SLOTS_DEFAULT.sp) }
 	if type(v) == "table" then
-		for _, sd in ipairs({ "fh", "bh" }) do
+		for _, sd in ipairs({ "fh", "bh", "sp" }) do
 			local arr = v[sd]
 			if type(arr) == "table" then
 				for i = 1, 3 do
-					if Config.isShot(arr[i]) then
+					local d = Config.shotDef(arr[i])
+					if d and d.cat == sd then
 						out[sd][i] = arr[i]
 					end
 				end
@@ -716,7 +766,7 @@ Config.Tables = {
 -- 기술 배우기: 연습대에서 공 기계가 주는 공으로 정해진 만큼 성공하면 배운다
 --   feed = 기계가 주는 공 (speed · top 윗회전(-면 아랫회전) · depth 내 반쪽 깊이 · margin 네트 위 여유 · mix 회전 섞기)
 ------------------------------------------------------------------------
-Config.START_SKILLS = { drive = true, block = true, basic = true }
+Config.START_SKILLS = { drive = true, block = true, bdrive = true, bshort = true, basic = true }
 -- 탁구 로봇 연습 (점수 대신 성공 수. total 번 하면 끝)
 Config.Practice = {
 	{ id = "p_serve", name = "서브 연습", icon = "🎯", total = 10, desc = "배운 서브를 골라 10번. 상대 쪽에 제대로 들어가면 성공" },
@@ -743,10 +793,10 @@ Config.Feeds = {
 Config.Lessons = {
 	{ id = "drive", kind = "shot", level = 1, price = 0, need = 5, feed = "mixed", tips = { "공이 튀어 올라 꼭대기를 지날 때 친다", "아래에서 위로 감아 올리듯 (윗회전)", "아랫회전 공도 드라이브면 걷어 올린다" } },
 	{ id = "block", kind = "shot", level = 1, price = 0, need = 5, feed = "fast", tips = { "빠른 윗회전 공을 짧게 대 준다", "상대 힘을 그대로 돌려보낸다", "아랫회전엔 약하니 조심" } },
-	{ id = "cut", kind = "shot", level = 2, price = 100, need = 5, feed = "backspin", tips = { "라켓을 눕혀 공 밑을 깎는다 (아랫회전)", "낮고 느리게 상대 쪽 깊숙이", "어떤 회전도 잘 받아낸다" } },
-	{ id = "smash", kind = "shot", level = 3, price = 150, need = 4, feed = "high", tips = { "높이 뜬 공을 위에서 내리친다", "공이 낮으면 잘 빗나간다", "W 를 누르고 치면 깊게 꽂힌다" } },
-	{ id = "lob", kind = "shot", level = 4, price = 200, need = 4, feed = "smashed", tips = { "뒤로 물러나 높이 띄워 버틴다", "스매시를 받아낼 때 쓴다", "깊이 띄울수록 안전하다" } },
-	{ id = "flick", kind = "shot", level = 5, price = 300, need = 4, feed = "shortback", tips = { "네트 앞 짧은 공을 손목으로 튕긴다", "옆회전이 섞여 휜다", "짧은 아랫회전 서브를 공격할 때" } },
+	{ id = "cut", kind = "shot", level = 1, price = 0, need = 5, feed = "backspin", tips = { "라켓을 눕혀 공 밑을 깎는다 (아랫회전)", "낮고 느리게 상대 쪽 깊숙이", "어떤 회전도 잘 받아낸다" } },
+	{ id = "smash", kind = "shot", level = 1, price = 0, need = 4, feed = "high", tips = { "높이 뜬 공을 위에서 내리친다", "공이 낮으면 잘 빗나간다", "W 를 누르고 치면 깊게 꽂힌다" } },
+	{ id = "lob", kind = "shot", level = 1, price = 0, need = 4, feed = "smashed", tips = { "뒤로 물러나 높이 띄워 버틴다", "스매시를 받아낼 때 쓴다", "깊이 띄울수록 안전하다" } },
+	{ id = "flick", kind = "shot", level = 1, price = 0, need = 4, feed = "shortback", tips = { "네트 앞 짧은 공을 손목으로 튕긴다", "옆회전이 섞여 휜다", "짧은 아랫회전 서브를 공격할 때" } },
 	{ id = "basic", kind = "serve", level = 1, price = 0, need = 3, tips = { "공을 살짝 띄우고 앞으로 밀어 넣는다", "S 를 누르면 짧게, W 는 길게", "스페이스로 서브" } },
 	{ id = "shortback", kind = "serve", level = 2, price = 120, need = 4, tips = { "네트 앞에 짧게 떨어지는 아랫회전", "상대가 공격하기 어렵다", "S 를 누르고 서브" } },
 	{ id = "fastlong", kind = "serve", level = 3, price = 180, need = 4, tips = { "끝줄까지 빠르게 찌르는 서브", "W 를 누르고 서브", "기습으로 쓴다" } },
