@@ -1074,9 +1074,12 @@ function World.build(parent: Instance, origin: Vector3): Model
 			end
 			-- 조명탑 2개 (코트를 비춘다)
 			for sz = -1, 1, 2 do
+				-- 기둥 + 위 가로대 + 어두운 등 몸통 (빛나는 건 아랫면 판만: 멀리서 하얀 막대가 떠 보이지 않게)
 				local lx, lz = tx + 15.6, tz + sz * 20
-				p({ Name = "LightPole", Size = Vector3.new(0.5, 18, 0.5), Position = Vector3.new(lx, 9, lz), Color = W(60, 64, 66), Material = Enum.Material.Metal })
-				local head = p({ Name = "FloodHead", Size = Vector3.new(2.6, 1, 1.2), CFrame = CFrame.new(lx - 1, 18, lz) * CFrame.Angles(0, 0, math.rad(-25)), Color = W(250, 246, 230), Material = Enum.Material.Neon })
+				p({ Name = "LightPole", Size = Vector3.new(0.7, 16, 0.7), Position = Vector3.new(lx, 8, lz), Color = W(60, 64, 66), Material = Enum.Material.Metal })
+				p({ Name = "LightArm", Size = Vector3.new(3.4, 0.35, 0.35), Position = Vector3.new(lx - 1.4, 15.8, lz), Color = W(60, 64, 66), Material = Enum.Material.Metal })
+				p({ Name = "FloodBody", Size = Vector3.new(2.2, 0.8, 1.3), Position = Vector3.new(lx - 2.6, 15.3, lz), Color = W(44, 46, 50), Material = Enum.Material.Metal })
+				local head = p({ Name = "FloodHead", Size = Vector3.new(1.9, 0.08, 1.05), Position = Vector3.new(lx - 2.6, 14.88, lz), Color = W(255, 248, 232), Material = Enum.Material.Neon, CanCollide = false })
 				local sl = Instance.new("SpotLight")
 				sl.Face = Enum.NormalId.Bottom
 				sl.Angle = 75
@@ -1091,20 +1094,36 @@ function World.build(parent: Instance, origin: Vector3): Model
 		for row = 0, 3 do
 			p({ Name = "Bleacher", Size = Vector3.new(130, 0.8 + row * 0.9, 2.6), Position = Vector3.new(440, (0.8 + row * 0.9) / 2, pz0 + 3 + (3 - row) * 2.6), Color = row % 2 == 0 and W(196, 70, 60) or W(220, 214, 200), Material = Enum.Material.SmoothPlastic })
 		end
-		-- 머리 위 전구 줄 (코트 사이를 지그재그)
-		for i = 0, 26 do
-			local x = 372 + i * 5
-			local y = 11.5 - math.abs(math.sin(i * 0.9)) * 1.2
-			local bulb = p({ Name = "StringBulb", Shape = Enum.PartType.Ball, Size = Vector3.new(0.5, 0.5, 0.5), Position = Vector3.new(x, y, 98), Color = i % 3 == 0 and W(255, 200, 120) or W(255, 236, 190), Material = Enum.Material.Neon, CanCollide = false, CastShadow = false })
-			if i % 6 == 0 then
-				local pl = Instance.new("PointLight")
-				pl.Range = 12
-				pl.Brightness = 0.9
-				pl.Color = W(255, 214, 160)
-				pl.Parent = bulb
+		-- 전구 줄: 기둥 6개 사이에 처진 줄 (줄 · 기둥이 보이게)
+		do
+			local spans = { 372, 405, 438, 471, 504, 537 }
+			local zS, topY = 99, 11.6
+			for _, px in ipairs(spans) do
+				p({ Name = "StringPole", Size = Vector3.new(0.45, topY + 0.4, 0.45), Position = Vector3.new(px, (topY + 0.4) / 2, zS), Color = W(46, 46, 48), Material = Enum.Material.Wood })
+			end
+			for k = 1, #spans - 1 do
+				local x0, x1 = spans[k], spans[k + 1]
+				local seg = 8
+				local prev = Vector3.new(x0, topY, zS)
+				for j = 1, seg do
+					local tt = j / seg
+					local cur = Vector3.new(x0 + (x1 - x0) * tt, topY - math.sin(tt * math.pi) * 1.6, zS)
+					local mid2 = (prev + cur) / 2
+					p({ Name = "StringWire", Size = Vector3.new(0.09, 0.09, (cur - prev).Magnitude), CFrame = CFrame.lookAt(mid2, cur), Color = W(24, 24, 24), CanCollide = false, CastShadow = false })
+					if j < seg then
+						local bulb = p({ Name = "StringBulb", Shape = Enum.PartType.Ball, Size = Vector3.new(0.42, 0.42, 0.42), Position = cur - Vector3.new(0, 0.3, 0), Color = (j + k) % 3 == 0 and W(255, 200, 120) or W(255, 236, 190), Material = Enum.Material.Neon, CanCollide = false, CastShadow = false })
+						if j == 4 then
+							local pl = Instance.new("PointLight")
+							pl.Range = 12
+							pl.Brightness = 0.9
+							pl.Color = W(255, 214, 160)
+							pl.Parent = bulb
+						end
+					end
+					prev = cur
+				end
 			end
 		end
-		p({ Name = "StringWire", Size = Vector3.new(132, 0.05, 0.05), Position = Vector3.new(437, 11.6, 98), Color = W(30, 30, 30), CanCollide = false, CastShadow = false })
 		-- 입구 아치
 		for sx = -1, 1, 2 do
 			p({ Name = "ArchPost", Size = Vector3.new(1, 10, 1), Position = Vector3.new(352 + sx * 7, 5, 101), Color = W(40, 44, 46), Material = Enum.Material.Metal })

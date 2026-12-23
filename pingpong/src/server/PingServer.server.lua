@@ -948,33 +948,36 @@ local function buildTable(origin: Vector3, label: string, color: Color3, id: num
 		tp({ Name = "BenchLeg", Size = Vector3.new(1, 1.1, 0.15), Position = Vector3.new(-(TW / 2 + 5), 0.55, sz * 2.2), Color = metal, Material = Enum.Material.Metal })
 	end
 	tp({ Name = "TowelBox", Size = Vector3.new(0.9, 1.1, 0.9), Position = Vector3.new(COURT_X / 2 - 1.2, 0.55, COURT_Z / 2 - 1.2), Color = Color3.fromRGB(30, 60, 130), Material = Enum.Material.SmoothPlastic })
-	-- 천장 조명 두 줄
-	for sz = -1, 1, 2 do
-		-- 형광등: 하얀 갓 + 아래 관 (하나는 살짝 누렇게 바랬다)
-		tp({ Name = "LampHousing", Size = Vector3.new(1.2, 0.25, 10), Position = Vector3.new(sz * 5, HALL_H - 1.85, 0), Color = Color3.fromRGB(226, 226, 220), CanCollide = false })
-		local lamp = tp({ Name = "Lamp", Size = Vector3.new(0.35, 0.18, 9.4), Position = Vector3.new(sz * 5, HALL_H - 2.05, 0), Color = sz > 0 and Color3.fromRGB(236, 246, 240) or Color3.fromRGB(246, 240, 218), Material = Enum.Material.Neon, CanCollide = false })
-		local sl = Instance.new("SurfaceLight")
-		sl.Face = Enum.NormalId.Bottom
-		sl.Range = 38
-		sl.Brightness = 3.4
-		sl.Angle = 130 -- 대 사이 바닥까지 넉넉히 비춘다
-		sl.Shadows = true
-		sl.Color = Color3.fromRGB(255, 250, 238)
-		sl.Parent = lamp
-		tp({ Name = "LampWire", Size = Vector3.new(0.05, 2, 0.05), Position = Vector3.new(sz * 5, HALL_H - 1, -6), Color = metal, CanCollide = false })
-		tp({ Name = "LampWire", Size = Vector3.new(0.05, 2, 0.05), Position = Vector3.new(sz * 5, HALL_H - 1, 6), Color = metal, CanCollide = false })
-	end
-	-- 이름판 (매달린 표지)
-	-- 매달린 판: 하얀 판에 손으로 쓴 글씨 (살짝 비뚤게)
-	local plain = ({ robot = "Robot", pvp = "Free Play", train = "Lessons", story = "Match", ai = "Practice" } :: any)[kind] or label
-	local sign = tp({ Name = "Sign", Size = Vector3.new(6, 1.4, 0.12), Position = Vector3.new(0, HALL_H - 4.5, 0), Color = Color3.fromRGB(238, 234, 222), CanCollide = false })
-	sign.CFrame = sign.CFrame * CFrame.Angles(0, 0, math.rad((id % 3 - 1) * 1.5))
-	for _, fc in ipairs({ Enum.NormalId.Front, Enum.NormalId.Back }) do
-		local t = surfaceText(sign, fc, plain .. " #" .. id, Color3.fromRGB(46, 46, 52), Enum.Font.PermanentMarker)
-		t.TextTransparency = 0.08
-	end
-	for sx = -1, 1, 2 do
-		tp({ Name = "SignWire", Size = Vector3.new(0.04, 3.8, 0.04), Position = Vector3.new(sx * 2.6, HALL_H - 1.9, 0), Color = metal, CanCollide = false })
+	-- 천장에 매다는 것 (형광등 · 이름판) 은 실내 탁구대만. 강변 야외 코트는 천장이 없어 공중에 떠 보인다
+	if kind ~= "street" then
+		-- 천장 조명 두 줄
+		for sz = -1, 1, 2 do
+			-- 형광등: 하얀 갓 + 아래 관 (하나는 살짝 누렇게 바랬다)
+			tp({ Name = "LampHousing", Size = Vector3.new(1.2, 0.25, 10), Position = Vector3.new(sz * 5, HALL_H - 1.85, 0), Color = Color3.fromRGB(226, 226, 220), CanCollide = false })
+			local lamp = tp({ Name = "Lamp", Size = Vector3.new(0.35, 0.18, 9.4), Position = Vector3.new(sz * 5, HALL_H - 2.05, 0), Color = sz > 0 and Color3.fromRGB(236, 246, 240) or Color3.fromRGB(246, 240, 218), Material = Enum.Material.Neon, CanCollide = false })
+			local sl = Instance.new("SurfaceLight")
+			sl.Face = Enum.NormalId.Bottom
+			sl.Range = 38
+			sl.Brightness = 3.4
+			sl.Angle = 130 -- 대 사이 바닥까지 넉넉히 비춘다
+			sl.Shadows = true
+			sl.Color = Color3.fromRGB(255, 250, 238)
+			sl.Parent = lamp
+			tp({ Name = "LampWire", Size = Vector3.new(0.05, 2, 0.05), Position = Vector3.new(sz * 5, HALL_H - 1, -6), Color = metal, CanCollide = false })
+			tp({ Name = "LampWire", Size = Vector3.new(0.05, 2, 0.05), Position = Vector3.new(sz * 5, HALL_H - 1, 6), Color = metal, CanCollide = false })
+		end
+		-- 이름판 (매달린 표지)
+		-- 매달린 판: 하얀 판에 손으로 쓴 글씨 (살짝 비뚤게)
+		local plain = ({ robot = "Robot", pvp = "Free Play", train = "Lessons", story = "Match", ai = "Practice" } :: any)[kind] or label
+		local sign = tp({ Name = "Sign", Size = Vector3.new(6, 1.4, 0.12), Position = Vector3.new(0, HALL_H - 4.5, 0), Color = Color3.fromRGB(238, 234, 222), CanCollide = false })
+		sign.CFrame = sign.CFrame * CFrame.Angles(0, 0, math.rad((id % 3 - 1) * 1.5))
+		for _, fc in ipairs({ Enum.NormalId.Front, Enum.NormalId.Back }) do
+			local t = surfaceText(sign, fc, plain .. " #" .. id, Color3.fromRGB(46, 46, 52), Enum.Font.PermanentMarker)
+			t.TextTransparency = 0.08
+		end
+		for sx = -1, 1, 2 do
+			tp({ Name = "SignWire", Size = Vector3.new(0.04, 3.8, 0.04), Position = Vector3.new(sx * 2.6, HALL_H - 1.9, 0), Color = metal, CanCollide = false })
+		end
 	end
 	f.Parent = world
 	return f
