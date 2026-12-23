@@ -775,7 +775,7 @@ function World.build(parent: Instance, origin: Vector3): Model
 		local sign = p({ Name = "LabSign", Size = Vector3.new(44, 6, 0.6), Position = Vector3.new(lcx, 19.5, za - 1.4), Color = BLACK, Material = Enum.Material.Metal })
 		write(sign, Enum.NormalId.Front, "SPIN LAB", W(250, 250, 246), Enum.Font.Michroma, { neon = true, fade = 0 })
 		local sub = p({ Name = "LabSub", Size = Vector3.new(30, 1.4, 0.3), Position = Vector3.new(lcx, 15.4, za - 1.3), Color = BLACK, Material = Enum.Material.Metal, CanCollide = false })
-		write(sub, Enum.NormalId.Front, "TABLE TENNIS ACADEMY  ·  OPEN LATE", ACID, PRINT, { neon = true, fade = 0 })
+		write(sub, Enum.NormalId.Front, "TABLE TENNIS ACADEMY  |  OPEN LATE", ACID, PRINT, { neon = true, fade = 0 })
 		p({ Name = "LabCanopy", Size = Vector3.new(DW + 6, 0.5, 5), Position = Vector3.new(doorX, GLASS_H + 0.6, za - 2.4), Color = BLACK, Material = Enum.Material.Metal })
 		local cl = p({ Name = "CanopyLight", Size = Vector3.new(DW + 4, 0.1, 0.3), Position = Vector3.new(doorX, GLASS_H + 0.32, za - 4.6), Color = WHITE, Material = Enum.Material.Neon, CanCollide = false, CastShadow = false })
 		light(cl, Enum.NormalId.Bottom, 22, 1.6, W(240, 246, 255), 130)

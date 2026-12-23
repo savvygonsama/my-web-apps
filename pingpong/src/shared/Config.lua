@@ -1,7 +1,7 @@
 -- 탁구 설정: 대 크기와 물리, 기술, 서브, 선수 능력, 라켓
 local Config = {}
 
-Config.VERSION = "0.30.0"
+Config.VERSION = "0.31.0"
 
 ------------------------------------------------------------------------
 -- 탁구대와 공 (칸 단위. 실제 비율 그대로, 시간은 조금 느리게 해서 받아칠 여유를 준다)
@@ -509,14 +509,14 @@ Config.SERVES_EACH = 2
 --   PING PRO 는 탁구장 공식 상점 (메뉴의 상점) 에서, 나머지는 바깥 동네 자기 매장에서만 판다 (server/World.lua 가 매장을 세운다)
 Config.Brands = {
 	pingpro = { name = "PING PRO", tag = "동네 탁구장 기본 장비. 무난하고 튼튼하다", c = Color3.fromRGB(238, 234, 222), font = "Oswald", hi = "PING PRO 공식 상점. 산 장비는 여기서 언제든 바꿔 낄 수 있어요", lines = { "기본이 제일 오래가요", "산 장비는 메뉴 상점에서 바꿔 낄 수 있어요", "엘리트 ALC, 요즘 제일 잘 나가요" } },
-	dongne = { name = "DONGNE", tag = "문방구 · 시장표. 싸고 그만큼 대충이다", c = Color3.fromRGB(240, 200, 60), font = "PatrickHand", hi = "어서 와~ 싸게 줄게. 대신 환불은 없어", lines = { "그거 우리 할머니 때부터 팔던 거야", "깎아 달라고? …음, 안 돼", "어린이 라켓도 있어. 작아서 귀여워" } },
-	moku = { name = "MOKU WORKS", tag = "나무 깎는 장인 공방. 천연 러버까지, 손맛 · 회전 위주", c = Color3.fromRGB(196, 150, 96), font = "Garamond", hi = "나무는 거짓말을 안 하지. 천천히 골라 봐", lines = { "이 나무는 3년을 말렸어", "손잡이를 쥐어 봐. 다르지?", "천년 고목은… 아무한테나 안 팔아" } },
-	kairo = { name = "KAIRO", tag = "카본 라켓 · 고속 러버. 빠르고 거칠다", c = Color3.fromRGB(230, 50, 50), font = "Michroma", hi = "느린 탁구는 안 팔아. 세게 칠 준비 됐어?", lines = { "느리면 지는 거야", "인페르노 한번 쳐 봐. 손이 뜨거워져", "제로? 한정판이야. 서둘러" } },
-	surge = { name = "SURGE", tag = "고탄성 러버 · 튀는 라켓. 맞으면 튀어 나간다", c = Color3.fromRGB(70, 160, 255), font = "Sarpanch", hi = "SURGE 붙이면 공이 알아서 날아가요. 진짜로", lines = { "공이 튀어 나가요. 조심!", "볼트 붙이면 드라이브가 쭉 뻗어요", "플라즈마는 만지면 찌릿해요. 농담이에요" } },
-	mochi = { name = "MOCHI", tag = "끈적한 점착 러버 · 쫀득한 라켓. 공이 붙었다 떨어진다", c = Color3.fromRGB(255, 120, 180), font = "FredokaOne", hi = "쫀득쫀득~ 손으로 만져 봐도 돼요. 붙어요", lines = { "당고는 처음 쓰는 사람용이에요", "끈적함이 곧 회전이에요~", "달떡 붙이면 서브가 안 돌아와요" } },
-	glitch = { name = "GLITCH", tag = "핌플 · 안티. 상대 회전을 엉망으로 만든다", c = Color3.fromRGB(212, 255, 64), font = "Arcade", hi = "상대가 화나는 러버만 있어요. 환영합니다", lines = { "상대가 짜증 내면 성공이야", "렉 러버, 진짜 렉 걸린 것처럼 보여", "더 월 들면 다 받아 낸다" } },
-	backcourt = { name = "BACKCOURT", tag = "실내 코트화 · 버티는 수비 장비. 미끄러지지 않고 오래 친다", c = Color3.fromRGB(255, 140, 50), font = "Oswald", hi = "발이 버텨야 공이 산다. 신어 보고 골라", lines = { "미끄러지면 끝이야", "생고무 밑창, 꽉 잡아 줘", "발이 버텨야 공이 산다" } },
-	hopstep = { name = "HOPSTEP", tag = "가볍게 통통. 빠른 발 · 가벼운 라켓 전문", c = Color3.fromRGB(80, 230, 220), font = "LuckiestGuy", hi = "통통! 신으면 몸이 가벼워져요", lines = { "통통! 가볍죠?", "로켓 신으면 날아가요. 비유 아니고", "날개는 진짜 비싸요. 진짜로" } },
+	dongne = { name = "DONGNE", tag = "문방구, 시장표. 싸고 그만큼 대충이다", c = Color3.fromRGB(240, 200, 60), font = "PatrickHand", hi = "어서 와~ 싸게 줄게. 대신 환불은 없어", lines = { "그거 우리 할머니 때부터 팔던 거야", "깎아 달라고? …음, 안 돼", "어린이 라켓도 있어. 작아서 귀여워" } },
+	moku = { name = "MOKU WORKS", tag = "나무 깎는 장인 공방. 천연 러버까지, 손맛, 회전 위주", c = Color3.fromRGB(196, 150, 96), font = "Garamond", hi = "나무는 거짓말을 안 하지. 천천히 골라 봐", lines = { "이 나무는 3년을 말렸어", "손잡이를 쥐어 봐. 다르지?", "천년 고목은… 아무한테나 안 팔아" } },
+	kairo = { name = "KAIRO", tag = "카본 라켓, 고속 러버. 빠르고 거칠다", c = Color3.fromRGB(230, 50, 50), font = "Michroma", hi = "느린 탁구는 안 팔아. 세게 칠 준비 됐어?", lines = { "느리면 지는 거야", "인페르노 한번 쳐 봐. 손이 뜨거워져", "제로? 한정판이야. 서둘러" } },
+	surge = { name = "SURGE", tag = "고탄성 러버, 튀는 라켓. 맞으면 튀어 나간다", c = Color3.fromRGB(70, 160, 255), font = "Sarpanch", hi = "SURGE 붙이면 공이 알아서 날아가요. 진짜로", lines = { "공이 튀어 나가요. 조심!", "볼트 붙이면 드라이브가 쭉 뻗어요", "플라즈마는 만지면 찌릿해요. 농담이에요" } },
+	mochi = { name = "MOCHI", tag = "끈적한 점착 러버, 쫀득한 라켓. 공이 붙었다 떨어진다", c = Color3.fromRGB(255, 120, 180), font = "FredokaOne", hi = "쫀득쫀득~ 손으로 만져 봐도 돼요. 붙어요", lines = { "당고는 처음 쓰는 사람용이에요", "끈적함이 곧 회전이에요~", "달떡 붙이면 서브가 안 돌아와요" } },
+	glitch = { name = "GLITCH", tag = "핌플, 안티. 상대 회전을 엉망으로 만든다", c = Color3.fromRGB(212, 255, 64), font = "Arcade", hi = "상대가 화나는 러버만 있어요. 환영합니다", lines = { "상대가 짜증 내면 성공이야", "렉 러버, 진짜 렉 걸린 것처럼 보여", "더 월 들면 다 받아 낸다" } },
+	backcourt = { name = "BACKCOURT", tag = "실내 코트화, 버티는 수비 장비. 미끄러지지 않고 오래 친다", c = Color3.fromRGB(255, 140, 50), font = "Oswald", hi = "발이 버텨야 공이 산다. 신어 보고 골라", lines = { "미끄러지면 끝이야", "생고무 밑창, 꽉 잡아 줘", "발이 버텨야 공이 산다" } },
+	hopstep = { name = "HOPSTEP", tag = "가볍게 통통. 빠른 발, 가벼운 라켓 전문", c = Color3.fromRGB(80, 230, 220), font = "LuckiestGuy", hi = "통통! 신으면 몸이 가벼워져요", lines = { "통통! 가볍죠?", "로켓 신으면 날아가요. 비유 아니고", "날개는 진짜 비싸요. 진짜로" } },
 	-- 비밀 상점: 뒷골목 끝, 길에서는 안 보이는 문. 메뉴 상점에는 안 나온다 (산 뒤에만 보인다)
 	backdoor = { name = "BACKDOOR", secret = true, tag = "뒷골목 비밀 상점. 어디서도 안 파는 물건", c = Color3.fromRGB(176, 36, 48), font = "SpecialElite",
 		hi = "…누가 알려 줬어? 아무한테도 말하지 마", lines = { "여기 있는 건 다른 데선 못 구해", "고양이가 길을 알려 줬구나", "값은 안 깎아. 대신 비밀은 지켜 줄게", "마스터키? 그건… 진짜 실력자만" } },
@@ -621,7 +621,7 @@ Config.LAB = { name = "SPIN LAB", x0 = 112, x1 = 226, z0 = 165, z1 = 232,
 	-- 안내 데스크 직원 (매장 점원과 같은 방식, 상점은 없다)
 	clerk = { name = "SPIN LAB", role = "안내", c = Color3.fromRGB(212, 255, 64), font = "Michroma",
 		hi = "SPIN LAB 에 온 걸 환영해요. 처음이세요?",
-		lines = { "1번은 탁구 로봇, 2번은 사람끼리, 3번은 우리 에이스 진이에요", "진한테 이기면 ⭐ 150 · 💰 150. 아직 이긴 사람은 거의 없어요", "트로피 장 보셨어요? 전부 진이 딴 거예요", "늦게까지 열어요. 천천히 치다 가세요" } },
+		lines = { "1번은 탁구 로봇, 2번은 사람끼리, 3번은 우리 에이스 진이에요", "진한테 이기면 ⭐ 150, 💰 150. 아직 이긴 사람은 거의 없어요", "트로피 장 보셨어요? 전부 진이 딴 거예요", "늦게까지 열어요. 천천히 치다 가세요" } },
 }
 Config.HALL_H = Config.CLUB.h -- 천장 높이 (탁구대 등 높이에 쓴다)
 Config.COURT_X, Config.COURT_Z = 36, 51 -- 탁구대마다 칸막이로 둘러싼 경기장 (세계 크기)
@@ -701,47 +701,47 @@ end
 --   who: "them" 상대 · "me" 나 · "coach" 관장님
 ------------------------------------------------------------------------
 Config.Story = {
-	{ name = "민수 형", title = "1장 · 골목 탁구장", shirt = Color3.fromRGB(90, 140, 90), statLv = 1,
+	{ name = "민수 형", title = "1장, 골목 탁구장", shirt = Color3.fromRGB(90, 140, 90), statLv = 1,
 		walk = 9, reach = 3.5, err = 1.1, miss = 0.2, shots = { "block", "drive" }, serves = { "basic" },
 		lo = { racket = "toy", front = "cheap", back = "cheap", fc = "red", bc = "black", shoe = "slipper" }, xp = 40, coins = 60,
 		intro = { { "coach", "여기가 우리 동네 탁구장이다. 오늘부터 넌 내 제자야." }, { "them", "관장님 새 제자? 문방구 라켓으로도 이길 수 있겠는데!" }, { "me", "…해 보자." } },
 		win = { "them", "헉… 진짜 잘하네. 다음엔 탁구부 주장한테 가 봐." }, lose = { "them", "하하! 연습 좀 더 하고 와!" } },
-	{ name = "하나", title = "2장 · 학교 탁구부", shirt = Color3.fromRGB(60, 120, 200), statLv = 4,
+	{ name = "하나", title = "2장, 학교 탁구부", shirt = Color3.fromRGB(60, 120, 200), statLv = 4,
 		walk = 10.5, reach = 3.7, err = 0.85, miss = 0.13, shots = { "drive", "block", "cut" }, serves = { "basic", "shortback" },
 		lo = { racket = "allround", front = "flat", back = "flat", fc = "red", bc = "black" }, xp = 60, coins = 100,
 		intro = { { "them", "탁구부에 들어오고 싶다고? 나를 이기면 받아 줄게." }, { "coach", "주장은 커트를 섞는다. 파란 꼬리 = 아랫회전, 드라이브로 걷어 올려!" } },
 		win = { "them", "좋아, 넌 이제 탁구부야. 근데 다음 상대는… 끈적이 쓰는 애야." }, lose = { "them", "기본기부터 다시!" } },
-	{ name = "도윤", title = "3장 · 끈적이 회전왕", shirt = Color3.fromRGB(200, 60, 60), statLv = 7,
+	{ name = "도윤", title = "3장, 끈적이 회전왕", shirt = Color3.fromRGB(200, 60, 60), statLv = 7,
 		walk = 11, reach = 3.8, err = 0.7, miss = 0.1, shots = { "drive", "drive", "cut", "flick" }, serves = { "hightoss", "pendulum", "shortback" },
 		lo = { racket = "spinner", front = "tacky", back = "flat", fc = "red", bc = "black", shoe = "court" }, xp = 80, coins = 150,
 		intro = { { "them", "내 점착 러버 회전, 받을 수 있겠어?" }, { "coach", "회전이 세다. 화면에 뜨는 회전 이름을 꼭 봐라." } },
 		win = { "them", "내 회전을 읽다니… 다음엔 진짜 이상한 사람이 기다려." }, lose = { "them", "회전 앞에 무릎 꿇어라!" } },
-	{ name = "순자 할머니", title = "4장 · 롱핌플의 벽", shirt = Color3.fromRGB(170, 90, 170), statLv = 10,
+	{ name = "순자 할머니", title = "4장, 롱핌플의 벽", shirt = Color3.fromRGB(170, 90, 170), statLv = 10,
 		walk = 10, reach = 4.0, err = 0.55, miss = 0.08, shots = { "block", "block", "cut", "lob" }, serves = { "shortback", "pendulum" },
 		lo = { racket = "defender", front = "flat", back = "long", fc = "red", bc = "purple", shoe = "canvas" }, xp = 100, coins = 200, gift = { rubber = "long" },
 		intro = { { "them", "호호, 젊은이. 이 할미 백핸드는 조심하게나." }, { "coach", "롱핌플이다! 네 드라이브(윗회전)가 아랫회전으로 돌아온다. 커트로 받아라!" } },
 		win = { "them", "허허, 대단하구먼. 이 롱핌플 하나 가져가게." }, lose = { "them", "호호, 회전이 거꾸로지?" } },
-	{ name = "지훈", title = "5장 · 숏핌플 속사포", shirt = Color3.fromRGB(240, 170, 40), statLv = 12,
+	{ name = "지훈", title = "5장, 숏핌플 속사포", shirt = Color3.fromRGB(240, 170, 40), statLv = 12,
 		walk = 12, reach = 4.0, err = 0.5, miss = 0.07, shots = { "drive", "smash", "block", "flick" }, serves = { "fastlong", "pendulum", "reverse" },
 		lo = { racket = "carbon", front = "tension", back = "short", fc = "red", bc = "black", shoe = "grip" }, xp = 120, coins = 260,
 		intro = { { "them", "내 공은 빠르고 납작해. 눈 깜빡이면 끝이야." }, { "coach", "빠른 상대엔 블록! 몸을 미리 옮겨 둬라." } },
 		win = { "them", "졌다… 시 대회에서 보자." }, lose = { "them", "너무 느려!" } },
-	{ name = "태오", title = "6장 · 커트의 벽", shirt = Color3.fromRGB(240, 240, 240), statLv = 14,
+	{ name = "태오", title = "6장, 커트의 벽", shirt = Color3.fromRGB(240, 240, 240), statLv = 14,
 		walk = 12, reach = 4.3, err = 0.42, miss = 0.06, shots = { "cut", "cut", "cut", "lob", "block" }, serves = { "shortback", "reverse" },
 		lo = { racket = "defender", front = "tackypro", back = "anti", fc = "red", bc = "black", shoe = "pro" }, xp = 150, coins = 320,
 		intro = { { "them", "나는 절대 먼저 실수하지 않아. 몇 번이든 받아 줄게." }, { "coach", "끈질긴 수비다. 높이 뜨면 스매시로 끝내라!" } },
 		win = { "them", "내 벽을 뚫다니. 넌 전국 대회에 나갈 자격이 있어." }, lose = { "them", "한 번 더?" } },
-	{ name = "레오", title = "7장 · 드라이브 괴물", shirt = Color3.fromRGB(30, 30, 30), statLv = 16,
+	{ name = "레오", title = "7장, 드라이브 괴물", shirt = Color3.fromRGB(30, 30, 30), statLv = 16,
 		walk = 13.5, reach = 4.4, err = 0.33, miss = 0.04, shots = { "drive", "drive", "drive", "smash", "flick" }, serves = { "hightoss", "fastlong", "shortback" },
 		lo = { racket = "koto", front = "hitension", back = "tension", fc = "red", bc = "black", shoe = "feather" }, xp = 190, coins = 420,
 		intro = { { "them", "전국 대회 8강. 여기서부터는 장난이 아니야." }, { "coach", "드라이브끼리 맞붙는다. 쳐낼 방향(A/D)을 꼭 섞어라." } },
 		win = { "them", "…강하다. 결승에서 서린을 만나게 될 거야." }, lose = { "them", "드라이브가 약해!" } },
-	{ name = "서린", title = "8장 · 전국 대회 결승", shirt = Color3.fromRGB(255, 120, 160), statLv = 18,
+	{ name = "서린", title = "8장, 전국 대회 결승", shirt = Color3.fromRGB(255, 120, 160), statLv = 18,
 		walk = 14, reach = 4.5, err = 0.26, miss = 0.03, shots = { "drive", "drive", "smash", "cut", "flick", "block" }, serves = { "hightoss", "shortback", "fastlong", "reverse" },
 		lo = { racket = "thunder", front = "storm", back = "hitension", fc = "red", bc = "black", shoe = "lightning" }, xp = 260, coins = 700, gift = { blade = "thunder" },
 		intro = { { "them", "결승까지 왔네. 근데 우승은 내 거야." }, { "coach", "지금까지 배운 걸 다 써라. 넌 할 수 있다." } },
 		win = { "them", "축하해, 챔피언. 근데… '탁신' 얘기 들어 봤어?" }, lose = { "them", "다음 대회에서 다시 와." } },
-	{ name = "탁신", title = "9장 · 전설의 은둔 고수", shirt = Color3.fromRGB(255, 210, 80), statLv = 20,
+	{ name = "탁신", title = "9장, 전설의 은둔 고수", shirt = Color3.fromRGB(255, 210, 80), statLv = 20,
 		walk = 15, reach = 4.7, err = 0.18, miss = 0.02, shots = { "drive", "smash", "cut", "flick", "block", "lob" }, serves = { "hightoss", "shortback", "fastlong", "reverse", "pendulum" },
 		lo = { racket = "sunking", front = "divine", back = "frost", fc = "red", bc = "black", shoe = "wings" }, xp = 400, coins = 1500, gift = { rubber = "frost" },
 		intro = { { "coach", "…저분이 탁신이다. 나도 한 번도 못 이겼지." }, { "them", "오랜만이군, 제자를 데려왔나. 덤벼 보거라." }, { "me", "전부 쏟아붓겠습니다!" } },

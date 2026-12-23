@@ -324,7 +324,7 @@ return Ball
         <string name="Source"><![CDATA[-- 탁구 설정: 대 크기와 물리, 기술, 서브, 선수 능력, 라켓
 local Config = {}
 
-Config.VERSION = "0.30.0"
+Config.VERSION = "0.31.0"
 
 ------------------------------------------------------------------------
 -- 탁구대와 공 (칸 단위. 실제 비율 그대로, 시간은 조금 느리게 해서 받아칠 여유를 준다)
@@ -832,14 +832,14 @@ Config.SERVES_EACH = 2
 --   PING PRO 는 탁구장 공식 상점 (메뉴의 상점) 에서, 나머지는 바깥 동네 자기 매장에서만 판다 (server/World.lua 가 매장을 세운다)
 Config.Brands = {
 	pingpro = { name = "PING PRO", tag = "동네 탁구장 기본 장비. 무난하고 튼튼하다", c = Color3.fromRGB(238, 234, 222), font = "Oswald", hi = "PING PRO 공식 상점. 산 장비는 여기서 언제든 바꿔 낄 수 있어요", lines = { "기본이 제일 오래가요", "산 장비는 메뉴 상점에서 바꿔 낄 수 있어요", "엘리트 ALC, 요즘 제일 잘 나가요" } },
-	dongne = { name = "DONGNE", tag = "문방구 · 시장표. 싸고 그만큼 대충이다", c = Color3.fromRGB(240, 200, 60), font = "PatrickHand", hi = "어서 와~ 싸게 줄게. 대신 환불은 없어", lines = { "그거 우리 할머니 때부터 팔던 거야", "깎아 달라고? …음, 안 돼", "어린이 라켓도 있어. 작아서 귀여워" } },
-	moku = { name = "MOKU WORKS", tag = "나무 깎는 장인 공방. 천연 러버까지, 손맛 · 회전 위주", c = Color3.fromRGB(196, 150, 96), font = "Garamond", hi = "나무는 거짓말을 안 하지. 천천히 골라 봐", lines = { "이 나무는 3년을 말렸어", "손잡이를 쥐어 봐. 다르지?", "천년 고목은… 아무한테나 안 팔아" } },
-	kairo = { name = "KAIRO", tag = "카본 라켓 · 고속 러버. 빠르고 거칠다", c = Color3.fromRGB(230, 50, 50), font = "Michroma", hi = "느린 탁구는 안 팔아. 세게 칠 준비 됐어?", lines = { "느리면 지는 거야", "인페르노 한번 쳐 봐. 손이 뜨거워져", "제로? 한정판이야. 서둘러" } },
-	surge = { name = "SURGE", tag = "고탄성 러버 · 튀는 라켓. 맞으면 튀어 나간다", c = Color3.fromRGB(70, 160, 255), font = "Sarpanch", hi = "SURGE 붙이면 공이 알아서 날아가요. 진짜로", lines = { "공이 튀어 나가요. 조심!", "볼트 붙이면 드라이브가 쭉 뻗어요", "플라즈마는 만지면 찌릿해요. 농담이에요" } },
-	mochi = { name = "MOCHI", tag = "끈적한 점착 러버 · 쫀득한 라켓. 공이 붙었다 떨어진다", c = Color3.fromRGB(255, 120, 180), font = "FredokaOne", hi = "쫀득쫀득~ 손으로 만져 봐도 돼요. 붙어요", lines = { "당고는 처음 쓰는 사람용이에요", "끈적함이 곧 회전이에요~", "달떡 붙이면 서브가 안 돌아와요" } },
-	glitch = { name = "GLITCH", tag = "핌플 · 안티. 상대 회전을 엉망으로 만든다", c = Color3.fromRGB(212, 255, 64), font = "Arcade", hi = "상대가 화나는 러버만 있어요. 환영합니다", lines = { "상대가 짜증 내면 성공이야", "렉 러버, 진짜 렉 걸린 것처럼 보여", "더 월 들면 다 받아 낸다" } },
-	backcourt = { name = "BACKCOURT", tag = "실내 코트화 · 버티는 수비 장비. 미끄러지지 않고 오래 친다", c = Color3.fromRGB(255, 140, 50), font = "Oswald", hi = "발이 버텨야 공이 산다. 신어 보고 골라", lines = { "미끄러지면 끝이야", "생고무 밑창, 꽉 잡아 줘", "발이 버텨야 공이 산다" } },
-	hopstep = { name = "HOPSTEP", tag = "가볍게 통통. 빠른 발 · 가벼운 라켓 전문", c = Color3.fromRGB(80, 230, 220), font = "LuckiestGuy", hi = "통통! 신으면 몸이 가벼워져요", lines = { "통통! 가볍죠?", "로켓 신으면 날아가요. 비유 아니고", "날개는 진짜 비싸요. 진짜로" } },
+	dongne = { name = "DONGNE", tag = "문방구, 시장표. 싸고 그만큼 대충이다", c = Color3.fromRGB(240, 200, 60), font = "PatrickHand", hi = "어서 와~ 싸게 줄게. 대신 환불은 없어", lines = { "그거 우리 할머니 때부터 팔던 거야", "깎아 달라고? …음, 안 돼", "어린이 라켓도 있어. 작아서 귀여워" } },
+	moku = { name = "MOKU WORKS", tag = "나무 깎는 장인 공방. 천연 러버까지, 손맛, 회전 위주", c = Color3.fromRGB(196, 150, 96), font = "Garamond", hi = "나무는 거짓말을 안 하지. 천천히 골라 봐", lines = { "이 나무는 3년을 말렸어", "손잡이를 쥐어 봐. 다르지?", "천년 고목은… 아무한테나 안 팔아" } },
+	kairo = { name = "KAIRO", tag = "카본 라켓, 고속 러버. 빠르고 거칠다", c = Color3.fromRGB(230, 50, 50), font = "Michroma", hi = "느린 탁구는 안 팔아. 세게 칠 준비 됐어?", lines = { "느리면 지는 거야", "인페르노 한번 쳐 봐. 손이 뜨거워져", "제로? 한정판이야. 서둘러" } },
+	surge = { name = "SURGE", tag = "고탄성 러버, 튀는 라켓. 맞으면 튀어 나간다", c = Color3.fromRGB(70, 160, 255), font = "Sarpanch", hi = "SURGE 붙이면 공이 알아서 날아가요. 진짜로", lines = { "공이 튀어 나가요. 조심!", "볼트 붙이면 드라이브가 쭉 뻗어요", "플라즈마는 만지면 찌릿해요. 농담이에요" } },
+	mochi = { name = "MOCHI", tag = "끈적한 점착 러버, 쫀득한 라켓. 공이 붙었다 떨어진다", c = Color3.fromRGB(255, 120, 180), font = "FredokaOne", hi = "쫀득쫀득~ 손으로 만져 봐도 돼요. 붙어요", lines = { "당고는 처음 쓰는 사람용이에요", "끈적함이 곧 회전이에요~", "달떡 붙이면 서브가 안 돌아와요" } },
+	glitch = { name = "GLITCH", tag = "핌플, 안티. 상대 회전을 엉망으로 만든다", c = Color3.fromRGB(212, 255, 64), font = "Arcade", hi = "상대가 화나는 러버만 있어요. 환영합니다", lines = { "상대가 짜증 내면 성공이야", "렉 러버, 진짜 렉 걸린 것처럼 보여", "더 월 들면 다 받아 낸다" } },
+	backcourt = { name = "BACKCOURT", tag = "실내 코트화, 버티는 수비 장비. 미끄러지지 않고 오래 친다", c = Color3.fromRGB(255, 140, 50), font = "Oswald", hi = "발이 버텨야 공이 산다. 신어 보고 골라", lines = { "미끄러지면 끝이야", "생고무 밑창, 꽉 잡아 줘", "발이 버텨야 공이 산다" } },
+	hopstep = { name = "HOPSTEP", tag = "가볍게 통통. 빠른 발, 가벼운 라켓 전문", c = Color3.fromRGB(80, 230, 220), font = "LuckiestGuy", hi = "통통! 신으면 몸이 가벼워져요", lines = { "통통! 가볍죠?", "로켓 신으면 날아가요. 비유 아니고", "날개는 진짜 비싸요. 진짜로" } },
 	-- 비밀 상점: 뒷골목 끝, 길에서는 안 보이는 문. 메뉴 상점에는 안 나온다 (산 뒤에만 보인다)
 	backdoor = { name = "BACKDOOR", secret = true, tag = "뒷골목 비밀 상점. 어디서도 안 파는 물건", c = Color3.fromRGB(176, 36, 48), font = "SpecialElite",
 		hi = "…누가 알려 줬어? 아무한테도 말하지 마", lines = { "여기 있는 건 다른 데선 못 구해", "고양이가 길을 알려 줬구나", "값은 안 깎아. 대신 비밀은 지켜 줄게", "마스터키? 그건… 진짜 실력자만" } },
@@ -944,7 +944,7 @@ Config.LAB = { name = "SPIN LAB", x0 = 112, x1 = 226, z0 = 165, z1 = 232,
 	-- 안내 데스크 직원 (매장 점원과 같은 방식, 상점은 없다)
 	clerk = { name = "SPIN LAB", role = "안내", c = Color3.fromRGB(212, 255, 64), font = "Michroma",
 		hi = "SPIN LAB 에 온 걸 환영해요. 처음이세요?",
-		lines = { "1번은 탁구 로봇, 2번은 사람끼리, 3번은 우리 에이스 진이에요", "진한테 이기면 ⭐ 150 · 💰 150. 아직 이긴 사람은 거의 없어요", "트로피 장 보셨어요? 전부 진이 딴 거예요", "늦게까지 열어요. 천천히 치다 가세요" } },
+		lines = { "1번은 탁구 로봇, 2번은 사람끼리, 3번은 우리 에이스 진이에요", "진한테 이기면 ⭐ 150, 💰 150. 아직 이긴 사람은 거의 없어요", "트로피 장 보셨어요? 전부 진이 딴 거예요", "늦게까지 열어요. 천천히 치다 가세요" } },
 }
 Config.HALL_H = Config.CLUB.h -- 천장 높이 (탁구대 등 높이에 쓴다)
 Config.COURT_X, Config.COURT_Z = 36, 51 -- 탁구대마다 칸막이로 둘러싼 경기장 (세계 크기)
@@ -1024,47 +1024,47 @@ end
 --   who: "them" 상대 · "me" 나 · "coach" 관장님
 ------------------------------------------------------------------------
 Config.Story = {
-	{ name = "민수 형", title = "1장 · 골목 탁구장", shirt = Color3.fromRGB(90, 140, 90), statLv = 1,
+	{ name = "민수 형", title = "1장, 골목 탁구장", shirt = Color3.fromRGB(90, 140, 90), statLv = 1,
 		walk = 9, reach = 3.5, err = 1.1, miss = 0.2, shots = { "block", "drive" }, serves = { "basic" },
 		lo = { racket = "toy", front = "cheap", back = "cheap", fc = "red", bc = "black", shoe = "slipper" }, xp = 40, coins = 60,
 		intro = { { "coach", "여기가 우리 동네 탁구장이다. 오늘부터 넌 내 제자야." }, { "them", "관장님 새 제자? 문방구 라켓으로도 이길 수 있겠는데!" }, { "me", "…해 보자." } },
 		win = { "them", "헉… 진짜 잘하네. 다음엔 탁구부 주장한테 가 봐." }, lose = { "them", "하하! 연습 좀 더 하고 와!" } },
-	{ name = "하나", title = "2장 · 학교 탁구부", shirt = Color3.fromRGB(60, 120, 200), statLv = 4,
+	{ name = "하나", title = "2장, 학교 탁구부", shirt = Color3.fromRGB(60, 120, 200), statLv = 4,
 		walk = 10.5, reach = 3.7, err = 0.85, miss = 0.13, shots = { "drive", "block", "cut" }, serves = { "basic", "shortback" },
 		lo = { racket = "allround", front = "flat", back = "flat", fc = "red", bc = "black" }, xp = 60, coins = 100,
 		intro = { { "them", "탁구부에 들어오고 싶다고? 나를 이기면 받아 줄게." }, { "coach", "주장은 커트를 섞는다. 파란 꼬리 = 아랫회전, 드라이브로 걷어 올려!" } },
 		win = { "them", "좋아, 넌 이제 탁구부야. 근데 다음 상대는… 끈적이 쓰는 애야." }, lose = { "them", "기본기부터 다시!" } },
-	{ name = "도윤", title = "3장 · 끈적이 회전왕", shirt = Color3.fromRGB(200, 60, 60), statLv = 7,
+	{ name = "도윤", title = "3장, 끈적이 회전왕", shirt = Color3.fromRGB(200, 60, 60), statLv = 7,
 		walk = 11, reach = 3.8, err = 0.7, miss = 0.1, shots = { "drive", "drive", "cut", "flick" }, serves = { "hightoss", "pendulum", "shortback" },
 		lo = { racket = "spinner", front = "tacky", back = "flat", fc = "red", bc = "black", shoe = "court" }, xp = 80, coins = 150,
 		intro = { { "them", "내 점착 러버 회전, 받을 수 있겠어?" }, { "coach", "회전이 세다. 화면에 뜨는 회전 이름을 꼭 봐라." } },
 		win = { "them", "내 회전을 읽다니… 다음엔 진짜 이상한 사람이 기다려." }, lose = { "them", "회전 앞에 무릎 꿇어라!" } },
-	{ name = "순자 할머니", title = "4장 · 롱핌플의 벽", shirt = Color3.fromRGB(170, 90, 170), statLv = 10,
+	{ name = "순자 할머니", title = "4장, 롱핌플의 벽", shirt = Color3.fromRGB(170, 90, 170), statLv = 10,
 		walk = 10, reach = 4.0, err = 0.55, miss = 0.08, shots = { "block", "block", "cut", "lob" }, serves = { "shortback", "pendulum" },
 		lo = { racket = "defender", front = "flat", back = "long", fc = "red", bc = "purple", shoe = "canvas" }, xp = 100, coins = 200, gift = { rubber = "long" },
 		intro = { { "them", "호호, 젊은이. 이 할미 백핸드는 조심하게나." }, { "coach", "롱핌플이다! 네 드라이브(윗회전)가 아랫회전으로 돌아온다. 커트로 받아라!" } },
 		win = { "them", "허허, 대단하구먼. 이 롱핌플 하나 가져가게." }, lose = { "them", "호호, 회전이 거꾸로지?" } },
-	{ name = "지훈", title = "5장 · 숏핌플 속사포", shirt = Color3.fromRGB(240, 170, 40), statLv = 12,
+	{ name = "지훈", title = "5장, 숏핌플 속사포", shirt = Color3.fromRGB(240, 170, 40), statLv = 12,
 		walk = 12, reach = 4.0, err = 0.5, miss = 0.07, shots = { "drive", "smash", "block", "flick" }, serves = { "fastlong", "pendulum", "reverse" },
 		lo = { racket = "carbon", front = "tension", back = "short", fc = "red", bc = "black", shoe = "grip" }, xp = 120, coins = 260,
 		intro = { { "them", "내 공은 빠르고 납작해. 눈 깜빡이면 끝이야." }, { "coach", "빠른 상대엔 블록! 몸을 미리 옮겨 둬라." } },
 		win = { "them", "졌다… 시 대회에서 보자." }, lose = { "them", "너무 느려!" } },
-	{ name = "태오", title = "6장 · 커트의 벽", shirt = Color3.fromRGB(240, 240, 240), statLv = 14,
+	{ name = "태오", title = "6장, 커트의 벽", shirt = Color3.fromRGB(240, 240, 240), statLv = 14,
 		walk = 12, reach = 4.3, err = 0.42, miss = 0.06, shots = { "cut", "cut", "cut", "lob", "block" }, serves = { "shortback", "reverse" },
 		lo = { racket = "defender", front = "tackypro", back = "anti", fc = "red", bc = "black", shoe = "pro" }, xp = 150, coins = 320,
 		intro = { { "them", "나는 절대 먼저 실수하지 않아. 몇 번이든 받아 줄게." }, { "coach", "끈질긴 수비다. 높이 뜨면 스매시로 끝내라!" } },
 		win = { "them", "내 벽을 뚫다니. 넌 전국 대회에 나갈 자격이 있어." }, lose = { "them", "한 번 더?" } },
-	{ name = "레오", title = "7장 · 드라이브 괴물", shirt = Color3.fromRGB(30, 30, 30), statLv = 16,
+	{ name = "레오", title = "7장, 드라이브 괴물", shirt = Color3.fromRGB(30, 30, 30), statLv = 16,
 		walk = 13.5, reach = 4.4, err = 0.33, miss = 0.04, shots = { "drive", "drive", "drive", "smash", "flick" }, serves = { "hightoss", "fastlong", "shortback" },
 		lo = { racket = "koto", front = "hitension", back = "tension", fc = "red", bc = "black", shoe = "feather" }, xp = 190, coins = 420,
 		intro = { { "them", "전국 대회 8강. 여기서부터는 장난이 아니야." }, { "coach", "드라이브끼리 맞붙는다. 쳐낼 방향(A/D)을 꼭 섞어라." } },
 		win = { "them", "…강하다. 결승에서 서린을 만나게 될 거야." }, lose = { "them", "드라이브가 약해!" } },
-	{ name = "서린", title = "8장 · 전국 대회 결승", shirt = Color3.fromRGB(255, 120, 160), statLv = 18,
+	{ name = "서린", title = "8장, 전국 대회 결승", shirt = Color3.fromRGB(255, 120, 160), statLv = 18,
 		walk = 14, reach = 4.5, err = 0.26, miss = 0.03, shots = { "drive", "drive", "smash", "cut", "flick", "block" }, serves = { "hightoss", "shortback", "fastlong", "reverse" },
 		lo = { racket = "thunder", front = "storm", back = "hitension", fc = "red", bc = "black", shoe = "lightning" }, xp = 260, coins = 700, gift = { blade = "thunder" },
 		intro = { { "them", "결승까지 왔네. 근데 우승은 내 거야." }, { "coach", "지금까지 배운 걸 다 써라. 넌 할 수 있다." } },
 		win = { "them", "축하해, 챔피언. 근데… '탁신' 얘기 들어 봤어?" }, lose = { "them", "다음 대회에서 다시 와." } },
-	{ name = "탁신", title = "9장 · 전설의 은둔 고수", shirt = Color3.fromRGB(255, 210, 80), statLv = 20,
+	{ name = "탁신", title = "9장, 전설의 은둔 고수", shirt = Color3.fromRGB(255, 210, 80), statLv = 20,
 		walk = 15, reach = 4.7, err = 0.18, miss = 0.02, shots = { "drive", "smash", "cut", "flick", "block", "lob" }, serves = { "hightoss", "shortback", "fastlong", "reverse", "pendulum" },
 		lo = { racket = "sunking", front = "divine", back = "frost", fc = "red", bc = "black", shoe = "wings" }, xp = 400, coins = 1500, gift = { rubber = "frost" },
 		intro = { { "coach", "…저분이 탁신이다. 나도 한 번도 못 이겼지." }, { "them", "오랜만이군, 제자를 데려왔나. 덤벼 보거라." }, { "me", "전부 쏟아붓겠습니다!" } },
@@ -3492,7 +3492,7 @@ local KIND_LABEL = { pvp = "🏓 사람끼리 대결", train = "🎓 기술 연�
 local KIND_COLOR = { ai = Color3.fromRGB(44, 62, 96), robot = Color3.fromRGB(44, 62, 96), pvp = Color3.fromRGB(70, 48, 52), train = Color3.fromRGB(44, 80, 62), story = Color3.fromRGB(96, 76, 40) } -- 바랜 천 칸막이
 for i, d in ipairs(TABLE_DEFS) do
 	local aiDef = d.ai and Config.AI[d.ai] or nil
-	local label = d.kind == "ai" and (aiDef.title and ("👑 " .. aiDef.title .. " · " .. aiDef.name .. " 에게 도전") or ("🤖 컴퓨터 · " .. aiDef.name)) or KIND_LABEL[d.kind]
+	local label = d.kind == "ai" and (aiDef.title and ("👑 " .. aiDef.title .. ", " .. aiDef.name .. " 에게 도전") or ("🤖 컴퓨터, " .. aiDef.name)) or KIND_LABEL[d.kind]
 	local model = buildTable(d.pos, label, d.club == "lab" and Color3.fromRGB(26, 26, 30) or KIND_COLOR[d.kind], i, d.kind)
 	local t: Tbl = {
 		id = i, origin = d.pos, kind = d.kind, aiDef = aiDef, label = label,
@@ -3690,7 +3690,7 @@ local function point(t: Tbl, winner: string, why: string)
 			broadcast(t, "✅ 서브 성공!" .. extra .. cnt, { pointTo = "A" })
 		elseif winner == "A" and t.hitter ~= "A" then
 			-- 내가 치기 전에 기계 공이 빗나갔다: 세지 않고 다시
-			broadcast(t, "🤖 기계 공이 빗나갔어요 — 다시")
+			broadcast(t, "🤖 기계 공이 빗나갔어요. 다시")
 		else
 			local ok = winner == "A"
 			if ok then
@@ -3702,7 +3702,7 @@ local function point(t: Tbl, winner: string, why: string)
 				local streakTxt = (ok and dr.streak >= 3) and string.format(" 🔥%d연속", dr.streak) or ""
 				broadcast(t, (ok and "✅ 성공!" or ("❌ " .. why)) .. streakTxt .. string.format("  (%d / %d)", dr.tries, dr.total), { pointTo = ok and "A" or "B" })
 			else
-				broadcast(t, ok and string.format("✅ 성공! %d / %d", dr.done, dr.need) or ("❌ " .. why .. " — 다시!"), { pointTo = ok and "A" or "B" })
+				broadcast(t, ok and string.format("✅ 성공! %d / %d", dr.done, dr.need) or ("❌ " .. why .. ". 다시!"), { pointTo = ok and "A" or "B" })
 			end
 		end
 		local g = t.gen
@@ -4374,11 +4374,11 @@ finishMatch = function(t: Tbl, winner: string)
 					end
 					local giftName = gift and (gift.rubber and Config.rubber(gift.rubber).name or (gift.blade and Config.blade(gift.blade).name)) or nil
 					task.delay(2.5, function()
-						ToastEv:FireClient(seat.player, { text = "📖 " .. ch.title .. " 클리어!" .. (giftName and ("  🎁 " .. giftName) or "") .. (storyIdx < #Config.Story and "  · 다음 장이 열렸어요" or "  · 스토리 완결!"), big = true })
+						ToastEv:FireClient(seat.player, { text = "📖 " .. ch.title .. " 클리어!" .. (giftName and ("  🎁 " .. giftName) or "") .. (storyIdx < #Config.Story and " , 다음 장이 열렸어요" or " , 스토리 완결!"), big = true })
 					end)
 				end
 			end
-			ToastEv:FireClient(seat.player, { text = string.format("%s  +%d 경험치 · +%d 코인", won and "🏆 승리!" or "패배…", xp, coins), big = true })
+			ToastEv:FireClient(seat.player, { text = string.format("%s  +%d 경험치, +%d 코인", won and "🏆 승리!" or "패배…", xp, coins), big = true })
 			giveXp(seat.player, xp, coins)
 		end
 	end
@@ -4575,7 +4575,7 @@ finishLesson = function(t: Tbl)
 		local pr = Config.practice(dr.id)
 		local rate = dr.done / math.max(1, dr.total)
 		local grade = rate >= 0.9 and "🏆 완벽해요!" or (rate >= 0.7 and "👍 잘했어요!" or (rate >= 0.4 and "🙂 괜찮아요" or "💪 다시 해 봐요"))
-		ToastEv:FireClient(player, { text = string.format("%s %s — %d개 중 %d개 성공  %s", pr.icon, pr.name, dr.total, dr.done, grade), big = true })
+		ToastEv:FireClient(player, { text = string.format("%s %s: %d개 중 %d개 성공  %s", pr.icon, pr.name, dr.total, dr.done, grade), big = true })
 		giveXp(player, 2 * dr.done, dr.done)
 		pushState(player)
 		save(player)
@@ -5968,7 +5968,7 @@ function World.build(parent: Instance, origin: Vector3): Model
 		local sign = p({ Name = "LabSign", Size = Vector3.new(44, 6, 0.6), Position = Vector3.new(lcx, 19.5, za - 1.4), Color = BLACK, Material = Enum.Material.Metal })
 		write(sign, Enum.NormalId.Front, "SPIN LAB", W(250, 250, 246), Enum.Font.Michroma, { neon = true, fade = 0 })
 		local sub = p({ Name = "LabSub", Size = Vector3.new(30, 1.4, 0.3), Position = Vector3.new(lcx, 15.4, za - 1.3), Color = BLACK, Material = Enum.Material.Metal, CanCollide = false })
-		write(sub, Enum.NormalId.Front, "TABLE TENNIS ACADEMY  ·  OPEN LATE", ACID, PRINT, { neon = true, fade = 0 })
+		write(sub, Enum.NormalId.Front, "TABLE TENNIS ACADEMY  |  OPEN LATE", ACID, PRINT, { neon = true, fade = 0 })
 		p({ Name = "LabCanopy", Size = Vector3.new(DW + 6, 0.5, 5), Position = Vector3.new(doorX, GLASS_H + 0.6, za - 2.4), Color = BLACK, Material = Enum.Material.Metal })
 		local cl = p({ Name = "CanopyLight", Size = Vector3.new(DW + 4, 0.1, 0.3), Position = Vector3.new(doorX, GLASS_H + 0.32, za - 4.6), Color = WHITE, Material = Enum.Material.Neon, CanCollide = false, CastShadow = false })
 		light(cl, Enum.NormalId.Bottom, 22, 1.6, W(240, 246, 255), 130)
@@ -6411,8 +6411,9 @@ do
 	local UI_INK = Color3.fromRGB(17, 17, 17)
 	local BONE = Color3.fromRGB(238, 234, 222)
 	local ACID = Color3.fromRGB(212, 255, 64)
-	local POSTER = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold)
-	local POSTER_MED = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Medium)
+	-- 제목 · 숫자: 굵은 기울임 (스포츠 중계 · 운동화 광고 느낌). 본문: 로블록스 기본 UI 글꼴 (Builder Sans)
+	local POSTER = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.ExtraBold, Enum.FontStyle.Italic)
+	local POSTER_MED = Font.new("rbxasset://fonts/families/BuilderSans.json", Enum.FontWeight.SemiBold)
 	local function near(a: Color3, b: Color3, d: number): boolean
 		return math.abs(a.R - b.R) + math.abs(a.G - b.G) + math.abs(a.B - b.B) < d
 	end
@@ -6515,7 +6516,7 @@ do
 				local big = tx.TextSize >= 20 or tx.Font == Enum.Font.GothamBlack
 				tx.FontFace = big and POSTER or POSTER_MED
 				if not tx.TextScaled then
-					tx.TextSize = math.floor(tx.TextSize * 1.12 + 0.5) -- 좁은 글꼴이라 조금 키운다
+					tx.TextSize = math.floor(tx.TextSize * (big and 0.95 or 1.06) + 0.5) -- 제목 글꼴은 넓어 살짝 줄이고, 본문은 살짝 키운다
 				end
 				tx.TextColor3 = mapText(tx.TextColor3)
 				if hasPanelBehind(o) then
@@ -6663,7 +6664,7 @@ local function renderStats()
 		b.AutoButtonColor = can
 	end
 	label({ Size = UDim2.new(1, -8, 0, 64), TextWrapped = true, TextSize = 13, TextColor3 = Color3.fromRGB(200, 210, 230), TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top,
-		Text = string.format("지금 (라켓 포함): 공 빠르기 ×%.2f · 회전 ×%.2f · 빗나감 %.2f칸\n걷기 %.1f · 팔 닿는 거리 %.1f칸 · 서브 회전 ×%.2f", eff.speedMul, eff.spinMul, eff.err, eff.walk, eff.reach, eff.serveSpin), Parent = body })
+		Text = string.format("지금 (라켓 포함): 공 빠르기 ×%.2f, 회전 ×%.2f, 빗나감 %.2f칸\n걷기 %.1f, 팔 닿는 거리 %.1f칸, 서브 회전 ×%.2f", eff.speedMul, eff.spinMul, eff.err, eff.walk, eff.reach, eff.serveSpin), Parent = body })
 end
 
 -- 상점 라켓 미리보기들: 매 프레임 천천히 돌린다 (face 가 있으면 그 면을 보여 주며 살짝 흔든다)
@@ -6749,7 +6750,7 @@ local function renderSkills()
 				label({ Position = UDim2.new(0, 12, 0, 6), Size = UDim2.new(0, 44, 0, 44), TextSize = 30, Text = canLv and d.icon or "🔒", Parent = rw })
 				label({ Position = UDim2.new(0, 62, 0, 6), Size = UDim2.new(1, -170, 0, 22), TextXAlignment = Enum.TextXAlignment.Left, TextSize = 17, Font = Enum.Font.GothamBlack, Text = d.name .. (has and "  ✅" or ""), Parent = rw })
 				label({ Position = UDim2.new(0, 62, 0, 28), Size = UDim2.new(1, -170, 0, 60), TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, TextWrapped = true, TextSize = 12, TextColor3 = Color3.fromRGB(190, 200, 220),
-					Text = (d.desc or "") .. "\n💡 " .. table.concat(L.tips, " · "), Parent = rw })
+					Text = (d.desc or "") .. "\n💡 " .. table.concat(L.tips, ", "), Parent = rw })
 				local txt, col
 				if not canLv then
 					txt, col = "Lv " .. L.level, Color3.fromRGB(60, 60, 70)
@@ -6793,7 +6794,7 @@ local function renderStory()
 		local bl = Config.blade(ch.lo.racket)
 		local gift = ch.gift and (ch.gift.rubber and Config.rubber(ch.gift.rubber).name or (ch.gift.blade and Config.blade(ch.gift.blade).name)) or nil
 		label({ Position = UDim2.new(0, 80, 0, 50), Size = UDim2.new(1, -190, 0, 30), TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, TextWrapped = true, TextSize = 12, TextColor3 = Color3.fromRGB(190, 200, 220),
-			Text = open and string.format("라켓 %s · 💰 %d · ⭐ %d%s", bl.name, ch.coins, ch.xp, gift and ("  🎁 " .. gift) or "") or "앞 장을 깨면 열려요", Parent = rw })
+			Text = open and string.format("라켓 %s, 💰 %d, ⭐ %d%s", bl.name, ch.coins, ch.xp, gift and ("  🎁 " .. gift) or "") or "앞 장을 깨면 열려요", Parent = rw })
 		button({ AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0), Size = UDim2.new(0, 92, 0, 46), Text = not open and "🔒" or (done and "다시 도전" or "⚔ 도전"), TextSize = 15,
 			BackgroundColor3 = not open and Color3.fromRGB(60, 60, 70) or (done and Color3.fromRGB(60, 120, 180) or Color3.fromRGB(200, 80, 50)), Parent = rw }, function()
 			if open then
@@ -6843,7 +6844,7 @@ do
 	new("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(46, 52, 70), Color3.fromRGB(12, 14, 20)), Parent = insp })
 	local title = label({ Position = UDim2.new(0, 20, 0, 14), Size = UDim2.new(1, -90, 0, 36), Font = Enum.Font.GothamBlack, TextSize = 26, TextXAlignment = Enum.TextXAlignment.Left, Text = "", ZIndex = 41, Parent = insp })
 	label({ Position = UDim2.new(0, 20, 0, 48), Size = UDim2.new(1, -40, 0, 20), Font = Enum.Font.Gotham, TextSize = 14, TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = Color3.fromRGB(180, 190, 210),
-		Text = touch and "한 손가락으로 끌어 돌리고, 두 손가락으로 벌려 확대" or "끌어서 돌리고, 휠로 확대 · 축소", ZIndex = 41, Parent = insp })
+		Text = touch and "한 손가락으로 끌어 돌리고, 두 손가락으로 벌려 확대" or "끌어서 돌리고, 휠로 확대, 축소", ZIndex = 41, Parent = insp })
 	local holder = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.53), Size = UDim2.fromScale(0.9, 0.72), BackgroundTransparency = 1, ZIndex = 41, Parent = insp })
 	new("UIAspectRatioConstraint", { AspectRatio = 1, Parent = holder })
 	local vp: ViewportFrame? = nil
@@ -7045,8 +7046,8 @@ do
 			local cur = Config.blade(me.racket)
 			for _, b in ipairs(Config.Blades) do
 				table.insert(out, { id = b.id, name = b.name, tier = b.tier, price = b.price, owned = me.rackets[b.id] == true, using = me.racket == b.id and "사용 중" or nil,
-					kind = (b.carbon and "카본 · " or "") .. (b.cutBonus and "수비형 · " or "") .. ((b.control >= 4 and "컨트롤") or (b.speed >= 5 and "공격") or "올라운드"),
-					desc = string.format("%s · 약 %dg\n날은 빠르기와 컨트롤을 정해요 (회전은 러버)", b.layers, b.weight) .. (b.cutBonus and "\n커트 회전 +25% · 넓은 날" or ""),
+					kind = (b.carbon and "카본, " or "") .. (b.cutBonus and "수비형, " or "") .. ((b.control >= 4 and "컨트롤") or (b.speed >= 5 and "공격") or "올라운드"),
+					desc = string.format("%s, 약 %dg\n날은 빠르기와 컨트롤을 정해요 (회전은 러버)", b.layers, b.weight) .. (b.cutBonus and "\n커트 회전 +25%, 넓은 날" or ""),
 					stats = { { n = "스피드", v = rate3(b.speed), t = signed(b.speed) }, { n = "컨트롤", v = rate3(b.control), t = signed(b.control) }, { n = "무게", v = math.clamp((b.weight - 74) / 20, 0, 1), t = b.weight .. "g" } },
 					cmp = { rate3(cur.speed), rate3(cur.control), math.clamp((cur.weight - 74) / 20, 0, 1) }, hot = b.tier >= 5,
 					show = function(parent, pos, size)
@@ -7126,7 +7127,7 @@ do
 	local head = new("Frame", { Size = UDim2.new(1, 0, 0, 62), BackgroundTransparency = 1, Parent = win })
 	local logo = label({ Position = UDim2.new(0, 22, 0, 8), Size = UDim2.new(0, 320, 0, 30), TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.GothamBlack, TextSize = 26, Text = "PING PRO SHOP", Parent = head })
 	gradient(logo, Color3.fromRGB(255, 236, 170), Color3.fromRGB(230, 150, 40), 90)
-	local subLbl = label({ Position = UDim2.new(0, 22, 0, 38), Size = UDim2.new(0, 520, 0, 16), TextXAlignment = Enum.TextXAlignment.Left, TextSize = 12, TextColor3 = MUTED, Text = "탁구 용품 전문관 — 블레이드 · 러버 · 탁구화", Parent = head })
+	local subLbl = label({ Position = UDim2.new(0, 22, 0, 38), Size = UDim2.new(0, 520, 0, 16), TextXAlignment = Enum.TextXAlignment.Left, TextSize = 12, TextColor3 = MUTED, Text = "탁구 용품 전문관. 블레이드, 러버, 탁구화", Parent = head })
 	local coinPill = label({ AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -66, 0.5, 0), Size = UDim2.new(0, 0, 0, 34), AutomaticSize = Enum.AutomaticSize.X, BackgroundTransparency = 0, BackgroundColor3 = Color3.fromRGB(40, 36, 22),
 		TextSize = 17, Font = Enum.Font.GothamBlack, TextColor3 = GOLD, Text = "💰 0", Parent = head })
 	corner(17).Parent = coinPill
@@ -7275,7 +7276,7 @@ do
 		if inUse then
 			txt, col = "✅ " .. label0 .. " 사용 중", Color3.fromRGB(56, 60, 76)
 		elseif sb then
-			txt, col = Config.Brands[sb].name .. " 매장에서 팔아요 · 길 안내", Config.Brands[sb].c:Lerp(Color3.new(0, 0, 0), 0.55)
+			txt, col = Config.Brands[sb].name .. " 매장에서 팔아요, 길 안내", Config.Brands[sb].c:Lerp(Color3.new(0, 0, 0), 0.55)
 		elseif it.robux then
 			txt, col = it.owned and "보유 중" or ("R$ " .. it.price .. " 구매"), it.owned and Color3.fromRGB(56, 60, 76) or Color3.fromRGB(0, 150, 90)
 		elseif it.owned or it.price == 0 then
@@ -7285,7 +7286,7 @@ do
 		elseif confirmId == key then
 			txt, col = "한 번 더 눌러 구매 ✅", Color3.fromRGB(220, 120, 30)
 		else
-			txt, col = "💰 " .. comma(it.price) .. "  구매 · " .. label0, Color3.fromRGB(40, 150, 80)
+			txt, col = "💰 " .. comma(it.price) .. "  구매, " .. label0, Color3.fromRGB(40, 150, 80)
 		end
 		local b = button({ Position = UDim2.new(0, 14, 1, y), Size = UDim2.new(1, -28, 0, 42), Text = txt, TextSize = 15, BackgroundColor3 = col, Parent = parent }, function()
 			if sb then
@@ -7348,7 +7349,7 @@ do
 		y += 28
 		local brD = Config.brandOf(shopCat, it.id)
 		label({ Position = UDim2.new(0, 14, 0, y), Size = UDim2.new(1, -28, 0, 16), TextXAlignment = Enum.TextXAlignment.Left, TextSize = 12, TextColor3 = brD and brD.c or tr.color, Font = Enum.Font.GothamBold,
-			Text = brD and (brD.name .. "  ·  " .. it.kind) or it.kind, Parent = detail })
+			Text = brD and (brD.name .. "  |  " .. it.kind) or it.kind, Parent = detail })
 		y += 20
 		local d = label({ Position = UDim2.new(0, 14, 0, y), Size = UDim2.new(1, -28, 0, 34), TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, TextWrapped = true, TextSize = 12, TextColor3 = MUTED,
 			Text = brD and (it.desc .. "\n" .. brD.name .. ": " .. brD.tag) or it.desc, Parent = detail })
@@ -7419,7 +7420,7 @@ do
 			priceTxt = "💰 " .. comma(it.price)
 			local sbC = storeOf(it)
 			if sbC then
-				priceTxt ..= "  · " .. Config.Brands[sbC].name .. " 매장"
+				priceTxt ..= "  |  " .. Config.Brands[sbC].name .. " 매장"
 			end
 		end
 		label({ AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 10, 1, -6), Size = UDim2.new(1, -20, 0, 18), TextXAlignment = Enum.TextXAlignment.Left, TextSize = 15, Font = Enum.Font.GothamBlack,
@@ -7456,13 +7457,13 @@ do
 			logo.Text = bd.name
 			logo.TextColor3 = bd.c
 			logo.FontFace = Font.fromEnum((Enum.Font :: any)[bd.font] or Enum.Font.Oswald)
-			subLbl.Text = bd.tag .. "  ·  OFFICIAL STORE"
+			subLbl.Text = bd.tag .. "  |  OFFICIAL STORE"
 			headLine.BackgroundColor3 = bd.c
 		else
 			logo.Text = "MY GEAR"
 			logo.TextColor3 = Color3.fromRGB(238, 234, 222)
-			logo.FontFace = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold)
-			subLbl.Text = "내 장비 바꿔 끼기 · 새 장비는 바깥 동네 브랜드 매장에서만 팔아요"
+			logo.FontFace = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.ExtraBold, Enum.FontStyle.Italic)
+			subLbl.Text = "내 장비 바꿔 끼기, 새 장비는 바깥 동네 브랜드 매장에서만 팔아요"
 			headLine.BackgroundColor3 = Color3.fromRGB(70, 70, 66)
 		end
 		-- 브랜드 매장: 그 브랜드 물건이 있는 분류만
@@ -7719,7 +7720,7 @@ do
 	for i, lv in ipairs(levels) do
 		local def = Config.AI[i]
 		button({ Size = UDim2.new(1 / 3, -7, 1, 0), BackgroundColor3 = lv[3], BackgroundTransparency = 0.05, TextSize = 18, ZIndex = 22, Parent = r1,
-			Text = string.format("%s %s\n💰 %d · ⭐ %d", lv[2], def.name, def.coins, def.xp) }, function()
+			Text = string.format("%s %s\n💰 %d, ⭐ %d", lv[2], def.name, def.coins, def.xp) }, function()
 			pick(lv[1])
 		end)
 	end
@@ -7764,7 +7765,7 @@ button({ Size = UDim2.new(0, 111, 1, 0), Text = "📖 스토리", BackgroundColo
 	openPanel("story")
 end)
 local menu3 = new("Frame", { Position = UDim2.new(0, 12, 0, 218), Size = UDim2.new(0, 230, 0, 40), BackgroundTransparency = 1, Parent = gui })
-button({ Size = UDim2.new(1, 0, 1, 0), Text = "🛒 상점 · 👟 탁구화", BackgroundColor3 = Color3.fromRGB(60, 70, 150), Parent = menu3 }, function()
+button({ Size = UDim2.new(1, 0, 1, 0), Text = "🛒 상점, 👟 탁구화", BackgroundColor3 = Color3.fromRGB(60, 70, 150), Parent = menu3 }, function()
 	openShop("shoe")
 end)
 
@@ -7773,7 +7774,7 @@ local adminBtn: TextButton
 do
 	local menu4 = new("Frame", { Position = UDim2.new(0, 12, 0, 266), Size = UDim2.new(0, 230, 0, 34), BackgroundTransparency = 1, Parent = gui })
 	local win = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(0, 380, 0, 400), BackgroundColor3 = DARK, Visible = false, ZIndex = 60, Parent = gui }, { corner(4), stroke(GOLD, 2) })
-	label({ Position = UDim2.new(0, 16, 0, 10), Size = UDim2.new(1, -70, 0, 30), TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.GothamBlack, TextSize = 22, TextColor3 = GOLD, Text = "관리자 · 테스트", ZIndex = 61, Parent = win })
+	label({ Position = UDim2.new(0, 16, 0, 10), Size = UDim2.new(1, -70, 0, 30), TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.GothamBlack, TextSize = 22, TextColor3 = GOLD, Text = "관리자, 테스트", ZIndex = 61, Parent = win })
 	button({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 0, 10), Size = UDim2.new(0, 36, 0, 32), Text = "X", ZIndex = 61, Parent = win }, function()
 		win.Visible = false
 	end)
@@ -7878,7 +7879,7 @@ local leaveBtn = button({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(
 	Request:FireServer("leave")
 end)
 local assistBtn = button({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 100), Size = UDim2.new(0, 146, 0, 34), Text = "🦶 자동 이동: 켜짐", TextSize = 13, BackgroundColor3 = Color3.fromRGB(40, 110, 70), Visible = false, Parent = gui }, function() end)
-local lobbyHint = label({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -18), Size = UDim2.new(0, 620, 0, 24), TextSize = 16, TextColor3 = Color3.fromRGB(240, 240, 240), Text = "탁구대 끝 노란 동그라미에서 E — 🤖 컴퓨터 · 🏓 사람 · 🎓 기술 연습 (왼쪽) · 📖 스토리 (오른쪽)", Parent = gui })
+local lobbyHint = label({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -18), Size = UDim2.new(0, 620, 0, 24), TextSize = 16, TextColor3 = Color3.fromRGB(240, 240, 240), Text = "탁구대 끝 노란 동그라미에서 E. 🤖 컴퓨터, 🏓 사람, 🎓 기술 연습 (왼쪽), 📖 스토리 (오른쪽)", Parent = gui })
 
 local bar = new("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -14), Size = UDim2.new(0, 680, 0, 100), BackgroundTransparency = 1, Visible = false, Parent = gui })
 local barTitle = label({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -100), Size = UDim2.new(0, 300, 0, 20), TextSize = 13, Font = Enum.Font.GothamBlack, TextColor3 = GOLD, Text = "", Visible = false, Parent = gui })
@@ -8056,11 +8057,11 @@ label({ Position = UDim2.new(0, 0, 0, 14), Size = UDim2.new(1, 0, 0, 32), TextSi
 local howList = new("Frame", { Position = UDim2.new(0, 22, 0, 58), Size = UDim2.new(1, -44, 0, 264), BackgroundTransparency = 1, ZIndex = 16, Parent = howto })
 new("UIListLayout", { Padding = UDim.new(0, 8), Parent = howList })
 for i, st in ipairs({
-	{ "⭕", touch and "공이 튀면 흰 링이 줄어요. 초록 링에 딱 겹칠 때 🏓 치기!" or "공이 튀면 흰 링이 줄어요. 초록 링에 딱 겹칠 때 스페이스 (클릭 · F)", "PERFECT = 빠르고 정확 · GOOD · OK · 빠르거나 늦으면 헛스윙. 초록 동그라미에 서 있어야 닿아요" },
-	{ "🟢", "공이 오면 바닥에 초록 동그라미가 떠요. 거기 서 있어야 팔이 닿아요", touch and "💨 대시 버튼으로 확 달려가요 · 가만히 있으면 자동으로 걸어가요" or "Shift (또는 Q) = 💨 대시 · 가만히 있으면 자동으로 걸어가요" },
-	{ "🎯", touch and "치는 순간 조이스틱 방향으로 보내요" or "치는 순간 누른 방향으로 보내요", "앞(W) 깊게 · 뒤(S) 짧게 · 옆(A/D) 구석 · 안 누르면 가운데 (파란 동그라미)" },
+	{ "⭕", touch and "공이 튀면 흰 링이 줄어요. 초록 링에 딱 겹칠 때 🏓 치기!" or "공이 튀면 흰 링이 줄어요. 초록 링에 딱 겹칠 때 스페이스 (클릭, F)", "PERFECT = 빠르고 정확, GOOD, OK, 빠르거나 늦으면 헛스윙. 초록 동그라미에 서 있어야 닿아요" },
+	{ "🟢", "공이 오면 바닥에 초록 동그라미가 떠요. 거기 서 있어야 팔이 닿아요", touch and "💨 대시 버튼으로 확 달려가요, 가만히 있으면 자동으로 걸어가요" or "Shift (또는 Q) = 💨 대시, 가만히 있으면 자동으로 걸어가요" },
+	{ "🎯", touch and "치는 순간 조이스틱 방향으로 보내요" or "치는 순간 누른 방향으로 보내요", "앞(W) 깊게, 뒤(S) 짧게, 옆(A/D) 구석, 안 누르면 가운데 (파란 동그라미)" },
 	{ "🔥", touch and "아래 버튼으로 기술 고르기" or "1~6 으로 기술 고르기", "🔒 기술은 🎓 기술 에서 배워요" },
-	{ "🌀", touch and "내 서브: 서브 고르고 빨간 버튼" or "내 서브: 1~5 로 고르고 스페이스", "공 꼬리 색 = 회전 · 위에 뜨는 글자로 회전을 읽어요" },
+	{ "🌀", touch and "내 서브: 서브 고르고 빨간 버튼" or "내 서브: 1~5 로 고르고 스페이스", "공 꼬리 색 = 회전, 위에 뜨는 글자로 회전을 읽어요" },
 }) do
 	local r = new("Frame", { Size = UDim2.new(1, 0, 0, 46), BackgroundColor3 = Color3.fromRGB(30, 36, 54), ZIndex = 16, Parent = howList }, { corner(10) })
 	label({ Position = UDim2.new(0, 8, 0, 0), Size = UDim2.new(0, 40, 1, 0), TextSize = 24, Text = st[1], ZIndex = 17, Parent = r })
@@ -8161,7 +8162,7 @@ local function spinText(ts: number, sd: number): string
 	if #parts == 0 then
 		return "회전 적음"
 	end
-	return table.concat(parts, " · ")
+	return table.concat(parts, ", ")
 end
 
 local function bounceRing(at: Vector3, col: Color3)
@@ -9473,7 +9474,7 @@ local function updateTiming()
 		if not timing.swung then
 			timing.swung = true
 			combo = 0
-			showJudge("MISS · 늦었어요", Color3.fromRGB(255, 100, 100))
+			showJudge("MISS, 늦었어요", Color3.fromRGB(255, 100, 100))
 		end
 		ringBB.Enabled = false
 		return
@@ -9528,7 +9529,7 @@ local function pressHit(): boolean
 		local reach = Config.player(me.stats or {}, me).reach
 		if not buffered and Vector3.new(s.p.X - rl.X, 0, s.p.Z - rl.Z).Magnitude > reach + 1 then
 			q = nil
-			miss = "MISS · 팔이 안 닿아요 (초록 동그라미로!)"
+			miss = "MISS, 팔이 안 닿아요 (초록 동그라미로!)"
 		end
 	end
 	if not q then
@@ -9551,7 +9552,7 @@ local function pressHit(): boolean
 		judgeBeep(1.15)
 	elseif buffered then
 		combo = 0
-		showJudge("OK · 미리 누름", Color3.new(1, 1, 1))
+		showJudge("OK, 미리 누름", Color3.new(1, 1, 1))
 		judgeBeep(1)
 	else
 		combo = 0
@@ -9807,7 +9808,7 @@ UserInputService.InputBegan:Connect(function(input, processed)
 			local list = barMode == "serve" and Config.Serves or Config.Shots
 			for _, d in ipairs(list) do
 				if d.key == key and not knows(d.id) then
-					toast("🔒 " .. d.name .. " — '기술' 에서 배우면 쓸 수 있어요")
+					toast("🔒 " .. d.name .. ". '기술' 에서 배우면 쓸 수 있어요")
 				elseif d.key == key then
 					if barMode == "serve" then
 						selServe = d.id
@@ -9935,11 +9936,11 @@ RunService.RenderStepped:Connect(function(dt)
 		elseif t.phase == "waiting" then
 			hintLbl.Text = "⏳ 건너편 노란 동그라미에 상대가 서면 시작해요"
 		elseif serving then
-			hintLbl.Text = touch and "서브 고르고 → 조이스틱으로 노릴 곳 (파란 동그라미)" or "1~5 서브 고르기 · W 길게 · S 짧게 · A/D 구석"
+			hintLbl.Text = touch and "서브 고르고 → 조이스틱으로 노릴 곳 (파란 동그라미)" or "1~5 서브 고르기, W 길게, S 짧게, A/D 구석"
 		elseif dr and (t.phase == "ready" or t.phase == "starting") then
-			hintLbl.Text = "🤖 공 기계가 공을 줘요 — 초록 동그라미로!"
+			hintLbl.Text = "🤖 공 기계가 공을 줘요. 초록 동그라미로!"
 		elseif t.phase == "ready" or t.phase == "toss" then
-			hintLbl.Text = "👀 상대 서브 — 공이 오면 초록 동그라미로"
+			hintLbl.Text = "👀 상대 서브. 공이 오면 초록 동그라미로"
 		elseif rally then
 			local b0 = balls[myId]
 			if b0 and b0.toMe then
@@ -10061,7 +10062,7 @@ task.spawn(function() -- 함수 안: 위쪽 지역 변수 칸 (200) 을 쓰지 �
 	local STEPS = {
 		{ t = "걸어 보기", b = touch and "왼쪽 조이스틱으로 걸어요. 여기선 평소에 빨리 걸어요" or "W A S D 로 걸어요. 여기선 평소에 빨리 걸어요" },
 		{ t = "로봇 탁구대로", b = "빛나는 줄을 따라가서 로봇 탁구대에 앉아요 (E / 누르기)" },
-		{ t = "공 5번 치기", b = touch and "흰 링이 초록 링에 겹칠 때 치기 버튼! 다 치면 800 코인" or "흰 링이 초록 링에 겹칠 때 스페이스 · 클릭 · F! 다 치면 800 코인" },
+		{ t = "공 5번 치기", b = touch and "흰 링이 초록 링에 겹칠 때 치기 버튼! 다 치면 800 코인" or "흰 링이 초록 링에 겹칠 때 스페이스, 클릭, F! 다 치면 800 코인" },
 		{ t = "첫 장비 사기", b = "받은 코인으로 PING PRO 매장에서 장비를 사요. 메뉴의 장비 화면엔 산 것만 보여요" },
 		{ t = "동네 구경", b = "길 건너 SPIN LAB 에이스 '진' 에게 도전하거나 다른 브랜드 매장도 둘러봐요. 뒷골목엔 소문이 하나 있대요" },
 	}
@@ -10119,7 +10120,7 @@ task.spawn(function() -- 함수 안: 위쪽 지역 변수 칸 (200) 을 쓰지 �
 			Color = ColorSequence.new(ACID), Transparency = NumberSequence.new(0.25), TextureSpeed = 1, Parent = root })
 		local bb = new("BillboardGui", { Size = UDim2.new(0, 180, 0, 44), StudsOffset = Vector3.new(0, 7, 0), AlwaysOnTop = true, LightInfluence = 0, Parent = target })
 		local tl = new("TextLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = tag, TextColor3 = ACID, TextScaled = true, TextStrokeTransparency = 0, Parent = bb })
-		tl.FontFace = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold)
+		tl.FontFace = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.ExtraBold, Enum.FontStyle.Italic)
 		guide = { a0, a1, beam, bb }
 	end
 	-- 목표 찾기: 이름표 (ProximityPrompt 글자) 로 가장 가까운 탁구대 · 매장 문
@@ -10394,6 +10395,49 @@ task.spawn(function()
 				end
 				c.m:PivotTo(CFrame.new(wx - c.base.Position.X, 0, 0) * c.base)
 			end
+		end
+	end)
+end)
+
+------------------------------------------------------------------------
+-- 동네 · 탁구장 안 글자 (간판 · 이름표 · 말풍선 · 점수판) 도 화면과 같은 글꼴로
+--   기본 글꼴 (Gotham · Oswald · Arial · SourceSans) 만 바꾼다. 브랜드 고유 글꼴 (손글씨 · 네온 등) 은 그대로
+------------------------------------------------------------------------
+task.spawn(function()
+	local HEAVY = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.ExtraBold, Enum.FontStyle.Italic)
+	local BODY = Font.new("rbxasset://fonts/families/BuilderSans.json", Enum.FontWeight.SemiBold)
+	local heavyF = { [Enum.Font.GothamBlack] = true, [Enum.Font.Oswald] = true, [Enum.Font.ArialBold] = true, [Enum.Font.SourceSansBold] = true }
+	local bodyF = { [Enum.Font.GothamBold] = true, [Enum.Font.Gotham] = true, [Enum.Font.GothamMedium] = true, [Enum.Font.Arial] = true, [Enum.Font.SourceSans] = true,
+		[Enum.Font.SourceSansSemibold] = true, [Enum.Font.Legacy] = true }
+	local function fix(o: Instance)
+		if not (o:IsA("TextLabel") or o:IsA("TextButton")) then
+			return
+		end
+		local t = o :: any
+		local ok, f = pcall(function()
+			return t.Font
+		end)
+		if not ok then
+			return
+		end
+		if heavyF[f] then
+			t.FontFace = HEAVY
+		elseif bodyF[f] then
+			-- 큰 글자 (TextScaled 간판) 는 굵게, 작은 글자 (이름표 · 말풍선) 는 본문 글꼴
+			t.FontFace = (t.TextScaled and f == Enum.Font.GothamBold) and HEAVY or BODY
+		end
+	end
+	local n = 0
+	for _, d in ipairs(workspace:GetDescendants()) do
+		fix(d)
+		n += 1
+		if n % 3000 == 0 then
+			task.wait()
+		end
+	end
+	workspace.DescendantAdded:Connect(function(d)
+		if d:IsA("TextLabel") or d:IsA("TextButton") then
+			task.defer(fix, d)
 		end
 	end)
 end)

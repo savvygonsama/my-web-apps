@@ -114,8 +114,9 @@ do
 	local UI_INK = Color3.fromRGB(17, 17, 17)
 	local BONE = Color3.fromRGB(238, 234, 222)
 	local ACID = Color3.fromRGB(212, 255, 64)
-	local POSTER = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold)
-	local POSTER_MED = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Medium)
+	-- 제목 · 숫자: 굵은 기울임 (스포츠 중계 · 운동화 광고 느낌). 본문: 로블록스 기본 UI 글꼴 (Builder Sans)
+	local POSTER = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.ExtraBold, Enum.FontStyle.Italic)
+	local POSTER_MED = Font.new("rbxasset://fonts/families/BuilderSans.json", Enum.FontWeight.SemiBold)
 	local function near(a: Color3, b: Color3, d: number): boolean
 		return math.abs(a.R - b.R) + math.abs(a.G - b.G) + math.abs(a.B - b.B) < d
 	end
@@ -218,7 +219,7 @@ do
 				local big = tx.TextSize >= 20 or tx.Font == Enum.Font.GothamBlack
 				tx.FontFace = big and POSTER or POSTER_MED
 				if not tx.TextScaled then
-					tx.TextSize = math.floor(tx.TextSize * 1.12 + 0.5) -- 좁은 글꼴이라 조금 키운다
+					tx.TextSize = math.floor(tx.TextSize * (big and 0.95 or 1.06) + 0.5) -- 제목 글꼴은 넓어 살짝 줄이고, 본문은 살짝 키운다
 				end
 				tx.TextColor3 = mapText(tx.TextColor3)
 				if hasPanelBehind(o) then
@@ -366,7 +367,7 @@ local function renderStats()
 		b.AutoButtonColor = can
 	end
 	label({ Size = UDim2.new(1, -8, 0, 64), TextWrapped = true, TextSize = 13, TextColor3 = Color3.fromRGB(200, 210, 230), TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top,
-		Text = string.format("지금 (라켓 포함): 공 빠르기 ×%.2f · 회전 ×%.2f · 빗나감 %.2f칸\n걷기 %.1f · 팔 닿는 거리 %.1f칸 · 서브 회전 ×%.2f", eff.speedMul, eff.spinMul, eff.err, eff.walk, eff.reach, eff.serveSpin), Parent = body })
+		Text = string.format("지금 (라켓 포함): 공 빠르기 ×%.2f, 회전 ×%.2f, 빗나감 %.2f칸\n걷기 %.1f, 팔 닿는 거리 %.1f칸, 서브 회전 ×%.2f", eff.speedMul, eff.spinMul, eff.err, eff.walk, eff.reach, eff.serveSpin), Parent = body })
 end
 
 -- 상점 라켓 미리보기들: 매 프레임 천천히 돌린다 (face 가 있으면 그 면을 보여 주며 살짝 흔든다)
@@ -452,7 +453,7 @@ local function renderSkills()
 				label({ Position = UDim2.new(0, 12, 0, 6), Size = UDim2.new(0, 44, 0, 44), TextSize = 30, Text = canLv and d.icon or "🔒", Parent = rw })
 				label({ Position = UDim2.new(0, 62, 0, 6), Size = UDim2.new(1, -170, 0, 22), TextXAlignment = Enum.TextXAlignment.Left, TextSize = 17, Font = Enum.Font.GothamBlack, Text = d.name .. (has and "  ✅" or ""), Parent = rw })
 				label({ Position = UDim2.new(0, 62, 0, 28), Size = UDim2.new(1, -170, 0, 60), TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, TextWrapped = true, TextSize = 12, TextColor3 = Color3.fromRGB(190, 200, 220),
-					Text = (d.desc or "") .. "\n💡 " .. table.concat(L.tips, " · "), Parent = rw })
+					Text = (d.desc or "") .. "\n💡 " .. table.concat(L.tips, ", "), Parent = rw })
 				local txt, col
 				if not canLv then
 					txt, col = "Lv " .. L.level, Color3.fromRGB(60, 60, 70)
@@ -496,7 +497,7 @@ local function renderStory()
 		local bl = Config.blade(ch.lo.racket)
 		local gift = ch.gift and (ch.gift.rubber and Config.rubber(ch.gift.rubber).name or (ch.gift.blade and Config.blade(ch.gift.blade).name)) or nil
 		label({ Position = UDim2.new(0, 80, 0, 50), Size = UDim2.new(1, -190, 0, 30), TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, TextWrapped = true, TextSize = 12, TextColor3 = Color3.fromRGB(190, 200, 220),
-			Text = open and string.format("라켓 %s · 💰 %d · ⭐ %d%s", bl.name, ch.coins, ch.xp, gift and ("  🎁 " .. gift) or "") or "앞 장을 깨면 열려요", Parent = rw })
+			Text = open and string.format("라켓 %s, 💰 %d, ⭐ %d%s", bl.name, ch.coins, ch.xp, gift and ("  🎁 " .. gift) or "") or "앞 장을 깨면 열려요", Parent = rw })
 		button({ AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0), Size = UDim2.new(0, 92, 0, 46), Text = not open and "🔒" or (done and "다시 도전" or "⚔ 도전"), TextSize = 15,
 			BackgroundColor3 = not open and Color3.fromRGB(60, 60, 70) or (done and Color3.fromRGB(60, 120, 180) or Color3.fromRGB(200, 80, 50)), Parent = rw }, function()
 			if open then
@@ -546,7 +547,7 @@ do
 	new("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(46, 52, 70), Color3.fromRGB(12, 14, 20)), Parent = insp })
 	local title = label({ Position = UDim2.new(0, 20, 0, 14), Size = UDim2.new(1, -90, 0, 36), Font = Enum.Font.GothamBlack, TextSize = 26, TextXAlignment = Enum.TextXAlignment.Left, Text = "", ZIndex = 41, Parent = insp })
 	label({ Position = UDim2.new(0, 20, 0, 48), Size = UDim2.new(1, -40, 0, 20), Font = Enum.Font.Gotham, TextSize = 14, TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = Color3.fromRGB(180, 190, 210),
-		Text = touch and "한 손가락으로 끌어 돌리고, 두 손가락으로 벌려 확대" or "끌어서 돌리고, 휠로 확대 · 축소", ZIndex = 41, Parent = insp })
+		Text = touch and "한 손가락으로 끌어 돌리고, 두 손가락으로 벌려 확대" or "끌어서 돌리고, 휠로 확대, 축소", ZIndex = 41, Parent = insp })
 	local holder = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.53), Size = UDim2.fromScale(0.9, 0.72), BackgroundTransparency = 1, ZIndex = 41, Parent = insp })
 	new("UIAspectRatioConstraint", { AspectRatio = 1, Parent = holder })
 	local vp: ViewportFrame? = nil
@@ -748,8 +749,8 @@ do
 			local cur = Config.blade(me.racket)
 			for _, b in ipairs(Config.Blades) do
 				table.insert(out, { id = b.id, name = b.name, tier = b.tier, price = b.price, owned = me.rackets[b.id] == true, using = me.racket == b.id and "사용 중" or nil,
-					kind = (b.carbon and "카본 · " or "") .. (b.cutBonus and "수비형 · " or "") .. ((b.control >= 4 and "컨트롤") or (b.speed >= 5 and "공격") or "올라운드"),
-					desc = string.format("%s · 약 %dg\n날은 빠르기와 컨트롤을 정해요 (회전은 러버)", b.layers, b.weight) .. (b.cutBonus and "\n커트 회전 +25% · 넓은 날" or ""),
+					kind = (b.carbon and "카본, " or "") .. (b.cutBonus and "수비형, " or "") .. ((b.control >= 4 and "컨트롤") or (b.speed >= 5 and "공격") or "올라운드"),
+					desc = string.format("%s, 약 %dg\n날은 빠르기와 컨트롤을 정해요 (회전은 러버)", b.layers, b.weight) .. (b.cutBonus and "\n커트 회전 +25%, 넓은 날" or ""),
 					stats = { { n = "스피드", v = rate3(b.speed), t = signed(b.speed) }, { n = "컨트롤", v = rate3(b.control), t = signed(b.control) }, { n = "무게", v = math.clamp((b.weight - 74) / 20, 0, 1), t = b.weight .. "g" } },
 					cmp = { rate3(cur.speed), rate3(cur.control), math.clamp((cur.weight - 74) / 20, 0, 1) }, hot = b.tier >= 5,
 					show = function(parent, pos, size)
@@ -829,7 +830,7 @@ do
 	local head = new("Frame", { Size = UDim2.new(1, 0, 0, 62), BackgroundTransparency = 1, Parent = win })
 	local logo = label({ Position = UDim2.new(0, 22, 0, 8), Size = UDim2.new(0, 320, 0, 30), TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.GothamBlack, TextSize = 26, Text = "PING PRO SHOP", Parent = head })
 	gradient(logo, Color3.fromRGB(255, 236, 170), Color3.fromRGB(230, 150, 40), 90)
-	local subLbl = label({ Position = UDim2.new(0, 22, 0, 38), Size = UDim2.new(0, 520, 0, 16), TextXAlignment = Enum.TextXAlignment.Left, TextSize = 12, TextColor3 = MUTED, Text = "탁구 용품 전문관 — 블레이드 · 러버 · 탁구화", Parent = head })
+	local subLbl = label({ Position = UDim2.new(0, 22, 0, 38), Size = UDim2.new(0, 520, 0, 16), TextXAlignment = Enum.TextXAlignment.Left, TextSize = 12, TextColor3 = MUTED, Text = "탁구 용품 전문관. 블레이드, 러버, 탁구화", Parent = head })
 	local coinPill = label({ AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -66, 0.5, 0), Size = UDim2.new(0, 0, 0, 34), AutomaticSize = Enum.AutomaticSize.X, BackgroundTransparency = 0, BackgroundColor3 = Color3.fromRGB(40, 36, 22),
 		TextSize = 17, Font = Enum.Font.GothamBlack, TextColor3 = GOLD, Text = "💰 0", Parent = head })
 	corner(17).Parent = coinPill
@@ -978,7 +979,7 @@ do
 		if inUse then
 			txt, col = "✅ " .. label0 .. " 사용 중", Color3.fromRGB(56, 60, 76)
 		elseif sb then
-			txt, col = Config.Brands[sb].name .. " 매장에서 팔아요 · 길 안내", Config.Brands[sb].c:Lerp(Color3.new(0, 0, 0), 0.55)
+			txt, col = Config.Brands[sb].name .. " 매장에서 팔아요, 길 안내", Config.Brands[sb].c:Lerp(Color3.new(0, 0, 0), 0.55)
 		elseif it.robux then
 			txt, col = it.owned and "보유 중" or ("R$ " .. it.price .. " 구매"), it.owned and Color3.fromRGB(56, 60, 76) or Color3.fromRGB(0, 150, 90)
 		elseif it.owned or it.price == 0 then
@@ -988,7 +989,7 @@ do
 		elseif confirmId == key then
 			txt, col = "한 번 더 눌러 구매 ✅", Color3.fromRGB(220, 120, 30)
 		else
-			txt, col = "💰 " .. comma(it.price) .. "  구매 · " .. label0, Color3.fromRGB(40, 150, 80)
+			txt, col = "💰 " .. comma(it.price) .. "  구매, " .. label0, Color3.fromRGB(40, 150, 80)
 		end
 		local b = button({ Position = UDim2.new(0, 14, 1, y), Size = UDim2.new(1, -28, 0, 42), Text = txt, TextSize = 15, BackgroundColor3 = col, Parent = parent }, function()
 			if sb then
@@ -1051,7 +1052,7 @@ do
 		y += 28
 		local brD = Config.brandOf(shopCat, it.id)
 		label({ Position = UDim2.new(0, 14, 0, y), Size = UDim2.new(1, -28, 0, 16), TextXAlignment = Enum.TextXAlignment.Left, TextSize = 12, TextColor3 = brD and brD.c or tr.color, Font = Enum.Font.GothamBold,
-			Text = brD and (brD.name .. "  ·  " .. it.kind) or it.kind, Parent = detail })
+			Text = brD and (brD.name .. "  |  " .. it.kind) or it.kind, Parent = detail })
 		y += 20
 		local d = label({ Position = UDim2.new(0, 14, 0, y), Size = UDim2.new(1, -28, 0, 34), TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, TextWrapped = true, TextSize = 12, TextColor3 = MUTED,
 			Text = brD and (it.desc .. "\n" .. brD.name .. ": " .. brD.tag) or it.desc, Parent = detail })
@@ -1122,7 +1123,7 @@ do
 			priceTxt = "💰 " .. comma(it.price)
 			local sbC = storeOf(it)
 			if sbC then
-				priceTxt ..= "  · " .. Config.Brands[sbC].name .. " 매장"
+				priceTxt ..= "  |  " .. Config.Brands[sbC].name .. " 매장"
 			end
 		end
 		label({ AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 10, 1, -6), Size = UDim2.new(1, -20, 0, 18), TextXAlignment = Enum.TextXAlignment.Left, TextSize = 15, Font = Enum.Font.GothamBlack,
@@ -1159,13 +1160,13 @@ do
 			logo.Text = bd.name
 			logo.TextColor3 = bd.c
 			logo.FontFace = Font.fromEnum((Enum.Font :: any)[bd.font] or Enum.Font.Oswald)
-			subLbl.Text = bd.tag .. "  ·  OFFICIAL STORE"
+			subLbl.Text = bd.tag .. "  |  OFFICIAL STORE"
 			headLine.BackgroundColor3 = bd.c
 		else
 			logo.Text = "MY GEAR"
 			logo.TextColor3 = Color3.fromRGB(238, 234, 222)
-			logo.FontFace = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold)
-			subLbl.Text = "내 장비 바꿔 끼기 · 새 장비는 바깥 동네 브랜드 매장에서만 팔아요"
+			logo.FontFace = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.ExtraBold, Enum.FontStyle.Italic)
+			subLbl.Text = "내 장비 바꿔 끼기, 새 장비는 바깥 동네 브랜드 매장에서만 팔아요"
 			headLine.BackgroundColor3 = Color3.fromRGB(70, 70, 66)
 		end
 		-- 브랜드 매장: 그 브랜드 물건이 있는 분류만
@@ -1422,7 +1423,7 @@ do
 	for i, lv in ipairs(levels) do
 		local def = Config.AI[i]
 		button({ Size = UDim2.new(1 / 3, -7, 1, 0), BackgroundColor3 = lv[3], BackgroundTransparency = 0.05, TextSize = 18, ZIndex = 22, Parent = r1,
-			Text = string.format("%s %s\n💰 %d · ⭐ %d", lv[2], def.name, def.coins, def.xp) }, function()
+			Text = string.format("%s %s\n💰 %d, ⭐ %d", lv[2], def.name, def.coins, def.xp) }, function()
 			pick(lv[1])
 		end)
 	end
@@ -1467,7 +1468,7 @@ button({ Size = UDim2.new(0, 111, 1, 0), Text = "📖 스토리", BackgroundColo
 	openPanel("story")
 end)
 local menu3 = new("Frame", { Position = UDim2.new(0, 12, 0, 218), Size = UDim2.new(0, 230, 0, 40), BackgroundTransparency = 1, Parent = gui })
-button({ Size = UDim2.new(1, 0, 1, 0), Text = "🛒 상점 · 👟 탁구화", BackgroundColor3 = Color3.fromRGB(60, 70, 150), Parent = menu3 }, function()
+button({ Size = UDim2.new(1, 0, 1, 0), Text = "🛒 상점, 👟 탁구화", BackgroundColor3 = Color3.fromRGB(60, 70, 150), Parent = menu3 }, function()
 	openShop("shoe")
 end)
 
@@ -1476,7 +1477,7 @@ local adminBtn: TextButton
 do
 	local menu4 = new("Frame", { Position = UDim2.new(0, 12, 0, 266), Size = UDim2.new(0, 230, 0, 34), BackgroundTransparency = 1, Parent = gui })
 	local win = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(0, 380, 0, 400), BackgroundColor3 = DARK, Visible = false, ZIndex = 60, Parent = gui }, { corner(4), stroke(GOLD, 2) })
-	label({ Position = UDim2.new(0, 16, 0, 10), Size = UDim2.new(1, -70, 0, 30), TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.GothamBlack, TextSize = 22, TextColor3 = GOLD, Text = "관리자 · 테스트", ZIndex = 61, Parent = win })
+	label({ Position = UDim2.new(0, 16, 0, 10), Size = UDim2.new(1, -70, 0, 30), TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.GothamBlack, TextSize = 22, TextColor3 = GOLD, Text = "관리자, 테스트", ZIndex = 61, Parent = win })
 	button({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 0, 10), Size = UDim2.new(0, 36, 0, 32), Text = "X", ZIndex = 61, Parent = win }, function()
 		win.Visible = false
 	end)
@@ -1581,7 +1582,7 @@ local leaveBtn = button({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(
 	Request:FireServer("leave")
 end)
 local assistBtn = button({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 100), Size = UDim2.new(0, 146, 0, 34), Text = "🦶 자동 이동: 켜짐", TextSize = 13, BackgroundColor3 = Color3.fromRGB(40, 110, 70), Visible = false, Parent = gui }, function() end)
-local lobbyHint = label({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -18), Size = UDim2.new(0, 620, 0, 24), TextSize = 16, TextColor3 = Color3.fromRGB(240, 240, 240), Text = "탁구대 끝 노란 동그라미에서 E — 🤖 컴퓨터 · 🏓 사람 · 🎓 기술 연습 (왼쪽) · 📖 스토리 (오른쪽)", Parent = gui })
+local lobbyHint = label({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -18), Size = UDim2.new(0, 620, 0, 24), TextSize = 16, TextColor3 = Color3.fromRGB(240, 240, 240), Text = "탁구대 끝 노란 동그라미에서 E. 🤖 컴퓨터, 🏓 사람, 🎓 기술 연습 (왼쪽), 📖 스토리 (오른쪽)", Parent = gui })
 
 local bar = new("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -14), Size = UDim2.new(0, 680, 0, 100), BackgroundTransparency = 1, Visible = false, Parent = gui })
 local barTitle = label({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -100), Size = UDim2.new(0, 300, 0, 20), TextSize = 13, Font = Enum.Font.GothamBlack, TextColor3 = GOLD, Text = "", Visible = false, Parent = gui })
@@ -1759,11 +1760,11 @@ label({ Position = UDim2.new(0, 0, 0, 14), Size = UDim2.new(1, 0, 0, 32), TextSi
 local howList = new("Frame", { Position = UDim2.new(0, 22, 0, 58), Size = UDim2.new(1, -44, 0, 264), BackgroundTransparency = 1, ZIndex = 16, Parent = howto })
 new("UIListLayout", { Padding = UDim.new(0, 8), Parent = howList })
 for i, st in ipairs({
-	{ "⭕", touch and "공이 튀면 흰 링이 줄어요. 초록 링에 딱 겹칠 때 🏓 치기!" or "공이 튀면 흰 링이 줄어요. 초록 링에 딱 겹칠 때 스페이스 (클릭 · F)", "PERFECT = 빠르고 정확 · GOOD · OK · 빠르거나 늦으면 헛스윙. 초록 동그라미에 서 있어야 닿아요" },
-	{ "🟢", "공이 오면 바닥에 초록 동그라미가 떠요. 거기 서 있어야 팔이 닿아요", touch and "💨 대시 버튼으로 확 달려가요 · 가만히 있으면 자동으로 걸어가요" or "Shift (또는 Q) = 💨 대시 · 가만히 있으면 자동으로 걸어가요" },
-	{ "🎯", touch and "치는 순간 조이스틱 방향으로 보내요" or "치는 순간 누른 방향으로 보내요", "앞(W) 깊게 · 뒤(S) 짧게 · 옆(A/D) 구석 · 안 누르면 가운데 (파란 동그라미)" },
+	{ "⭕", touch and "공이 튀면 흰 링이 줄어요. 초록 링에 딱 겹칠 때 🏓 치기!" or "공이 튀면 흰 링이 줄어요. 초록 링에 딱 겹칠 때 스페이스 (클릭, F)", "PERFECT = 빠르고 정확, GOOD, OK, 빠르거나 늦으면 헛스윙. 초록 동그라미에 서 있어야 닿아요" },
+	{ "🟢", "공이 오면 바닥에 초록 동그라미가 떠요. 거기 서 있어야 팔이 닿아요", touch and "💨 대시 버튼으로 확 달려가요, 가만히 있으면 자동으로 걸어가요" or "Shift (또는 Q) = 💨 대시, 가만히 있으면 자동으로 걸어가요" },
+	{ "🎯", touch and "치는 순간 조이스틱 방향으로 보내요" or "치는 순간 누른 방향으로 보내요", "앞(W) 깊게, 뒤(S) 짧게, 옆(A/D) 구석, 안 누르면 가운데 (파란 동그라미)" },
 	{ "🔥", touch and "아래 버튼으로 기술 고르기" or "1~6 으로 기술 고르기", "🔒 기술은 🎓 기술 에서 배워요" },
-	{ "🌀", touch and "내 서브: 서브 고르고 빨간 버튼" or "내 서브: 1~5 로 고르고 스페이스", "공 꼬리 색 = 회전 · 위에 뜨는 글자로 회전을 읽어요" },
+	{ "🌀", touch and "내 서브: 서브 고르고 빨간 버튼" or "내 서브: 1~5 로 고르고 스페이스", "공 꼬리 색 = 회전, 위에 뜨는 글자로 회전을 읽어요" },
 }) do
 	local r = new("Frame", { Size = UDim2.new(1, 0, 0, 46), BackgroundColor3 = Color3.fromRGB(30, 36, 54), ZIndex = 16, Parent = howList }, { corner(10) })
 	label({ Position = UDim2.new(0, 8, 0, 0), Size = UDim2.new(0, 40, 1, 0), TextSize = 24, Text = st[1], ZIndex = 17, Parent = r })
@@ -1864,7 +1865,7 @@ local function spinText(ts: number, sd: number): string
 	if #parts == 0 then
 		return "회전 적음"
 	end
-	return table.concat(parts, " · ")
+	return table.concat(parts, ", ")
 end
 
 local function bounceRing(at: Vector3, col: Color3)
@@ -3176,7 +3177,7 @@ local function updateTiming()
 		if not timing.swung then
 			timing.swung = true
 			combo = 0
-			showJudge("MISS · 늦었어요", Color3.fromRGB(255, 100, 100))
+			showJudge("MISS, 늦었어요", Color3.fromRGB(255, 100, 100))
 		end
 		ringBB.Enabled = false
 		return
@@ -3231,7 +3232,7 @@ local function pressHit(): boolean
 		local reach = Config.player(me.stats or {}, me).reach
 		if not buffered and Vector3.new(s.p.X - rl.X, 0, s.p.Z - rl.Z).Magnitude > reach + 1 then
 			q = nil
-			miss = "MISS · 팔이 안 닿아요 (초록 동그라미로!)"
+			miss = "MISS, 팔이 안 닿아요 (초록 동그라미로!)"
 		end
 	end
 	if not q then
@@ -3254,7 +3255,7 @@ local function pressHit(): boolean
 		judgeBeep(1.15)
 	elseif buffered then
 		combo = 0
-		showJudge("OK · 미리 누름", Color3.new(1, 1, 1))
+		showJudge("OK, 미리 누름", Color3.new(1, 1, 1))
 		judgeBeep(1)
 	else
 		combo = 0
@@ -3510,7 +3511,7 @@ UserInputService.InputBegan:Connect(function(input, processed)
 			local list = barMode == "serve" and Config.Serves or Config.Shots
 			for _, d in ipairs(list) do
 				if d.key == key and not knows(d.id) then
-					toast("🔒 " .. d.name .. " — '기술' 에서 배우면 쓸 수 있어요")
+					toast("🔒 " .. d.name .. ". '기술' 에서 배우면 쓸 수 있어요")
 				elseif d.key == key then
 					if barMode == "serve" then
 						selServe = d.id
@@ -3638,11 +3639,11 @@ RunService.RenderStepped:Connect(function(dt)
 		elseif t.phase == "waiting" then
 			hintLbl.Text = "⏳ 건너편 노란 동그라미에 상대가 서면 시작해요"
 		elseif serving then
-			hintLbl.Text = touch and "서브 고르고 → 조이스틱으로 노릴 곳 (파란 동그라미)" or "1~5 서브 고르기 · W 길게 · S 짧게 · A/D 구석"
+			hintLbl.Text = touch and "서브 고르고 → 조이스틱으로 노릴 곳 (파란 동그라미)" or "1~5 서브 고르기, W 길게, S 짧게, A/D 구석"
 		elseif dr and (t.phase == "ready" or t.phase == "starting") then
-			hintLbl.Text = "🤖 공 기계가 공을 줘요 — 초록 동그라미로!"
+			hintLbl.Text = "🤖 공 기계가 공을 줘요. 초록 동그라미로!"
 		elseif t.phase == "ready" or t.phase == "toss" then
-			hintLbl.Text = "👀 상대 서브 — 공이 오면 초록 동그라미로"
+			hintLbl.Text = "👀 상대 서브. 공이 오면 초록 동그라미로"
 		elseif rally then
 			local b0 = balls[myId]
 			if b0 and b0.toMe then
@@ -3764,7 +3765,7 @@ task.spawn(function() -- 함수 안: 위쪽 지역 변수 칸 (200) 을 쓰지 �
 	local STEPS = {
 		{ t = "걸어 보기", b = touch and "왼쪽 조이스틱으로 걸어요. 여기선 평소에 빨리 걸어요" or "W A S D 로 걸어요. 여기선 평소에 빨리 걸어요" },
 		{ t = "로봇 탁구대로", b = "빛나는 줄을 따라가서 로봇 탁구대에 앉아요 (E / 누르기)" },
-		{ t = "공 5번 치기", b = touch and "흰 링이 초록 링에 겹칠 때 치기 버튼! 다 치면 800 코인" or "흰 링이 초록 링에 겹칠 때 스페이스 · 클릭 · F! 다 치면 800 코인" },
+		{ t = "공 5번 치기", b = touch and "흰 링이 초록 링에 겹칠 때 치기 버튼! 다 치면 800 코인" or "흰 링이 초록 링에 겹칠 때 스페이스, 클릭, F! 다 치면 800 코인" },
 		{ t = "첫 장비 사기", b = "받은 코인으로 PING PRO 매장에서 장비를 사요. 메뉴의 장비 화면엔 산 것만 보여요" },
 		{ t = "동네 구경", b = "길 건너 SPIN LAB 에이스 '진' 에게 도전하거나 다른 브랜드 매장도 둘러봐요. 뒷골목엔 소문이 하나 있대요" },
 	}
@@ -3822,7 +3823,7 @@ task.spawn(function() -- 함수 안: 위쪽 지역 변수 칸 (200) 을 쓰지 �
 			Color = ColorSequence.new(ACID), Transparency = NumberSequence.new(0.25), TextureSpeed = 1, Parent = root })
 		local bb = new("BillboardGui", { Size = UDim2.new(0, 180, 0, 44), StudsOffset = Vector3.new(0, 7, 0), AlwaysOnTop = true, LightInfluence = 0, Parent = target })
 		local tl = new("TextLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = tag, TextColor3 = ACID, TextScaled = true, TextStrokeTransparency = 0, Parent = bb })
-		tl.FontFace = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold)
+		tl.FontFace = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.ExtraBold, Enum.FontStyle.Italic)
 		guide = { a0, a1, beam, bb }
 	end
 	-- 목표 찾기: 이름표 (ProximityPrompt 글자) 로 가장 가까운 탁구대 · 매장 문
@@ -4097,6 +4098,49 @@ task.spawn(function()
 				end
 				c.m:PivotTo(CFrame.new(wx - c.base.Position.X, 0, 0) * c.base)
 			end
+		end
+	end)
+end)
+
+------------------------------------------------------------------------
+-- 동네 · 탁구장 안 글자 (간판 · 이름표 · 말풍선 · 점수판) 도 화면과 같은 글꼴로
+--   기본 글꼴 (Gotham · Oswald · Arial · SourceSans) 만 바꾼다. 브랜드 고유 글꼴 (손글씨 · 네온 등) 은 그대로
+------------------------------------------------------------------------
+task.spawn(function()
+	local HEAVY = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.ExtraBold, Enum.FontStyle.Italic)
+	local BODY = Font.new("rbxasset://fonts/families/BuilderSans.json", Enum.FontWeight.SemiBold)
+	local heavyF = { [Enum.Font.GothamBlack] = true, [Enum.Font.Oswald] = true, [Enum.Font.ArialBold] = true, [Enum.Font.SourceSansBold] = true }
+	local bodyF = { [Enum.Font.GothamBold] = true, [Enum.Font.Gotham] = true, [Enum.Font.GothamMedium] = true, [Enum.Font.Arial] = true, [Enum.Font.SourceSans] = true,
+		[Enum.Font.SourceSansSemibold] = true, [Enum.Font.Legacy] = true }
+	local function fix(o: Instance)
+		if not (o:IsA("TextLabel") or o:IsA("TextButton")) then
+			return
+		end
+		local t = o :: any
+		local ok, f = pcall(function()
+			return t.Font
+		end)
+		if not ok then
+			return
+		end
+		if heavyF[f] then
+			t.FontFace = HEAVY
+		elseif bodyF[f] then
+			-- 큰 글자 (TextScaled 간판) 는 굵게, 작은 글자 (이름표 · 말풍선) 는 본문 글꼴
+			t.FontFace = (t.TextScaled and f == Enum.Font.GothamBold) and HEAVY or BODY
+		end
+	end
+	local n = 0
+	for _, d in ipairs(workspace:GetDescendants()) do
+		fix(d)
+		n += 1
+		if n % 3000 == 0 then
+			task.wait()
+		end
+	end
+	workspace.DescendantAdded:Connect(function(d)
+		if d:IsA("TextLabel") or d:IsA("TextButton") then
+			task.defer(fix, d)
 		end
 	end)
 end)

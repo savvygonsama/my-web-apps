@@ -930,7 +930,7 @@ local KIND_LABEL = { pvp = "🏓 사람끼리 대결", train = "🎓 기술 연�
 local KIND_COLOR = { ai = Color3.fromRGB(44, 62, 96), robot = Color3.fromRGB(44, 62, 96), pvp = Color3.fromRGB(70, 48, 52), train = Color3.fromRGB(44, 80, 62), story = Color3.fromRGB(96, 76, 40) } -- 바랜 천 칸막이
 for i, d in ipairs(TABLE_DEFS) do
 	local aiDef = d.ai and Config.AI[d.ai] or nil
-	local label = d.kind == "ai" and (aiDef.title and ("👑 " .. aiDef.title .. " · " .. aiDef.name .. " 에게 도전") or ("🤖 컴퓨터 · " .. aiDef.name)) or KIND_LABEL[d.kind]
+	local label = d.kind == "ai" and (aiDef.title and ("👑 " .. aiDef.title .. ", " .. aiDef.name .. " 에게 도전") or ("🤖 컴퓨터, " .. aiDef.name)) or KIND_LABEL[d.kind]
 	local model = buildTable(d.pos, label, d.club == "lab" and Color3.fromRGB(26, 26, 30) or KIND_COLOR[d.kind], i, d.kind)
 	local t: Tbl = {
 		id = i, origin = d.pos, kind = d.kind, aiDef = aiDef, label = label,
@@ -1128,7 +1128,7 @@ local function point(t: Tbl, winner: string, why: string)
 			broadcast(t, "✅ 서브 성공!" .. extra .. cnt, { pointTo = "A" })
 		elseif winner == "A" and t.hitter ~= "A" then
 			-- 내가 치기 전에 기계 공이 빗나갔다: 세지 않고 다시
-			broadcast(t, "🤖 기계 공이 빗나갔어요 — 다시")
+			broadcast(t, "🤖 기계 공이 빗나갔어요. 다시")
 		else
 			local ok = winner == "A"
 			if ok then
@@ -1140,7 +1140,7 @@ local function point(t: Tbl, winner: string, why: string)
 				local streakTxt = (ok and dr.streak >= 3) and string.format(" 🔥%d연속", dr.streak) or ""
 				broadcast(t, (ok and "✅ 성공!" or ("❌ " .. why)) .. streakTxt .. string.format("  (%d / %d)", dr.tries, dr.total), { pointTo = ok and "A" or "B" })
 			else
-				broadcast(t, ok and string.format("✅ 성공! %d / %d", dr.done, dr.need) or ("❌ " .. why .. " — 다시!"), { pointTo = ok and "A" or "B" })
+				broadcast(t, ok and string.format("✅ 성공! %d / %d", dr.done, dr.need) or ("❌ " .. why .. ". 다시!"), { pointTo = ok and "A" or "B" })
 			end
 		end
 		local g = t.gen
@@ -1812,11 +1812,11 @@ finishMatch = function(t: Tbl, winner: string)
 					end
 					local giftName = gift and (gift.rubber and Config.rubber(gift.rubber).name or (gift.blade and Config.blade(gift.blade).name)) or nil
 					task.delay(2.5, function()
-						ToastEv:FireClient(seat.player, { text = "📖 " .. ch.title .. " 클리어!" .. (giftName and ("  🎁 " .. giftName) or "") .. (storyIdx < #Config.Story and "  · 다음 장이 열렸어요" or "  · 스토리 완결!"), big = true })
+						ToastEv:FireClient(seat.player, { text = "📖 " .. ch.title .. " 클리어!" .. (giftName and ("  🎁 " .. giftName) or "") .. (storyIdx < #Config.Story and " , 다음 장이 열렸어요" or " , 스토리 완결!"), big = true })
 					end)
 				end
 			end
-			ToastEv:FireClient(seat.player, { text = string.format("%s  +%d 경험치 · +%d 코인", won and "🏆 승리!" or "패배…", xp, coins), big = true })
+			ToastEv:FireClient(seat.player, { text = string.format("%s  +%d 경험치, +%d 코인", won and "🏆 승리!" or "패배…", xp, coins), big = true })
 			giveXp(seat.player, xp, coins)
 		end
 	end
@@ -2013,7 +2013,7 @@ finishLesson = function(t: Tbl)
 		local pr = Config.practice(dr.id)
 		local rate = dr.done / math.max(1, dr.total)
 		local grade = rate >= 0.9 and "🏆 완벽해요!" or (rate >= 0.7 and "👍 잘했어요!" or (rate >= 0.4 and "🙂 괜찮아요" or "💪 다시 해 봐요"))
-		ToastEv:FireClient(player, { text = string.format("%s %s — %d개 중 %d개 성공  %s", pr.icon, pr.name, dr.total, dr.done, grade), big = true })
+		ToastEv:FireClient(player, { text = string.format("%s %s: %d개 중 %d개 성공  %s", pr.icon, pr.name, dr.total, dr.done, grade), big = true })
 		giveXp(player, 2 * dr.done, dr.done)
 		pushState(player)
 		save(player)
