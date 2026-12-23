@@ -934,9 +934,10 @@ do
 		guideGen += 1
 		local g = guideGen
 		local a0, a1, beam = floorLine(root :: BasePart, door, b.c)
-		local bb = new("BillboardGui", { Size = UDim2.new(0, 150, 0, 46), StudsOffset = Vector3.new(0, 4, 0), AlwaysOnTop = true, LightInfluence = 0, MaxDistance = 400, Parent = door })
-		local tl = new("TextLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = b.name .. "\n▼", TextColor3 = b.c, TextScaled = true, TextStrokeTransparency = 0.3, Parent = bb })
-		tl.FontFace = Font.fromEnum((Enum.Font :: any)[b.font] or Enum.Font.Oswald)
+		-- 목표 표시: 길 안내라는 게 바로 보이게 어두운 알약 모양 표 ("📍 매장 이름 매장")
+		local bb = new("BillboardGui", { Size = UDim2.new(0, 190, 0, 34), StudsOffset = Vector3.new(0, 4, 0), AlwaysOnTop = true, LightInfluence = 0, MaxDistance = 400, Parent = door })
+		local tl = new("TextLabel", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(16, 16, 18), BackgroundTransparency = 0.15, Text = "📍 " .. b.name .. " 매장", TextColor3 = b.c, TextSize = 17, Parent = bb }, { corner(17) })
+		tl.FontFace = Font.new("rbxasset://fonts/families/BuilderSans.json", Enum.FontWeight.Bold)
 		table.insert(guideParts, a0)
 		table.insert(guideParts, a1)
 		table.insert(guideParts, beam)
@@ -3920,9 +3921,9 @@ task.spawn(function() -- 함수 안: 위쪽 지역 변수 칸 (200) 을 쓰지 �
 		clear()
 		guideFor = target
 		local a0, a1, beam = floorLine(root :: BasePart, target, ACID)
-		local bb = new("BillboardGui", { Size = UDim2.new(0, 130, 0, 40), StudsOffset = Vector3.new(0, 3.5, 0), AlwaysOnTop = true, LightInfluence = 0, MaxDistance = 400, Parent = target })
-		local tl = new("TextLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = tag .. "\n▼", TextColor3 = ACID, TextScaled = true, TextStrokeTransparency = 0.3, Parent = bb })
-		tl.FontFace = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.ExtraBold, Enum.FontStyle.Italic)
+		local bb = new("BillboardGui", { Size = UDim2.new(0, 170, 0, 34), StudsOffset = Vector3.new(0, 3.5, 0), AlwaysOnTop = true, LightInfluence = 0, MaxDistance = 400, Parent = target })
+		local tl = new("TextLabel", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(16, 16, 18), BackgroundTransparency = 0.15, Text = "📍 " .. tag, TextColor3 = ACID, TextSize = 17, Parent = bb }, { corner(17) })
+		tl.FontFace = Font.new("rbxasset://fonts/families/BuilderSans.json", Enum.FontWeight.Bold)
 		guide = { a0, a1, beam, bb }
 	end
 	-- 목표 찾기: 이름표 (ProximityPrompt 글자) 로 가장 가까운 탁구대 · 매장 문
