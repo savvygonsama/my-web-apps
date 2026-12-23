@@ -44,6 +44,10 @@ rojo build -o pingpong.rbxlx default.project.json
 게임 패스 번호는 `src/shared/Config.lua` 의 `Config.Passes` 에.
 
 ## 기록
+### 0.37.5 · 이름은 다시 GLITCH
+
+- 떠다니던 안내 표시를 없앴으니 브랜드 이름은 원래대로 GLITCH (물건 이름도 0.37.2 때로)
+
 ### 0.37.4 · 떠 있는 안내 표시 없앰
 
 - 매장 · 튜토리얼 길 안내에서 목표 위에 떠 있던 표시 (벽 너머로도 보이던 것) 를 없앴다. 바닥을 따라 가는 줄만 남는다
