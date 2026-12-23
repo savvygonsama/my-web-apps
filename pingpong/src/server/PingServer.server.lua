@@ -1407,7 +1407,7 @@ local QUALITY = {
 	good = { err = 0.75, speed = 1, spin = 1 },
 	ok = { err = 1.3, speed = 0.9, spin = 0.85 },
 }
-local function doHit(t: Tbl, side: string, shotId: string, aim: Vector3, stAll: { [string]: number }, lo: any?, quality: string?)
+local function doHit(t: Tbl, side: string, shotId: string, aim: Vector3, stAll: { [string]: number }, lo: any?, quality: string?, power: number?)
 	local qm = QUALITY[quality or ""] or QUALITY.good
 	local s = t.sim
 	if not s then
@@ -1456,6 +1456,10 @@ local function doHit(t: Tbl, side: string, shotId: string, aim: Vector3, stAll: 
 		errR *= 2.6 -- 낮은 공 스매시
 	end
 	errR *= qm.err
+	-- 사람이 모은 힘: 약하게 = 정확, 꽉 채움 = 강타 (빗나가기 쉬움). PERFECT 면 강타도 덜 빗나간다
+	if power then
+		errR *= (0.65 + 0.95 * power * power) * (quality == "perfect" and 0.7 or 1)
+	end
 	local r = Config.blade(lo and lo.racket)
 	target += randDisc(errR)
 	-- 빠르기와 회전
@@ -1463,10 +1467,13 @@ local function doHit(t: Tbl, side: string, shotId: string, aim: Vector3, stAll: 
 	-- 랠리가 길어질수록 공이 빨라진다 (긴장감): 한 번 칠 때마다 +1.8%, 최대 +22%
 	speed *= 1 + math.min(0.22, 0.018 * t.rally)
 	speed *= qm.speed
+	if power then
+		speed *= 0.8 + 0.42 * power
+	end
 	if shot.useIncoming then
 		speed = math.clamp(vh.Magnitude * 0.85, 13, 28) * math.sqrt(st.speedMul)
 	end
-	local top = shot.top * st.spinMul * qm.spin
+	local top = shot.top * st.spinMul * qm.spin * (power and (0.9 + 0.2 * power) or 1)
 	if shot.id == "cut" and r.cutBonus then
 		top *= 1.25
 	end
@@ -2291,7 +2298,7 @@ local function asVec(v: any): Vector3?
 end
 
 local lastDashFx: { [Player]: number } = setmetatable({}, { __mode = "k" }) :: any
-Request.OnServerEvent:Connect(function(player, action, a1, a2, a3)
+Request.OnServerEvent:Connect(function(player, action, a1, a2, a3, a4)
 	local p = profiles[player]
 	if not p then
 		return
@@ -2345,7 +2352,8 @@ Request.OnServerEvent:Connect(function(player, action, a1, a2, a3)
 			return -- 헛스윙 (벌은 없음)
 		end
 		local shotId = p.skills[a1] and a1 or "drive" -- 안 배운 기술은 드라이브로
-		doHit(t, side, shotId, toLocal(t, aimW), st, p, (a3 == "perfect" or a3 == "ok") and a3 or "good")
+		local pw = (type(a4) == "number" and a4 == a4) and math.clamp(a4, 0, 1) or 0.5
+		doHit(t, side, shotId, toLocal(t, aimW), st, p, (a3 == "perfect" or a3 == "ok") and a3 or "good", pw)
 		if a3 == "perfect" then
 			mission(player, "perfect", 1)
 		end

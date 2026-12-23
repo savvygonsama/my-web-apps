@@ -1581,7 +1581,7 @@ local servePrompt = label({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim
 local leaveBtn = button({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 56), Size = UDim2.new(0, 96, 0, 38), Text = "🚪 나가기", Visible = false, Parent = gui }, function()
 	Request:FireServer("leave")
 end)
-local assistBtn = button({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 100), Size = UDim2.new(0, 146, 0, 34), Text = "🦶 자동 이동: 켜짐", TextSize = 13, BackgroundColor3 = Color3.fromRGB(40, 110, 70), Visible = false, Parent = gui }, function() end)
+local assistBtn = button({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 100), Size = UDim2.new(0, 146, 0, 34), Text = "🦶 자동 이동: 꺼짐", TextSize = 13, BackgroundColor3 = DARK, Visible = false, Parent = gui }, function() end)
 local lobbyHint = label({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -18), Size = UDim2.new(0, 620, 0, 24), TextSize = 16, TextColor3 = Color3.fromRGB(240, 240, 240), Text = "탁구대 끝 노란 동그라미에서 E. 🤖 컴퓨터, 🏓 사람, 🎓 기술 연습 (왼쪽), 📖 스토리 (오른쪽)", Parent = gui })
 
 local bar = new("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -14), Size = UDim2.new(0, 680, 0, 100), BackgroundTransparency = 1, Visible = false, Parent = gui })
@@ -1760,7 +1760,7 @@ label({ Position = UDim2.new(0, 0, 0, 14), Size = UDim2.new(1, 0, 0, 32), TextSi
 local howList = new("Frame", { Position = UDim2.new(0, 22, 0, 58), Size = UDim2.new(1, -44, 0, 264), BackgroundTransparency = 1, ZIndex = 16, Parent = howto })
 new("UIListLayout", { Padding = UDim.new(0, 8), Parent = howList })
 for i, st in ipairs({
-	{ "⭕", touch and "공이 튀면 흰 링이 줄어요. 초록 링에 딱 겹칠 때 🏓 치기!" or "공이 튀면 흰 링이 줄어요. 초록 링에 딱 겹칠 때 스페이스 (클릭, F)", "PERFECT = 빠르고 정확, GOOD, OK, 빠르거나 늦으면 헛스윙. 초록 동그라미에 서 있어야 닿아요" },
+	{ "🏓", touch and "직접 움직여 공을 발밑 원 안에 두고, 🏓 버튼을 누르고 있다가 떼면 쳐요" or "WASD 로 직접 움직여 공을 발밑 원 안에 두고, 클릭 (스페이스, F) 을 누르고 있다가 떼면 쳐요", "공은 마우스가 가리키는 곳으로. 오래 누를수록 세게 (강타는 빗나가기 쉬움). 공이 꼭대기 근처에서 몸 가까이 있을 때 떼면 PERFECT" },
 	{ "🟢", "공이 오면 바닥에 초록 동그라미가 떠요. 거기 서 있어야 팔이 닿아요", touch and "💨 대시 버튼으로 확 달려가요, 가만히 있으면 자동으로 걸어가요" or "Shift (또는 Q) = 💨 대시, 가만히 있으면 자동으로 걸어가요" },
 	{ "🎯", touch and "치는 순간 조이스틱 방향으로 보내요" or "치는 순간 누른 방향으로 보내요", "앞(W) 깊게, 뒤(S) 짧게, 옆(A/D) 구석, 안 누르면 가운데 (파란 동그라미)" },
 	{ "🔥", touch and "아래 버튼으로 기술 고르기" or "1~6 으로 기술 고르기", "🔒 기술은 🎓 기술 에서 배워요" },
@@ -3017,6 +3017,20 @@ local function aimPoint(): Vector3?
 	end
 	local o = TABLE_POS[myId]
 	local sg = sideSign(mySide)
+	-- 마우스: 가리키는 곳 그대로 (상대 쪽 탁구대 안으로만)
+	if UserInputService.MouseEnabled and not touch then
+		local cam = workspace.CurrentCamera
+		local m = UserInputService:GetMouseLocation()
+		local ray = cam:ViewportPointToRay(m.X, m.Y)
+		local planeY = W(o, Vector3.new(0, P.TOP, 0)).Y
+		if ray.Direction.Y < -0.01 then
+			local hitW = ray.Origin + ray.Direction * ((planeY - ray.Origin.Y) / ray.Direction.Y)
+			local l = Config.toLocal(o, hitW)
+			local x = math.clamp(l.X, -P.W / 2 + 0.35, P.W / 2 - 0.35)
+			local z = math.clamp(l.Z * -sg, 0.8, P.L / 2 - 0.3)
+			return W(o, Vector3.new(x, P.TOP, -sg * z))
+		end
+	end
 	local rx, fz = moveIntent()
 	local lat = math.abs(rx) > 0.35 and (rx > 0 and 1 or -1) or 0
 	local depth = fz > 0.35 and 0.42 or (fz < -0.35 and 0.15 or 0.29)
@@ -3025,7 +3039,7 @@ local function aimPoint(): Vector3?
 end
 
 local lastAct = 0
-local function swingAt(kindShot: string, quality: string?)
+local function swingAt(kindShot: string, quality: string?, power: number?)
 	if not myId or not mySide then
 		return
 	end
@@ -3054,13 +3068,13 @@ local function swingAt(kindShot: string, quality: string?)
 		end
 		-- 칠 때 화면이 살짝 당겨졌다 돌아온다 (타격감)
 		local cam = workspace.CurrentCamera
-		local kick = kind == "smash" and 7 or (quality == "perfect" and 5 or 3)
+		local kick = (kind == "smash" or (power or 0) >= 0.85) and 7 or (quality == "perfect" and 5 or 3)
 		TweenService:Create(cam, TweenInfo.new(0.06, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { FieldOfView = 70 - kick }):Play()
 		task.delay(0.07, function()
 			TweenService:Create(cam, TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { FieldOfView = 70 }):Play()
 		end)
 	end
-	Request:FireServer("hit", kindShot, aim, quality)
+	Request:FireServer("hit", kindShot, aim, quality, power or 0.5)
 	local fxa: any = FX
 	fxa.hits = (fxa.hits or 0) + 1
 end
@@ -3085,38 +3099,36 @@ local function serveNow()
 end
 
 ------------------------------------------------------------------------
--- 타이밍 치기: 공이 내 쪽에 튀면 공 둘레에 흰 링이 줄어든다.
---   흰 링이 초록 링에 딱 겹칠 때 (공이 꼭대기에 올 때) 스페이스 · 클릭 · F (휴대폰 🏓 치기 / 화면 누르기)
---   PERFECT 는 빠르고 정확하게, GOOD 은 보통, OK 는 빗나가기 쉽고 느리게. 너무 빠르거나 늦으면 헛스윙
+-- 액션 치기: 내가 직접 움직여 공을 팔 닿는 곳 (발밑 원) 에 두고,
+--   누르고 있으면 힘이 모이고 (머리 위 막대), 떼는 순간 휘두른다. 공은 마우스가 가리키는 곳으로 간다
+--   공이 꼭대기 근처 + 몸 가까이 = PERFECT, 팔 끝 = GOOD, 아슬아슬 = OK. 너무 일찍 떼면 잠깐 기다렸다 친다
+--   약하게 = 느리지만 정확, 꽉 채움 = 강타 (빠르지만 빗나가기 쉬움)
 ------------------------------------------------------------------------
 local autoDashN = 0 -- 저절로 대시한 공 번호
 local AUTO_DASH_DIST = 6 -- 이보다 멀면 (스터드) 저절로 대시
--- 판정 (초). 넉넉하게: 빠르게 누르면 미리 눌러 둔 것으로 치고 가장 좋은 때 자동으로 휘두른다 (OK)
-local TIMING = { perfect = 0.08, good = 0.17, ok = 0.3, late = 0.26, early = 0.75 }
-local timing = { n = -1, ideal = 0, bounceAt = 0, swung = false }
+local H: any = {} -- 치기 상태 (지역 변수 수 제한 때문에 한 표에)
+H.CHARGE_FULL = 0.6 -- 이만큼 누르면 힘이 꽉 찬다 (초)
+H.SWING_CD = 0.32 -- 휘두르고 다음 휘두르기까지
+H.charge = { on = false, t0 = 0 }
+H.swingReady = 0
+H.queued = nil
+H.bounceN = -1 -- 내 쪽에 튄 공 번호
 local combo = 0
-local ringBB = new("BillboardGui", { Name = "TimingRing", Size = UDim2.fromOffset(170, 170), AlwaysOnTop = true, LightInfluence = 0, Enabled = false, ResetOnSpawn = false, Parent = player:WaitForChild("PlayerGui") })
-local ringTarget = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(38, 38), BackgroundTransparency = 1, Parent = ringBB },
-	{ new("UICorner", { CornerRadius = UDim.new(1, 0) }), new("UIStroke", { Color = Color3.fromRGB(90, 255, 140), Thickness = 3 }) })
-local ringMove = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(160, 160), BackgroundTransparency = 1, Parent = ringBB },
-	{ new("UICorner", { CornerRadius = UDim.new(1, 0) }), new("UIStroke", { Color = Color3.new(1, 1, 1), Thickness = 3 }) })
-local ringMoveStroke = ringMove:FindFirstChildOfClass("UIStroke") :: UIStroke
-local _ = ringTarget
 -- 판정 글자
 local judgeLbl = label({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.62), Size = UDim2.new(0, 600, 0, 60), Font = Enum.Font.GothamBlack, TextSize = 44, TextStrokeTransparency = 0, Text = "", TextTransparency = 1, ZIndex = 11, Parent = gui })
-local judgeScale = new("UIScale", { Parent = judgeLbl })
-local judgeSeq = 0
+H.judgeScale = new("UIScale", { Parent = judgeLbl })
+H.judgeSeq = 0
 local function showJudge(text: string, col: Color3)
-	judgeSeq += 1
-	local seq = judgeSeq
+	H.judgeSeq += 1
+	local seq = H.judgeSeq
 	judgeLbl.Text = text
 	judgeLbl.TextColor3 = col
 	judgeLbl.TextTransparency = 0
 	judgeLbl.TextStrokeTransparency = 0
-	judgeScale.Scale = 1.6
-	TweenService:Create(judgeScale, TweenInfo.new(0.22, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+	H.judgeScale.Scale = 1.6
+	TweenService:Create(H.judgeScale, TweenInfo.new(0.22, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
 	task.delay(0.7, function()
-		if seq == judgeSeq then
+		if seq == H.judgeSeq then
 			TweenService:Create(judgeLbl, TweenInfo.new(0.3), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
 		end
 	end)
@@ -3130,154 +3142,167 @@ local function judgeBeep(pitch: number)
 	snd:Play()
 	Debris:AddItem(snd, 2)
 end
-
--- 매 프레임: 내 쪽에 튄 공이면 가장 좋은 때 (꼭대기) 를 미리 계산해 링을 줄인다
-local function updateTiming()
-	local b = myId and balls[myId]
-	if not b or not b.sim or not b.toMe or b.kind == "toss" or not mySide then
-		ringBB.Enabled = false
-		return
-	end
-	if timing.n ~= b.launchN then
-		-- 공이 나한테 온다: 내 쪽에 튄 뒤 꼭대기를 막 지날 때가 가장 좋은 때 (공이 오는 동안 링이 줄어든다)
-		timing.n = b.launchN
-		timing.swung = false
-		local s = Ball.copy(b.sim :: Ball.State)
-		local tt = 0
-		local ideal: number? = nil
-		local bounced = false
-		local tBounce = 0
-		for _ = 1, 1500 do
-			local ev, sd = Ball.step(s, P)
-			tt += Ball.DT
-			if ev == "table" and sd == mySide then
-				if bounced then
-					break
-				end
-				bounced = true
-				tBounce = tt
-			elseif ev == "floor" or ev == "net" then
-				break
-			end
-			if bounced and s.v.Y < 0.6 then
-				ideal = tt + 0.06
-				break
-			end
-		end
-		if not ideal then
-			timing.swung = true -- 내 쪽에 안 떨어지는 공: 칠 필요 없음
-			ringBB.Enabled = false
-			return
-		end
-		timing.ideal = os.clock() + (ideal :: number)
-		timing.bounceAt = os.clock() + tBounce
-	end
-	local left = timing.ideal - os.clock()
-	if timing.swung or left < -TIMING.late then
-		if not timing.swung then
-			timing.swung = true
-			combo = 0
-			showJudge("MISS, 늦었어요", Color3.fromRGB(255, 100, 100))
-		end
-		ringBB.Enabled = false
-		return
-	end
-	ringBB.Adornee = b.part
-	ringBB.Enabled = true
-	local px = 38 + math.min(122, math.max(0, left) * 150)
-	ringMove.Size = UDim2.fromOffset(px, px)
-	local a = math.abs(left)
-	ringMoveStroke.Color = a <= TIMING.perfect and GOLD or (a <= TIMING.good and Color3.fromRGB(120, 255, 150) or Color3.new(1, 1, 1))
-	ringMoveStroke.Thickness = a <= TIMING.good and 5 or 3
+-- 발밑 원: 팔 닿는 곳. 공이 들어오면 노랗게, 딱 좋은 자리면 금색
+H.reachDisc = new("Part", { Name = "ReachDisc", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.04, 4, 4), Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false,
+	Material = Enum.Material.Neon, Color = Color3.new(1, 1, 1), Transparency = 1, Parent = workspace })
+-- 머리 위 힘 막대
+H.powerBB = new("BillboardGui", { Name = "PowerBar", Size = UDim2.fromOffset(130, 30), StudsOffset = Vector3.new(0, 3.6, 0), AlwaysOnTop = true, LightInfluence = 0, Enabled = false, ResetOnSpawn = false, Parent = player:WaitForChild("PlayerGui") })
+H.powerBack = new("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, 0), Size = UDim2.new(1, 0, 0, 10), BackgroundColor3 = Color3.fromRGB(20, 20, 24), BackgroundTransparency = 0.25, BorderSizePixel = 0, Parent = H.powerBB },
+	{ new("UICorner", { CornerRadius = UDim.new(1, 0) }), new("UIStroke", { Color = Color3.new(1, 1, 1), Transparency = 0.5, Thickness = 1 }) })
+H.powerFill = new("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = Color3.fromRGB(120, 255, 150), BorderSizePixel = 0, Parent = H.powerBack }, { new("UICorner", { CornerRadius = UDim.new(1, 0) }) })
+H.powerTxt = label({ Size = UDim2.new(1, 0, 0, 16), TextSize = 13, Font = Enum.Font.GothamBlack, TextStrokeTransparency = 0.3, Text = "", Parent = H.powerBB })
+function H.chargeNow(): number
+	return H.charge.on and math.clamp((os.clock() - H.charge.t0) / H.CHARGE_FULL, 0, 1) or 0
 end
 
--- 치기 누름: 이번 공에 쓰였으면 true (서브 누름으로 넘기지 않는다)
-local function pressHit(): boolean
+-- 지금 공을 칠 수 있나: (칠 수 있음, 내 쪽에 튀었나, 판정)
+function H.contact(): (boolean, boolean, string?)
 	local b = myId and balls[myId]
-	if not b or not b.sim or not b.toMe or b.kind == "toss" or not mySide then
-		return false
-	end
-	if timing.n ~= b.launchN then
-		return true
-	end
-	if timing.swung then
-		return true
-	end
-	local dt = os.clock() - timing.ideal -- - 빠름 / + 늦음
-	if dt < -TIMING.early then
-		return true
-	end
-	timing.swung = true
-	ringBB.Enabled = false
-	local q: string? = nil
-	local miss = ""
-	local ad = math.abs(dt)
-	local buffered = false
-	if dt < -TIMING.ok then
-		-- 미리 누름: 기억해 두었다가 가장 좋은 때 휘두른다 (OK)
-		q = "ok"
-		buffered = true
-	elseif ad <= TIMING.perfect then
-		q = "perfect"
-	elseif ad <= TIMING.good then
-		q = "good"
-	elseif dt <= TIMING.late then
-		q = "ok"
-	end
-	-- 팔이 닿나
 	local root = myRoot()
-	if q and root then
-		local rl = Config.toLocal(TABLE_POS[myId], root.Position)
-		local s = b.sim :: Ball.State
-		local reach = Config.player(me.stats or {}, me).reach
-		if not buffered and Vector3.new(s.p.X - rl.X, 0, s.p.Z - rl.Z).Magnitude > reach + 1 then
-			q = nil
-			miss = "MISS, 팔이 안 닿아요 (초록 동그라미로!)"
-		end
+	if not b or not b.sim or not b.toMe or b.kind == "toss" or not mySide or not root then
+		return false, false, nil
 	end
-	if not q then
-		combo = 0
-		local c = player.Character
-		if c then
-			playAnim(c, "drive")
-		end
-		showJudge(miss, Color3.fromRGB(255, 100, 100))
-		return true
+	local s = b.sim :: Ball.State
+	local t = tstate[myId]
+	local bounced = H.bounceN == b.launchN or (t ~= nil and t.phase == "hittable")
+	local rl = Config.toLocal(TABLE_POS[myId], root.Position)
+	local d = Vector3.new(s.p.X - rl.X, 0, s.p.Z - rl.Z).Magnitude
+	local reach = Config.player(me.stats or {}, me).reach
+	if not bounced or d > reach + 0.7 or s.p.Y > P.TOP + 7 then
+		return false, bounced, nil
 	end
+	local dn = d / reach
+	local vy = s.v.Y
+	local q = "ok"
+	if dn <= 0.78 and vy > -3.2 and vy < 2.6 then
+		q = "perfect" -- 꼭대기 근처 + 몸 가까이
+	elseif dn <= 1 and vy > -6 then
+		q = "good"
+	end
+	return true, true, q
+end
+
+function H.doSwing(power: number, q: string)
 	if q == "perfect" then
 		combo += 1
-		showJudge(combo >= 2 and string.format("PERFECT ×%d", combo) or "PERFECT!", GOLD)
+		local big = power >= 0.85
+		showJudge((big and "강타! " or "") .. (combo >= 2 and string.format("PERFECT ×%d", combo) or "PERFECT!"), GOLD)
 		judgeBeep(1.5 + math.min(combo, 6) * 0.06)
-		camFx.shake = math.max(camFx.shake, 0.12 + math.min(combo, 5) * 0.03)
+		camFx.shake = math.max(camFx.shake, (big and 0.25 or 0.12) + math.min(combo, 5) * 0.03)
 	elseif q == "good" then
 		combo = 0
-		showJudge("GOOD", Color3.fromRGB(120, 255, 150))
+		showJudge(power >= 0.85 and "강타! GOOD" or "GOOD", Color3.fromRGB(120, 255, 150))
 		judgeBeep(1.15)
-	elseif buffered then
-		combo = 0
-		showJudge("OK, 미리 누름", Color3.new(1, 1, 1))
-		judgeBeep(1)
 	else
 		combo = 0
 		showJudge("OK", Color3.new(1, 1, 1))
 	end
-	-- 공이 아직 내 쪽에 안 튀었으면 (서버가 못 치는 때) 기억해 두었다가 가장 좋은 때 휘두른다
-	if buffered or os.clock() < timing.bounceAt + 0.05 then
-		local n, shotNow, qNow = timing.n, selShot, q :: string
-		task.delay(math.max(0, timing.ideal - os.clock()), function()
-			local nb = myId and balls[myId]
-			if nb and nb.launchN == n and nb.toMe then
-				swingAt(shotNow, qNow)
-			end
-		end)
-		return true
-	end
-	swingAt(selShot, q)
-	return true
+	swingAt(selShot, q, power)
 end
 
--- 자동 이동: 손을 놓고 있으면 공 받을 자리 (초록 동그라미) 로 걸어간다. 누르면 바로 내 마음대로
-local autoMove = true
+-- 떼는 순간: 칠 수 있으면 바로, 아직 안 튀었으면 잠깐 기다렸다 (0.25초), 아니면 헛스윙
+function H.releaseSwing(power: number)
+	local nowC = os.clock()
+	if nowC < H.swingReady then
+		return
+	end
+	local b = myId and balls[myId]
+	if not b or not b.toMe or b.kind == "toss" then
+		return
+	end
+	local ok, bounced, q = H.contact()
+	if ok and q then
+		H.swingReady = nowC + H.SWING_CD
+		H.doSwing(power, q)
+		return
+	end
+	-- 아직 안 닿는다: 잠깐 기다렸다가 닿으면 친다 (못 닿으면 헛스윙)
+	H.queued = { power = power, untilT = nowC + 0.25, n = b.launchN, early = not bounced }
+end
+
+-- 치기 누름: 이번 공에 쓰였으면 true (서브 누름으로 넘기지 않는다)
+-- src: 누른 것 (키 · 마우스 · 그 손가락 · 버튼). 같은 것을 뗄 때만 휘두른다 (조이스틱 손을 떼도 안 휘두르게)
+local function pressHit(src: any?): boolean
+	local b = myId and balls[myId]
+	if not b or not b.sim or not b.toMe or b.kind == "toss" or not mySide then
+		return false
+	end
+	if not H.charge.on then
+		H.charge.on = true
+		H.charge.t0 = os.clock()
+		H.charge.src = src or "key"
+	end
+	return true
+end
+local function releaseHit(src: any?)
+	if not H.charge.on or (src ~= nil and src ~= H.charge.src) then
+		return
+	end
+	local pw = H.chargeNow()
+	H.charge.on = false
+	H.releaseSwing(pw)
+end
+
+-- 매 프레임: 발밑 원 · 힘 막대 · 기다리던 휘두르기
+local function updateTiming()
+	local b = myId and balls[myId]
+	local root = myRoot()
+	local active = b ~= nil and b.sim ~= nil and b.toMe and b.kind ~= "toss" and mySide ~= nil and root ~= nil
+	if not active or not b or not root then
+		H.reachDisc.Transparency = 1
+		H.powerBB.Enabled = false
+		H.queued = nil
+		if H.charge.on and not (b and b.toMe) then
+			H.charge.on = false
+		end
+		return
+	end
+	local s = b.sim :: Ball.State
+	if H.bounceN ~= b.launchN and s.p.Z * sideSign(mySide :: string) > 0 and s.v.Y > 0 and s.p.Y < P.TOP + 1.6 then
+		H.bounceN = b.launchN -- 내 쪽 탁구대에 막 튀었다
+	end
+	local ok, _, q = H.contact()
+	-- 기다리던 휘두르기
+	local qd = H.queued
+	if qd then
+		if qd.n ~= b.launchN or os.clock() > qd.untilT then
+			H.queued = nil
+			if qd.n == b.launchN then
+				H.swingReady = os.clock() + H.SWING_CD
+				combo = 0
+				showJudge(qd.early and "너무 일찍!" or "헛스윙, 공이 안 닿아요", Color3.fromRGB(255, 100, 100))
+				if player.Character then
+					playAnim(player.Character, "drive")
+				end
+			end
+		elseif ok and q then
+			H.queued = nil
+			H.swingReady = os.clock() + H.SWING_CD
+			H.doSwing(qd.power, q == "perfect" and "good" or q) -- 미리 뗀 건 PERFECT 까지는 아니다
+		end
+	end
+	-- 발밑 원
+	local reach = Config.player(me.stats or {}, me).reach * Config.VIS_XZ
+	local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	local footY = root.Position.Y - (hum and hum.HipHeight or 2) - root.Size.Y / 2 + 0.06
+	H.reachDisc.Size = Vector3.new(0.04, reach * 2, reach * 2)
+	H.reachDisc.CFrame = CFrame.new(root.Position.X, footY, root.Position.Z) * CFrame.Angles(0, 0, math.rad(90))
+	H.reachDisc.Color = (ok and q == "perfect") and GOLD or (ok and Color3.fromRGB(255, 240, 80) or Color3.new(1, 1, 1))
+	H.reachDisc.Transparency = ok and 0.72 or 0.88
+	-- 힘 막대
+	H.powerBB.Adornee = root
+	H.powerBB.Enabled = H.charge.on
+	if H.charge.on then
+		local pw = H.chargeNow()
+		H.powerFill.Size = UDim2.fromScale(pw, 1)
+		H.powerFill.BackgroundColor3 = pw >= 0.85 and Color3.fromRGB(255, 90, 70) or (pw >= 0.4 and GOLD or Color3.fromRGB(120, 255, 150))
+		H.powerTxt.Text = pw >= 0.85 and "강타" or (pw >= 0.4 and "보통" or "정확하게")
+		H.powerTxt.TextColor3 = H.powerFill.BackgroundColor3
+	end
+end
+
+-- 자동 이동 (도우미, 기본 꺼짐): 손을 놓고 있으면 공 받을 자리 (초록 동그라미) 로 걸어간다
+local autoMove = false
 local assistGoal: Vector3? = nil
 assistBtn.MouseButton1Click:Connect(function()
 	autoMove = not autoMove
@@ -3418,8 +3443,15 @@ RunService:BindToRenderStep("PingAssist", Enum.RenderPriority.Input.Value + 1, f
 	end
 end)
 
-local hitBtn = button({ AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -24, 1, -150), Size = UDim2.new(0, 130, 0, 130), Text = "🏓\n치기", TextSize = 24, BackgroundColor3 = Color3.fromRGB(40, 150, 80), Visible = false, Parent = gui }, function()
-	pressHit()
+local hitBtn = button({ AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -24, 1, -150), Size = UDim2.new(0, 130, 0, 130), Text = "🏓\n누르고 떼기", TextSize = 20, BackgroundColor3 = Color3.fromRGB(40, 150, 80), Visible = false, Parent = gui }, function() end)
+hitBtn.MouseButton1Down:Connect(function()
+	pressHit("btn")
+end)
+hitBtn.MouseButton1Up:Connect(function()
+	releaseHit("btn")
+end)
+hitBtn.MouseLeave:Connect(function()
+	releaseHit("btn")
 end)
 new("UICorner", { CornerRadius = UDim.new(1, 0), Parent = hitBtn })
 local serveBtn = button({ AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -24, 1, -150), Size = UDim2.new(0, 120, 0, 120), Text = "🏓\n서브", TextSize = 22, BackgroundColor3 = Color3.fromRGB(200, 50, 60), Visible = false, Parent = gui }, function()
@@ -3485,14 +3517,14 @@ end
 UserInputService.InputBegan:Connect(function(input, processed)
 	-- 스페이스는 원래 점프 (게임이 먼저 가져가서 processed 로 온다): 글자 치는 중만 아니면 서브
 	if (input.KeyCode == Enum.KeyCode.Space or input.KeyCode == Enum.KeyCode.ButtonA or input.KeyCode == Enum.KeyCode.ButtonR2) and not UserInputService:GetFocusedTextBox() then
-		if not pressHit() then
+		if not pressHit(input.KeyCode) then
 			serveNow()
 		end
 		return
 	end
 	-- 치기: F · 마우스 클릭 · 화면 누르기 (버튼 위가 아닐 때)
 	if not processed and (input.KeyCode == Enum.KeyCode.F or input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch) then
-		if pressHit() then
+		if pressHit(input.UserInputType == Enum.UserInputType.Touch and input or (input.UserInputType == Enum.UserInputType.MouseButton1 and input.UserInputType or input.KeyCode)) then
 			return
 		end
 	end
@@ -3521,6 +3553,19 @@ UserInputService.InputBegan:Connect(function(input, processed)
 				end
 			end
 		end
+	end
+end)
+
+------------------------------------------------------------------------
+-- 떼면 휘두른다 (스페이스 · F · 클릭 · 화면 · 패드)
+UserInputService.InputEnded:Connect(function(input)
+	local k = input.KeyCode
+	if k == Enum.KeyCode.Space or k == Enum.KeyCode.F or k == Enum.KeyCode.ButtonA or k == Enum.KeyCode.ButtonR2 then
+		releaseHit(k)
+	elseif input.UserInputType == Enum.UserInputType.MouseButton1 then
+		releaseHit(Enum.UserInputType.MouseButton1)
+	elseif input.UserInputType == Enum.UserInputType.Touch then
+		releaseHit(input)
 	end
 end)
 
@@ -3639,11 +3684,11 @@ RunService.RenderStepped:Connect(function(dt)
 		elseif t.phase == "waiting" then
 			hintLbl.Text = "⏳ 건너편 노란 동그라미에 상대가 서면 시작해요"
 		elseif serving then
-			hintLbl.Text = touch and "서브 고르고 → 조이스틱으로 노릴 곳 (파란 동그라미)" or "1~5 서브 고르기, W 길게, S 짧게, A/D 구석"
+			hintLbl.Text = touch and "서브 고르고 → 조이스틱으로 노릴 곳 (파란 동그라미)" or "1~5 서브 고르기, 마우스로 노릴 곳 가리키고 스페이스"
 		elseif dr and (t.phase == "ready" or t.phase == "starting") then
-			hintLbl.Text = "🤖 공 기계가 공을 줘요. 초록 동그라미로!"
+			hintLbl.Text = "🤖 공 기계가 공을 줘요. 초록 동그라미로 가서 누르고 있다가 떼기!"
 		elseif t.phase == "ready" or t.phase == "toss" then
-			hintLbl.Text = "👀 상대 서브. 공이 오면 초록 동그라미로"
+			hintLbl.Text = "👀 상대 서브. 공이 오면 초록 동그라미로 가서 누르고 있다가 떼기"
 		elseif rally then
 			local b0 = balls[myId]
 			if b0 and b0.toMe then
@@ -3663,7 +3708,7 @@ RunService.RenderStepped:Connect(function(dt)
 			assistGoal = footGoal
 			-- 공이 멀리 오면 저절로 대시 (공 하나에 한 번)
 			local fg = footGoal :: Vector3
-			if root and autoDashN ~= bm.launchN and Vector3.new(fg.X - root.Position.X, 0, fg.Z - root.Position.Z).Magnitude > AUTO_DASH_DIST then
+			if autoMove and root and autoDashN ~= bm.launchN and Vector3.new(fg.X - root.Position.X, 0, fg.Z - root.Position.Z).Magnitude > AUTO_DASH_DIST then
 				autoDashN = bm.launchN
 				dashNow(fg)
 			end
@@ -3765,7 +3810,7 @@ task.spawn(function() -- 함수 안: 위쪽 지역 변수 칸 (200) 을 쓰지 �
 	local STEPS = {
 		{ t = "걸어 보기", b = touch and "왼쪽 조이스틱으로 걸어요. 여기선 평소에 빨리 걸어요" or "W A S D 로 걸어요. 여기선 평소에 빨리 걸어요" },
 		{ t = "로봇 탁구대로", b = "빛나는 줄을 따라가서 로봇 탁구대에 앉아요 (E / 누르기)" },
-		{ t = "공 5번 치기", b = touch and "흰 링이 초록 링에 겹칠 때 치기 버튼! 다 치면 800 코인" or "흰 링이 초록 링에 겹칠 때 스페이스, 클릭, F! 다 치면 800 코인" },
+		{ t = "공 5번 치기", b = touch and "공을 발밑 원 안에 두고 🏓 버튼 누르고 있다가 떼기! 다 치면 800 코인" or "공을 발밑 원 안에 두고 클릭 누르고 있다가 떼기 (마우스로 노리기)! 다 치면 800 코인" },
 		{ t = "첫 장비 사기", b = "받은 코인으로 PING PRO 매장에서 장비를 사요. 메뉴의 장비 화면엔 산 것만 보여요" },
 		{ t = "동네 구경", b = "길 건너 SPIN LAB 에이스 '진' 에게 도전하거나 다른 브랜드 매장도 둘러봐요. 뒷골목엔 소문이 하나 있대요" },
 	}
