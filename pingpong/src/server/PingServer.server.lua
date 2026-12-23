@@ -1518,6 +1518,11 @@ local function doHit(t: Tbl, side: string, shotId: string, aim: Vector3, stAll: 
 		errR *= 2.6 -- 낮은 공 스매시
 	end
 	errR *= qm.err
+	-- 넉클 샷을 받는 쪽: 회전을 잘못 읽어 더 빗나간다
+	if (t :: any).knuckleFor == side then
+		errR *= 1.8
+	end
+	;(t :: any).knuckleFor = shot.knuckle and toSide or nil
 	-- 멀리 뒤에서 · 아주 낮은 공을 치면 조금 더 빗나간다 (그래도 넘길 수는 있다: 높이 띄워 보낸다)
 	local depth = math.max(0, math.abs(p0.Z) - P.L / 2)
 	errR *= 1 + math.clamp(depth - 5, 0, 10) * 0.06 -- 보통 받는 자리 (끝에서 2~5칸 뒤) 는 벌 없음
@@ -1567,6 +1572,21 @@ local function doHit(t: Tbl, side: string, shotId: string, aim: Vector3, stAll: 
 	swingFx(t, side, shot.id, p0.X)
 	launch(t, { p = p0, v = v, w = w }, shot.id)
 	aiPlan(t)
+	-- 스네이크: 네트를 넘는 순간 옆회전이 반대로 → 휘는 방향이 꺾인다 (AI 는 조금 늦게 다시 본다)
+	if shot.bend and math.abs(v.Z) > 0.5 then
+		local g = t.gen
+		task.delay(math.clamp(-p0.Z / v.Z, 0.05, 1.5), function()
+			if t.gen == g and t.sim and t.phase == "toB" then
+				local cs = t.sim
+				launch(t, { p = cs.p, v = cs.v, w = Vector3.new(cs.w.X, -cs.w.Y * 1.3, cs.w.Z) }, "bend")
+				task.delay(0.18, function()
+					if t.gen == g then
+						aiPlan(t)
+					end
+				end)
+			end
+		end)
+	end
 end
 
 -- side 가 서브: 공을 띄우고, 떨어질 때 친다
@@ -1716,6 +1736,9 @@ aiPlan = function(t: Tbl)
 	end
 	local def = seat.aiDef
 	local g = t.gen
+	-- 같은 공을 다시 볼 때 (스네이크가 꺾임) 앞 계획은 버린다
+	local pn = ((t :: any).aiPlanN or 0) + 1
+	;(t :: any).aiPlanN = pn
 	local sg = sideSign(R)
 	local hum = seat.ai:FindFirstChildOfClass("Humanoid")
 	local aroot = seat.ai:FindFirstChild("HumanoidRootPart")
@@ -1789,7 +1812,7 @@ aiPlan = function(t: Tbl)
 	local far = Vector3.new(stand2.X - aroot.Position.X, 0, stand2.Z - aroot.Position.Z).Magnitude
 	if far > 7 and far / speed > hitAt * 0.55 then
 		task.delay(math.min(0.15, hitAt * 0.2), function()
-			if t.gen ~= g or not seat.ai.Parent then
+			if t.gen ~= g or (t :: any).aiPlanN ~= pn or not seat.ai.Parent then
 				return
 			end
 			SwingEv:FireAllClients(seat.ai, "dash")
@@ -1821,7 +1844,7 @@ aiPlan = function(t: Tbl)
 	local jitter = (math.random() * 2 - 1) * (0.03 + (1 - skill) * 0.09)
 	local tries = 0
 	local function swing()
-		if t.phase ~= "hittable" or other(t.hitter) ~= R or not t.sim or t.gen ~= g then
+		if t.phase ~= "hittable" or other(t.hitter) ~= R or not t.sim or t.gen ~= g or (t :: any).aiPlanN ~= pn then
 			return
 		end
 		local root = seat.ai:FindFirstChild("HumanoidRootPart")
@@ -1929,6 +1952,7 @@ startMatch = function(t: Tbl, side: string, player: Player)
 	end
 	if t.seats.A and t.seats.B then
 		t.score = { A = 0, B = 0 }
+		;(t :: any).sig = { A = 0, B = 0 }
 		t.over = false;
 		(t :: any).firstServer = math.random() < 0.5 and "A" or "B"
 		t.server = (t :: any).firstServer
@@ -2900,20 +2924,22 @@ Request.OnServerEvent:Connect(function(player, action, a1, a2, a3, a4)
 		if not root or not root:IsA("BasePart") then
 			return
 		end
-		-- 최근 0.45초 동안 공이 팔 닿는 곳에 있었나 (지연을 너그럽게)
+		-- 최근 0.45초 동안 공이 팔 닿는 곳에 있었나 (지연을 너그럽게). 핸드 스위치는 더 멀리 닿는다
 		local st = playerStats(player)
+		local hdef = Config.shotDef(a1)
+		local extra = (hdef and hdef.reach and (p.rank[a1] or 0) >= 1) and hdef.reach or 0
 		local me = toLocal(t, root.Position)
 		local ok = false
 		for _, h in ipairs(t.history) do
 			local d = Vector3.new(h.p.X - me.X, 0, h.p.Z - me.Z).Magnitude
 			local lean = (math.abs(h.p.Z) < P.L / 2 and math.abs(h.p.Z) < math.abs(me.Z)) and 1 or 0 -- 짧은 공은 숙여서
-			if d <= st.reach + 1.2 + lean and h.p.Y < P.TOP + 7 then
+			if d <= st.reach + 1.2 + lean + extra and h.p.Y < P.TOP + 7 then
 				ok = true
 				break
 			end
 		end
 		local cur = t.sim.p
-		if not ok and Vector3.new(cur.X - me.X, 0, cur.Z - me.Z).Magnitude <= st.reach + 1.2 then
+		if not ok and Vector3.new(cur.X - me.X, 0, cur.Z - me.Z).Magnitude <= st.reach + 1.2 + extra then
 			ok = true
 		end
 		if not ok then
@@ -2922,7 +2948,24 @@ Request.OnServerEvent:Connect(function(player, action, a1, a2, a3, a4)
 		local hd = Config.shotDef(a1)
 		local shotId = (hd and (p.rank[a1] or 0) >= 1) and a1 or Config.BASIC_SHOT[hd and hd.cat or "fh"] -- 안 찍은 기술은 그 쪽 기본 기술로
 		local pw = (type(a4) == "number" and a4 == a4) and math.clamp(a4, 0, 1) or 0.5
-		doHit(t, side, shotId, toLocal(t, aimW), st, p, (a3 == "perfect" or a3 == "ok") and a3 or "good", pw)
+		local q = (a3 == "perfect" or a3 == "ok") and a3 or "good"
+		-- 시그니처: 기세가 꽉 차야 한 번. 모자라면 기본 기술로
+		local sig = (t :: any).sig
+		if not sig then
+			sig = { A = 0, B = 0 }
+			;(t :: any).sig = sig
+		end
+		local sd = Config.shotDef(shotId)
+		if sd and sd.sig then
+			if sig[side] < Config.SIG_NEED then
+				shotId = "drive"
+			else
+				sig[side] = 0
+			end
+		else
+			sig[side] = math.min(Config.SIG_NEED, sig[side] + (q == "perfect" and 1 or (q == "good" and 0.5 or 0)))
+		end
+		doHit(t, side, shotId, toLocal(t, aimW), st, p, q, pw)
 		if a3 == "perfect" then
 			mission(player, "perfect", 1)
 		end

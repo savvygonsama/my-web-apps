@@ -324,7 +324,7 @@ return Ball
         <string name="Source"><![CDATA[-- 탁구 설정: 대 크기와 물리, 기술, 서브, 선수 능력, 라켓
 local Config = {}
 
-Config.VERSION = "0.40.0"
+Config.VERSION = "0.41.0"
 
 ------------------------------------------------------------------------
 -- 탁구대와 공 (칸 단위. 실제 비율 그대로, 시간은 조금 느리게 해서 받아칠 여유를 준다)
@@ -365,7 +365,7 @@ end
 --   readTop / readBack: 들어오는 윗회전 / 아랫회전을 얼마나 이겨 내는지 (0~1), err: 빗나가는 정도 배율
 --   (블록은 윗회전에 강하고 아랫회전에 약하다. 커트 · 드라이브 · 플릭은 아랫회전을 잘 걷어 낸다)
 ------------------------------------------------------------------------
--- 치기 기술: 포핸드 (fh) · 백핸드 (bh) · 스페셜 (sp). 이름은 실제 탁구에서 쓰는 이름만
+-- 치기 기술: 포핸드 (fh) · 백핸드 (bh) 는 실제 탁구에서 쓰는 이름만. 시그니처 (sp) 는 화려한 필살기
 --   cat = 어느 슬롯에 들어가나, anim = 휘두르는 동작 (banim = 공이 백핸드 쪽일 때. 스페셜 · AI 만)
 --   tier = 단계 (찍는 값), lv = 처음 찍을 수 있는 레벨, req = 먼저 찍어야 하는 기술 { id, 등급 }
 --   arc = 네트 위로 띄우는 여유 (클수록 높이 넘어간다)
@@ -394,17 +394,34 @@ Config.Shots = {
 		desc = "손목을 감았다가 튕겨 짧은 공을 공격한다" },
 	{ id = "chiquita", cat = "bh", anim = "bflick", tier = 3, lv = 14, req = { "bflick", 2 }, name = "치키타", icon = "🍌", speed = 19, top = 95, side = 85, readTop = 0.5, readBack = 0.9, err = 1.0,
 		desc = "손목을 크게 감아 공 옆을 긁는 백핸드 플릭. 옆회전이 아주 세서 크게 휜다" },
-	-- 스페셜 (4 · 5 · 6)
-	{ id = "lob", cat = "sp", anim = "lob", tier = 1, lv = 4, key = "6", name = "로브", icon = "🌙", speed = 9, top = 60, side = 0, readTop = 0.85, readBack = 0.7, err = 0.9, lob = true,
+	-- 포핸드 (계속): 띄우기 · 내리꽂기 · 수비 · 맞받기
+	{ id = "lob", cat = "fh", anim = "lob", tier = 1, lv = 4, key = "6", name = "포핸드 로브", icon = "🌙", speed = 9, top = 60, side = 0, readTop = 0.85, readBack = 0.7, err = 0.9, lob = true,
 		desc = "멀리 물러나 높이 띄워 버틴다. 스매시를 받아낼 때" },
-	{ id = "smash", cat = "sp", anim = "smash", tier = 2, lv = 5, req = { "drive", 1 }, key = "2", name = "스매시", icon = "💥", speed = 34, top = 30, side = 0, readTop = 0.5, readBack = 0.45, err = 1.1, needHigh = true,
+	{ id = "smash", cat = "fh", anim = "smash", tier = 2, lv = 5, req = { "drive", 1 }, key = "2", name = "포핸드 스매시", icon = "💥", speed = 34, top = 30, side = 0, readTop = 0.5, readBack = 0.45, err = 1.1, needHigh = true,
 		desc = "높이 뜬 공을 내리꽂는다. 낮은 공에 쓰면 잘 빗나간다" },
-	{ id = "chop", cat = "sp", anim = "cut", banim = "bcut", tier = 2, lv = 8, req = { "cut", 1 }, arc = 0.45, name = "커트 수비", icon = "🪓", speed = 12, top = -175, side = 0, readTop = 0.92, readBack = 0.85, err = 0.85,
+	{ id = "chop", cat = "fh", anim = "cut", tier = 2, lv = 8, req = { "cut", 1 }, arc = 0.45, name = "포핸드 커트 수비", icon = "🪓", speed = 12, top = -175, side = 0, readTop = 0.92, readBack = 0.85, err = 0.85,
 		desc = "탁구대에서 멀리 떨어져 위에서 아래로 크게 깎아 넘긴다. 센 드라이브도 아랫회전으로 돌려준다" },
-	{ id = "counter", cat = "sp", anim = "drive", banim = "back", tier = 3, lv = 15, req = { "drive", 3 }, counter = true, name = "카운터 드라이브", icon = "🎯", speed = 0, top = 150, side = 0, readTop = 0.85, readBack = 0.35, err = 1.15,
+	{ id = "counter", cat = "fh", anim = "drive", tier = 3, lv = 15, req = { "drive", 3 }, counter = true, name = "포핸드 카운터 드라이브", icon = "🎯", speed = 0, top = 150, side = 0, readTop = 0.85, readBack = 0.35, err = 1.15,
 		desc = "상대 드라이브를 맞받아 더 빠르게 되돌린다. 들어온 공이 빠를수록 세다" },
+	-- 백핸드 (계속)
+	{ id = "bchop", cat = "bh", anim = "bcut", tier = 2, lv = 8, req = { "bpush", 1 }, arc = 0.45, name = "백핸드 커트 수비", icon = "🪓", speed = 12, top = -165, side = 0, readTop = 0.92, readBack = 0.85, err = 0.85,
+		desc = "몸 앞에서 크게 깎아 내려 센 공을 아랫회전으로 돌려준다" },
+	{ id = "bcounter", cat = "bh", anim = "back", tier = 3, lv = 15, req = { "bdrive", 3 }, counter = true, name = "백핸드 카운터 드라이브", icon = "🎯", speed = 0, top = 135, side = 0, readTop = 0.85, readBack = 0.35, err = 1.15,
+		desc = "빠른 공을 몸 앞에서 맞받아 더 빠르게 되돌린다" },
+	-- 시그니처 (4 · 5 · 6): 기세가 꽉 차야 쓴다 (PERFECT +1, GOOD +0.5, 3 이면 한 번)
+	{ id = "snake", cat = "sp", sig = true, anim = "servehit", tier = 2, lv = 10, req = { "flick", 1 }, bend = true, name = "스네이크", icon = "🐍", speed = 19, top = 50, side = 150, readTop = 0.6, readBack = 0.7, err = 1.0,
+		desc = "몸 바깥에서 안으로 쓸어 친다. 네트를 넘는 순간 휘는 방향이 반대로 꺾인다" },
+	{ id = "switch", cat = "sp", sig = true, anim = "switch", tier = 2, lv = 8, req = { "drive", 2 }, reach = 2.2, name = "핸드 스위치", icon = "🔁", speed = 23, top = 110, side = 0, readTop = 0.65, readBack = 0.7, err = 0.95,
+		desc = "라켓을 왼손으로 바꿔 쥐고 친다. 멀리 왼쪽으로 빠지는 공도 닿는다 (팔 닿는 곳 +2.2)" },
+	{ id = "knuckle", cat = "sp", sig = true, anim = "block", tier = 2, lv = 12, req = { "block", 2 }, knuckle = true, name = "넉클 샷", icon = "🎭", speed = 17, top = 0, side = 0, readTop = 0.85, readBack = 0.85, err = 0.85,
+		desc = "회전이 없는 공. 상대 눈엔 센 아랫회전으로 보이고, 받는 쪽은 잘 빗나간다" },
+	{ id = "jsmash", cat = "sp", sig = true, anim = "jsmash", tier = 3, lv = 14, req = { "smash", 2 }, needHigh = true, name = "점프 스매시", icon = "🦅", speed = 42, top = 40, side = 0, readTop = 0.5, readBack = 0.45, err = 1.0,
+		desc = "뛰어올라 높은 공을 위에서 내리꽂는다. 스매시보다 훨씬 빠르다" },
+	{ id = "ghost", cat = "sp", sig = true, anim = "drive", tier = 3, lv = 18, req = { "drive", 3 }, ghost = true, name = "고스트 볼", icon = "👻", speed = 21, top = 95, side = 0, readTop = 0.65, readBack = 0.7, err = 1.0,
+		desc = "네트 근처에서 공이 사라졌다가 상대 쪽에서 다시 나타난다" },
 }
-Config.SHOT_CATS = { { id = "fh", name = "포핸드" }, { id = "bh", name = "백핸드" }, { id = "sp", name = "스페셜" } }
+Config.SHOT_CATS = { { id = "fh", name = "포핸드" }, { id = "bh", name = "백핸드" }, { id = "sp", name = "시그니처" } }
+Config.SIG_NEED = 3 -- 시그니처 기세: PERFECT +1, GOOD +0.5. 꽉 차면 한 번 쓰고 0
 Config.BASIC_SHOT = { fh = "drive", bh = "bdrive", sp = "drive" } -- 안 찍은 기술 대신 나가는 것
 function Config.shotDef(id: any): any?
 	for _, d in ipairs(Config.Shots) do
@@ -434,9 +451,9 @@ function Config.rankMul(rank: number): (number, number, number)
 	return 1 + 0.05 * r, 1 + 0.08 * r, 1 - 0.1 * r
 end
 
--- 기술 슬롯: 포핸드 3칸 (1 · 2 · 3) · 백핸드 3칸 (1 · 2 · 3) · 스페셜 3칸 (4 · 5 · 6)
+-- 기술 슬롯: 포핸드 3칸 (1 · 2 · 3) · 백핸드 3칸 (1 · 2 · 3) · 시그니처 3칸 (4 · 5 · 6)
 --   받을 때 포핸드 · 백핸드는 공 위치로 저절로. 경기 밖에서만 바꿀 수 있다. 안 찍은 기술은 기본 기술로 나간다
-Config.SLOTS_DEFAULT = { fh = { "drive", "block", "cut" }, bh = { "bdrive", "bshort", "bpush" }, sp = { "smash", "lob", "chop" } }
+Config.SLOTS_DEFAULT = { fh = { "drive", "block", "cut" }, bh = { "bdrive", "bshort", "bpush" }, sp = { "switch", "snake", "knuckle" } }
 function Config.isShot(id: any): boolean
 	return Config.shotDef(id) ~= nil
 end
@@ -4227,6 +4244,11 @@ local function doHit(t: Tbl, side: string, shotId: string, aim: Vector3, stAll: 
 		errR *= 2.6 -- 낮은 공 스매시
 	end
 	errR *= qm.err
+	-- 넉클 샷을 받는 쪽: 회전을 잘못 읽어 더 빗나간다
+	if (t :: any).knuckleFor == side then
+		errR *= 1.8
+	end
+	;(t :: any).knuckleFor = shot.knuckle and toSide or nil
 	-- 멀리 뒤에서 · 아주 낮은 공을 치면 조금 더 빗나간다 (그래도 넘길 수는 있다: 높이 띄워 보낸다)
 	local depth = math.max(0, math.abs(p0.Z) - P.L / 2)
 	errR *= 1 + math.clamp(depth - 5, 0, 10) * 0.06 -- 보통 받는 자리 (끝에서 2~5칸 뒤) 는 벌 없음
@@ -4276,6 +4298,21 @@ local function doHit(t: Tbl, side: string, shotId: string, aim: Vector3, stAll: 
 	swingFx(t, side, shot.id, p0.X)
 	launch(t, { p = p0, v = v, w = w }, shot.id)
 	aiPlan(t)
+	-- 스네이크: 네트를 넘는 순간 옆회전이 반대로 → 휘는 방향이 꺾인다 (AI 는 조금 늦게 다시 본다)
+	if shot.bend and math.abs(v.Z) > 0.5 then
+		local g = t.gen
+		task.delay(math.clamp(-p0.Z / v.Z, 0.05, 1.5), function()
+			if t.gen == g and t.sim and t.phase == "toB" then
+				local cs = t.sim
+				launch(t, { p = cs.p, v = cs.v, w = Vector3.new(cs.w.X, -cs.w.Y * 1.3, cs.w.Z) }, "bend")
+				task.delay(0.18, function()
+					if t.gen == g then
+						aiPlan(t)
+					end
+				end)
+			end
+		end)
+	end
 end
 
 -- side 가 서브: 공을 띄우고, 떨어질 때 친다
@@ -4425,6 +4462,9 @@ aiPlan = function(t: Tbl)
 	end
 	local def = seat.aiDef
 	local g = t.gen
+	-- 같은 공을 다시 볼 때 (스네이크가 꺾임) 앞 계획은 버린다
+	local pn = ((t :: any).aiPlanN or 0) + 1
+	;(t :: any).aiPlanN = pn
 	local sg = sideSign(R)
 	local hum = seat.ai:FindFirstChildOfClass("Humanoid")
 	local aroot = seat.ai:FindFirstChild("HumanoidRootPart")
@@ -4498,7 +4538,7 @@ aiPlan = function(t: Tbl)
 	local far = Vector3.new(stand2.X - aroot.Position.X, 0, stand2.Z - aroot.Position.Z).Magnitude
 	if far > 7 and far / speed > hitAt * 0.55 then
 		task.delay(math.min(0.15, hitAt * 0.2), function()
-			if t.gen ~= g or not seat.ai.Parent then
+			if t.gen ~= g or (t :: any).aiPlanN ~= pn or not seat.ai.Parent then
 				return
 			end
 			SwingEv:FireAllClients(seat.ai, "dash")
@@ -4530,7 +4570,7 @@ aiPlan = function(t: Tbl)
 	local jitter = (math.random() * 2 - 1) * (0.03 + (1 - skill) * 0.09)
 	local tries = 0
 	local function swing()
-		if t.phase ~= "hittable" or other(t.hitter) ~= R or not t.sim or t.gen ~= g then
+		if t.phase ~= "hittable" or other(t.hitter) ~= R or not t.sim or t.gen ~= g or (t :: any).aiPlanN ~= pn then
 			return
 		end
 		local root = seat.ai:FindFirstChild("HumanoidRootPart")
@@ -4638,6 +4678,7 @@ startMatch = function(t: Tbl, side: string, player: Player)
 	end
 	if t.seats.A and t.seats.B then
 		t.score = { A = 0, B = 0 }
+		;(t :: any).sig = { A = 0, B = 0 }
 		t.over = false;
 		(t :: any).firstServer = math.random() < 0.5 and "A" or "B"
 		t.server = (t :: any).firstServer
@@ -5609,20 +5650,22 @@ Request.OnServerEvent:Connect(function(player, action, a1, a2, a3, a4)
 		if not root or not root:IsA("BasePart") then
 			return
 		end
-		-- 최근 0.45초 동안 공이 팔 닿는 곳에 있었나 (지연을 너그럽게)
+		-- 최근 0.45초 동안 공이 팔 닿는 곳에 있었나 (지연을 너그럽게). 핸드 스위치는 더 멀리 닿는다
 		local st = playerStats(player)
+		local hdef = Config.shotDef(a1)
+		local extra = (hdef and hdef.reach and (p.rank[a1] or 0) >= 1) and hdef.reach or 0
 		local me = toLocal(t, root.Position)
 		local ok = false
 		for _, h in ipairs(t.history) do
 			local d = Vector3.new(h.p.X - me.X, 0, h.p.Z - me.Z).Magnitude
 			local lean = (math.abs(h.p.Z) < P.L / 2 and math.abs(h.p.Z) < math.abs(me.Z)) and 1 or 0 -- 짧은 공은 숙여서
-			if d <= st.reach + 1.2 + lean and h.p.Y < P.TOP + 7 then
+			if d <= st.reach + 1.2 + lean + extra and h.p.Y < P.TOP + 7 then
 				ok = true
 				break
 			end
 		end
 		local cur = t.sim.p
-		if not ok and Vector3.new(cur.X - me.X, 0, cur.Z - me.Z).Magnitude <= st.reach + 1.2 then
+		if not ok and Vector3.new(cur.X - me.X, 0, cur.Z - me.Z).Magnitude <= st.reach + 1.2 + extra then
 			ok = true
 		end
 		if not ok then
@@ -5631,7 +5674,24 @@ Request.OnServerEvent:Connect(function(player, action, a1, a2, a3, a4)
 		local hd = Config.shotDef(a1)
 		local shotId = (hd and (p.rank[a1] or 0) >= 1) and a1 or Config.BASIC_SHOT[hd and hd.cat or "fh"] -- 안 찍은 기술은 그 쪽 기본 기술로
 		local pw = (type(a4) == "number" and a4 == a4) and math.clamp(a4, 0, 1) or 0.5
-		doHit(t, side, shotId, toLocal(t, aimW), st, p, (a3 == "perfect" or a3 == "ok") and a3 or "good", pw)
+		local q = (a3 == "perfect" or a3 == "ok") and a3 or "good"
+		-- 시그니처: 기세가 꽉 차야 한 번. 모자라면 기본 기술로
+		local sig = (t :: any).sig
+		if not sig then
+			sig = { A = 0, B = 0 }
+			;(t :: any).sig = sig
+		end
+		local sd = Config.shotDef(shotId)
+		if sd and sd.sig then
+			if sig[side] < Config.SIG_NEED then
+				shotId = "drive"
+			else
+				sig[side] = 0
+			end
+		else
+			sig[side] = math.min(Config.SIG_NEED, sig[side] + (q == "perfect" and 1 or (q == "good" and 0.5 or 0)))
+		end
+		doHit(t, side, shotId, toLocal(t, aimW), st, p, q, pw)
 		if a3 == "perfect" then
 			mission(player, "perfect", 1)
 		end
@@ -8176,6 +8236,17 @@ end
 function SL.rank(id: string): number
 	return (me.rank and me.rank[id]) or 0
 end
+SL.sig = 0 -- 시그니처 기세 (서버와 같은 규칙: PERFECT +1, GOOD +0.5)
+-- 고른 칸이 핸드 스위치처럼 더 멀리 닿는 시그니처면 (기세가 찼을 때만) 그만큼
+function SL.reachBonus(): number
+	if SL.slot > 3 and SL.sig >= Config.SIG_NEED then
+		local d = Config.shotDef(SL.slots("sp")[SL.slot - 3])
+		if d and d.reach and SL.rank(d.id) > 0 then
+			return d.reach
+		end
+	end
+	return 0
+end
 
 -- 🎓 기술: 슬롯 (포핸드 · 백핸드 · 스페셜 3칸씩) + 기술 트리 (SP 로 찍고 등급 올리기) + 서브 배우기
 local function renderSkills()
@@ -8187,7 +8258,7 @@ local function renderSkills()
 	-- 🎒 슬롯: 칸을 누르고 → 아래에서 그 쪽 기술을 누르면 그 칸에 들어간다
 	label({ Size = UDim2.new(1, -8, 0, 24), TextSize = 16, Font = Enum.Font.GothamBlack, TextColor3 = GOLD, TextXAlignment = Enum.TextXAlignment.Left, Text = "🎒 기술 슬롯", Parent = body })
 	label({ Size = UDim2.new(1, -8, 0, 34), TextWrapped = true, TextSize = 13, TextColor3 = SUB, TextXAlignment = Enum.TextXAlignment.Left,
-		Text = SL.playing and "⛔ 경기 중엔 바꿀 수 없어요. 한 판이 끝나면 바꿔요" or "포핸드, 백핸드는 공 위치로 저절로 정해지고 1, 2, 3 으로 쳐요. 스페셜은 어느 쪽이든 4, 5, 6. 누르고 있다가 떼면 그 칸 기술로 나가요", Parent = body })
+		Text = SL.playing and "⛔ 경기 중엔 바꿀 수 없어요. 한 판이 끝나면 바꿔요" or "포핸드, 백핸드는 공 위치로 저절로 정해지고 1, 2, 3 으로 쳐요. 시그니처는 4, 5, 6. 누르고 있다가 떼면 그 칸 기술로 나가요. 시그니처는 기세 (PERFECT +1, GOOD +0.5) 가 3 차야 한 번 쓸 수 있어요", Parent = body })
 	local slotBox = new("Frame", { Size = UDim2.new(1, -8, 0, 166), BackgroundColor3 = Color3.fromRGB(30, 34, 48), Parent = body }, { corner(10) })
 	for r, c in ipairs(Config.SHOT_CATS) do
 		local sd = c.id
@@ -9531,14 +9602,15 @@ local function paintBar()
 		local sd = SL.sideFor and SL.sideFor() or "fh"
 		local arr = SL.slots(sd)
 		local spArr = SL.slots("sp")
-		barTitle.Text = (sd == "fh" and "포핸드" or "백핸드") .. "  1, 2, 3   ·   스페셜  4, 5, 6   (누르고 있다가 떼기)"
+		local ready = SL.sig >= Config.SIG_NEED
+		barTitle.Text = string.format("%s  1, 2, 3   ·   시그니처  4, 5, 6  %s", sd == "fh" and "포핸드" or "백핸드", ready and "✨ 기세 MAX!" or string.format("(기세 %g / %d)", SL.sig, Config.SIG_NEED))
 		for i, b in ipairs(SL.btns) do
 			local d = SL.def(i <= 3 and arr[i] or spArr[i - 3])
 			local on = i == SL.slot
 			local ok = knows(d.id)
 			b.Text = string.format("%s\n%s\n[%d]", ok and d.icon or "🔒", d.name, i)
-			b.TextTransparency = ok and 0 or 0.45
-			b.BackgroundColor3 = on and Color3.fromRGB(200, 140, 30) or (i > 3 and Color3.fromRGB(60, 34, 76) or (sd == "fh" and DARK or Color3.fromRGB(34, 40, 70)))
+			b.TextTransparency = (ok and (i <= 3 or ready)) and 0 or 0.45
+			b.BackgroundColor3 = on and Color3.fromRGB(200, 140, 30) or (i > 3 and (ready and Color3.fromRGB(130, 60, 180) or Color3.fromRGB(46, 30, 58)) or (sd == "fh" and DARK or Color3.fromRGB(34, 40, 70)))
 		end
 		return
 	end
@@ -9675,7 +9747,7 @@ for i, st in ipairs({
 	{ "🏓", touch and "직접 움직여 공을 발밑 원 안에 두고, 🏓 버튼을 누르고 있다가 떼면 쳐요" or "WASD 로 직접 움직여 공을 발밑 원 안에 두고, 클릭 (스페이스, F) 을 누르고 있다가 떼면 쳐요", "공은 마우스가 가리키는 곳으로. 오래 누를수록 세게 (강타는 빗나가기 쉬움). 공이 꼭대기 근처에서 몸 가까이 있을 때 떼면 PERFECT" },
 	{ "🟢", "공이 오면 바닥에 초록 동그라미가 떠요. 거기 서 있어야 팔이 닿아요", touch and "💨 대시 버튼으로 확 달려가요, 가만히 있으면 자동으로 걸어가요" or "Shift (또는 Q) = 💨 대시, 가만히 있으면 자동으로 걸어가요" },
 	{ "🎯", touch and "치는 순간 조이스틱 방향으로 보내요" or "치는 순간 누른 방향으로 보내요", "앞(W) 깊게, 뒤(S) 짧게, 옆(A/D) 구석, 안 누르면 가운데 (파란 동그라미)" },
-	{ "🔥", touch and "받을 땐 아래 칸 버튼을 누르고 있다가 떼기" or "받을 땐 1, 2, 3 (포핸드 / 백핸드) · 4, 5, 6 (스페셜) 을 누르고 있다가 떼기", "포핸드, 백핸드는 저절로. 기술은 🎓 기술 트리에서 SP 로 찍고 슬롯에 넣어요 (경기 밖에서만)" },
+	{ "🔥", touch and "받을 땐 아래 칸 버튼을 누르고 있다가 떼기" or "받을 땐 1, 2, 3 (포핸드 / 백핸드) · 4, 5, 6 (시그니처) 을 누르고 있다가 떼기", "포핸드, 백핸드는 저절로. 시그니처는 기세가 3 차면 한 번. 기술은 🎓 기술 트리에서 SP 로 찍어요" },
 	{ "🌀", touch and "내 서브: 서브 고르고 빨간 버튼" or "내 서브: 1~6 으로 고르고 스페이스", "공 꼬리 색 = 회전, 위에 뜨는 글자로 회전을 읽어요" },
 }) do
 	local r = new("Frame", { Size = UDim2.new(1, 0, 0, 46), BackgroundColor3 = Color3.fromRGB(30, 36, 54), ZIndex = 16, Parent = howList }, { corner(10) })
@@ -10096,6 +10168,19 @@ end
 
 LaunchEv.OnClientEvent:Connect(function(id: number, d)
 	local b = ballOf(id)
+	if d.kind == "bend" then
+		-- 스네이크가 네트 위에서 꺾였다: 소리 · 번쩍 없이 공 길만 바꾼다
+		b.sim = { p = d.p, v = d.v, w = d.w }
+		b.simT = d.t0
+		local ts, sd = spinOf(b.sim)
+		b.trail.Color = ColorSequence.new(Color3.fromRGB(120, 255, 140), spinColor(ts, sd))
+		FX.puff(W(TABLE_POS[id], d.p), 3, 0.4)
+		if id == myId and mySide and b.toMe then
+			spinLbl.Text = "🐍 꺾였다! " .. spinText(ts, sd)
+			predict(id, mySide, b.sim)
+		end
+		return
+	end
 	b.sim = { p = d.p, v = d.v, w = d.w }
 	b.simT = d.t0
 	b.kind = d.kind
@@ -10123,6 +10208,9 @@ LaunchEv.OnClientEvent:Connect(function(id: number, d)
 	b.part.Transparency = 0
 	b.trail.Enabled = d.kind ~= "toss"
 	local ts, sd = spinOf(b.sim)
+	if d.kind == "knuckle" then
+		ts, sd = -150, 0 -- 넉클: 회전이 없는데 센 아랫회전처럼 보인다
+	end
 	b.trail.Color = ColorSequence.new(spinColor(ts, sd))
 	landMark.Transparency = 1
 	footMark.Transparency = 1
@@ -10261,6 +10349,39 @@ local ANIMS: { [string]: { dur: number, keys: { Key } } } = {
 -- 치는 순간 발을 세게 디디는 기술 (운동화 삐익)
 local SQUEAK_SHOT = { drive = true, smash = true, cut = true, flick = true, lob = true, bcut = true, bflick = true }
 local HOLD = { toss = true, prepF = true, prepB = true }
+-- 시그니처 동작: 점프 스매시 = 스매시를 크게 뛰어서, 핸드 스위치 = 포핸드 드라이브를 왼팔로 (좌우를 뒤집는다)
+do
+	local function copyPose(p: Pose): Pose
+		return { sh = table.clone(p.sh), ls = table.clone(p.ls), waist = table.clone(p.waist), roll = p.roll, pitch = p.pitch, hip = p.hip, step = p.step, el = p.el, rstep = p.rstep, hop = p.hop, wide = p.wide }
+	end
+	local js: { Key } = {}
+	for _, k in ipairs(ANIMS.smash.keys) do
+		local q = REST
+		if k.pose ~= REST then
+			q = copyPose(k.pose)
+			q.hop += k.ease == "strike" and 0.9 or (k.ease == "windup" and 0.35 or 0.1)
+		end
+		table.insert(js, { t = k.t, ease = k.ease, pose = q })
+	end
+	ANIMS.jsmash = { dur = 0.62, keys = js }
+	local sw: { Key } = {}
+	for _, k in ipairs(ANIMS.drive.keys) do
+		local q = REST
+		if k.pose ~= REST then
+			local o = k.pose
+			q = copyPose(o)
+			q.ls = { o.sh[1], -o.sh[2], -o.sh[3] }
+			q.sh = { 25, 0, 12 } -- 빈 오른손은 몸 옆에
+			q.waist = { o.waist[1], -o.waist[2], -o.waist[3] }
+			q.hip = -o.hip
+			q.step, q.rstep = math.max(0, o.rstep), o.step
+			q.el = 35
+			q.roll, q.pitch = -o.roll, o.pitch
+		end
+		table.insert(sw, { t = k.t, ease = k.ease, pose = q })
+	end
+	ANIMS.switch = { dur = 0.55, keys = sw }
+end
 -- 맞는 순간 멈칫하는 시간 (초): 셀수록 길게
 local HITSTOP: { [string]: number } = { drive = 0.045, smash = 0.07, back = 0.035, cut = 0.03, flick = 0.03, lob = 0.03, servehit = 0.03 }
 local function ease(kind: string, a: number): number
@@ -10590,6 +10711,21 @@ local function playAnim(char: Model, kind: string, dur: number?)
 	r.anim = kind
 	r.dur = dur or a.dur
 	r.active = true
+	if kind == "switch" then
+		-- 핸드 스위치: 라켓을 잠깐 왼손으로
+		local rk = char:FindFirstChild("Racket")
+		local hd = rk and rk:FindFirstChild("Handle")
+		local wd = hd and hd:FindFirstChild("RacketWeld")
+		local lh, rh = char:FindFirstChild("LeftHand"), char:FindFirstChild("RightHand")
+		if wd and wd:IsA("Weld") and lh and lh:IsA("BasePart") and rh and rh:IsA("BasePart") then
+			wd.Part0 = lh
+			task.delay(r.dur + 0.08, function()
+				if wd.Parent and rh.Parent then
+					wd.Part0 = rh
+				end
+			end)
+		end
+	end
 end
 
 -- 경기 중인 몸들 표시 (매 프레임 아래에서)
@@ -10899,6 +11035,9 @@ MatchEv.OnClientEvent:Connect(function(d)
 	task.defer(function()
 		local was = SL.playing
 		SL.playing = myId ~= nil
+		if SL.playing and not was then
+			SL.sig = 0
+		end
 		if was ~= SL.playing and panel.Visible and panelMode == "skills" then
 			renderPanel()
 		end
@@ -11156,7 +11295,7 @@ function H.contact(): (boolean, boolean, string?)
 	local t = tstate[myId]
 	local bounced = H.bounceN == b.launchN or (t ~= nil and t.phase == "hittable")
 	local rl = Config.toLocal(TABLE_POS[myId], root.Position)
-	local reach = Config.player(me.stats or {}, me).reach
+	local reach = Config.player(me.stats or {}, me).reach + SL.reachBonus()
 	local can, dn = Config.canHit(s.p, rl, reach, 0.7) -- 짧은 공은 숙여서 1칸 더 (Config)
 	if not bounced or not can then
 		return false, bounced, nil
@@ -11193,8 +11332,18 @@ function H.doSwing(power: number, q: string)
 			shotId = Config.BASIC_SHOT[side]
 		end
 		local d = Config.shotDef(shotId)
-		if d and d.cat == "sp" then
-			showJudge(d.icon .. " " .. d.name, Color3.fromRGB(210, 150, 255))
+		if d and d.sig then
+			if SL.sig < Config.SIG_NEED then
+				toast(string.format("기세가 모자라요 (%g / %d). PERFECT, GOOD 으로 채워요", SL.sig, Config.SIG_NEED))
+				shotId = Config.BASIC_SHOT[side]
+			else
+				SL.sig = 0
+				showJudge(d.icon .. " " .. d.name .. "!", Color3.fromRGB(210, 150, 255))
+				camFx.shake = math.max(camFx.shake, 0.3)
+				FX.flash(0.14)
+			end
+		else
+			SL.sig = math.min(Config.SIG_NEED, SL.sig + (q == "perfect" and 1 or (q == "good" and 0.5 or 0)))
 		end
 	end
 	swingAt(shotId, q, power)
@@ -11653,6 +11802,12 @@ RunService.RenderStepped:Connect(function(dt)
 			-- 남은 짧은 시간만큼 앞으로 그려서 부드럽게
 			local frac = math.clamp(tn - b.simT, 0, Ball.DT)
 			b.part.Position = W(o, s.p + s.v * frac)
+			if b.kind == "ghost" and b.hideAt == 0 then
+				-- 고스트 볼: 네트 근처에서 사라졌다가 다시 나타난다
+				local hid = math.abs(s.p.Z) < P.L * 0.3
+				b.part.Transparency = hid and 0.94 or 0
+				b.trail.Enabled = not hid
+			end
 		end
 	end
 	-- 내 경기
