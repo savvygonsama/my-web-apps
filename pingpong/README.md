@@ -44,6 +44,10 @@ rojo build -o pingpong.rbxlx default.project.json
 게임 패스 번호는 `src/shared/Config.lua` 의 `Config.Passes` 에.
 
 ## 기록
+### 0.37.4 · 떠 있는 안내 표시 없앰
+
+- 매장 · 튜토리얼 길 안내에서 목표 위에 떠 있던 표시 (벽 너머로도 보이던 것) 를 없앴다. 바닥을 따라 가는 줄만 남는다
+
 ### 0.37.3 · GLITCH → KNUCKLE
 
 - 핌플 · 안티 러버 브랜드 이름 GLITCH 가 화면에 뜨면 진짜 오류처럼 보였다 → 이름을 KNUCKLE (회전 없이 흔들리는 공) 로 바꿨다
