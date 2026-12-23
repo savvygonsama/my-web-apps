@@ -1,7 +1,7 @@
 -- 탁구 설정: 대 크기와 물리, 기술, 서브, 선수 능력, 라켓
 local Config = {}
 
-Config.VERSION = "0.34.0"
+Config.VERSION = "0.35.0"
 
 ------------------------------------------------------------------------
 -- 탁구대와 공 (칸 단위. 실제 비율 그대로, 시간은 조금 느리게 해서 받아칠 여유를 준다)
@@ -503,6 +503,29 @@ end
 Config.LOBBY_WALK = 24 -- 경기 밖 (동네 · 탁구장 안) 걷기. 경기 중은 능력 · 신발로 정해진다
 Config.LOBBY_JUMP = 3.5 -- 원래 7.2
 Config.POINTS_TO_WIN = 11
+-- 치기 판정 (사람 · 컴퓨터 똑같이). p, v = 공 (탁구대 기준), dn = 공까지 거리 / 팔 닿는 거리
+--   꼭대기 근처 (또는 끝 뒤에서 허리~가슴 높이) + 몸 가까이 = PERFECT, 팔 끝 = GOOD, 아슬아슬 = OK
+function Config.hitQuality(p: Vector3, v: Vector3, dn: number): string
+	local PH = Config.Phys
+	local h, vy = p.Y, v.Y
+	local deep = math.abs(p.Z) > PH.L / 2 + 0.6
+	local comfy = h >= PH.TOP - 1 and h <= PH.TOP + 3.2
+	local apex = vy > -3.2 and vy < 2.6
+	if dn <= 0.78 and (apex or (deep and comfy and vy > -9)) then
+		return "perfect"
+	elseif dn <= 1 and h >= PH.TOP - 1.6 then
+		return "good"
+	end
+	return "ok"
+end
+-- 닿나: 공 (p) 과 선수 발 (me, 탁구대 기준). 탁구대 위 앞쪽 공은 숙여서 1칸 더
+function Config.canHit(p: Vector3, me: Vector3, reach: number, slack: number): (boolean, number)
+	local PH = Config.Phys
+	local d = Vector3.new(p.X - me.X, 0, p.Z - me.Z).Magnitude
+	local lean = (math.abs(p.Z) < PH.L / 2 and math.abs(p.Z) < math.abs(me.Z)) and 1 or 0
+	local ok = d <= reach + lean + slack and p.Y <= PH.TOP + 7 and p.Y >= PH.R + 0.12
+	return ok, d / reach
+end
 -- 보상 배율: 장비 값에 비해 판당 코인이 너무 적었다
 Config.COIN_MUL = 4
 Config.XP_MUL = 1.5

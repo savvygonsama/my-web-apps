@@ -1638,6 +1638,12 @@ end
 
 -- 공이 컴퓨터 쪽으로 오면: 칠 자리와 때를 미리 계산해서 가 있다가 친다
 aiPlan = function(t: Tbl)
+	-- 컴퓨터도 사람과 같은 규칙으로 친다:
+	--   ① 공 길을 미리 보고, 제때 걸어갈 수 있는 자리 중 PERFECT 가 나는 곳 (없으면 GOOD, 없으면 가장 뒤) 을 고른다
+	--      세게 온 공은 앞자리에 못 가니 저절로 뒤로 물러나 받는다
+	--   ② 힘을 모은다 (성격 · 상황: 높은 공은 강타 → 스매시, 멀리서 낮은 공은 약하게 → 로브)
+	--   ③ 떼는 때가 실력만큼 어긋난다. 그때 진짜 공 · 몸 위치로 판정 (닿는 거리 · PERFECT/GOOD/OK 는 사람과 같은 함수)
+	--   ④ 안 닿으면 헛스윙, 공이 아직 오면 다시 휘두른다
 	local R = other(t.hitter)
 	local seat = (t.seats :: any)[R]
 	if not seat or not seat.ai or not t.sim then
@@ -1645,65 +1651,111 @@ aiPlan = function(t: Tbl)
 	end
 	local def = seat.aiDef
 	local g = t.gen
+	local sg = sideSign(R)
+	local hum = seat.ai:FindFirstChildOfClass("Humanoid")
+	local aroot = seat.ai:FindFirstChild("HumanoidRootPart")
+	if not hum or not aroot or not aroot:IsA("BasePart") then
+		return
+	end
+	local skill = math.clamp(1 - (def.err or 0.5), 0, 0.85) -- 0 (서툼) ~ 0.85 (고수)
+	local react = 0.32 - skill * 0.2 -- 공을 보고 움직이기 시작하기까지
+	local speed = math.max(4, hum.WalkSpeed)
+	-- 서툴수록 서는 자리가 어긋난다 (사람도 딱 맞게 서기 어렵다) → 공이 몸에서 멀어 GOOD · OK 가 잦다
+	local offX = (math.random() * 2 - 1) * (1 - skill) * 1.3
+	local offZ = (math.random() * 2 - 1) * (1 - skill) * 1.1
+	local function standFor(hp: Vector3): Vector3
+		-- 오른손잡이: 공 오른쪽 옆에 선다 (팔 닿는 거리의 절반쯤)
+		return Config.toWorld(t.origin, Vector3.new(hp.X - 1.1 * sg + offX, 0, hp.Z + sg * 1.4 + offZ))
+	end
+	local function reachable(hp: Vector3, tt: number): boolean
+		local st = standFor(hp)
+		local far = Vector3.new(st.X - aroot.Position.X, 0, st.Z - aroot.Position.Z).Magnitude
+		local sp = speed * (far > 7 and 1.35 or 1) -- 멀면 대시
+		return far / sp <= tt - react
+	end
+	-- ① 공 길 훑기
 	local s = Ball.copy(t.sim)
 	local bounced = t.phase == "hittable"
 	local serving = t.phase == "serve1"
 	local tt = 0
-	local hitAt, hitP = nil, nil
-	local endZ = P.L / 2
-	for _ = 1, 1200 do
+	local best: { t: number, p: Vector3, q: string }? = nil
+	local winStart: number? = nil
+	local lastOk: { t: number, p: Vector3 }? = nil
+	local deepest: { t: number, p: Vector3 }? = nil
+	for _ = 1, 1500 do
 		local ev, side = Ball.step(s, P)
 		tt += Ball.DT
 		if ev == "table" then
 			if side == R and not bounced then
 				bounced = true
 			elseif serving and side ~= R and not bounced then
-				serving = false -- 서브가 서버 쪽에 먼저 튄 것
+				serving = false
 			else
-				break -- 두 번째: 못 친다
+				break
 			end
 		elseif ev == "floor" or ev == "net" then
 			break
 		end
-		if bounced then
-			-- 튀고 나서 내려오기 시작해 알맞은 높이, 또는 끝줄을 넘어가면
-			if (s.v.Y < 0 and s.p.Y <= P.TOP + 1.2) or math.abs(s.p.Z) > endZ + 1.2 then
-				hitAt, hitP = tt, s.p
-				break
+		if bounced and s.p.Y <= P.TOP + 7 and s.p.Y >= P.R + 0.12 then
+			deepest = { t = tt, p = s.p }
+			local q = Config.hitQuality(s.p, s.v, 0.45)
+			if reachable(s.p, tt) then
+				lastOk = { t = tt, p = s.p }
+				if q == "perfect" then
+					winStart = winStart or tt
+					-- PERFECT 구간 안쪽으로 조금 들어간 때 (어긋나도 구간 안에 남게)
+					if tt >= (winStart :: number) + 0.08 and (not best or best.q ~= "perfect") then
+						best = { t = tt, p = s.p, q = q }
+					end
+				elseif q == "good" and not best then
+					best = { t = tt + 0.04, p = s.p, q = q }
+				end
 			end
 		end
 	end
-	if not hitAt or not hitP then
+	local pick = best or lastOk or deepest
+	if not pick then
 		return
 	end
-	local sg = sideSign(R)
-	local stand2 = Config.toWorld(t.origin, Vector3.new(hitP.X - 1.1 * sg, 0, hitP.Z + sg * 1.4))
-	local hum = seat.ai:FindFirstChildOfClass("Humanoid")
-	if hum then
-		hum:MoveTo(stand2)
-		-- 멀면 몸을 던져 대시 (잠깐 빨라진다)
-		local aroot = seat.ai:FindFirstChild("HumanoidRootPart")
-		if aroot and aroot:IsA("BasePart") then
-			local far = Vector3.new(stand2.X - aroot.Position.X, 0, stand2.Z - aroot.Position.Z).Magnitude
-			local base = hum.WalkSpeed
-			if far > 7 and base > 0 and far / base > hitAt * 0.55 then
-				task.delay(math.min(0.15, hitAt * 0.2), function()
-					if t.gen ~= g or not seat.ai.Parent then
-						return
-					end
-					SwingEv:FireAllClients(seat.ai, "dash")
-					hum.WalkSpeed = base * 2.2
-					task.delay(0.32, function()
-						if hum.Parent then
-							hum.WalkSpeed = base
-						end
-					end)
-				end)
+	local hitAt, hp = pick.t, pick.p
+	-- 걸어가기 (멀면 대시)
+	local stand2 = standFor(hp)
+	hum:MoveTo(stand2)
+	local far = Vector3.new(stand2.X - aroot.Position.X, 0, stand2.Z - aroot.Position.Z).Magnitude
+	if far > 7 and far / speed > hitAt * 0.55 then
+		task.delay(math.min(0.15, hitAt * 0.2), function()
+			if t.gen ~= g or not seat.ai.Parent then
+				return
 			end
-		end
+			SwingEv:FireAllClients(seat.ai, "dash")
+			local base = hum.WalkSpeed
+			hum.WalkSpeed = base * 2.2
+			task.delay(0.32, function()
+				if hum.Parent then
+					hum.WalkSpeed = base
+				end
+			end)
+		end)
 	end
-	local hp = hitP
-	task.delay(math.max(0, hitAt - 0.02), function()
+	-- ② 힘: 성격 (실력이 좋을수록 세게) + 상황
+	local has = {}
+	for _, id in ipairs(def.shots or {}) do
+		has[id] = true
+	end
+	local power = math.clamp(0.3 + skill * 0.45 + (math.random() - 0.5) * 0.35, 0.1, 1)
+	local high = hp.Y > P.TOP + 2.4
+	local deepLow = math.abs(hp.Z) > P.L / 2 + 3.5 and hp.Y < P.TOP
+	if high and (has.smash or def.id ~= "easy") then
+		power = 0.88 + math.random() * 0.12
+	elseif deepLow then
+		power = has.lob and 0.2 or math.min(power, 0.4)
+	elseif pick ~= best then
+		power = math.min(power, 0.35) -- 겨우 닿는 공은 안전하게
+	end
+	-- ③ 떼는 때: 실력만큼 어긋난다
+	local jitter = (math.random() * 2 - 1) * (0.03 + (1 - skill) * 0.09)
+	local tries = 0
+	local function swing()
 		if t.phase ~= "hittable" or other(t.hitter) ~= R or not t.sim or t.gen ~= g then
 			return
 		end
@@ -1712,27 +1764,44 @@ aiPlan = function(t: Tbl)
 			return
 		end
 		local rl = toLocal(t, root.Position)
-		local d = Vector3.new(t.sim.p.X - rl.X, 0, t.sim.p.Z - rl.Z).Magnitude
-		if d > def.reach + 1.0 or math.random() < def.miss then
-			SwingEv:FireAllClients(seat.ai, "drive") -- 헛스윙
+		local can, dn = Config.canHit(t.sim.p, rl, def.reach, 0.7)
+		if not can or (tries == 0 and math.random() < (def.miss or 0) * 0.6) then
+			-- ④ 헛스윙. 공이 아직 날아오면 한 번 더 (사람이 다시 휘두르듯)
+			SwingEv:FireAllClients(seat.ai, "drive")
+			tries += 1
+			if tries <= 2 then
+				task.delay(0.34, swing)
+			end
 			return
 		end
-		-- 기술 고르기
+		local q = Config.hitQuality(t.sim.p, t.sim.v, dn)
+		-- 기술 고르기 (사람과 같은 저절로 규칙 + 들어온 회전 읽기)
 		local vh = Vector3.new(t.sim.v.X, 0, t.sim.v.Z)
 		local dirIn = vh.Magnitude > 0.1 and vh.Unit or Vector3.new(0, 0, -sg)
 		local tsIn = t.sim.w:Dot(UP:Cross(dirIn))
+		local cp = t.sim.p
 		local shotId
-		if hp.Y > P.TOP + 1.9 and def.id ~= "easy" then
+		if cp.Y > P.TOP + 2.4 and power >= 0.85 and (has.smash or def.id ~= "easy") then
 			shotId = "smash"
+		elseif math.abs(cp.Z) > P.L / 2 + 3.5 and cp.Y < P.TOP and power < 0.35 and has.lob then
+			shotId = "lob"
 		elseif tsIn < -50 and math.random() < 0.6 then
 			shotId = "cut"
 		else
-			shotId = def.shots[math.random(1, #def.shots)]
+			for _ = 1, 4 do -- 스매시는 높은 공에서만 (사람처럼)
+				shotId = def.shots[math.random(1, #def.shots)]
+				if shotId ~= "smash" then
+					break
+				end
+			end
 		end
-		local tz = -sg * (P.L / 2) * (0.45 + math.random() * 0.45)
-		local tx = (math.random() * 2 - 1) * (P.W / 2 - 0.7)
-		doHit(t, R, shotId, Vector3.new(tx, P.TOP, tz), seat.stats, seat.lo)
-	end)
+		-- 노리기: 세게 칠수록 구석 깊이, 약하면 가운데 쪽
+		local edge = 0.35 + power * 0.5
+		local tz = -sg * (P.L / 2) * math.clamp(0.4 + math.random() * 0.25 + power * 0.25, 0.3, 0.92)
+		local tx = (math.random() * 2 - 1) * (P.W / 2 - 0.6) * edge
+		doHit(t, R, shotId, Vector3.new(tx, P.TOP, tz), seat.stats, seat.lo, q, power)
+	end
+	task.delay(math.max(0, hitAt + jitter), swing)
 end
 
 aiServe = function(t: Tbl, side: string, g: number)

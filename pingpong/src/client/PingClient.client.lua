@@ -3166,26 +3166,12 @@ function H.contact(): (boolean, boolean, string?)
 	local t = tstate[myId]
 	local bounced = H.bounceN == b.launchN or (t ~= nil and t.phase == "hittable")
 	local rl = Config.toLocal(TABLE_POS[myId], root.Position)
-	local d = Vector3.new(s.p.X - rl.X, 0, s.p.Z - rl.Z).Magnitude
 	local reach = Config.player(me.stats or {}, me).reach
-	-- 탁구대 위 앞쪽 공 (짧은 공) 은 몸을 숙여 조금 더 닿는다
-	local overTable = math.abs(s.p.Z) < P.L / 2 and math.abs(s.p.Z) < math.abs(rl.Z)
-	local lean = overTable and 1 or 0
-	if not bounced or d > reach + lean + 0.7 or s.p.Y > P.TOP + 7 or s.p.Y < P.R + 0.12 then
+	local can, dn = Config.canHit(s.p, rl, reach, 0.7) -- 짧은 공은 숙여서 1칸 더 (Config)
+	if not bounced or not can then
 		return false, bounced, nil
 	end
-	local dn = d / reach
-	local vy, h = s.v.Y, s.p.Y
-	local deep = math.abs(s.p.Z) > P.L / 2 + 0.6 -- 탁구대 끝 뒤 (세게 온 공을 물러나서 받기)
-	local comfy = h >= P.TOP - 1 and h <= P.TOP + 3.2 -- 허리 ~ 가슴 높이
-	local apex = vy > -3.2 and vy < 2.6
-	local q = "ok"
-	if dn <= 0.78 and (apex or (deep and comfy and vy > -9)) then
-		q = "perfect" -- 꼭대기 근처 (또는 뒤에서 편한 높이) + 몸 가까이
-	elseif dn <= 1 and h >= P.TOP - 1.6 then
-		q = "good"
-	end
-	return true, true, q
+	return true, true, Config.hitQuality(s.p, s.v, dn)
 end
 
 function H.doSwing(power: number, q: string)
