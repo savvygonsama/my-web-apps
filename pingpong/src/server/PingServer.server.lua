@@ -1456,6 +1456,12 @@ local function doHit(t: Tbl, side: string, shotId: string, aim: Vector3, stAll: 
 		errR *= 2.6 -- 낮은 공 스매시
 	end
 	errR *= qm.err
+	-- 멀리 뒤에서 · 아주 낮은 공을 치면 조금 더 빗나간다 (그래도 넘길 수는 있다: 높이 띄워 보낸다)
+	local depth = math.max(0, math.abs(p0.Z) - P.L / 2)
+	errR *= 1 + math.clamp(depth - 5, 0, 10) * 0.06 -- 보통 받는 자리 (끝에서 2~5칸 뒤) 는 벌 없음
+	if p0.Y < P.TOP - 1 then
+		errR *= 1.2
+	end
 	-- 사람이 모은 힘: 약하게 = 정확, 꽉 채움 = 강타 (빗나가기 쉬움). PERFECT 면 강타도 덜 빗나간다
 	if power then
 		errR *= (0.65 + 0.95 * power * power) * (quality == "perfect" and 0.7 or 1)
@@ -2339,7 +2345,8 @@ Request.OnServerEvent:Connect(function(player, action, a1, a2, a3, a4)
 		local ok = false
 		for _, h in ipairs(t.history) do
 			local d = Vector3.new(h.p.X - me.X, 0, h.p.Z - me.Z).Magnitude
-			if d <= st.reach + 1.2 and h.p.Y < P.TOP + 7 then
+			local lean = (math.abs(h.p.Z) < P.L / 2 and math.abs(h.p.Z) < math.abs(me.Z)) and 1 or 0 -- 짧은 공은 숙여서
+			if d <= st.reach + 1.2 + lean and h.p.Y < P.TOP + 7 then
 				ok = true
 				break
 			end

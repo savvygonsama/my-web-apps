@@ -3168,15 +3168,21 @@ function H.contact(): (boolean, boolean, string?)
 	local rl = Config.toLocal(TABLE_POS[myId], root.Position)
 	local d = Vector3.new(s.p.X - rl.X, 0, s.p.Z - rl.Z).Magnitude
 	local reach = Config.player(me.stats or {}, me).reach
-	if not bounced or d > reach + 0.7 or s.p.Y > P.TOP + 7 then
+	-- 탁구대 위 앞쪽 공 (짧은 공) 은 몸을 숙여 조금 더 닿는다
+	local overTable = math.abs(s.p.Z) < P.L / 2 and math.abs(s.p.Z) < math.abs(rl.Z)
+	local lean = overTable and 1 or 0
+	if not bounced or d > reach + lean + 0.7 or s.p.Y > P.TOP + 7 or s.p.Y < P.R + 0.12 then
 		return false, bounced, nil
 	end
 	local dn = d / reach
-	local vy = s.v.Y
+	local vy, h = s.v.Y, s.p.Y
+	local deep = math.abs(s.p.Z) > P.L / 2 + 0.6 -- 탁구대 끝 뒤 (세게 온 공을 물러나서 받기)
+	local comfy = h >= P.TOP - 1 and h <= P.TOP + 3.2 -- 허리 ~ 가슴 높이
+	local apex = vy > -3.2 and vy < 2.6
 	local q = "ok"
-	if dn <= 0.78 and vy > -3.2 and vy < 2.6 then
-		q = "perfect" -- 꼭대기 근처 + 몸 가까이
-	elseif dn <= 1 and vy > -6 then
+	if dn <= 0.78 and (apex or (deep and comfy and vy > -9)) then
+		q = "perfect" -- 꼭대기 근처 (또는 뒤에서 편한 높이) + 몸 가까이
+	elseif dn <= 1 and h >= P.TOP - 1.6 then
 		q = "good"
 	end
 	return true, true, q
@@ -3197,7 +3203,20 @@ function H.doSwing(power: number, q: string)
 		combo = 0
 		showJudge("OK", Color3.new(1, 1, 1))
 	end
-	swingAt(selShot, q, power)
+	-- 상황 따라 저절로: 높이 뜬 공 + 강타 = 스매시, 멀리 뒤에서 낮은 공 + 약하게 = 높이 띄워 넘기기 (로브)
+	local shotId = selShot
+	local b = myId and balls[myId]
+	if b and b.sim then
+		local sp = (b.sim :: Ball.State).p
+		if sp.Y > P.TOP + 2.4 and power >= 0.85 and knows("smash") and shotId ~= "smash" then
+			shotId = "smash"
+			showJudge("스매시!", Color3.fromRGB(255, 120, 80))
+		elseif math.abs(sp.Z) > P.L / 2 + 3.5 and sp.Y < P.TOP and power < 0.35 and knows("lob") then
+			shotId = "lob"
+			showJudge("높이 띄워 넘기기", Color3.fromRGB(150, 220, 255))
+		end
+	end
+	swingAt(shotId, q, power)
 end
 
 -- 떼는 순간: 칠 수 있으면 바로, 아직 안 튀었으면 잠깐 기다렸다 (0.25초), 아니면 헛스윙
@@ -3752,7 +3771,9 @@ RunService.RenderStepped:Connect(function(dt)
 		-- 탁구대가 커진 만큼 (세계 크기로) 더 높고 뒤에서
 		local TLw, TTw = P.L * Config.VIS_XZ, P.TOP * Config.VIS_Y
 		local px = root and math.clamp((root.Position.X - o.X) * 0.45, -6, 6) or 0
-		local camPos = o + Vector3.new(px, TTw + 13, sg * (TLw / 2 + 15))
+		-- 뒤로 물러나면 카메라도 같이 물러난다 (세게 온 공을 멀리서 받을 때 내 몸이 화면 안에)
+		local back = root and math.clamp((root.Position.Z - o.Z) * sg - TLw / 2 - 2, 0, 30) or 0
+		local camPos = o + Vector3.new(px, TTw + 13 + back * 0.3, sg * (TLw / 2 + 15 + back * 0.85))
 		local look = o + Vector3.new(px * 0.25, TTw - 2, -sg * 1)
 		local goal = CFrame.lookAt(camPos, look)
 		if not camWas then
