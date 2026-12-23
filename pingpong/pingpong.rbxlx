@@ -324,7 +324,7 @@ return Ball
         <string name="Source"><![CDATA[-- 탁구 설정: 대 크기와 물리, 기술, 서브, 선수 능력, 라켓
 local Config = {}
 
-Config.VERSION = "0.36.1"
+Config.VERSION = "0.37.0"
 
 ------------------------------------------------------------------------
 -- 탁구대와 공 (칸 단위. 실제 비율 그대로, 시간은 조금 느리게 해서 받아칠 여유를 준다)
@@ -3886,6 +3886,9 @@ local function point(t: Tbl, winner: string, why: string)
 	t.score[winner] += 1
 	local msg = why
 	broadcast(t, msg, { pointTo = winner })
+	if t.kind == "street" and npcB.crowdCheer then
+		task.spawn(npcB.crowdCheer, 3) -- 강변 관중이 점수마다 들썩
+	end
 	local a, b = t.score.A, t.score.B
 	local win = Config.POINTS_TO_WIN
 	if (a >= win or b >= win) and math.abs(a - b) >= 2 then
@@ -5031,10 +5034,44 @@ end
 --   + 강변 관중 · 푸드트럭 직원 (구경꾼 NPC)
 ------------------------------------------------------------------------
 task.spawn(function()
-	local IDLE = "rbxassetid://507766666"
 	local ORIGIN = Config.CLUB_ORIGIN
 	local TweenService = game:GetService("TweenService")
-	type Npc = { model: Model, root: BasePart, spot: Vector3, home: CFrame, busy: boolean, say: (string, number) -> (), lastHi: number }
+	-- 몸짓: 로블록스 기본 감정 표현 (누구나 쓸 수 있는 공용 동작). 손 흔들기 · 환호 · 가리키기 · 웃기
+	local EMOTE: { [string]: string } = { wave = "507770239", cheer = "507770677", point = "507770453", laugh = "507770818", idle = "507766666" }
+	local tracks: { [Instance]: { [string]: AnimationTrack } } = setmetatable({}, { __mode = "k" }) :: any
+	local function emote(hum: Humanoid?, name: string, speed: number?, looped: boolean?)
+		if not hum or not hum:IsDescendantOf(workspace) then
+			return
+		end
+		local an = hum:FindFirstChildOfClass("Animator")
+		if not an then
+			an = Instance.new("Animator")
+			an.Parent = hum
+		end
+		local per = tracks[an :: Animator]
+		if not per then
+			per = {}
+			tracks[an :: Animator] = per
+		end
+		local tr = per[name]
+		if not tr then
+			local a = Instance.new("Animation")
+			a.AnimationId = "rbxassetid://" .. EMOTE[name]
+			local ok, t = pcall(function()
+				return (an :: Animator):LoadAnimation(a)
+			end)
+			if not ok or not t then
+				return
+			end
+			tr = t
+			t.Priority = name == "idle" and Enum.AnimationPriority.Idle or Enum.AnimationPriority.Action
+			per[name] = t
+		end
+		local t = tr :: AnimationTrack
+		t.Looped = looped == true
+		t:Play(0.2, 1, speed or 1)
+	end
+	type Npc = { model: Model, root: BasePart, spot: Vector3, home: CFrame, busy: boolean, say: (string, number) -> (), lastHi: number, hum: Humanoid }
 	local npcs: { [string]: Npc } = {}
 	local folder = Instance.new("Folder")
 	folder.Name = "Challengers"
@@ -5050,6 +5087,12 @@ task.spawn(function()
 		if n then
 			n.busy = false
 			n.model.Parent = folder
+			-- 자리에서 빠졌다 돌아오면 돌던 동작이 끊겨 있다 → 다시 숨 쉬기
+			local per = tracks[n.hum:FindFirstChildOfClass("Animator") :: any]
+			if per then
+				table.clear(per)
+			end
+			emote(n.hum, "idle", 1, true)
 		end
 	end
 	npcB.onEnd = function(t: Tbl, player: Player, won: boolean)
@@ -5061,6 +5104,21 @@ task.spawn(function()
 		end
 		task.delay(1.4, function()
 			ToastEv:FireClient(player, { text = "💬 " .. c.name .. ": " .. (won and c.win or c.lose) })
+		end)
+		-- 코트의 상대 몸: 졌으면 (사람이 이김) 박수 대신 손 흔들기, 이겼으면 환호
+		local seat = (t.seats :: any).B or (t.seats :: any).A
+		for _, sd in ipairs({ "A", "B" }) do
+			local st = (t.seats :: any)[sd]
+			if st and st.ai then
+				seat = st
+			end
+		end
+		if seat and seat.ai then
+			emote(seat.ai:FindFirstChildOfClass("Humanoid"), won and "wave" or "cheer")
+		end
+		-- 관중도 들썩
+		task.spawn(function()
+			npcB.crowdCheer(8)
 		end)
 		if won and not pf.npc[c.id] then
 			pf.npc[c.id] = true
@@ -5176,14 +5234,16 @@ task.spawn(function()
 		root.Anchored = true
 		local animator = hum:FindFirstChildOfClass("Animator") or Instance.new("Animator")
 		animator.Parent = hum
-		local a = Instance.new("Animation")
-		a.AnimationId = IDLE
-		task.defer(function()
-			pcall(function()
-				local tr = (animator :: Animator):LoadAnimation(a)
-				tr.Looped = true
-				tr:Play(0.2, 1, rr:NextNumber(0.85, 1.1))
-			end)
+		-- 숨 쉬기 (가만히 있는 동작): 세상에 놓인 뒤에야 동작을 불러올 수 있다
+		local spd = rr:NextNumber(0.85, 1.1)
+		task.spawn(function()
+			for _ = 1, 40 do
+				if hum:IsDescendantOf(workspace) then
+					emote(hum, "idle", spd, true)
+					return
+				end
+				task.wait(0.25)
+			end
 		end)
 		return m, hum, root
 	end
@@ -5283,12 +5343,13 @@ task.spawn(function()
 					return
 				end
 				say(c.hi, 2.2)
+				emote(hum, "point")
 				task.delay(1.4, function()
 					startBattle(player, c)
 				end)
 			end)
 			m.Parent = folder
-			npcs[c.id] = { model = m, root = root, spot = spot, home = home, busy = false, say = say, lastHi = 0 }
+			npcs[c.id] = { model = m, root = root, spot = spot, home = home, busy = false, say = say, lastHi = 0, hum = hum }
 		end
 	end
 
@@ -5308,13 +5369,44 @@ task.spawn(function()
 	end
 	table.insert(spots, { at = Vector3.new(541, 0, 86), yaw = -90 })
 	table.insert(spots, { at = Vector3.new(569, 0, 84), yaw = -90 })
+	local fans: { Humanoid } = {}
 	for _, sp in ipairs(spots) do
 		local m, hum, root = rig(tops[rr:NextInteger(1, #tops)], legs[rr:NextInteger(1, #legs)], "Spectator")
 		if m and hum and root then
 			place(hum, root, ORIGIN + sp.at, sp.yaw + rr:NextNumber(-20, 20))
 			m.Parent = crowd
+			if sp.at.Y > 0.5 then
+				table.insert(fans, hum) -- 관중석 사람만 (푸드트럭 직원은 빼고)
+			end
 		end
 	end
+	-- 관중 환호: n 명이 조금씩 어긋나게 (한꺼번에 똑같이 움직이면 어색하다)
+	npcB.crowdCheer = function(n: number)
+		for i = 1, math.min(n, #fans) do
+			local h = fans[rr:NextInteger(1, #fans)]
+			task.delay(rr:NextNumber(0, 0.6), function()
+				emote(h, rr:NextNumber() < 0.75 and "cheer" or "wave", rr:NextNumber(0.9, 1.15))
+			end)
+			local _ = i
+		end
+	end
+	-- 강변 코트에서 경기가 있으면 자주, 없으면 가끔 누군가 손짓 · 환호 · 웃음
+	task.spawn(function()
+		while true do
+			local busy = false
+			for _, t in ipairs(tables) do
+				if t.kind == "street" and t.phase ~= "idle" then
+					busy = true
+				end
+			end
+			task.wait(busy and rr:NextNumber(1.2, 2.6) or rr:NextNumber(3, 6))
+			if #fans > 0 then
+				local h = fans[rr:NextInteger(1, #fans)]
+				local pick = rr:NextNumber()
+				emote(h, busy and (pick < 0.6 and "cheer" or "point") or (pick < 0.5 and "wave" or (pick < 0.8 and "laugh" or "point")))
+			end
+		end
+	end)
 
 	-- 고수: 사람이 가까이 오면 그쪽을 보고 인사 (한동안 한 번)
 	while true do
@@ -5341,6 +5433,9 @@ task.spawn(function()
 						local c = Config.challenger(id)
 						if c then
 							n.say(c.hi, 3)
+							task.delay(0.45, function()
+								emote(n.hum, "wave")
+							end)
 						end
 					end
 				end
@@ -7119,9 +7214,11 @@ return World
     <Properties>
       <string name="Name">StarterPlayer</string>
       <float name="CameraMaxZoomDistance">40</float>
+      <float name="CameraMinZoomDistance">6</float>
       <float name="CharacterJumpHeight">3.5</float>
       <bool name="CharacterUseJumpPower">false</bool>
       <float name="CharacterWalkSpeed">24</float>
+      <token name="DevCameraOcclusionMode">1</token>
       <bool name="EnableMouseLockOption">false</bool>
     </Properties>
     <Item class="StarterPlayerScripts" referent="12">
@@ -9776,8 +9873,15 @@ local function markMatchRigs()
 	end
 	for _, t in pairs(tstate) do
 		if t.phase ~= "idle" then
-			local list = { t.aiA, t.aiB }
-			for _, uid in ipairs({ t.userA, t.userB }) do
+			-- 빈 자리 (nil) 가 끼면 ipairs 가 거기서 멈춘다 → 하나씩 넣는다
+			local list: { Model } = {}
+			for _, a in ipairs({ "aiA", "aiB" }) do
+				local m = (t :: any)[a]
+				if typeof(m) == "Instance" and m:IsA("Model") then
+					table.insert(list, m)
+				end
+			end
+			for _, uid in ipairs({ t.userA or 0, t.userB or 0 }) do
 				if uid and uid ~= 0 then
 					local pl = Players:GetPlayerByUserId(uid)
 					if pl and pl.Character then
@@ -10623,9 +10727,9 @@ local function setSeeThrough(on: boolean)
 	local rk = c:FindFirstChild("Racket")
 	for _, q in ipairs(c:GetDescendants()) do
 		if q:IsA("BasePart") and not (rk and q:IsDescendantOf(rk)) then
-			q.LocalTransparencyModifier = on and 0.35 or 0
+			q.LocalTransparencyModifier = on and 0.18 or 0
 		elseif q:IsA("Decal") then
-			q.LocalTransparencyModifier = on and 0.35 or 0
+			q.LocalTransparencyModifier = on and 0.18 or 0
 		end
 	end
 end
@@ -10883,17 +10987,23 @@ RunService.RenderStepped:Connect(function(dt)
 			b.part.Color = hitReady and Color3.fromRGB(255, 240, 80) or Color3.fromRGB(255, 255, 255)
 			b.part.Material = hitReady and Enum.Material.Neon or Enum.Material.SmoothPlastic
 		end
-		-- 카메라: 내 쪽 끝 뒤 높은 곳에서 탁구대 전체를 내려다본다 (내 몸은 반투명)
+		-- 카메라: 내 등 뒤 · 왼쪽 어깨 너머에서 탁구대와 상대를 본다 (내 몸 동작이 보이게, 너무 높지 않게)
+		--   내가 옆으로 가면 따라가고, 뒤로 물러나면 같이 물러나며 조금 높아진다
 		local cam = workspace.CurrentCamera
 		local o = TABLE_POS[myId]
 		local sg = sideSign(mine)
-		-- 탁구대가 커진 만큼 (세계 크기로) 더 높고 뒤에서
 		local TLw, TTw = P.L * Config.VIS_XZ, P.TOP * Config.VIS_Y
-		local px = root and math.clamp((root.Position.X - o.X) * 0.45, -6, 6) or 0
-		-- 뒤로 물러나면 카메라도 같이 물러난다 (세게 온 공을 멀리서 받을 때 내 몸이 화면 안에)
-		local back = root and math.clamp((root.Position.Z - o.Z) * sg - TLw / 2 - 2, 0, 30) or 0
-		local camPos = o + Vector3.new(px, TTw + 13 + back * 0.3, sg * (TLw / 2 + 15 + back * 0.85))
-		local look = o + Vector3.new(px * 0.25, TTw - 2, -sg * 1)
+		local rx = root and (root.Position.X - o.X) or 0
+		local rz = root and (root.Position.Z - o.Z) * sg or TLw / 2 + 2
+		H.camX = (H.camX or rx) + (rx - (H.camX or rx)) * math.clamp(dt * 5, 0, 1)
+		local px = math.clamp(H.camX * 0.7, -9, 9)
+		local back = math.clamp(rz - TLw / 2 - 2, 0, 30)
+		local standZ = math.max(rz, TLw / 2 + 1.5)
+		local camPos = o + Vector3.new(px - sg * 1.6, TTw + 6.2 + back * 0.22, sg * (standZ + 9.5 + back * 0.15))
+		local look = o + Vector3.new(px * 0.35, TTw + 0.6, -sg * TLw * 0.18)
+		if cam.FieldOfView > 75 or cam.FieldOfView < 60 then
+			cam.FieldOfView = 70
+		end
 		local goal = CFrame.lookAt(camPos, look)
 		if not camWas then
 			cam.CameraType = Enum.CameraType.Scriptable
@@ -10936,6 +11046,10 @@ RunService.RenderStepped:Connect(function(dt)
 				cam.CameraSubject = hum
 			end
 			camWas = false
+			H.camX = nil
+			if H.townZoom then
+				H.townZoom()
+			end
 		end
 	end
 end)
@@ -11135,7 +11249,7 @@ end)
 task.spawn(function()
 	local IDLE, WALK = "rbxassetid://507766666", "rbxassetid://913402848"
 	type W = { m: Model, root: BasePart, lane: Vector3, half: number, side: number, x: number, z: number, dir: number, spd: number,
-		wait: number, nextStop: number, walk: AnimationTrack?, idle: AnimationTrack?, yaw: number, y: number, rng: Random }
+		wait: number, nextStop: number, walk: AnimationTrack?, idle: AnimationTrack?, yaw: number, y: number, rng: Random, hi: AnimationTrack?, hiT: number }
 	local ws: { W } = {}
 	local function track(hum: Humanoid, id: string): AnimationTrack?
 		local an = hum:FindFirstChildOfClass("Animator")
@@ -11162,7 +11276,12 @@ task.spawn(function()
 		local rng = Random.new((tonumber(m:GetAttribute("Seed")) or 1) * 31 + 7)
 		local w: W = { m = m, root = root, lane = lane, half = m:GetAttribute("Half") or 100, side = m:GetAttribute("ShopSide") or 1,
 			x = root.Position.X, z = root.Position.Z, dir = rng:NextNumber() < 0.5 and -1 or 1, spd = rng:NextNumber(5.5, 8),
-			wait = 0, nextStop = rng:NextNumber(20, 60), walk = track(hum, WALK), idle = track(hum, IDLE), yaw = 0, y = root.Position.Y, rng = rng }
+			wait = 0, nextStop = rng:NextNumber(20, 60), walk = track(hum, WALK), idle = track(hum, IDLE), yaw = 0, y = root.Position.Y, rng = rng,
+			hi = track(hum, "rbxassetid://507770239"), hiT = -99 }
+		if w.hi then
+			w.hi.Priority = Enum.AnimationPriority.Action
+			w.hi.Looped = false
+		end
 		w.yaw = w.dir > 0 and -math.pi / 2 or math.pi / 2
 		if w.walk then
 			w.walk.Looped = true
@@ -11250,6 +11369,17 @@ task.spawn(function()
 			local d = (want - w.yaw + math.pi) % (2 * math.pi) - math.pi
 			w.yaw += d * math.clamp(dt * 6, 0, 1)
 			w.root.CFrame = CFrame.new(w.x, w.y, w.z) * CFrame.Angles(0, w.yaw, 0)
+			-- 내 옆을 지나가면 가끔 손을 흔든다 (사람마다 한동안 한 번)
+			local me = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+			if w.hi and me and me:IsA("BasePart") and os.clock() - w.hiT > 45 then
+				local dx, dz = me.Position.X - w.x, me.Position.Z - w.z
+				if dx * dx + dz * dz < 64 then
+					w.hiT = os.clock()
+					if w.rng:NextNumber() < 0.55 then
+						w.hi:Play(0.2)
+					end
+				end
+			end
 		end
 		-- 차: 앞 16 스터드 안 찻길에 사람이 있으면 선다
 		if #cars > 0 then
@@ -11379,6 +11509,74 @@ task.spawn(function()
 		resetL.Text = string.format("새 미션까지 %d:%02d", left // 3600, (left % 3600) // 60)
 		task.wait(1)
 	end
+end)
+
+------------------------------------------------------------------------
+-- 창이 열릴 때: 툭 튀어나오듯 (작게 → 살짝 크게 → 제자리). 화면 가운데 큰 창들 모두
+------------------------------------------------------------------------
+task.spawn(function()
+	local hooked: { [Instance]: boolean } = setmetatable({}, { __mode = "k" }) :: any
+	local openTI = TweenInfo.new(0.24, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+	local function hook(f: Instance)
+		if hooked[f] or not (f:IsA("Frame") or f:IsA("ScrollingFrame")) then
+			return
+		end
+		hooked[f] = true
+		local g = f :: GuiObject
+		g:GetPropertyChangedSignal("Visible"):Connect(function()
+			if not g.Visible then
+				return
+			end
+			-- 크기: 화면 비율로 계산 (숨겨져 있던 창은 AbsoluteSize 가 아직 0 일 수 있다)
+			local scr = gui.AbsoluteSize
+			local w = math.max(g.AbsoluteSize.X, g.Size.X.Scale * scr.X + g.Size.X.Offset)
+			local h = math.max(g.AbsoluteSize.Y, g.Size.Y.Scale * scr.Y + g.Size.Y.Offset)
+			if w < 240 or h < 160 then
+				return -- 작은 표시 (점수판 · 힌트) 는 그대로
+			end
+			local sc = g:FindFirstChild("OpenPop") :: UIScale?
+			if not sc then
+				if g:FindFirstChildOfClass("UIScale") then
+					return -- 이미 크기 동작이 있는 창
+				end
+				local n = Instance.new("UIScale")
+				n.Name = "OpenPop"
+				n.Parent = g
+				sc = n
+			end
+			local u = sc :: UIScale
+			u.Scale = 0.9
+			TweenService:Create(u, openTI, { Scale = 1 }):Play()
+		end)
+	end
+	for _, c in ipairs(gui:GetChildren()) do
+		hook(c)
+	end
+	gui.ChildAdded:Connect(hook)
+end)
+
+------------------------------------------------------------------------
+-- 동네 카메라: 처음 들어올 때 · 경기가 끝나고 돌아올 때 적당히 떨어진 거리에서 시작
+--   (가게 · 골목처럼 좁은 곳에선 벽이 비쳐 보여 카메라가 몸에 달라붙지 않는다: 프로젝트 설정 Invisicam)
+------------------------------------------------------------------------
+H.townZoom = function()
+	task.spawn(function()
+		local was = player.CameraMinZoomDistance
+		player.CameraMinZoomDistance = 16
+		task.wait(0.12)
+		player.CameraMinZoomDistance = math.min(was, 6)
+	end)
+end
+task.spawn(function()
+	if not player.Character then
+		player.CharacterAdded:Wait()
+	end
+	task.wait(0.5)
+	H.townZoom()
+	player.CharacterAdded:Connect(function()
+		task.wait(0.5)
+		H.townZoom()
+	end)
 end)
 ]]></string>
         </Properties>

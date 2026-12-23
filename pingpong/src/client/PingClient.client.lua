@@ -2643,8 +2643,15 @@ local function markMatchRigs()
 	end
 	for _, t in pairs(tstate) do
 		if t.phase ~= "idle" then
-			local list = { t.aiA, t.aiB }
-			for _, uid in ipairs({ t.userA, t.userB }) do
+			-- 빈 자리 (nil) 가 끼면 ipairs 가 거기서 멈춘다 → 하나씩 넣는다
+			local list: { Model } = {}
+			for _, a in ipairs({ "aiA", "aiB" }) do
+				local m = (t :: any)[a]
+				if typeof(m) == "Instance" and m:IsA("Model") then
+					table.insert(list, m)
+				end
+			end
+			for _, uid in ipairs({ t.userA or 0, t.userB or 0 }) do
 				if uid and uid ~= 0 then
 					local pl = Players:GetPlayerByUserId(uid)
 					if pl and pl.Character then
@@ -3490,9 +3497,9 @@ local function setSeeThrough(on: boolean)
 	local rk = c:FindFirstChild("Racket")
 	for _, q in ipairs(c:GetDescendants()) do
 		if q:IsA("BasePart") and not (rk and q:IsDescendantOf(rk)) then
-			q.LocalTransparencyModifier = on and 0.35 or 0
+			q.LocalTransparencyModifier = on and 0.18 or 0
 		elseif q:IsA("Decal") then
-			q.LocalTransparencyModifier = on and 0.35 or 0
+			q.LocalTransparencyModifier = on and 0.18 or 0
 		end
 	end
 end
@@ -3750,17 +3757,23 @@ RunService.RenderStepped:Connect(function(dt)
 			b.part.Color = hitReady and Color3.fromRGB(255, 240, 80) or Color3.fromRGB(255, 255, 255)
 			b.part.Material = hitReady and Enum.Material.Neon or Enum.Material.SmoothPlastic
 		end
-		-- 카메라: 내 쪽 끝 뒤 높은 곳에서 탁구대 전체를 내려다본다 (내 몸은 반투명)
+		-- 카메라: 내 등 뒤 · 왼쪽 어깨 너머에서 탁구대와 상대를 본다 (내 몸 동작이 보이게, 너무 높지 않게)
+		--   내가 옆으로 가면 따라가고, 뒤로 물러나면 같이 물러나며 조금 높아진다
 		local cam = workspace.CurrentCamera
 		local o = TABLE_POS[myId]
 		local sg = sideSign(mine)
-		-- 탁구대가 커진 만큼 (세계 크기로) 더 높고 뒤에서
 		local TLw, TTw = P.L * Config.VIS_XZ, P.TOP * Config.VIS_Y
-		local px = root and math.clamp((root.Position.X - o.X) * 0.45, -6, 6) or 0
-		-- 뒤로 물러나면 카메라도 같이 물러난다 (세게 온 공을 멀리서 받을 때 내 몸이 화면 안에)
-		local back = root and math.clamp((root.Position.Z - o.Z) * sg - TLw / 2 - 2, 0, 30) or 0
-		local camPos = o + Vector3.new(px, TTw + 13 + back * 0.3, sg * (TLw / 2 + 15 + back * 0.85))
-		local look = o + Vector3.new(px * 0.25, TTw - 2, -sg * 1)
+		local rx = root and (root.Position.X - o.X) or 0
+		local rz = root and (root.Position.Z - o.Z) * sg or TLw / 2 + 2
+		H.camX = (H.camX or rx) + (rx - (H.camX or rx)) * math.clamp(dt * 5, 0, 1)
+		local px = math.clamp(H.camX * 0.7, -9, 9)
+		local back = math.clamp(rz - TLw / 2 - 2, 0, 30)
+		local standZ = math.max(rz, TLw / 2 + 1.5)
+		local camPos = o + Vector3.new(px - sg * 1.6, TTw + 6.2 + back * 0.22, sg * (standZ + 9.5 + back * 0.15))
+		local look = o + Vector3.new(px * 0.35, TTw + 0.6, -sg * TLw * 0.18)
+		if cam.FieldOfView > 75 or cam.FieldOfView < 60 then
+			cam.FieldOfView = 70
+		end
 		local goal = CFrame.lookAt(camPos, look)
 		if not camWas then
 			cam.CameraType = Enum.CameraType.Scriptable
@@ -3803,6 +3816,10 @@ RunService.RenderStepped:Connect(function(dt)
 				cam.CameraSubject = hum
 			end
 			camWas = false
+			H.camX = nil
+			if H.townZoom then
+				H.townZoom()
+			end
 		end
 	end
 end)
@@ -4002,7 +4019,7 @@ end)
 task.spawn(function()
 	local IDLE, WALK = "rbxassetid://507766666", "rbxassetid://913402848"
 	type W = { m: Model, root: BasePart, lane: Vector3, half: number, side: number, x: number, z: number, dir: number, spd: number,
-		wait: number, nextStop: number, walk: AnimationTrack?, idle: AnimationTrack?, yaw: number, y: number, rng: Random }
+		wait: number, nextStop: number, walk: AnimationTrack?, idle: AnimationTrack?, yaw: number, y: number, rng: Random, hi: AnimationTrack?, hiT: number }
 	local ws: { W } = {}
 	local function track(hum: Humanoid, id: string): AnimationTrack?
 		local an = hum:FindFirstChildOfClass("Animator")
@@ -4029,7 +4046,12 @@ task.spawn(function()
 		local rng = Random.new((tonumber(m:GetAttribute("Seed")) or 1) * 31 + 7)
 		local w: W = { m = m, root = root, lane = lane, half = m:GetAttribute("Half") or 100, side = m:GetAttribute("ShopSide") or 1,
 			x = root.Position.X, z = root.Position.Z, dir = rng:NextNumber() < 0.5 and -1 or 1, spd = rng:NextNumber(5.5, 8),
-			wait = 0, nextStop = rng:NextNumber(20, 60), walk = track(hum, WALK), idle = track(hum, IDLE), yaw = 0, y = root.Position.Y, rng = rng }
+			wait = 0, nextStop = rng:NextNumber(20, 60), walk = track(hum, WALK), idle = track(hum, IDLE), yaw = 0, y = root.Position.Y, rng = rng,
+			hi = track(hum, "rbxassetid://507770239"), hiT = -99 }
+		if w.hi then
+			w.hi.Priority = Enum.AnimationPriority.Action
+			w.hi.Looped = false
+		end
 		w.yaw = w.dir > 0 and -math.pi / 2 or math.pi / 2
 		if w.walk then
 			w.walk.Looped = true
@@ -4117,6 +4139,17 @@ task.spawn(function()
 			local d = (want - w.yaw + math.pi) % (2 * math.pi) - math.pi
 			w.yaw += d * math.clamp(dt * 6, 0, 1)
 			w.root.CFrame = CFrame.new(w.x, w.y, w.z) * CFrame.Angles(0, w.yaw, 0)
+			-- 내 옆을 지나가면 가끔 손을 흔든다 (사람마다 한동안 한 번)
+			local me = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+			if w.hi and me and me:IsA("BasePart") and os.clock() - w.hiT > 45 then
+				local dx, dz = me.Position.X - w.x, me.Position.Z - w.z
+				if dx * dx + dz * dz < 64 then
+					w.hiT = os.clock()
+					if w.rng:NextNumber() < 0.55 then
+						w.hi:Play(0.2)
+					end
+				end
+			end
 		end
 		-- 차: 앞 16 스터드 안 찻길에 사람이 있으면 선다
 		if #cars > 0 then
@@ -4246,4 +4279,72 @@ task.spawn(function()
 		resetL.Text = string.format("새 미션까지 %d:%02d", left // 3600, (left % 3600) // 60)
 		task.wait(1)
 	end
+end)
+
+------------------------------------------------------------------------
+-- 창이 열릴 때: 툭 튀어나오듯 (작게 → 살짝 크게 → 제자리). 화면 가운데 큰 창들 모두
+------------------------------------------------------------------------
+task.spawn(function()
+	local hooked: { [Instance]: boolean } = setmetatable({}, { __mode = "k" }) :: any
+	local openTI = TweenInfo.new(0.24, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+	local function hook(f: Instance)
+		if hooked[f] or not (f:IsA("Frame") or f:IsA("ScrollingFrame")) then
+			return
+		end
+		hooked[f] = true
+		local g = f :: GuiObject
+		g:GetPropertyChangedSignal("Visible"):Connect(function()
+			if not g.Visible then
+				return
+			end
+			-- 크기: 화면 비율로 계산 (숨겨져 있던 창은 AbsoluteSize 가 아직 0 일 수 있다)
+			local scr = gui.AbsoluteSize
+			local w = math.max(g.AbsoluteSize.X, g.Size.X.Scale * scr.X + g.Size.X.Offset)
+			local h = math.max(g.AbsoluteSize.Y, g.Size.Y.Scale * scr.Y + g.Size.Y.Offset)
+			if w < 240 or h < 160 then
+				return -- 작은 표시 (점수판 · 힌트) 는 그대로
+			end
+			local sc = g:FindFirstChild("OpenPop") :: UIScale?
+			if not sc then
+				if g:FindFirstChildOfClass("UIScale") then
+					return -- 이미 크기 동작이 있는 창
+				end
+				local n = Instance.new("UIScale")
+				n.Name = "OpenPop"
+				n.Parent = g
+				sc = n
+			end
+			local u = sc :: UIScale
+			u.Scale = 0.9
+			TweenService:Create(u, openTI, { Scale = 1 }):Play()
+		end)
+	end
+	for _, c in ipairs(gui:GetChildren()) do
+		hook(c)
+	end
+	gui.ChildAdded:Connect(hook)
+end)
+
+------------------------------------------------------------------------
+-- 동네 카메라: 처음 들어올 때 · 경기가 끝나고 돌아올 때 적당히 떨어진 거리에서 시작
+--   (가게 · 골목처럼 좁은 곳에선 벽이 비쳐 보여 카메라가 몸에 달라붙지 않는다: 프로젝트 설정 Invisicam)
+------------------------------------------------------------------------
+H.townZoom = function()
+	task.spawn(function()
+		local was = player.CameraMinZoomDistance
+		player.CameraMinZoomDistance = 16
+		task.wait(0.12)
+		player.CameraMinZoomDistance = math.min(was, 6)
+	end)
+end
+task.spawn(function()
+	if not player.Character then
+		player.CharacterAdded:Wait()
+	end
+	task.wait(0.5)
+	H.townZoom()
+	player.CharacterAdded:Connect(function()
+		task.wait(0.5)
+		H.townZoom()
+	end)
 end)

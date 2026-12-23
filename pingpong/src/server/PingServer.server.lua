@@ -1237,6 +1237,9 @@ local function point(t: Tbl, winner: string, why: string)
 	t.score[winner] += 1
 	local msg = why
 	broadcast(t, msg, { pointTo = winner })
+	if t.kind == "street" and npcB.crowdCheer then
+		task.spawn(npcB.crowdCheer, 3) -- 강변 관중이 점수마다 들썩
+	end
 	local a, b = t.score.A, t.score.B
 	local win = Config.POINTS_TO_WIN
 	if (a >= win or b >= win) and math.abs(a - b) >= 2 then
@@ -2382,10 +2385,44 @@ end
 --   + 강변 관중 · 푸드트럭 직원 (구경꾼 NPC)
 ------------------------------------------------------------------------
 task.spawn(function()
-	local IDLE = "rbxassetid://507766666"
 	local ORIGIN = Config.CLUB_ORIGIN
 	local TweenService = game:GetService("TweenService")
-	type Npc = { model: Model, root: BasePart, spot: Vector3, home: CFrame, busy: boolean, say: (string, number) -> (), lastHi: number }
+	-- 몸짓: 로블록스 기본 감정 표현 (누구나 쓸 수 있는 공용 동작). 손 흔들기 · 환호 · 가리키기 · 웃기
+	local EMOTE: { [string]: string } = { wave = "507770239", cheer = "507770677", point = "507770453", laugh = "507770818", idle = "507766666" }
+	local tracks: { [Instance]: { [string]: AnimationTrack } } = setmetatable({}, { __mode = "k" }) :: any
+	local function emote(hum: Humanoid?, name: string, speed: number?, looped: boolean?)
+		if not hum or not hum:IsDescendantOf(workspace) then
+			return
+		end
+		local an = hum:FindFirstChildOfClass("Animator")
+		if not an then
+			an = Instance.new("Animator")
+			an.Parent = hum
+		end
+		local per = tracks[an :: Animator]
+		if not per then
+			per = {}
+			tracks[an :: Animator] = per
+		end
+		local tr = per[name]
+		if not tr then
+			local a = Instance.new("Animation")
+			a.AnimationId = "rbxassetid://" .. EMOTE[name]
+			local ok, t = pcall(function()
+				return (an :: Animator):LoadAnimation(a)
+			end)
+			if not ok or not t then
+				return
+			end
+			tr = t
+			t.Priority = name == "idle" and Enum.AnimationPriority.Idle or Enum.AnimationPriority.Action
+			per[name] = t
+		end
+		local t = tr :: AnimationTrack
+		t.Looped = looped == true
+		t:Play(0.2, 1, speed or 1)
+	end
+	type Npc = { model: Model, root: BasePart, spot: Vector3, home: CFrame, busy: boolean, say: (string, number) -> (), lastHi: number, hum: Humanoid }
 	local npcs: { [string]: Npc } = {}
 	local folder = Instance.new("Folder")
 	folder.Name = "Challengers"
@@ -2401,6 +2438,12 @@ task.spawn(function()
 		if n then
 			n.busy = false
 			n.model.Parent = folder
+			-- 자리에서 빠졌다 돌아오면 돌던 동작이 끊겨 있다 → 다시 숨 쉬기
+			local per = tracks[n.hum:FindFirstChildOfClass("Animator") :: any]
+			if per then
+				table.clear(per)
+			end
+			emote(n.hum, "idle", 1, true)
 		end
 	end
 	npcB.onEnd = function(t: Tbl, player: Player, won: boolean)
@@ -2412,6 +2455,21 @@ task.spawn(function()
 		end
 		task.delay(1.4, function()
 			ToastEv:FireClient(player, { text = "💬 " .. c.name .. ": " .. (won and c.win or c.lose) })
+		end)
+		-- 코트의 상대 몸: 졌으면 (사람이 이김) 박수 대신 손 흔들기, 이겼으면 환호
+		local seat = (t.seats :: any).B or (t.seats :: any).A
+		for _, sd in ipairs({ "A", "B" }) do
+			local st = (t.seats :: any)[sd]
+			if st and st.ai then
+				seat = st
+			end
+		end
+		if seat and seat.ai then
+			emote(seat.ai:FindFirstChildOfClass("Humanoid"), won and "wave" or "cheer")
+		end
+		-- 관중도 들썩
+		task.spawn(function()
+			npcB.crowdCheer(8)
 		end)
 		if won and not pf.npc[c.id] then
 			pf.npc[c.id] = true
@@ -2527,14 +2585,16 @@ task.spawn(function()
 		root.Anchored = true
 		local animator = hum:FindFirstChildOfClass("Animator") or Instance.new("Animator")
 		animator.Parent = hum
-		local a = Instance.new("Animation")
-		a.AnimationId = IDLE
-		task.defer(function()
-			pcall(function()
-				local tr = (animator :: Animator):LoadAnimation(a)
-				tr.Looped = true
-				tr:Play(0.2, 1, rr:NextNumber(0.85, 1.1))
-			end)
+		-- 숨 쉬기 (가만히 있는 동작): 세상에 놓인 뒤에야 동작을 불러올 수 있다
+		local spd = rr:NextNumber(0.85, 1.1)
+		task.spawn(function()
+			for _ = 1, 40 do
+				if hum:IsDescendantOf(workspace) then
+					emote(hum, "idle", spd, true)
+					return
+				end
+				task.wait(0.25)
+			end
 		end)
 		return m, hum, root
 	end
@@ -2634,12 +2694,13 @@ task.spawn(function()
 					return
 				end
 				say(c.hi, 2.2)
+				emote(hum, "point")
 				task.delay(1.4, function()
 					startBattle(player, c)
 				end)
 			end)
 			m.Parent = folder
-			npcs[c.id] = { model = m, root = root, spot = spot, home = home, busy = false, say = say, lastHi = 0 }
+			npcs[c.id] = { model = m, root = root, spot = spot, home = home, busy = false, say = say, lastHi = 0, hum = hum }
 		end
 	end
 
@@ -2659,13 +2720,44 @@ task.spawn(function()
 	end
 	table.insert(spots, { at = Vector3.new(541, 0, 86), yaw = -90 })
 	table.insert(spots, { at = Vector3.new(569, 0, 84), yaw = -90 })
+	local fans: { Humanoid } = {}
 	for _, sp in ipairs(spots) do
 		local m, hum, root = rig(tops[rr:NextInteger(1, #tops)], legs[rr:NextInteger(1, #legs)], "Spectator")
 		if m and hum and root then
 			place(hum, root, ORIGIN + sp.at, sp.yaw + rr:NextNumber(-20, 20))
 			m.Parent = crowd
+			if sp.at.Y > 0.5 then
+				table.insert(fans, hum) -- 관중석 사람만 (푸드트럭 직원은 빼고)
+			end
 		end
 	end
+	-- 관중 환호: n 명이 조금씩 어긋나게 (한꺼번에 똑같이 움직이면 어색하다)
+	npcB.crowdCheer = function(n: number)
+		for i = 1, math.min(n, #fans) do
+			local h = fans[rr:NextInteger(1, #fans)]
+			task.delay(rr:NextNumber(0, 0.6), function()
+				emote(h, rr:NextNumber() < 0.75 and "cheer" or "wave", rr:NextNumber(0.9, 1.15))
+			end)
+			local _ = i
+		end
+	end
+	-- 강변 코트에서 경기가 있으면 자주, 없으면 가끔 누군가 손짓 · 환호 · 웃음
+	task.spawn(function()
+		while true do
+			local busy = false
+			for _, t in ipairs(tables) do
+				if t.kind == "street" and t.phase ~= "idle" then
+					busy = true
+				end
+			end
+			task.wait(busy and rr:NextNumber(1.2, 2.6) or rr:NextNumber(3, 6))
+			if #fans > 0 then
+				local h = fans[rr:NextInteger(1, #fans)]
+				local pick = rr:NextNumber()
+				emote(h, busy and (pick < 0.6 and "cheer" or "point") or (pick < 0.5 and "wave" or (pick < 0.8 and "laugh" or "point")))
+			end
+		end
+	end)
 
 	-- 고수: 사람이 가까이 오면 그쪽을 보고 인사 (한동안 한 번)
 	while true do
@@ -2692,6 +2784,9 @@ task.spawn(function()
 						local c = Config.challenger(id)
 						if c then
 							n.say(c.hi, 3)
+							task.delay(0.45, function()
+								emote(n.hum, "wave")
+							end)
 						end
 					end
 				end

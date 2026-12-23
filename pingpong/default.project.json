@@ -49,7 +49,9 @@
         "CharacterWalkSpeed": 24,
         "CharacterUseJumpPower": false,
         "CharacterJumpHeight": 3.5,
-        "EnableMouseLockOption": false
+        "EnableMouseLockOption": false,
+        "DevCameraOcclusionMode": "Invisicam",
+        "CameraMinZoomDistance": 6
       },
       "StarterPlayerScripts": {
         "PingClient": {
