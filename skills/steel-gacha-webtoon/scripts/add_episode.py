@@ -16,6 +16,7 @@
           id가 ep로 시작하지 않아 '지금까지 N화' 수에는 들어가지 않는다. 다른 화처럼 목록 맨 끝에 붙인다
           (앱의 NEW 표시가 '맨 끝 = 최신'을 전제로 하므로 중간에 끼워 넣지 않는다).
   선택: --date 2026.10.28 (기본 오늘) --thumb 6 (썸네일로 쓸 컷 번호, 기본 2)
+        --thumb-y 0.85 --thumb-w 0.5 (썸네일 자리 조정: 세로 중심, 가로 폭 비율. 기본 0.5, 0.8)
         --replace (같은 화를 다시 올릴 때) --no-build
 """
 import argparse, datetime, json, re, subprocess, sys
@@ -34,13 +35,14 @@ def save_webp(src, dst):
     return im.size
 
 
-def save_thumb(src, dst):
-    # 목록 칸(76x64)에 맞춰 가운데 부분을 잘라 낸다
+def save_thumb(src, dst, cy=0.5, wr=0.8):
+    # 목록 칸(76x64)에 맞춰 잘라 낸다. cy=잘라 낼 칸의 세로 중심(0 위~1 아래), wr=가로 폭 비율
     im = Image.open(src).convert("RGB")
     w, h = im.size
-    cw = int(w * 0.8)
+    cw = int(w * wr)
     ch = int(cw * 64 / 76)
-    x0, y0 = (w - cw) // 2, max(0, (h - ch) // 2)
+    x0 = (w - cw) // 2
+    y0 = min(max(0, int(h * cy - ch / 2)), h - ch)
     im.crop((x0, y0, x0 + cw, y0 + ch)).resize((240, round(240 * 64 / 76)), Image.LANCZOS) \
       .save(dst, "WEBP", quality=80)
 
@@ -79,6 +81,8 @@ def main():
     ap.add_argument("--note", default="", help="화 끝 각주. 쓰지 않는다(사용자 결정), 예전 호환용")
     ap.add_argument("--date", default=datetime.date.today().strftime("%Y.%m.%d"))
     ap.add_argument("--thumb", type=int, default=None)
+    ap.add_argument("--thumb-y", type=float, default=0.5, help="썸네일 세로 중심 0~1 (주인공이 컷 아래쪽이면 0.8 정도)")
+    ap.add_argument("--thumb-w", type=float, default=0.8, help="썸네일 가로 폭 비율 (작게 그려진 캐릭터는 0.5 정도로 당겨 잡기)")
     ap.add_argument("--replace", action="store_true")
     ap.add_argument("--no-build", action="store_true")
     ap.add_argument("images", nargs="+")
@@ -121,7 +125,7 @@ def main():
         rel = f"webtoon/{ep_id}-{i}.webp"
         w, h = save_webp(src, app / rel)
         pages.append((rel, w, h))
-    save_thumb(a.images[a.thumb - 1], outdir / f"th-{ep_id}.webp")
+    save_thumb(a.images[a.thumb - 1], outdir / f"th-{ep_id}.webp", a.thumb_y, a.thumb_w)
 
     block = entry_js(ep_id, no, a.title, a.date, a.note, pages)
     if old:
