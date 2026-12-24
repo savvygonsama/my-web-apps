@@ -4722,3 +4722,75 @@ task.spawn(function()
 		H.townZoom()
 	end)
 end)
+
+------------------------------------------------------------------------
+-- 날아다니는 물체 찾기 (임시 점검용): 사람 · 공이 아닌데 빠르게 움직이는 부품 위에
+--   빨간 글씨로 그 이름 (어디에 들어 있는지) 을 띄운다. 스크린샷으로 이름을 알려 주면 바로 고칠 수 있다
+------------------------------------------------------------------------
+task.spawn(function()
+	task.wait(3)
+	local last: { [BasePart]: Vector3 } = {}
+	local tagged: { [BasePart]: boolean } = {}
+	local nTag = 0
+	local function skip(p: BasePart): boolean
+		if p:IsDescendantOf(ballFolder) or p:FindFirstAncestor("Traffic") then
+			return true -- 공 · 효과 · 길 위를 달리는 차는 원래 움직인다
+		end
+		local m = p:FindFirstAncestorOfClass("Model")
+		while m do
+			if m:FindFirstChildOfClass("Humanoid") then
+				return true
+			end
+			m = m:FindFirstAncestorOfClass("Model")
+		end
+		return false
+	end
+	local function tag(p: BasePart, why: string)
+		if tagged[p] or nTag >= 25 then
+			return
+		end
+		tagged[p] = true
+		nTag += 1
+		local path = p.Name
+		local q = p.Parent
+		for _ = 1, 3 do
+			if not q or q == workspace then
+				break
+			end
+			path = q.Name .. "/" .. path
+			q = q.Parent
+		end
+		local bb = new("BillboardGui", { Size = UDim2.fromOffset(260, 40), AlwaysOnTop = true, LightInfluence = 0, Adornee = p, Parent = player:WaitForChild("PlayerGui") })
+		label({ Size = UDim2.fromScale(1, 1), Text = "⚠ " .. path .. "\n" .. why, TextColor3 = Color3.fromRGB(255, 70, 70), TextStrokeTransparency = 0, TextSize = 14, Font = Enum.Font.GothamBold, Parent = bb })
+		warn("[날아다니는 물체]", p:GetFullName(), why, p.Position, p.Size, p.Anchored)
+		task.delay(120, function()
+			bb:Destroy()
+			tagged[p] = nil
+			nTag -= 1
+		end)
+	end
+	while true do
+		task.wait(0.5)
+		local seen = 0
+		local now: { [BasePart]: Vector3 } = {}
+		for _, d in ipairs(workspace:GetDescendants()) do
+			if d:IsA("BasePart") and d.Transparency < 0.95 then
+				local pos = d.Position
+				local pv = last[d]
+				now[d] = pos
+				if pv and not tagged[d] then
+					local moved = (pos - pv).Magnitude
+					local fast = not d.Anchored and d.AssemblyLinearVelocity.Magnitude > 25
+					if (moved > 3 or fast) and not skip(d) then
+						tag(d, string.format("%.0f칸 움직임%s", moved, d.Anchored and "" or " · 안 고정"))
+					end
+				end
+				seen += 1
+				if seen % 3000 == 0 then
+					task.wait()
+				end
+			end
+		end
+		last = now -- 없어진 부품은 저절로 빠진다
+	end
+end)
