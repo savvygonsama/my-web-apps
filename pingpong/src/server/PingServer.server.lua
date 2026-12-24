@@ -1421,8 +1421,9 @@ end
 -- 노린 곳을 상대 반쪽 안으로
 local function clampAim(aim: Vector3, toSide: string): Vector3
 	local sg = sideSign(toSide)
-	local z = math.clamp(math.abs(aim.Z), 0.7, P.L / 2 - 0.3)
-	return Vector3.new(math.clamp(aim.X, -P.W / 2 + 0.3, P.W / 2 - 0.3), P.TOP, sg * z)
+	-- 끝줄 · 옆줄에서 조금 안쪽까지만 (빗나감 · 회전에 밀려도 대 안에 떨어질 여유)
+	local z = math.clamp(math.abs(aim.Z), 0.7, P.L / 2 - 0.9)
+	return Vector3.new(math.clamp(aim.X, -P.W / 2 + 0.55, P.W / 2 - 0.55), P.TOP, sg * z)
 end
 
 local function findShot(id: string): any
@@ -1595,9 +1596,11 @@ local function doHit(t: Tbl, side: string, shotId: string, aim: Vector3, stAll: 
 	assert(v)
 	-- 상대 회전을 다 못 이겨 내면: 윗회전 → 뜬다, 아랫회전 → 처진다, 옆회전 → 옆으로 샌다
 	local comp = math.clamp((tsIn >= 0 and shot.readTop or shot.readBack) + st.read, 0, 0.97)
+	--   타이밍이 좋을수록 회전을 잘 눌러 친다: PERFECT 는 안 밀리고, GOOD 은 반만
+	local miss = (1 - comp) * (quality == "perfect" and 0 or (quality == "ok" and 1 or 0.5))
 	local outDir = Vector3.new(v.X, 0, v.Z)
 	outDir = outDir.Magnitude > 0.1 and outDir.Unit or Vector3.new(0, 0, -sideSign(side))
-	v += UP * ((tsIn >= 0 and 0.035 or 0.06) * tsIn * (1 - comp)) + UP:Cross(outDir) * (0.035 * sideIn * (1 - comp))
+	v += UP * ((tsIn >= 0 and 0.035 or 0.06) * tsIn * miss) + UP:Cross(outDir) * (0.035 * sideIn * miss)
 	t.hitter = side
 	t.phase = "toB"
 	t.netTouch = false
