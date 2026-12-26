@@ -324,7 +324,7 @@ return Ball
         <string name="Source"><![CDATA[-- 탁구 설정: 대 크기와 물리, 기술, 서브, 선수 능력, 라켓
 local Config = {}
 
-Config.VERSION = "0.42.2"
+Config.VERSION = "0.43.0"
 
 ------------------------------------------------------------------------
 -- 탁구대와 공 (칸 단위. 실제 비율 그대로, 시간은 조금 느리게 해서 받아칠 여유를 준다)
@@ -10239,7 +10239,7 @@ end)
 -- 몸 동작 (R15 관절을 직접 돌린다. 서버는 누가 무슨 동작인지만 알린다)
 --   sh/ls = 오른팔/왼팔 어깨 (x 앞으로 들기, z 바깥으로), waist = 허리 (x 숙이기, y 왼쪽으로 틀기), roll/pitch = 손목
 ------------------------------------------------------------------------
-type Pose = { sh: { number }, ls: { number }, waist: { number }, roll: number, pitch: number, hip: number, step: number, el: number, rstep: number, hop: number, wide: number }
+type Pose = { sh: { number }, ls: { number }, waist: { number }, roll: number, pitch: number, hip: number, step: number, el: number, rstep: number, hop: number, wide: number, lel: number? }
 type Key = { t: number, ease: string, pose: Pose }
 -- hip = 골반째 몸 돌리기 (도, + 왼쪽) · step = 왼발 내딛기 (0 ~ 1, 크면 깊게 런지)
 local function Po(sh: { number }, ls: { number }, waist: { number }, roll: number, pitch: number, hip: number?, step: number?): Pose
@@ -10383,24 +10383,27 @@ do
 			q.hip = -o.hip
 			q.step, q.rstep = math.max(0, o.rstep), o.step
 			q.el = 35
-			q.roll, q.pitch = -o.roll, o.pitch
+			q.lel = o.el
+			q.roll, q.pitch = o.roll, o.pitch
 		end
 		table.insert(sw, { t = k.t, ease = k.ease, pose = q })
 	end
 	ANIMS.switch = { dur = 0.55, keys = sw }
 	-- 비하인드 백: 몸을 반쯤 돌려 라켓을 등 뒤로 넘겨 친다
-	ANIMS.behind = { dur = 0.6, keys = {
+	ANIMS.behind = { dur = 0.62, keys = {
 		{ t = 0, ease = "out", pose = REST },
-		{ t = 0.22, ease = "windup", pose = E(Po({ 20, 30, -40 }, { 40, 0, 20 }, { 10, -60, 0 }, 40, 10, -40, 0.2), 70, -0.3, -0.05, 0.3) },
-		{ t = 0.36, ease = "strike", pose = E(Po({ -30, -10, -95 }, { 45, 0, 25 }, { 5, -85, 0 }, -40, 30, -55, 0.3), 40, -0.4, 0, 0.3) },
-		{ t = 0.6, ease = "follow", pose = E(Po({ -20, -20, -70 }, { 30, 0, 15 }, { 8, -60, 0 }, -20, 10, -35, 0.15), 50, -0.2, 0, 0.2) },
+		{ t = 0.36, ease = "windup", pose = E(Po({ 20, 30, -40 }, { 40, 0, 20 }, { 10, -60, 0 }, 40, 10, -40, 0.2), 70, -0.3, -0.05, 0.3) },
+		{ t = 0.52, ease = "strike", pose = E(Po({ -30, -10, -95 }, { 45, 0, 25 }, { 5, -85, 0 }, -40, 30, -55, 0.3), 40, -0.4, 0, 0.3) },
+		{ t = 0.72, ease = "follow", pose = E(Po({ -20, -20, -70 }, { 30, 0, 15 }, { 8, -60, 0 }, -20, 10, -35, 0.15), 50, -0.2, 0, 0.2) },
+		{ t = 1, ease = "recover", pose = REST },
 	} }
 	-- 다리 사이 샷: 공을 등지고 허리를 깊이 숙여 다리 사이로 위로 쳐 올린다
-	ANIMS.tweener = { dur = 0.6, keys = {
+	ANIMS.tweener = { dur = 0.66, keys = {
 		{ t = 0, ease = "out", pose = REST },
-		{ t = 0.22, ease = "windup", pose = E(Po({ -10, 0, 0 }, { 20, 0, 20 }, { 50, 0, 0 }, 20, -20, 0, 0), 30, 0, -0.45, 0.8) },
-		{ t = 0.36, ease = "strike", pose = E(Po({ -50, 0, 5 }, { 25, 0, 20 }, { 62, 0, 0 }, 0, -50, 0, 0), 15, 0, -0.55, 0.9) },
-		{ t = 0.6, ease = "follow", pose = E(Po({ -20, 0, 0 }, { 15, 0, 10 }, { 25, 0, 0 }, 0, -10, 0, 0), 35, 0, -0.2, 0.4) },
+		{ t = 0.36, ease = "windup", pose = E(Po({ -10, 0, 0 }, { 20, 0, 20 }, { 50, 0, 0 }, 20, -20, 0, 0), 30, 0, -0.45, 0.8) },
+		{ t = 0.52, ease = "strike", pose = E(Po({ -50, 0, 5 }, { 25, 0, 20 }, { 62, 0, 0 }, 0, -50, 0, 0), 15, 0, -0.55, 0.9) },
+		{ t = 0.72, ease = "follow", pose = E(Po({ -20, 0, 0 }, { 15, 0, 10 }, { 25, 0, 0 }, 0, -10, 0, 0), 35, 0, -0.2, 0.4) },
+		{ t = 1, ease = "recover", pose = REST },
 	} }
 end
 -- 맞는 순간 멈칫하는 시간 (초): 셀수록 길게
@@ -10424,7 +10427,11 @@ local function lerpPose(a: Pose, b: Pose, f: number): Pose
 	local function n(x: number, y: number): number
 		return x + (y - x) * f
 	end
-	return E(Po(v(a.sh, b.sh), v(a.ls, b.ls), v(a.waist, b.waist), n(a.roll, b.roll), n(a.pitch, b.pitch), n(a.hip, b.hip), n(a.step, b.step)), n(a.el, b.el), n(a.rstep, b.rstep), n(a.hop, b.hop), n(a.wide, b.wide))
+	local q = E(Po(v(a.sh, b.sh), v(a.ls, b.ls), v(a.waist, b.waist), n(a.roll, b.roll), n(a.pitch, b.pitch), n(a.hip, b.hip), n(a.step, b.step)), n(a.el, b.el), n(a.rstep, b.rstep), n(a.hop, b.hop), n(a.wide, b.wide))
+	if a.lel or b.lel then
+		q.lel = n(a.lel or 65, b.lel or 65)
+	end
+	return q
 end
 
 -- 관절: 예전 Motor6D 와 새 관절 (AnimationConstraint, 로블록스 "아바타 관절 업그레이드") 둘 다
@@ -10470,6 +10477,11 @@ local warnedRig: { [Model]: boolean } = setmetatable({}, { __mode = "k" }) :: an
 -- 라켓 쥐는 자리 · 방향 (서버의 RACKET_GRIP 과 같아야 한다)
 -- 악수 그립: 라켓은 팔뚝을 따라 뻗고 엄지 쪽으로 25° 들린다. 라켓 +Z (앞면 러버 = 포핸드) 가 손바닥 쪽
 local GRIP = CFrame.new(0, -0.2, -0.05) * CFrame.fromMatrix(Vector3.zero, Vector3.new(0, math.sin(math.rad(25)), -math.cos(math.rad(25))), Vector3.new(0, -math.cos(math.rad(25)), -math.sin(math.rad(25))))
+-- 왼손으로 쥘 때 (핸드 스위치): 오른손 쥐기를 좌우로 뒤집은 것
+local GRIP_L = (function()
+	local x, y, z, r00, r01, r02, r10, r11, r12, r20, r21, r22 = GRIP:GetComponents()
+	return CFrame.new(-x, y, z, r00, -r01, -r02, -r10, r11, r12, -r20, r21, r22)
+end)()
 
 local function rigOf(char: Model): Rig?
 	local r = rigs[char]
@@ -10548,6 +10560,28 @@ end
 --   치는 동작의 왼발 내딛기 (step) · 오른발 넣기 (rstep) · 뜀 (hop) · 발 벌리기 (wide) 를 위에 더한다
 local STANCE_HIP, STANCE_KNEE, STANCE_DROP, STANCE_WIDE = 24, -42, 0.2, 22
 local STEP_LEN = 3 -- 한 걸음 거리 (스터드). 짧으면 발이 파닥거린다
+-- 용수철: 관절이 목표 각도를 살짝 지나쳤다 돌아온다 (휘두른 뒤 출렁 · 왼팔 · 허리가 한 박자 늦게 따라온다)
+--   k = 세기 (클수록 빨리 따라감) · z = 덜 출렁임 (1 이면 안 지나침)
+local function spring(r: Rig, key: string, target: number, k: number, z: number): number
+	local s = r.sp[key]
+	if not s then
+		s = { target, 0 }
+		r.sp[key] = s
+	end
+	local dt = r.dt
+	if dt <= 0 then
+		return s[1]
+	end
+	local n = math.ceil(dt / (1 / 240))
+	local h = dt / n
+	local c = 2 * z * math.sqrt(k)
+	for _ = 1, n do
+		s[2] += (k * (target - s[1]) - c * s[2]) * h
+		s[1] += s[2] * h
+	end
+	return s[1]
+end
+
 local function applyLegs(r: Rig, lat: number, fwd: number, nowC: number)
 	local rad = math.rad
 	local k = r.stance
@@ -10557,8 +10591,12 @@ local function applyLegs(r: Rig, lat: number, fwd: number, nowC: number)
 		end
 	end
 	local p = r.cur
-	local st, rst = p.step * k, p.rstep * k
-	local mv, air = r.mv * k, r.air * k
+	-- 골반 돌기 · 내딛기 · 뜀은 용수철로 (기술이 바뀔 때 다리가 툭 튀지 않게)
+	local pHip = spring(r, "hip", p.hip, 320, 0.7)
+	local pHop = spring(r, "hop", p.hop, 260, 0.62)
+	local st, rst = spring(r, "step", p.step, 300, 0.7) * k, spring(r, "rstep", p.rstep, 300, 0.7) * k
+	-- 기술로 뛰어오르면 (점프 스매시) 공중에서처럼 무릎을 접는다
+	local mv, air = r.mv * k, math.max(r.air, math.clamp(pHop / 0.6, 0, 1)) * k
 	local spd = math.max(0.001, math.sqrt(lat * lat + fwd * fwd))
 	local ls, fs = math.abs(lat) / spd, math.abs(fwd) / spd
 	-- 기본: 굽힌 무릎 · 어깨보다 조금 더 벌린 발
@@ -10608,7 +10646,7 @@ local function applyLegs(r: Rig, lat: number, fwd: number, nowC: number)
 	lF -= rst * 15
 	lK += math.max(0, rst) * 10
 	-- 몸을 낮추면 (hop < 0) 무릎을 더 굽혀 발이 바닥에 남게
-	local crouch = math.max(0, -p.hop * k)
+	local crouch = math.max(0, -pHop * k)
 	rF += crouch * 60
 	lF += crouch * 60
 	rK -= crouch * 110
@@ -10645,32 +10683,10 @@ local function applyLegs(r: Rig, lat: number, fwd: number, nowC: number)
 	-- 몸 높이: 낮게 + 앞꿈치로 통통 (멈춰 있을 때) + 스텝마다 살짝 뜀 + 기술의 뜀 · 낮춤
 	-- 걸음마다 아주 살짝 내려앉고, 가만히 있을 땐 숨 쉬듯 천천히
 	local breathe = (1 - mv) * k * 0.025 * math.sin(nowC * 2.1)
-	local y = -STANCE_DROP * k - math.max(0, st) * 0.16 - math.max(0, rst) * 0.14 - up * mv * 0.07 * k + splUp * 0.16 * k + breathe + p.hop * k - land * 0.3
+	local y = -STANCE_DROP * k - math.max(0, st) * 0.16 - math.max(0, rst) * 0.14 - up * mv * 0.07 * k + splUp * 0.16 * k + breathe + pHop * k - land * 0.3
 	-- 가는 쪽으로 몸을 기울인다 (빠를수록 · 떠 있을 때 더). 멈춰 있을 땐 좌우로 체중을 살짝 옮긴다
 	local sway = (1 - r.mv) * k * 1.2 * math.sin(nowC * 0.9) -- 천천히 체중 옮기기
-	set(r.root, CFrame.new(0, y, 0) * CFrame.Angles(0, rad(p.hip * k), 0) * CFrame.Angles(rad(-r.leanF * k), 0, rad(-(r.leanS + sway) * k)))
-end
-
--- 용수철: 관절이 목표 각도를 살짝 지나쳤다 돌아온다 (휘두른 뒤 출렁 · 왼팔 · 허리가 한 박자 늦게 따라온다)
---   k = 세기 (클수록 빨리 따라감) · z = 덜 출렁임 (1 이면 안 지나침)
-local function spring(r: Rig, key: string, target: number, k: number, z: number): number
-	local s = r.sp[key]
-	if not s then
-		s = { target, 0 }
-		r.sp[key] = s
-	end
-	local dt = r.dt
-	if dt <= 0 then
-		return s[1]
-	end
-	local n = math.ceil(dt / (1 / 240))
-	local h = dt / n
-	local c = 2 * z * math.sqrt(k)
-	for _ = 1, n do
-		s[2] += (k * (target - s[1]) - c * s[2]) * h
-		s[1] += s[2] * h
-	end
-	return s[1]
+	set(r.root, CFrame.new(0, y, 0) * CFrame.Angles(0, rad(pHip * k), 0) * CFrame.Angles(rad(-r.leanF * k), 0, rad(-(r.leanS + sway) * k)))
 end
 
 local function applyPose(r: Rig, pose: Pose)
@@ -10693,21 +10709,25 @@ local function applyPose(r: Rig, pose: Pose)
 	local lX = spring(r, "lx", lsX, 160, 0.42)
 	local lZ = spring(r, "lz", lsZ, 160, 0.42)
 	local elR = spring(r, "el", pose.el * r.stance, 650, 0.55)
+	local rY = spring(r, "ry", pose.sh[2], 600, 0.6)
+	local lY = spring(r, "ly", pose.ls[2], 300, 0.55)
+	local wZ = spring(r, "wz", pose.waist[3], 260, 0.62)
 	if r.rs and r.base[r.rs] then
-		jset(r.rs, jcf(r.base[r.rs], CFrame.Angles(rad(rX), rad(pose.sh[2]), rad(rZ))))
+		jset(r.rs, jcf(r.base[r.rs], CFrame.Angles(rad(rX), rad(rY), rad(rZ))))
 	end
 	if r.lsm and r.base[r.lsm] then
-		jset(r.lsm, jcf(r.base[r.lsm], CFrame.Angles(rad(lX), rad(pose.ls[2]), rad(lZ))))
+		jset(r.lsm, jcf(r.base[r.lsm], CFrame.Angles(rad(lX), rad(lY), rad(lZ))))
 	end
 	if r.waist and r.base[r.waist] then
-		jset(r.waist, jcf(r.base[r.waist], CFrame.Angles(-rad(wX), rad(wY), rad(pose.waist[3]))))
+		jset(r.waist, jcf(r.base[r.waist], CFrame.Angles(-rad(wX), rad(wY), rad(wZ))))
 	end
 	-- 팔꿈치: 오른팔은 기술마다, 왼팔은 균형 잡게 굽혀 둔다
 	if r.rel and r.base[r.rel] then
 		jset(r.rel, jcf(r.base[r.rel], CFrame.Angles(rad(elR), 0, 0)))
 	end
 	if r.lel and r.base[r.lel] then
-		jset(r.lel, jcf(r.base[r.lel], CFrame.Angles(rad(65 * r.stance), 0, 0)))
+		local elL = spring(r, "lel", (pose.lel or 65) * r.stance, 400, 0.55)
+		jset(r.lel, jcf(r.base[r.lel], CFrame.Angles(rad(elL), 0, 0)))
 	end
 	local rk = r.char:FindFirstChild("Racket")
 	local handle = rk and rk:FindFirstChild("Handle")
@@ -10715,7 +10735,8 @@ local function applyPose(r: Rig, pose: Pose)
 	if weld and weld:IsA("Weld") then
 		local roll = spring(r, "roll", pose.roll, 520, 0.38)
 		local pitch = spring(r, "pitch", pose.pitch, 520, 0.38)
-		weld.C0 = GRIP * CFrame.Angles(0, rad(roll), 0) * CFrame.Angles(rad(pitch), 0, 0)
+		local left = weld.Part0 ~= nil and weld.Part0.Name == "LeftHand"
+		weld.C0 = (left and GRIP_L or GRIP) * CFrame.Angles(0, rad(left and -roll or roll), 0) * CFrame.Angles(rad(pitch), 0, 0)
 	end
 	r.dt = 0 -- 한 프레임에 두 번 불려도 용수철은 한 번만 움직인다
 	r.cur = pose
@@ -11004,6 +11025,9 @@ RunService.RenderStepped:Connect(function(dt)
 				end
 				local prevT, prevPose = 0, r.from
 				for _, k in ipairs(keys) do
+					if k.t <= 0 then
+						continue -- 첫 키 (t = 0) 대신 지금 자세에서 이어 간다 (갑자기 튀지 않게)
+					end
 					if a <= k.t then
 						applyPose(r, lerpPose(prevPose, k.pose, ease(k.ease, (a - prevT) / (k.t - prevT))))
 						break
