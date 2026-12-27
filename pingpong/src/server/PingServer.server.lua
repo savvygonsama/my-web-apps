@@ -1526,6 +1526,11 @@ local function doHit(t: Tbl, side: string, shotId: string, aim: Vector3, stAll: 
 		errR *= 2.6 -- 낮은 공 스매시
 	end
 	errR *= qm.err
+	-- 노룩 샷을 받는 쪽: 방향을 못 읽어 더 빗나간다
+	if (t :: any).fooled == side then
+		errR *= 1.6
+	end
+	;(t :: any).fooled = shot.deceive and toSide or nil
 	if shot.needLow and p0.Y > P.TOP + 0.5 then
 		errR *= 2.4 -- 높은 공 다리 사이 샷
 	end
@@ -1671,7 +1676,7 @@ local function doServe(t: Tbl, side: string, serveId: string, aim: Vector3, st: 
 			return
 		end
 		-- 펜듈럼 계열은 시계추 동작, 나머지는 앞으로 밀어 치는 동작
-		SwingEv:FireAllClients(c, (sv.id == "pendulum" or sv.id == "reverse" or sv.id == "hightoss") and "servehit" or "servebasic")
+		SwingEv:FireAllClients(c, sv.anim or ((sv.id == "pendulum" or sv.id == "reverse" or sv.id == "hightoss") and "servehit" or "servebasic"))
 		local left2 = tHit - (os.clock() - started)
 		if left2 > 0 then
 			task.wait(left2)
@@ -2978,13 +2983,16 @@ Request.OnServerEvent:Connect(function(player, action, a1, a2, a3, a4)
 			;(t :: any).sig = sig
 		end
 		local sd = Config.shotDef(shotId)
+		local fired = false
 		if sd and sd.sig then
 			if sig[side] < Config.SIG_NEED then
-				shotId = "drive"
+				shotId = "drive" -- 모자라면 기본 기술로 (그래도 기세는 찬다)
 			else
 				sig[side] = 0
+				fired = true
 			end
-		else
+		end
+		if not fired then
 			sig[side] = math.min(Config.SIG_NEED, sig[side] + (q == "perfect" and 1 or (q == "good" and 0.5 or 0)))
 		end
 		doHit(t, side, shotId, toLocal(t, aimW), st, p, q, pw)

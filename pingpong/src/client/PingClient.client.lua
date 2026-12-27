@@ -1783,7 +1783,7 @@ local function buildBar(mode: string)
 		return
 	end
 	local list = mode == "serve" and Config.Serves or Config.Shots
-	local w = touch and 96 or 104
+	local w = #list > 6 and (touch and 74 or 88) or (touch and 96 or 104) -- 서브가 많으면 칸을 좁게
 	for _, d in ipairs(list) do
 		local ok = knows(d.id)
 		local b = button({ Size = UDim2.new(0, w, 0, touch and 70 or 64), TextSize = 13, TextWrapped = true, Text = ok and string.format("%s\n%s\n[%s]", d.icon, d.name, d.key) or string.format("🔒\n%s\n[%s]", d.name, d.key),
@@ -1959,7 +1959,7 @@ for i, st in ipairs({
 	{ "🟢", "공이 오면 바닥에 초록 동그라미가 떠요. 거기 서 있어야 팔이 닿아요", touch and "💨 대시 버튼으로 확 달려가요, 가만히 있으면 자동으로 걸어가요" or "Shift (또는 Q) = 💨 대시, 가만히 있으면 자동으로 걸어가요" },
 	{ "🎯", touch and "치는 순간 조이스틱 방향으로 보내요" or "치는 순간 누른 방향으로 보내요", "앞(W) 깊게, 뒤(S) 짧게, 옆(A/D) 구석, 안 누르면 가운데 (파란 동그라미)" },
 	{ "🔥", touch and "받을 땐 아래 칸 버튼을 누르고 있다가 떼기" or "받을 땐 1, 2, 3 (포핸드 / 백핸드) · 4, 5, 6 (시그니처) 을 누르고 있다가 떼기", "포핸드, 백핸드는 저절로. 시그니처는 기세가 3 차면 한 번. 기술은 🎓 기술 트리에서 SP 로 찍어요" },
-	{ "🌀", touch and "내 서브: 서브 고르고 빨간 버튼" or "내 서브: 1~6 으로 고르고 스페이스", "공 꼬리 색 = 회전, 위에 뜨는 글자로 회전을 읽어요" },
+	{ "🌀", touch and "내 서브: 서브 고르고 빨간 버튼" or "내 서브: 1 ~ 9, 0 으로 고르고 스페이스", "공 꼬리 색 = 회전, 위에 뜨는 글자로 회전을 읽어요" },
 }) do
 	local r = new("Frame", { Size = UDim2.new(1, 0, 0, 46), BackgroundColor3 = Color3.fromRGB(30, 36, 54), ZIndex = 16, Parent = howList }, { corner(10) })
 	label({ Position = UDim2.new(0, 8, 0, 0), Size = UDim2.new(0, 40, 1, 0), TextSize = 24, Text = st[1], ZIndex = 17, Parent = r })
@@ -2542,7 +2542,7 @@ local ANIMS: { [string]: { dur: number, keys: { Key } } } = {
 	} },
 }
 -- 치는 순간 발을 세게 디디는 기술 (운동화 삐익)
-local SQUEAK_SHOT = { drive = true, smash = true, cut = true, flick = true, lob = true, bcut = true, bflick = true, jsmash = true, switch = true, behind = true, tweener = true }
+local SQUEAK_SHOT = { drive = true, smash = true, cut = true, flick = true, lob = true, bcut = true, bflick = true, jsmash = true, switch = true, behind = true, tweener = true, dive = true, turn360 = true, servesquat = true }
 local HOLD = { toss = true, prepF = true, prepB = true }
 -- 시그니처 동작: 점프 스매시 = 스매시를 크게 뛰어서, 핸드 스위치 = 포핸드 드라이브를 왼팔로 (좌우를 뒤집는다)
 do
@@ -2577,6 +2577,38 @@ do
 		table.insert(sw, { t = k.t, ease = k.ease, pose = q })
 	end
 	ANIMS.switch = { dur = 0.55, keys = sw }
+	-- 노룩 · 360 턴: 포핸드 드라이브 동작 그대로 (고개 돌리기 · 한 바퀴 돌기는 playAnim 이 더한다)
+	local function cloneAnim(src: string, dur: number, edit: ((Key) -> ())?): { dur: number, keys: { Key } }
+		local out: { Key } = {}
+		for _, k in ipairs(ANIMS[src].keys) do
+			local nk = { t = k.t, ease = k.ease, pose = k.pose == REST and REST or copyPose(k.pose) }
+			if edit and nk.pose ~= REST then
+				edit(nk)
+			end
+			table.insert(out, nk)
+		end
+		return { dur = dur, keys = out }
+	end
+	ANIMS.nolook = cloneAnim("drive", 0.5)
+	ANIMS.turn360 = cloneAnim("drive", 0.75)
+	-- 다이빙 리턴: 크게 내딛으며 몸을 날려 낮게 깔리고, 천천히 일어난다
+	ANIMS.dive = cloneAnim("drive", 0.95, function(k: Key)
+		local q = k.pose
+		if k.ease == "strike" or k.ease == "follow" then
+			q.step, q.hop, q.wide = 1.4, -0.7, 0.7
+			q.waist[1] += 30
+			q.sh[1] += 12
+			q.el = math.max(10, q.el - 20)
+		end
+	end)
+	-- 스쿼트 서브: 시계추 서브를 치는 순간 확 주저앉으며
+	ANIMS.servesquat = cloneAnim("servehit", 0.55, function(k: Key)
+		if k.ease == "strike" or k.ease == "follow" then
+			k.pose.hop = -0.65
+			k.pose.wide = 0.6
+			k.pose.waist[1] += 15
+		end
+	end)
 	-- 비하인드 백: 오른 어깨를 뒤로 틀고 손을 허리 뒤로 감아, 등 뒤에서 친다 (IK 로 풀었다)
 	ANIMS.behind = { dur = 0.62, keys = {
 		{ t = 0, ease = "out", pose = REST },
@@ -2595,7 +2627,7 @@ do
 	} }
 end
 -- 맞는 순간 멈칫하는 시간 (초): 셀수록 길게
-local HITSTOP: { [string]: number } = { drive = 0.045, smash = 0.07, back = 0.035, cut = 0.03, flick = 0.03, lob = 0.03, servehit = 0.03, jsmash = 0.09, switch = 0.05, behind = 0.05, tweener = 0.05 }
+local HITSTOP: { [string]: number } = { drive = 0.045, smash = 0.07, back = 0.035, cut = 0.03, flick = 0.03, lob = 0.03, servehit = 0.03, jsmash = 0.09, switch = 0.05, behind = 0.05, tweener = 0.05, dive = 0.05, nolook = 0.045, turn360 = 0.08 }
 local function ease(kind: string, a: number): number
 	if kind == "windup" then
 		return 0.5 - math.cos(a * math.pi) / 2
@@ -2659,6 +2691,7 @@ type Rig = {
 	leanF: number, leanS: number, land: number, hp: number,
 	sp: { [string]: { number } }, dt: number, hs: number, -- 관절 용수철 (값 · 속도) · 이번 프레임 시간 · 멈칫한 동작
 	split: number?, splitN: number?, -- 스플릿 스텝 (1 → 0) · 마지막으로 반응한 공
+	spinT0: number?, spinDur: number?, noLook: number?, -- 360 턴 (시작 · 걸리는 시간) · 노룩 (고개 돌리는 끝 시각)
 }
 local rigs: { [Model]: Rig } = {}
 local warnedRig: { [Model]: boolean } = setmetatable({}, { __mode = "k" }) :: any
@@ -2781,6 +2814,15 @@ local function applyLegs(r: Rig, lat: number, fwd: number, nowC: number)
 	local p = r.cur
 	-- 골반 돌기 · 내딛기 · 뜀은 용수철로 (기술이 바뀔 때 다리가 툭 튀지 않게)
 	local pHip = spring(r, "hip", p.hip, 320, 0.7)
+	-- 360 턴: 휘두르기 전반에 제자리 한 바퀴 (끝나면 360 = 0 이라 되감지 않는다)
+	if r.spinT0 then
+		local f = (nowC - r.spinT0) / (r.spinDur or 0.4)
+		if f >= 1 then
+			r.spinT0 = nil
+		else
+			pHip -= 360 * (f * f * (3 - 2 * f))
+		end
+	end
 	local pHop = spring(r, "hop", p.hop, 260, 0.62)
 	local st, rst = spring(r, "step", p.step, 300, 0.7) * k, spring(r, "rstep", p.rstep, 300, 0.7) * k
 	-- 기술로 뛰어오르면 (점프 스매시) 공중에서처럼 무릎을 접는다
@@ -2941,6 +2983,11 @@ local function playAnim(char: Model, kind: string, dur: number?)
 	r.anim = kind
 	r.dur = dur or a.dur
 	r.active = true
+	if kind == "turn360" then
+		r.spinT0, r.spinDur = os.clock(), r.dur * 0.55
+	elseif kind == "nolook" then
+		r.noLook = os.clock() + r.dur + 0.15
+	end
 	if kind == "switch" then
 		-- 핸드 스위치: 라켓을 잠깐 왼손으로
 		local rk = char:FindFirstChild("Racket")
@@ -3164,6 +3211,9 @@ RunService.RenderStepped:Connect(function(dt)
 					gy = math.clamp(math.atan2(-d.X, -d.Z), math.rad(-75), math.rad(75))
 					gp = math.clamp(math.atan2(d.Y, hz), math.rad(-55), math.rad(40))
 				end
+			end
+			if r.noLook and os.clock() < r.noLook then
+				gy, gp = math.rad(70), math.rad(8) -- 노룩: 고개를 딴 데로
 			end
 			local f = math.clamp(dt * 14, 0, 1)
 			r.lookY += (gy - r.lookY) * f
@@ -3569,6 +3619,7 @@ function H.doSwing(power: number, q: string)
 			if SL.sig < Config.SIG_NEED then
 				toast(string.format("기세가 모자라요 (%g / %d). PERFECT, GOOD 으로 채워요", SL.sig, Config.SIG_NEED))
 				shotId = Config.BASIC_SHOT[side]
+				SL.sig = math.min(Config.SIG_NEED, SL.sig + (q == "perfect" and 1 or (q == "good" and 0.5 or 0)))
 			else
 				SL.sig = 0
 				showJudge(d.icon .. " " .. d.name .. "!", Color3.fromRGB(210, 150, 255))
@@ -3577,6 +3628,20 @@ function H.doSwing(power: number, q: string)
 			end
 		else
 			SL.sig = math.min(Config.SIG_NEED, SL.sig + (q == "perfect" and 1 or (q == "good" and 0.5 or 0)))
+		end
+	end
+	if shotId == "dive" then
+		-- 다이빙 리턴: 몸을 날렸으니 1초쯤 느리게 일어난다
+		local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+		if hum and hum.WalkSpeed > 0 then
+			local was = hum.WalkSpeed
+			local slow = was * 0.3
+			hum.WalkSpeed = slow
+			task.delay(1.1, function()
+				if hum.Parent and hum.WalkSpeed == slow then
+					hum.WalkSpeed = was
+				end
+			end)
 		end
 	end
 	swingAt(shotId, q, power)
@@ -3939,9 +4004,9 @@ UserInputService.InputBegan:Connect(function(input, processed)
 		return
 	end
 	if input.UserInputType == Enum.UserInputType.Keyboard then
-		local names = { One = "1", Two = "2", Three = "3", Four = "4", Five = "5", Six = "6" }
+		local names = { One = "1", Two = "2", Three = "3", Four = "4", Five = "5", Six = "6", Seven = "7", Eight = "8", Nine = "9", Zero = "0" }
 		local key = names[input.KeyCode.Name]
-		if key and barMode ~= "serve" then
+		if key and barMode ~= "serve" and (tonumber(key) :: number) >= 1 and (tonumber(key) :: number) <= 6 then
 			-- 받기: 1 · 2 · 3 = 그 쪽 칸, 4 · 5 · 6 = 스페셜. 누르고 있다가 떼기
 			local n = tonumber(key) :: number
 			SL.slot = n

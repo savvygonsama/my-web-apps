@@ -1,7 +1,7 @@
 -- 탁구 설정: 대 크기와 물리, 기술, 서브, 선수 능력, 라켓
 local Config = {}
 
-Config.VERSION = "0.43.1"
+Config.VERSION = "0.44.0"
 
 ------------------------------------------------------------------------
 -- 탁구대와 공 (칸 단위. 실제 비율 그대로, 시간은 조금 느리게 해서 받아칠 여유를 준다)
@@ -96,6 +96,12 @@ Config.Shots = {
 		desc = "뛰어올라 높은 공을 위에서 내리꽂는다. 스매시보다 훨씬 빠르다" },
 	{ id = "around", cat = "sp", sig = true, anim = "drive", tier = 3, lv = 16, req = { "loop", 1 }, reach = 1.6, around = true, name = "어라운드 더 네트", icon = "🌀", speed = 22, top = 70, side = 170, readTop = 0.6, readBack = 0.6, err = 1.05,
 		desc = "탁구대 옆으로 크게 빠진 공을 네트 기둥 바깥으로 낮게 돌려 넣는다. 공이 대 밖 멀리 있어야 된다" },
+	{ id = "dive", cat = "sp", sig = true, anim = "dive", tier = 2, lv = 9, req = { "block", 1 }, reach = 3.2, name = "다이빙 리턴", icon = "🤸", speed = 14, top = 60, side = 0, readTop = 0.7, readBack = 0.7, err = 1.15,
+		desc = "몸을 날려 멀리 빠진 공을 걷어 낸다 (팔 닿는 곳 +3.2). 치고 나면 1초쯤 느리게 일어난다" },
+	{ id = "nolook", cat = "sp", sig = true, anim = "nolook", tier = 2, lv = 11, req = { "drive", 2 }, deceive = true, name = "노룩 샷", icon = "😎", speed = 22, top = 100, side = 0, readTop = 0.7, readBack = 0.65, err = 1.0,
+		desc = "고개를 딴 데로 돌린 채 친다. 받는 쪽이 방향을 못 읽어 잘 빗나간다" },
+	{ id = "turn360", cat = "sp", sig = true, anim = "turn360", tier = 3, lv = 18, req = { "loop", 1 }, spin360 = true, name = "360 턴 샷", icon = "🌪", speed = 30, top = 130, side = 0, readTop = 0.6, readBack = 0.55, err = 1.25,
+		desc = "제자리에서 한 바퀴 돌며 그 힘으로 세게 친다. 아주 빠르지만 잘 빗나간다" },
 }
 Config.SHOT_CATS = { { id = "fh", name = "포핸드" }, { id = "bh", name = "백핸드" }, { id = "sp", name = "시그니처" } }
 Config.SIG_NEED = 3 -- 시그니처 기세: PERFECT +1, GOOD +0.5. 꽉 차면 한 번 쓰고 0
@@ -171,6 +177,14 @@ Config.Serves = {
 		desc = "펜듈럼보다 더 어렵다. 반대 방향으로 휘어 섞어 쓰면 상대가 헷갈린다" },
 	{ id = "hightoss", key = "6", name = "하이토스 서브", icon = "🚀", speed = 12, top = -25, side = 125, toss = 15, depth = { 0.3, 0.7 },
 		desc = "공을 아주 높이 띄워 떨어지는 힘까지 실어 회전이 가장 세다" },
+	{ id = "tomahawk", key = "7", anim = "servehit", name = "토마호크 서브", icon = "🪓", speed = 11, top = 30, side = -120, toss = 9, depth = { 0.3, 0.75 },
+		desc = "라켓을 세워 들고 몸 안쪽에서 바깥으로 쓸어 친다. 펜듈럼과 반대로 휘는 옆회전" },
+	{ id = "bhserve", key = "8", anim = "bflick", name = "백핸드 서브", icon = "🔙", speed = 9, top = -60, side = 95, toss = 7, depth = { 0.15, 0.55 },
+		desc = "몸 앞에서 백핸드로 공 옆을 깎아 넣는다. 옆회전 섞인 아랫회전" },
+	{ id = "ghost", key = "9", anim = "servebasic", name = "고스트 서브", icon = "👻", speed = 5.5, top = -240, side = 0, toss = 7, depth = { 0.08, 0.2 },
+		desc = "아주 짧고 아랫회전이 아주 세다. 두 번째 튐도 네트 앞에 머물러 길게 밀어 받기 어렵다" },
+	{ id = "squat", key = "0", anim = "servesquat", name = "스쿼트 서브", icon = "🧎", speed = 10, top = -60, side = -130, toss = 9, depth = { 0.2, 0.6 },
+		desc = "치는 순간 무릎을 굽혀 확 주저앉으며 쓸어 친다. 역방향 옆회전이 세다" },
 }
 
 ------------------------------------------------------------------------
@@ -821,6 +835,10 @@ Config.Lessons = {
 	{ id = "pendulum", kind = "serve", level = 6, price = 500, need = 6, tips = { "고급 기술: 팔꿈치를 높이 들고 손목을 꺾는다", "시계추처럼 몸 바깥에서 안으로 공 옆을 쓸어 친다", "옆회전으로 상대 쪽에서 크게 휜다" } },
 	{ id = "reverse", kind = "serve", level = 8, price = 800, need = 6, tips = { "펜듈럼보다 더 어렵다: 손목을 반대로 틀어 안에서 바깥으로", "펜듈럼과 반대로 휜다", "두 서브를 섞으면 상대가 헷갈린다" } },
 	{ id = "hightoss", kind = "serve", level = 10, price = 1200, need = 6, tips = { "공을 아주 높이 띄워 떨어지는 힘으로", "타이밍이 가장 어렵다", "회전이 가장 세다" } },
+	{ id = "bhserve", kind = "serve", level = 5, price = 400, need = 5, tips = { "몸 앞에서 백핸드로 공 옆을 깎는다", "옆회전 섞인 아랫회전", "S 를 누르면 짧게" } },
+	{ id = "ghost", kind = "serve", level = 7, price = 700, need = 6, tips = { "아주 짧게, 공 밑을 세게 깎는다", "네트 앞에 머무르는 아랫회전", "세게 치면 길어진다" } },
+	{ id = "tomahawk", kind = "serve", level = 9, price = 1000, need = 6, tips = { "라켓을 세워 엄지 쪽으로 쓸어 친다", "펜듈럼과 반대로 휜다", "펜듈럼과 섞어 쓴다" } },
+	{ id = "squat", kind = "serve", level = 12, price = 1500, need = 6, tips = { "치는 순간 무릎을 굽혀 주저앉는다", "떨어지는 힘으로 회전을 건다", "가장 어려운 서브" } },
 }
 function Config.lesson(id: string?): any?
 	for _, l in ipairs(Config.Lessons) do
