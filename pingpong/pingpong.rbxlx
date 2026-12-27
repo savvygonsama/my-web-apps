@@ -324,7 +324,7 @@ return Ball
         <string name="Source"><![CDATA[-- 탁구 설정: 대 크기와 물리, 기술, 서브, 선수 능력, 라켓
 local Config = {}
 
-Config.VERSION = "0.43.0"
+Config.VERSION = "0.43.1"
 
 ------------------------------------------------------------------------
 -- 탁구대와 공 (칸 단위. 실제 비율 그대로, 시간은 조금 느리게 해서 받아칠 여유를 준다)
@@ -10354,7 +10354,7 @@ local ANIMS: { [string]: { dur: number, keys: { Key } } } = {
 	} },
 }
 -- 치는 순간 발을 세게 디디는 기술 (운동화 삐익)
-local SQUEAK_SHOT = { drive = true, smash = true, cut = true, flick = true, lob = true, bcut = true, bflick = true }
+local SQUEAK_SHOT = { drive = true, smash = true, cut = true, flick = true, lob = true, bcut = true, bflick = true, jsmash = true, switch = true, behind = true, tweener = true }
 local HOLD = { toss = true, prepF = true, prepB = true }
 -- 시그니처 동작: 점프 스매시 = 스매시를 크게 뛰어서, 핸드 스위치 = 포핸드 드라이브를 왼팔로 (좌우를 뒤집는다)
 do
@@ -10389,25 +10389,25 @@ do
 		table.insert(sw, { t = k.t, ease = k.ease, pose = q })
 	end
 	ANIMS.switch = { dur = 0.55, keys = sw }
-	-- 비하인드 백: 몸을 반쯤 돌려 라켓을 등 뒤로 넘겨 친다
+	-- 비하인드 백: 오른 어깨를 뒤로 틀고 손을 허리 뒤로 감아, 등 뒤에서 친다 (IK 로 풀었다)
 	ANIMS.behind = { dur = 0.62, keys = {
 		{ t = 0, ease = "out", pose = REST },
-		{ t = 0.36, ease = "windup", pose = E(Po({ 20, 30, -40 }, { 40, 0, 20 }, { 10, -60, 0 }, 40, 10, -40, 0.2), 70, -0.3, -0.05, 0.3) },
-		{ t = 0.52, ease = "strike", pose = E(Po({ -30, -10, -95 }, { 45, 0, 25 }, { 5, -85, 0 }, -40, 30, -55, 0.3), 40, -0.4, 0, 0.3) },
-		{ t = 0.72, ease = "follow", pose = E(Po({ -20, -20, -70 }, { 30, 0, 15 }, { 8, -60, 0 }, -20, 10, -35, 0.15), 50, -0.2, 0, 0.2) },
+		{ t = 0.36, ease = "windup", pose = E(Po({ 0, -4, 15 }, { 40, 0, 25 }, { 12, -10, 0 }, 24, 21, -12, 0), 77, 0.1, 0, 0.3) },
+		{ t = 0.52, ease = "strike", pose = E(Po({ -36, 16, 1 }, { 45, 0, 30 }, { 14, -34, 0 }, -17, -23, -24, 0), 15, 0.2, -0.04, 0.3) },
+		{ t = 0.72, ease = "follow", pose = E(Po({ -36, -22, 2 }, { 40, 0, 25 }, { 10, -40, 0 }, 18, 31, -28, 0), 14, 0.15, 0, 0.3) },
 		{ t = 1, ease = "recover", pose = REST },
 	} }
-	-- 다리 사이 샷: 공을 등지고 허리를 깊이 숙여 다리 사이로 위로 쳐 올린다
+	-- 다리 사이 샷: 허리를 깊이 숙이고 라켓을 다리 사이로 앞에서 뒤로 쳐 올린다 (IK 로 풀었다)
 	ANIMS.tweener = { dur = 0.66, keys = {
 		{ t = 0, ease = "out", pose = REST },
-		{ t = 0.36, ease = "windup", pose = E(Po({ -10, 0, 0 }, { 20, 0, 20 }, { 50, 0, 0 }, 20, -20, 0, 0), 30, 0, -0.45, 0.8) },
-		{ t = 0.52, ease = "strike", pose = E(Po({ -50, 0, 5 }, { 25, 0, 20 }, { 62, 0, 0 }, 0, -50, 0, 0), 15, 0, -0.55, 0.9) },
-		{ t = 0.72, ease = "follow", pose = E(Po({ -20, 0, 0 }, { 15, 0, 10 }, { 25, 0, 0 }, 0, -10, 0, 0), 35, 0, -0.2, 0.4) },
+		{ t = 0.36, ease = "windup", pose = E(Po({ 36, 35, 2 }, { 30, 0, 25 }, { 48, 0, 0 }, 49, 20, 0, 0), 62, 0, -0.4, 0.9) },
+		{ t = 0.52, ease = "strike", pose = E(Po({ 33, 35, -11 }, { 25, 0, 25 }, { 62, 0, 0 }, 60, 33, 0, 0), 36, 0, -0.55, 1) },
+		{ t = 0.72, ease = "follow", pose = E(Po({ -17, 35, -9 }, { 20, 0, 15 }, { 40, 0, 0 }, 65, 35, 0, 0), 46, 0, -0.3, 0.6) },
 		{ t = 1, ease = "recover", pose = REST },
 	} }
 end
 -- 맞는 순간 멈칫하는 시간 (초): 셀수록 길게
-local HITSTOP: { [string]: number } = { drive = 0.045, smash = 0.07, back = 0.035, cut = 0.03, flick = 0.03, lob = 0.03, servehit = 0.03 }
+local HITSTOP: { [string]: number } = { drive = 0.045, smash = 0.07, back = 0.035, cut = 0.03, flick = 0.03, lob = 0.03, servehit = 0.03, jsmash = 0.09, switch = 0.05, behind = 0.05, tweener = 0.05 }
 local function ease(kind: string, a: number): number
 	if kind == "windup" then
 		return 0.5 - math.cos(a * math.pi) / 2
