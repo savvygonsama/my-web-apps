@@ -324,7 +324,7 @@ return Ball
         <string name="Source"><![CDATA[-- 탁구 설정: 대 크기와 물리, 기술, 서브, 선수 능력, 라켓
 local Config = {}
 
-Config.VERSION = "0.44.0"
+Config.VERSION = "0.45.0"
 
 ------------------------------------------------------------------------
 -- 탁구대와 공 (칸 단위. 실제 비율 그대로, 시간은 조금 느리게 해서 받아칠 여유를 준다)
@@ -448,6 +448,15 @@ function Config.spForLevel(level: number): number
 end
 function Config.skillCost(d: any, rank: number): number
 	return d.tier + rank - 1
+end
+-- 서브는 SP 로 한 번 찍으면 끝 (등급 없음). 배우는 레벨이 높을수록 비싸다
+function Config.serveCost(id: string): number?
+	for _, l in ipairs(Config.Lessons) do
+		if l.id == id and l.kind == "serve" then
+			return l.level <= 1 and 0 or (l.level <= 3 and 1 or (l.level <= 7 and 2 or 3))
+		end
+	end
+	return nil
 end
 function Config.skillLv(d: any, rank: number): number
 	return d.lv + (rank - 1) * 5
@@ -5051,9 +5060,7 @@ finishLesson = function(t: Tbl)
 		save(player)
 	elseif dr and player and profiles[player] then
 		local p = profiles[player]
-		local L = Config.lesson(dr.id)
 		if not p.skills[dr.id] then
-			p.coins = math.max(0, p.coins - L.price)
 			p.skills[dr.id] = true
 			ToastEv:FireClient(player, { text = "🎓 " .. skillName(dr.id) .. " 배웠어요! 이제 경기에서 쓸 수 있어요", big = true })
 			giveXp(player, 30, 0)
@@ -5077,8 +5084,8 @@ local function startLesson(player: Player, id: string)
 		ToastEv:FireClient(player, { text = string.format("레벨 %d 부터 배울 수 있어요", L.level) })
 		return
 	end
-	if L.kind == "shot" and not p.skills[id] then
-		ToastEv:FireClient(player, { text = "🎓 기술 트리에서 먼저 찍어야 연습할 수 있어요" })
+	if not p.skills[id] then
+		ToastEv:FireClient(player, { text = "🎓 기술 포인트로 먼저 배워야 연습할 수 있어요" })
 		return
 	end
 	if not p.skills[id] and p.coins < L.price then
@@ -5109,7 +5116,7 @@ local function startLesson(player: Player, id: string)
 	tb.gen += 1
 	tb.phase = "starting"
 	stand(tb, "A", 0, 2.5)
-	broadcast(tb, "🎓 " .. skillName(id) .. " 연습! " .. L.need .. "번 성공하면 배워요")
+	broadcast(tb, "🎓 " .. skillName(id) .. " 연습! " .. L.need .. "번 성공해 봐요")
 	local g = tb.gen
 	task.delay(2.4, function()
 		if tb.gen == g then
@@ -5854,6 +5861,25 @@ Request.OnServerEvent:Connect(function(player, action, a1, a2, a3, a4)
 	elseif action == "leave" then
 		leaveTable(player, "경기를 그만뒀어요")
 	elseif action == "skillup" then
+		-- 서브 배우기 (SP, 한 번)
+		local svCost = type(a1) == "string" and Config.serveCost(a1) or nil
+		if svCost then
+			local L = Config.lesson(a1) :: any
+			if p.skills[a1] then
+				ToastEv:FireClient(player, { text = "이미 배운 서브예요" })
+			elseif p.level < L.level then
+				ToastEv:FireClient(player, { text = string.format("레벨 %d 부터 배울 수 있어요", L.level) })
+			elseif p.sp < svCost then
+				ToastEv:FireClient(player, { text = string.format("기술 포인트가 모자라요 (%d 필요)", svCost) })
+			else
+				p.sp -= svCost
+				p.skills[a1] = true
+				ToastEv:FireClient(player, { text = "🎓 " .. skillName(a1) .. " 배웠어요! 서브 때 골라 쓰세요", big = true })
+				pushState(player)
+				save(player)
+			end
+			return
+		end
 		-- 기술 찍기 · 등급 올리기 (SP)
 		local d = Config.shotDef(a1)
 		if not d then
@@ -8405,7 +8431,7 @@ local function renderSkills()
 		end
 	end
 	label({ Size = UDim2.new(1, -8, 0, 36), TextWrapped = true, TextSize = 13, TextColor3 = SUB, TextXAlignment = Enum.TextXAlignment.Left,
-		Text = "서브는 연습대에서 🤖 공 기계로 배워요. 정해진 횟수만큼 성공하면 경기에서 쓸 수 있어요.", Parent = body })
+		Text = string.format("서브도 기술 포인트로 배워요. 한 번 배우면 끝, 연습대에서 연습할 수 있어요.  남은 SP: %d", sp), Parent = body })
 	for _, kind in ipairs({ "serve" }) do
 		label({ Size = UDim2.new(1, -8, 0, 24), TextSize = 16, Font = Enum.Font.GothamBlack, TextColor3 = GOLD, TextXAlignment = Enum.TextXAlignment.Left, Text = "🌀 서브 기술", Parent = body })
 		for _, L in ipairs(Config.Lessons) do
@@ -8419,19 +8445,22 @@ local function renderSkills()
 				label({ Position = UDim2.new(0, 62, 0, 28), Size = UDim2.new(1, -170, 0, 60), TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, TextWrapped = true, TextSize = 12, TextColor3 = Color3.fromRGB(190, 200, 220),
 					Text = (d.desc or "") .. "\n💡 " .. table.concat(L.tips, ", "), Parent = rw })
 				local txt, col
+				local svCost = Config.serveCost(L.id) or 0
 				if not canLv then
 					txt, col = "Lv " .. L.level, Color3.fromRGB(60, 60, 70)
 				elseif has then
 					txt, col = "연습하기", Color3.fromRGB(60, 120, 180)
 				else
-					txt, col = L.price > 0 and ("배우기\n💰 " .. L.price) or "배우기", me.coins >= L.price and Color3.fromRGB(60, 140, 80) or Color3.fromRGB(90, 60, 60)
+					txt, col = "배우기\nSP " .. svCost, sp >= svCost and Color3.fromRGB(60, 140, 80) or Color3.fromRGB(70, 60, 64)
 				end
 				button({ AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0), Size = UDim2.new(0, 92, 0, 50), Text = txt, TextSize = 14, BackgroundColor3 = col, Parent = rw }, function()
-					if canLv then
+					if not canLv then
+						toast(string.format("레벨 %d 부터 배울 수 있어요", L.level))
+					elseif has then
 						Request:FireServer("lesson", L.id)
 						panel.Visible = false
 					else
-						toast(string.format("레벨 %d 부터 배울 수 있어요", L.level))
+						Request:FireServer("skillup", L.id)
 					end
 				end)
 			end

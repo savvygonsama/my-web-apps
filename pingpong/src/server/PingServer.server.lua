@@ -2306,9 +2306,7 @@ finishLesson = function(t: Tbl)
 		save(player)
 	elseif dr and player and profiles[player] then
 		local p = profiles[player]
-		local L = Config.lesson(dr.id)
 		if not p.skills[dr.id] then
-			p.coins = math.max(0, p.coins - L.price)
 			p.skills[dr.id] = true
 			ToastEv:FireClient(player, { text = "🎓 " .. skillName(dr.id) .. " 배웠어요! 이제 경기에서 쓸 수 있어요", big = true })
 			giveXp(player, 30, 0)
@@ -2332,8 +2330,8 @@ local function startLesson(player: Player, id: string)
 		ToastEv:FireClient(player, { text = string.format("레벨 %d 부터 배울 수 있어요", L.level) })
 		return
 	end
-	if L.kind == "shot" and not p.skills[id] then
-		ToastEv:FireClient(player, { text = "🎓 기술 트리에서 먼저 찍어야 연습할 수 있어요" })
+	if not p.skills[id] then
+		ToastEv:FireClient(player, { text = "🎓 기술 포인트로 먼저 배워야 연습할 수 있어요" })
 		return
 	end
 	if not p.skills[id] and p.coins < L.price then
@@ -2364,7 +2362,7 @@ local function startLesson(player: Player, id: string)
 	tb.gen += 1
 	tb.phase = "starting"
 	stand(tb, "A", 0, 2.5)
-	broadcast(tb, "🎓 " .. skillName(id) .. " 연습! " .. L.need .. "번 성공하면 배워요")
+	broadcast(tb, "🎓 " .. skillName(id) .. " 연습! " .. L.need .. "번 성공해 봐요")
 	local g = tb.gen
 	task.delay(2.4, function()
 		if tb.gen == g then
@@ -3109,6 +3107,25 @@ Request.OnServerEvent:Connect(function(player, action, a1, a2, a3, a4)
 	elseif action == "leave" then
 		leaveTable(player, "경기를 그만뒀어요")
 	elseif action == "skillup" then
+		-- 서브 배우기 (SP, 한 번)
+		local svCost = type(a1) == "string" and Config.serveCost(a1) or nil
+		if svCost then
+			local L = Config.lesson(a1) :: any
+			if p.skills[a1] then
+				ToastEv:FireClient(player, { text = "이미 배운 서브예요" })
+			elseif p.level < L.level then
+				ToastEv:FireClient(player, { text = string.format("레벨 %d 부터 배울 수 있어요", L.level) })
+			elseif p.sp < svCost then
+				ToastEv:FireClient(player, { text = string.format("기술 포인트가 모자라요 (%d 필요)", svCost) })
+			else
+				p.sp -= svCost
+				p.skills[a1] = true
+				ToastEv:FireClient(player, { text = "🎓 " .. skillName(a1) .. " 배웠어요! 서브 때 골라 쓰세요", big = true })
+				pushState(player)
+				save(player)
+			end
+			return
+		end
 		-- 기술 찍기 · 등급 올리기 (SP)
 		local d = Config.shotDef(a1)
 		if not d then

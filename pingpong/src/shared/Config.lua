@@ -1,7 +1,7 @@
 -- 탁구 설정: 대 크기와 물리, 기술, 서브, 선수 능력, 라켓
 local Config = {}
 
-Config.VERSION = "0.44.0"
+Config.VERSION = "0.45.0"
 
 ------------------------------------------------------------------------
 -- 탁구대와 공 (칸 단위. 실제 비율 그대로, 시간은 조금 느리게 해서 받아칠 여유를 준다)
@@ -125,6 +125,15 @@ function Config.spForLevel(level: number): number
 end
 function Config.skillCost(d: any, rank: number): number
 	return d.tier + rank - 1
+end
+-- 서브는 SP 로 한 번 찍으면 끝 (등급 없음). 배우는 레벨이 높을수록 비싸다
+function Config.serveCost(id: string): number?
+	for _, l in ipairs(Config.Lessons) do
+		if l.id == id and l.kind == "serve" then
+			return l.level <= 1 and 0 or (l.level <= 3 and 1 or (l.level <= 7 and 2 or 3))
+		end
+	end
+	return nil
 end
 function Config.skillLv(d: any, rank: number): number
 	return d.lv + (rank - 1) * 5

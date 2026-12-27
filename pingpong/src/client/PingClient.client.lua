@@ -567,7 +567,7 @@ local function renderSkills()
 		end
 	end
 	label({ Size = UDim2.new(1, -8, 0, 36), TextWrapped = true, TextSize = 13, TextColor3 = SUB, TextXAlignment = Enum.TextXAlignment.Left,
-		Text = "서브는 연습대에서 🤖 공 기계로 배워요. 정해진 횟수만큼 성공하면 경기에서 쓸 수 있어요.", Parent = body })
+		Text = string.format("서브도 기술 포인트로 배워요. 한 번 배우면 끝, 연습대에서 연습할 수 있어요.  남은 SP: %d", sp), Parent = body })
 	for _, kind in ipairs({ "serve" }) do
 		label({ Size = UDim2.new(1, -8, 0, 24), TextSize = 16, Font = Enum.Font.GothamBlack, TextColor3 = GOLD, TextXAlignment = Enum.TextXAlignment.Left, Text = "🌀 서브 기술", Parent = body })
 		for _, L in ipairs(Config.Lessons) do
@@ -581,19 +581,22 @@ local function renderSkills()
 				label({ Position = UDim2.new(0, 62, 0, 28), Size = UDim2.new(1, -170, 0, 60), TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, TextWrapped = true, TextSize = 12, TextColor3 = Color3.fromRGB(190, 200, 220),
 					Text = (d.desc or "") .. "\n💡 " .. table.concat(L.tips, ", "), Parent = rw })
 				local txt, col
+				local svCost = Config.serveCost(L.id) or 0
 				if not canLv then
 					txt, col = "Lv " .. L.level, Color3.fromRGB(60, 60, 70)
 				elseif has then
 					txt, col = "연습하기", Color3.fromRGB(60, 120, 180)
 				else
-					txt, col = L.price > 0 and ("배우기\n💰 " .. L.price) or "배우기", me.coins >= L.price and Color3.fromRGB(60, 140, 80) or Color3.fromRGB(90, 60, 60)
+					txt, col = "배우기\nSP " .. svCost, sp >= svCost and Color3.fromRGB(60, 140, 80) or Color3.fromRGB(70, 60, 64)
 				end
 				button({ AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0), Size = UDim2.new(0, 92, 0, 50), Text = txt, TextSize = 14, BackgroundColor3 = col, Parent = rw }, function()
-					if canLv then
+					if not canLv then
+						toast(string.format("레벨 %d 부터 배울 수 있어요", L.level))
+					elseif has then
 						Request:FireServer("lesson", L.id)
 						panel.Visible = false
 					else
-						toast(string.format("레벨 %d 부터 배울 수 있어요", L.level))
+						Request:FireServer("skillup", L.id)
 					end
 				end)
 			end
