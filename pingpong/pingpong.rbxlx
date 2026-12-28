@@ -324,7 +324,7 @@ return Ball
         <string name="Source"><![CDATA[-- 탁구 설정: 대 크기와 물리, 기술, 서브, 선수 능력, 라켓
 local Config = {}
 
-Config.VERSION = "0.45.1"
+Config.VERSION = "0.45.2"
 
 ------------------------------------------------------------------------
 -- 탁구대와 공 (칸 단위. 실제 비율 그대로, 시간은 조금 느리게 해서 받아칠 여유를 준다)
@@ -12801,6 +12801,81 @@ task.spawn(function()
 		last = now -- 없어진 부품은 저절로 빠진다
 	end
 end)
+
+------------------------------------------------------------------------
+-- 🔍 이게 뭐야? (임시 점검용): 버튼을 켜고 떠다니는 물체를 누르면, 누른 곳에 가까운 물체 이름을 화면에 띄운다
+--   (클릭이 안 닿는 장식도 찾는다: 화면에서 누른 방향과 가장 가까운 부품을 직접 고른다)
+------------------------------------------------------------------------
+do
+	local on = false
+	local whatInfo = label({ AnchorPoint = Vector2.new(0, 0), Position = UDim2.new(0, 12, 0, 150), Size = UDim2.new(0, 520, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, TextWrapped = true, TextSize = 15,
+		TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, BackgroundTransparency = 0.15, BackgroundColor3 = Color3.fromRGB(20, 20, 26), TextColor3 = Color3.fromRGB(255, 235, 120),
+		Visible = false, ZIndex = 60, Parent = gui })
+	local btn: TextButton
+	btn = button({ AnchorPoint = Vector2.new(0, 0), Position = UDim2.new(0, 12, 0, 104), Size = UDim2.new(0, 130, 0, 38), TextSize = 14, Text = "🔍 이게 뭐야?", ZIndex = 60, Parent = gui }, function()
+		on = not on
+		btn.Text = on and "🔍 눌러 보세요 (끄기)" or "🔍 이게 뭐야?"
+		whatInfo.Visible = on
+		whatInfo.Text = on and "  떠다니는 물체를 눌러 보세요. 이름이 여기 뜨면 스크린샷 보내 주세요" or ""
+	end)
+	local function pathOf(d: Instance): string
+		local s = d.Name
+		local q = d.Parent
+		for _ = 1, 4 do
+			if not q or q == workspace or q == game then
+				break
+			end
+			s = q.Name .. " / " .. s
+			q = q.Parent
+		end
+		return s
+	end
+	UserInputService.InputBegan:Connect(function(input, processed)
+		if not on or processed then
+			return
+		end
+		if input.UserInputType ~= Enum.UserInputType.MouseButton1 and input.UserInputType ~= Enum.UserInputType.Touch then
+			return
+		end
+		local cam = workspace.CurrentCamera
+		local ray = cam:ViewportPointToRay(input.Position.X, input.Position.Y)
+		local o, dir = ray.Origin, ray.Direction.Unit
+		local best: { { d: BasePart, s: number, t: number } } = {}
+		local n = 0
+		for _, d in ipairs(workspace:GetDescendants()) do
+			if d:IsA("BasePart") and not d:IsA("Terrain") and d.Transparency < 0.95 then
+				local rel = d.Position - o
+				local t = rel:Dot(dir)
+				if t > 0.5 and t < 250 then
+					local perp = (rel - dir * t).Magnitude
+					local half = math.min(d.Size.Magnitude / 2, 6)
+					local s = math.max(0, perp - half) / t -- 누른 방향에서 벗어난 정도 (작을수록 가깝다)
+					if s < 0.03 then
+						table.insert(best, { d = d, s = s + t * 0.0004, t = t })
+					end
+				end
+			end
+			n += 1
+			if n % 4000 == 0 then
+				task.wait()
+			end
+		end
+		table.sort(best, function(a, b)
+			return a.s < b.s
+		end)
+		local lines = { "  누른 곳 근처 물체 (가까운 순):" }
+		for i = 1, math.min(4, #best) do
+			local d = best[i].d
+			local v = d.Anchored and "고정" or string.format("안 고정, 속도 %.0f", d.AssemblyLinearVelocity.Magnitude)
+			table.insert(lines, string.format("  %d. %s  [%s, %.1f×%.1f×%.1f, %s, %.0f칸 앞]", i, pathOf(d), d.ClassName, d.Size.X, d.Size.Y, d.Size.Z, v, best[i].t))
+			warn("[이게 뭐야]", d:GetFullName(), d.ClassName, d.Size, d.Anchored, d.Position)
+		end
+		if #best == 0 then
+			table.insert(lines, "  아무것도 못 찾았어요. 부품이 아닐 수도 있어요 (효과 · 글자)")
+		end
+		whatInfo.Text = table.concat(lines, "\n")
+	end)
+end
 ]]></string>
         </Properties>
       </Item>
