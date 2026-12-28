@@ -4831,7 +4831,9 @@ task.spawn(function()
 		local m = p:FindFirstAncestorOfClass("Model")
 		while m do
 			if m:FindFirstChildOfClass("Humanoid") then
-				return true
+				-- 사람 몸은 원래 움직인다. 다만 몸에서 멀리 떨어진 부품 (떨어져 나간 라켓 · 신발) 은 잡는다
+				local root = m:FindFirstChild("HumanoidRootPart")
+				return not (root and root:IsA("BasePart") and (p.Position - root.Position).Magnitude > 12)
 			end
 			m = m:FindFirstAncestorOfClass("Model")
 		end

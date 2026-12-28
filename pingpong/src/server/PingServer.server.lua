@@ -3363,6 +3363,14 @@ Players.PlayerAdded:Connect(function(player)
 		-- 죽거나 다시 태어나면 경기에서 빠진다
 		leaveTable(player, nil)
 	end)
+	-- 아바타 모습이 다 불러와지면 손 · 발이 새 것으로 바뀐다 → 라켓 · 신발을 다시 붙인다
+	player.CharacterAppearanceLoaded:Connect(function(c)
+		local p = profiles[player]
+		if p then
+			attachRacket(c, p)
+			attachShoes(c, p.shoe)
+		end
+	end)
 	if player.Character and profiles[player] then
 		attachRacket(player.Character, profiles[player])
 		attachShoes(player.Character, profiles[player].shoe)
@@ -3382,6 +3390,47 @@ Players.PlayerRemoving:Connect(function(player)
 	profiles[player] = nil
 	loaded[player] = nil
 	lastHitTry[player] = nil
+end)
+
+-- 라켓 · 신발 지킴이: 붙어 있던 손 · 발이 바뀌거나 사라져 떨어져 나간 장비 (떠다니는 파편) 는 지우고 다시 붙인다
+local function gearLoose(char: Model, root: BasePart): boolean
+	local rk = char:FindFirstChild("Racket")
+	local handle = rk and rk:IsA("Model") and rk.PrimaryPart
+	if not handle then
+		return true
+	end
+	local wl = handle:FindFirstChild("RacketWeld")
+	local p0 = wl and wl:IsA("Weld") and wl.Part0
+	if not p0 or not p0:IsDescendantOf(char) or (handle.Position - root.Position).Magnitude > 12 then
+		return true
+	end
+	local shoes = char:FindFirstChild("Shoes")
+	if not shoes then
+		return true
+	end
+	for _, m in ipairs(shoes:GetChildren()) do
+		local sole = m:IsA("Model") and m.PrimaryPart
+		local wc = sole and sole:FindFirstChildOfClass("WeldConstraint")
+		local f = wc and wc.Part0
+		if not sole or not f or not f:IsDescendantOf(char) or (sole.Position - root.Position).Magnitude > 12 then
+			return true
+		end
+	end
+	return false
+end
+task.spawn(function()
+	while true do
+		task.wait(1)
+		for _, player in ipairs(Players:GetPlayers()) do
+			local c, p = player.Character, profiles[player]
+			local root = c and c:FindFirstChild("HumanoidRootPart")
+			local hum = c and c:FindFirstChildOfClass("Humanoid")
+			if c and p and root and root:IsA("BasePart") and hum and hum.Health > 0 and gearLoose(c, root) then
+				attachRacket(c, p)
+				attachShoes(c, p.shoe)
+			end
+		end
+	end
 end)
 
 game:BindToClose(function()
