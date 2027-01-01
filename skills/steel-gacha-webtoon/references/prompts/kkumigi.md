@@ -67,9 +67,10 @@ Scene 8 of 9. SET: S1, at the paper wall. GREY scene.
 EG (right, facing left, grey side visible, deadpan) lifts the corner of SSIAL's paper with one mitten, revealing PO's full paper reading exactly "올해는 일 좀 꾸미기", with "일" now clearly visible.
 EG's thin rectangle bubble: "…'일' 좀 꾸미기였네요."
 
-Scene 9 of 9. SET: S1.
-In the foreground SSIAL, ALS, TARAE and MART stand awkwardly holding the wet wipe, wire and empty basket (ALS with nothing in its mittens, looking away), embarrassed (small flat mouths, eyes looking away). DOGEUM, still covered in flowers, smiles sheepishly. In the background PO, still wearing the beret, the wire ribbon and both bow ties, points the pointer at the "새해 기획안" whiteboard, calm and deadpan, not taking anything off.
-Bubble from PO: "…리본은 그냥 둘게."
+Scene 9 of 9. SET: S1, at the whiteboard.
+SSIAL (left), embarrassed, rushes up to PO and reaches for the bow ties to take them off; ALS, TARAE and MART stand behind it looking away awkwardly, DOGEUM (still covered in flowers) smiles sheepishly. PO (right, still wearing the beret, the wire ribbon and both bow ties, pointer in one mitten) calmly raises its other mitten a little to stop SSIAL, deadpan.
+Bubble from SSIAL (higher, read first): "미안! 지금 다 떼 줄게!"
+Bubble from PO (lower): "…됐어. 덕분에 둘 다 꾸몄네."
 ```
 
 보조 문장:
