@@ -552,7 +552,7 @@ footer .fine { font-size: 11px; color: var(--ink-3); line-height: 2; margin-top:
 
 <div class="wrap">
   <div class="masthead">
-    <p class="byline"><span class="c">&copy; 2026</span>기획과 구성 by 곤사마 @POSCO</p>
+    <p class="byline"><span class="c">&copy; 2026</span>기획과 구성 by 곤사마</p>
     <p class="thanks">Special Thanks to 실버찬, 규한화</p>
     <div class="brand">
       <!-- 스틸링고 — 옆에서 본 강판 코일 -->
@@ -2677,7 +2677,7 @@ function renderDay(d) {
       const ch = t.me && t.ch && t.ch.length ? t.ch : null;
       return `
       <div class="turn ${t.me ? "me" : ""} ${ch ? "chunked" : ""}">
-        <div class="who">${t.me ? "나<br>POSCO" : "담당자<br>고객"}</div>
+        <div class="who">${t.me ? "나<br>당사" : "담당자<br>고객"}</div>
         <div class="bubble">
           <div class="turn-head">${spk(t.jp)}<span style="font-size:11px;color:var(--ink-3)">${i + 1}턴</span></div>
           ${ch ? `
@@ -3109,7 +3109,14 @@ paint();
   const markInstalled = () => { try { localStorage.setItem(DONE, "1"); } catch (e) {} };
   let already = false;
   try { already = localStorage.getItem(DONE) === "1"; } catch (e) {}
-  if (already) return;
+  if (already) {
+    /* 앱을 지운 뒤 다시 설치하려는 경우: 브라우저가 "설치 가능" 신호를 주면 잠금을 풀어
+       다음에 열 때 설치 버튼이 다시 보이게 한다 */
+    window.addEventListener("beforeinstallprompt", () => {
+      try { localStorage.removeItem(DONE); } catch (e) {}
+    }, { once: true });
+    return;
+  }
 
   const isIOS = /iphone|ipad|ipod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
   const isAndroid = /android/i.test(ua);
