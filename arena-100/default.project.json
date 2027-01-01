@@ -1,0 +1,150 @@
+{
+  "name": "Arena100",
+  "tree": {
+    "$className": "DataModel",
+    "Workspace": {
+      "$properties": {
+        "Gravity": 196.2
+      },
+      "Baseplate": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true,
+          "Locked": true,
+          "Size": [
+            400,
+            2,
+            400
+          ],
+          "CFrame": {
+            "CFrame": {
+              "position": [
+                0,
+                -1,
+                0
+              ],
+              "orientation": [
+                [
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  1
+                ]
+              ]
+            }
+          },
+          "Color": [
+            0.37,
+            0.55,
+            0.29
+          ],
+          "Material": "Grass",
+          "TopSurface": "Smooth",
+          "BottomSurface": "Smooth"
+        }
+      },
+      "LobbySpawn": {
+        "$className": "SpawnLocation",
+        "$properties": {
+          "Anchored": true,
+          "Size": [
+            14,
+            1,
+            14
+          ],
+          "CFrame": {
+            "CFrame": {
+              "position": [
+                0,
+                0.5,
+                0
+              ],
+              "orientation": [
+                [
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  1
+                ]
+              ]
+            }
+          },
+          "Color": [
+            0.9,
+            0.7,
+            0.24
+          ],
+          "Material": "Marble",
+          "Neutral": true,
+          "Duration": 0,
+          "TopSurface": "Smooth",
+          "BottomSurface": "Smooth"
+        }
+      }
+    },
+    "ReplicatedStorage": {
+      "GameConfig": {
+        "$path": "src/shared/GameConfig.lua"
+      },
+      "WeaponBuilder": {
+        "$path": "src/shared/WeaponBuilder.lua"
+      },
+      "AuraBuilder": {
+        "$path": "src/shared/AuraBuilder.lua"
+      },
+      "GradeStyle": {
+        "$path": "src/shared/GradeStyle.lua"
+      }
+    },
+    "ServerScriptService": {
+      "ArenaServer": {
+        "$path": "src/server/ArenaServer"
+      }
+    },
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "ArenaClient": {
+          "$path": "src/client/ArenaClient"
+        }
+      }
+    },
+    "Lighting": {
+      "$properties": {
+        "ClockTime": 17.4,
+        "Brightness": 2.2,
+        "Technology": "Future",
+        "GlobalShadows": true,
+        "EnvironmentDiffuseScale": 0.6,
+        "EnvironmentSpecularScale": 0.7,
+        "OutdoorAmbient": [
+          0.55,
+          0.47,
+          0.43
+        ],
+        "Ambient": [
+          0.24,
+          0.2,
+          0.2
+        ]
+      }
+    }
+  }
+}
