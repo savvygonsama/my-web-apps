@@ -6,6 +6,8 @@
    - ← 앞 문장 · 다음 문장 → 으로 언제든 오간다. 3번을 채우지 않아도 된다. 문장마다 따라 읽은 횟수는 남는다.
    - 📌 여기까지 저장하면 홈의 「이어서 하기」로 그 문장부터. 화면을 덮거나 앱을 내려도 자리는 남는다.
    - 끝내면 다음 회차가 바로 열린다. 앞 회차를 건너뛰고 뒤로 가는 것만 막는다. 끝낸 회차는 언제든 다시.
+   - 카테고리(BU.TRACKS: 일상 회화·비즈니스 회화·시사·논지)는 홈의 탭으로 고른다. 진도와 잠금은 카테고리마다 따로다.
+     기록 열쇠: 시사·논지는 예전 그대로 "1"~"30", 다른 카테고리는 "daily:1"처럼 앞에 이름을 붙인다(예전 기록이 그대로 남는다).
    음성·속도·끊어 읽기·자동 진행·설치 안내는 ROUNDTABLE과 같다(기기의 영어 음성). */
 (function () {
 "use strict";
@@ -17,10 +19,11 @@ const store = {
   set(k, v){ try{ localStorage.setItem(K+k, JSON.stringify(v)); return true; }catch(e){ toast("저장 공간이 부족합니다"); return false; } }
 };
 const S = {
-  done: store.get("done", {}),       // {day: "YYYY-MM-DD"} 처음 끝낸 날
-  cur:  store.get("cur", null),      // 하던 훈련 {day,i,reps,plan,review,picked,order,miss}
+  done: store.get("done", {}),       // {열쇠: "YYYY-MM-DD"} 처음 끝낸 날. 열쇠는 keyOf(track, day)
+  cur:  store.get("cur", null),      // 하던 훈련 {track,day,i,reps,plan,review,picked,order,miss}
   cfg:  store.get("cfg", { rate: 0.95, reps: 3, intro: false })
 };
+if(S.cur && !S.cur.track) S.cur.track = "core";   // 카테고리가 생기기 전에 저장한 자리
 function save(){ store.set("done", S.done); store.set("cur", S.cur); store.set("cfg", S.cfg); }
 
 /* ---------- utils ---------- */
@@ -28,9 +31,25 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s==null?"":s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const today = () => { const d = new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
 function toast(m){ const t=$("#toast"); t.textContent=m; t.classList.add("on"); clearTimeout(t._x); t._x=setTimeout(()=>t.classList.remove("on"),2200); }
-const dayOf = n => BU.DAYS.find(d => d.day === n);
-const doneDays = () => Object.keys(S.done).map(Number).sort((a,b)=>a-b);
-const nextDay = () => { for(let i=1;i<=BU.TOTAL;i++) if(!S.done[i]) return i; return BU.TOTAL+1; };
+/* 카테고리 */
+const tk = D => D.track || "core";
+const trackOf = id => BU.TRACKS.find(t => t.id === id) || BU.TRACKS.find(t => t.id === "core");
+const keyOf = (track, n) => track === "core" ? String(n) : track + ":" + n;
+const daysOf = track => BU.DAYS.filter(D => tk(D) === track);
+const dayOf = (n, track) => BU.DAYS.find(d => d.day === n && tk(d) === (track || "core"));
+const isDone = (track, n) => !!S.done[keyOf(track, n)];
+const doneCount = track => daysOf(track).filter(D => isDone(track, D.day)).length;
+const nextDay = track => { const T = trackOf(track); for(let i=1;i<=T.total;i++) if(!isDone(track, i)) return i; return T.total+1; };
+/* 고른 탭. 처음 연 사람은 첫 탭(일상 회화), 카테고리가 생기기 전의 시사·논지 기록(열쇠가 숫자)이 있는 사람은 시사·논지.
+   한 번 정하면 cfg.track에 남겨 둔다(다른 카테고리 기록이 생겨도 탭이 저절로 바뀌지 않게) */
+function curTrack(){
+  if(!BU.TRACKS.some(t => t.id === S.cfg.track)){
+    S.cfg.track = Object.keys(S.done).some(k => /^\d+$/.test(k)) || (S.cur && S.cur.track === "core") ? "core" : BU.TRACKS[0].id;
+    save();
+  }
+  return S.cfg.track;
+}
+const curDay = () => dayOf(S.cur.day, S.cur.track);
 const doneToday = () => Object.values(S.done).includes(today());
 const READS = 3;
 
@@ -170,17 +189,19 @@ const words = s => s.trim().split(/\s+/).length;
 /* ---------- 훈련 계획 ---------- */
 function buildPlan(D){
   const plan = [{ t:"start" }];
-  const prev = dayOf(D.day - 1);
-  if(prev && S.done[prev.day]) plan.push({ t:"warm" });
+  const prev = dayOf(D.day - 1, tk(D));
+  if(prev && isDone(tk(D), prev.day)) plan.push({ t:"warm" });
   D.steps.forEach((_, i) => plan.push({ t:"read", s:i }));
   plan.push({ t:"quiz" }, { t:"final" }, { t:"done" });
   return plan;
 }
-function startDay(n, review){
-  const D = dayOf(n); if(!D) return;
+function startDay(n, review, track){
+  track = track || curTrack();
+  const D = dayOf(n, track); if(!D) return;
   stopSpeak();
-  if(S.cur && S.cur.day === n){ go("session"); return; }    // 멈춘 자리가 있으면 그 자리부터
-  S.cur = { day:n, i:0, reps:{}, plan:buildPlan(D), review:!!review, picked:[], order:null, miss:0 };
+  if(S.cur && S.cur.day === n && S.cur.track === track){ go("session"); return; }    // 멈춘 자리가 있으면 그 자리부터
+  S.cfg.track = track;    // 훈련을 마치고 홈에 오면 이 카테고리 탭
+  S.cur = { track, day:n, i:0, reps:{}, plan:buildPlan(D), review:!!review, picked:[], order:null, miss:0 };
   save(); go("session");
 }
 function step(d){
@@ -212,74 +233,85 @@ function go(v, keepScroll){
 
 /* ---------- 홈 ---------- */
 function renderHome(){
-  const n = doneDays().length, nx = nextDay(), D = dayOf(nx);
+  const track = curTrack(), T = trackOf(track);
+  const n = doneCount(track), nx = nextDay(track), D = dayOf(nx, track);
   const C = S.cur && S.cur.plan[S.cur.i].t !== "done" ? S.cur : null;
+  const here = C && C.track === track ? C : null;          // 이 탭에서 하던 훈련
   let h = "";
   if(!S.cfg.intro) h += introHTML();
-  h += '<div class="hd" style="margin-top:20px"><small>Build-up shadowing · 하루 한 회차 권장</small>'+n+' / '+BU.TOTAL+' 회차 완료</div>';
+  h += '<div class="tabs" role="tablist">'+BU.TRACKS.map(t =>
+         '<button class="tab'+(t.id===track?' on':'')+'" role="tab" aria-selected="'+(t.id===track)+'" data-track="'+t.id+'">'+
+         esc(t.name)+'<small>'+doneCount(t.id)+' / '+t.total+(C && C.track===t.id ? ' · 이어서' : '')+'</small></button>').join("")+'</div>';
+  h += '<div class="trackdesc"><span class="tag">'+esc(T.level)+'</span> '+esc(T.desc)+'</div>';
+  h += '<div class="hd" style="margin-top:14px"><small>'+esc(T.en)+' · 하루 한 회차 권장</small>'+esc(T.name)+' '+n+' / '+T.total+' 회차 완료</div>';
   if(C){
-    const X = dayOf(C.day), it = C.plan[C.i];
+    const X = curDay(), it = C.plan[C.i], CT = trackOf(C.track);
     const where = it.t==="read" ? (it.s+1)+"번째 문장" : it.t==="quiz" ? "조립 퀴즈" : it.t==="final" ? "완성 문장" : "시작";
     h += '<div class="card resume"><b>📌 이어서 하기</b>'+
-         '<div class="sub" style="margin:4px 0 10px">DAY '+C.day+' · '+esc(X.title)+' — '+where+'에서 멈췄습니다.</div>'+
+         '<div class="sub" style="margin:4px 0 10px">'+esc(CT.name)+' DAY '+C.day+' · '+esc(X.title)+' — '+where+'에서 멈췄습니다.</div>'+
          '<button class="btn acc" id="goResume">이어서 하기 →</button></div>';
   }
-  if(nx > BU.TOTAL){
-    h += '<div class="today"><span class="tag">COMPLETE</span><h2>30 build-ups, done.</h2>'+
-         '<div class="kotitle">30회차를 모두 끝냈습니다. 아래 목록에서 언제든 다시 해 보세요.</div></div>';
-  }else if(D && !(C && C.day === nx)){
+  if(nx > T.total){
+    h += '<div class="today"><span class="tag">COMPLETE</span><h2>'+T.total+' build-ups, done.</h2>'+
+         '<div class="kotitle">'+esc(T.name)+' '+T.total+'회차를 모두 끝냈습니다. 아래 목록에서 언제든 다시 해 보거나, 위 탭에서 다른 카테고리를 골라 보세요.</div></div>';
+  }else if(D && !(here && here.day === nx)){
     const first = plain(D.steps[0].r), fin = finalText(D);
     const label = n===0 ? "첫 회차 시작" : doneToday() ? "다음 회차 바로 하기" : "오늘 훈련 시작";
     h += '<div class="today">'+
          '<span class="tag">DAY '+D.day+'</span> <span class="tag r">'+esc(D.cat)+'</span>'+
          '<h2>'+esc(D.title)+'</h2><div class="kotitle">'+esc(D.titleKo)+'</div>'+
          '<p class="seed">'+esc(first)+'</p><p class="grow">→ '+D.steps.length+'단계를 거쳐 '+words(fin)+'단어, '+sentCount(fin)+'문장으로</p>'+
-         '<div class="row"><button class="btn'+(C?' ghost':' acc')+'" id="goSess">'+label+' →</button>'+
+         '<div class="row"><button class="btn'+(here?' ghost':' acc')+'" id="goSess">'+label+' →</button>'+
          '<span class="sub">오늘의 문형: '+esc(D.gist)+'</span></div>'+
          (doneToday() ? '<div class="sub" style="margin-top:10px">오늘 한 회차는 끝냈습니다. 하루 한 회차를 권하지만, 더 하고 싶으면 바로 이어서 해도 됩니다.</div>' : '')+
          '</div>';
   }
   h += '<button class="btn ghost wide" id="installBig" hidden>📲 앱으로 설치하기<small>홈 화면에 아이콘 · 인터넷 없이도 열림</small></button>';
-  h += '<div class="hd"><small>Curriculum</small>회차 목록</div><div class="sub">완성 문장이 위에서 아래로 보입니다. 끝낸 회차는 눌러서 언제든 다시 할 수 있습니다.</div><div class="dlist">';
-  BU.DAYS.forEach(X => {
-    const d = X.day, done = !!S.done[d], open = done || d === nx;
-    const st = C && C.day===d ? '<span class="st now">이어서</span>' : done ? '<span class="st ok">완료 ✓</span>' :
+  h += '<div class="hd"><small>Curriculum</small>'+esc(T.name)+' 회차 목록</div><div class="sub">완성 문장이 위에서 아래로 보입니다. 끝낸 회차는 눌러서 언제든 다시 할 수 있습니다.</div><div class="dlist">';
+  const list = daysOf(track);
+  list.forEach(X => {
+    const d = X.day, done = isDone(track, d), open = done || d === nx;
+    const st = here && here.day===d ? '<span class="st now">이어서</span>' : done ? '<span class="st ok">완료 ✓</span>' :
                open ? '<span class="st next">'+(n===0?"시작":"다음")+'</span>' : '<span class="st lock">🔒</span>';
     h += '<div class="ditem'+(open?'':' locked')+'"'+(open?' data-day="'+d+'" role="button" tabindex="0"':'')+'>'+
          '<div class="num">'+d+'</div><div class="t"><b>'+esc(X.title)+'</b> <span class="tk">· '+esc(X.titleKo)+'</span>'+
          '<span class="fin">'+esc(firstSentence(finalText(X)))+'</span></div>'+st+
          (done?'<button class="play" data-say="'+d+'" aria-label="듣기">▶</button>':'')+'</div>';
   });
-  if(BU.DAYS.length < BU.TOTAL) h += '<div class="ditem locked"><div class="num">…</div><div class="t"><b>'+(BU.DAYS.length+1)+'~'+BU.TOTAL+'회차</b><span class="fin">준비 중</span></div></div>';
+  if(list.length < T.total) h += '<div class="ditem locked"><div class="num">…</div><div class="t"><b>'+(list.length+1)+'~'+T.total+'회차</b><span class="fin">준비 중</span></div></div>';
   h += '</div>';
   $("#view").innerHTML = h;
   const on = (id, fn) => { const el = document.getElementById(id); if(el) el.onclick = fn; };
   on("goResume", ()=> go("session"));
-  on("goSess", ()=> startDay(nx));
+  on("goSess", ()=> startDay(nx, false, track));
   on("introOk", ()=>{ S.cfg.intro = true; save(); go("home"); });
+  document.querySelectorAll(".tab[data-track]").forEach(b => b.onclick = ()=>{
+    if(b.dataset.track === track) return;
+    stopSpeak(); S.cfg.track = b.dataset.track; save(); renderHome();
+  });
   document.querySelectorAll(".ditem[data-day]").forEach(el => {
-    const open = ()=>{ const d = +el.dataset.day; startDay(d, !!S.done[d]); };
+    const open = ()=>{ const d = +el.dataset.day; startDay(d, isDone(track, d), track); };
     el.onclick = e => { if(!e.target.closest(".play")) open(); };
     el.onkeydown = e => { if(e.key==="Enter") open(); };
   });
-  document.querySelectorAll("[data-say]").forEach(b => b.onclick = e => { e.stopPropagation(); speak(finalText(dayOf(+b.dataset.say)), S.cfg.rate); });
+  document.querySelectorAll("[data-say]").forEach(b => b.onclick = e => { e.stopPropagation(); speak(finalText(dayOf(+b.dataset.say, track)), S.cfg.rate); });
   Install.attach();
 }
 const firstSentence = s => { const m = s.match(/^.*?[.!?;](?=\s|$)/); return m && m[0].length < s.length ? m[0].replace(/;$/, "")+" …" : s; };
 const sentCount = s => (s.match(/[.!?](\s|$)/g) || []).length || 1;
 function introHTML(){
-  const D = BU.DAYS[0];
+  const D = daysOf(BU.TRACKS[0].id)[0] || BU.DAYS[0];
   const demo = D ? D.steps.slice(0,3).map(s=>'<div class="from" style="color:var(--ink)">'+sentHTML(parse(s.r),{onlyFresh:true})+'</div>').join("") : "";
   return '<div class="card" style="margin-top:20px">'+
     '<div class="hd" style="margin:0 0 8px"><small>How it works</small>뼈대 한 문장에서 두세 문장까지</div>'+
-    demo+'<div class="sub" style="margin:6px 0 12px">⋯ 덩어리를 하나씩 붙여 30~40단어까지</div>'+
+    demo+'<div class="sub" style="margin:6px 0 12px">⋯ 덩어리를 하나씩 붙여 두세 문장까지</div>'+
     '<ol class="sub" style="padding-left:20px;margin:0 0 12px;line-height:1.9">'+
     '<li><b>뼈대 문장에서 출발</b> — 주어와 동사만 있는 문장부터</li>'+
     '<li><b>덩어리를 하나씩</b> — 이유·조건·양보·관계절·두 번째 문장을 차례로 붙입니다</li>'+
     '<li><b>문장마다 3번</b> — 천천히(0.7x) → 보통 속도 → 소리와 동시에. 덩어리별로 눌러 들을 수 있습니다</li>'+
     '<li><b>바로 아래에서 해설</b> — 이번에 붙인 덩어리가 하는 일과 표현 노트</li>'+
     '<li><b>조립하고 통으로</b> — 완성 문장을 블록으로 맞추고 처음부터 끝까지 3번</li></ol>'+
-    '<div class="sub" style="margin-bottom:12px">수준은 ROUNDTABLE과 같은 B2입니다. 소리는 기기의 영어 음성으로 나옵니다.</div>'+
+    '<div class="sub" style="margin-bottom:12px">카테고리는 위 탭에서 고릅니다. 일상 회화(B1+~B2) · 비즈니스 회화(B2) · 시사·논지(B2~B2+), 진도는 카테고리마다 따로 남습니다. 소리는 기기의 영어 음성으로 나옵니다.</div>'+
     '<button class="btn ghost sm" id="introOk">알겠습니다</button></div>';
 }
 
@@ -337,7 +369,7 @@ function autoRun(){
     if(autoTok!==token) return;
     const C = S.cur, it = C.plan[C.i];
     if(it.t!=="read" && it.t!=="final"){ autoTok=null; return; }
-    const text = it.t==="read" ? plain(dayOf(C.day).steps[it.s].r) : finalText(dayOf(C.day));
+    const text = it.t==="read" ? plain(curDay().steps[it.s].r) : finalText(curDay());
     if((C.reps[C.i]||0) >= READS){
       if(it.t==="final"){ autoTok=null; renderSession(true); toast("3번 끝 — 아래 「다음」으로 마무리하세요"); return; }
       C.i++; save(); renderSession(true);
@@ -356,7 +388,7 @@ function autoRun(){
 }
 
 function renderSession(keepScroll){
-  const C = S.cur, D = dayOf(C.day), it = C.plan[C.i];
+  const C = S.cur, D = curDay(), it = C.plan[C.i];
   if(!D){ S.cur = null; save(); go("home"); return; }
   if(it.t === "done") return renderDone();
   if(!keepScroll) window.scrollTo(0,0);
@@ -367,7 +399,7 @@ function renderSession(keepScroll){
 
   if(it.t === "start"){
     h += head("시작", C.review ? "다시 하기" : "");
-    h += '<div class="today"><span class="tag r">'+esc(D.cat)+'</span> <span class="tag">'+esc(D.level||"B2")+'</span>'+
+    h += '<div class="today"><span class="tag">'+esc(trackOf(C.track).name)+'</span> <span class="tag r">'+esc(D.cat)+'</span> <span class="tag">'+esc(D.level||"B2")+'</span>'+
          '<h2>'+esc(D.title)+'</h2><div class="kotitle">'+esc(D.titleKo)+'</div>'+
          '<div class="sub"><b>오늘의 문형</b> · '+esc(D.gist)+'</div>'+
          '<div class="rule"></div><div class="sub">뼈대 문장</div><p class="seed" style="margin-top:4px">'+esc(plain(D.steps[0].r))+'</p>'+
@@ -375,7 +407,7 @@ function renderSession(keepScroll){
   }
 
   if(it.t === "warm"){
-    const P = dayOf(C.day-1), text = finalText(P);
+    const P = dayOf(C.day-1, C.track), text = finalText(P);
     h += head("지난 회차 완성 문장", "한 번 듣고 따라 읽기");
     h += '<div class="shadowbox"><div class="lbl">DAY '+P.day+' · '+esc(P.title)+'</div>'+
          '<div class="bigen">'+sentHTML(fullSegs(P))+'</div><div class="bigko">'+esc(P.steps[P.steps.length-1].ko)+'</div>'+
@@ -452,11 +484,11 @@ function renderFoot(){
   $("#fNext").onclick = ()=> step(1);
 }
 function renderDone(){
-  const C = S.cur, D = dayOf(C.day);
-  if(!C.review && !S.done[C.day]) S.done[C.day] = today();
+  const C = S.cur, D = curDay(), track = C.track, T = trackOf(track);
+  if(!C.review && !isDone(track, C.day)) S.done[keyOf(track, C.day)] = today();
   const segs = fullSegs(D), text = finalText(D);
   const reads = Object.values(C.reps).reduce((a,b)=>a+b,0);
-  const nx = nextDay(), N = dayOf(nx);
+  const nx = nextDay(track), N = dayOf(nx, track);
   S.cur = null; save();
   let h = '<div class="hd" style="margin-top:30px"><small>Session complete</small>DAY '+D.day+' 완성</div>'+
     '<div class="card"><div class="sub">뼈대</div><p class="from">'+esc(plain(D.steps[0].r))+'</p>'+
@@ -465,8 +497,8 @@ function renderDone(){
     '<div class="bigko">'+esc(D.steps[D.steps.length-1].ko)+'</div>'+
     '<div class="row" style="margin-top:12px"><button class="btn ghost sm" id="dPlay">다시 듣기 ▶</button></div>'+
     '<div class="streak"><div><b>'+words(text)+'</b><span>단어</span></div><div><b>'+reads+'</b><span>따라 읽은 횟수</span></div>'+
-    '<div><b>'+doneDays().length+'</b><span>완료 회차</span></div></div></div>';
-  if(D.day === BU.TOTAL) h += '<div class="today"><span class="tag">COMPLETE</span><h2>30 build-ups, done.</h2><div class="kotitle">뼈대 한 문장에서 두세 문장짜리 논지까지, 30번을 쌓았습니다. 목록에서 언제든 다시 읽어 보세요.</div></div>';
+    '<div><b>'+doneCount(track)+'</b><span>'+esc(T.name)+' 완료</span></div></div></div>';
+  if(D.day === T.total) h += '<div class="today"><span class="tag">COMPLETE</span><h2>'+T.total+' build-ups, done.</h2><div class="kotitle">'+esc(T.name)+' '+T.total+'회차를 다 쌓았습니다. 목록에서 언제든 다시 읽어 보거나, 홈의 탭에서 다른 카테고리로 넘어가 보세요.</div></div>';
   h += '<div class="card sub">내일 시작하기 전에 오늘 완성 문장을 <b>보지 않고</b> 한 번 말해 보세요. 덩어리 순서가 떠오르면 성공입니다.</div>';
   h += '<div class="row" style="margin-top:6px">'+(N ? '<button class="btn acc" id="dNext">다음 회차 바로 하기 → <small>DAY '+N.day+' · '+esc(N.title)+'</small></button>' : '')+
        '<button class="btn ghost" id="dHome">홈으로</button></div>';
@@ -474,7 +506,7 @@ function renderDone(){
   $("#footbar").classList.remove("on");
   $("#dPlay").onclick = ()=> speak(text, S.cfg.rate);
   $("#dHome").onclick = ()=> go("home");
-  const dn = $("#dNext"); if(dn) dn.onclick = ()=> startDay(N.day);
+  const dn = $("#dNext"); if(dn) dn.onclick = ()=> startDay(N.day, false, track);
 }
 function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 
