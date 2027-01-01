@@ -60,7 +60,7 @@ Bubble from SSIAL (middle): "100점!"
 Bubble from PO (lowest): "…고마워."
 
 Scene 7 of 9. SET: S1, at the whiteboard on the right.
-PO, still fully decorated, stands at the whiteboard holding a short pointer, completely serious and deadpan. The whiteboard shows a big title reading exactly "새해 기획안" and below it a few simple boxes and arrows with no text. The others sit on stools facing the board, blank-faced, still holding their wet wipe, wire and basket.
+PO, still fully decorated, stands at the whiteboard holding a short pointer, completely serious and deadpan. The whiteboard shows a big title reading exactly "새해 기획안" and below it exactly three short lines, each with a small tick box: "① 클레임 0건", "② 새 고객 3곳", "③ 견본실 새 단장". No other text on the board. The others sit on stools facing the board, blank-faced, still holding their wet wipe, wire and basket.
 Bubble from PO: "…그럼, 올해 기획안 발표할게."
 
 Scene 8 of 9. SET: S1, at the paper wall. GREY scene.
