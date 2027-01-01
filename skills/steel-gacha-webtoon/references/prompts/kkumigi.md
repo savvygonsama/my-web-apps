@@ -60,7 +60,7 @@ Bubble from SSIAL (middle): "100점!"
 Bubble from PO (lowest): "…고마워."
 
 Scene 7 of 9. SET: S1, at the whiteboard on the right.
-PO, still fully decorated, stands at the whiteboard holding a short pointer, completely serious and deadpan. The whiteboard shows a big title reading exactly "새해 기획안" and below it exactly three short lines, each with a small tick box: "① 클레임 0건", "② 새 고객 3곳", "③ 견본실 새 단장". No other text on the board. The others sit on stools facing the board, blank-faced, still holding their wet wipe, wire and basket.
+PO, still fully decorated, stands at the whiteboard holding a short pointer, completely serious and deadpan. THE WHITEBOARD (same in scenes 7 and 9): a big title reading exactly "새해 기획안", under it one line reading exactly "팀원 장점 찾기", and under that six short name lines, each with a small square tick box on its left: "알스", "씨알", "타래", "마트", "도금이", "이지". No other text on the board. In scene 7 all six boxes are EMPTY. The others sit on stools facing the board, blank-faced, still holding their wet wipe, wire and basket.
 Bubble from PO: "…그럼, 올해 기획안 발표할게."
 
 Scene 8 of 9. SET: S1, at the paper wall. GREY scene.
@@ -68,9 +68,9 @@ EG (right, facing left, grey side visible, deadpan) lifts the corner of SSIAL's 
 EG's thin rectangle bubble: "…'일' 좀 꾸미기였네요."
 
 Scene 9 of 9. SET: S1, at the whiteboard.
-SSIAL (left), embarrassed, rushes up to PO and reaches for the bow ties to take them off; ALS, TARAE and MART stand behind it looking away awkwardly, DOGEUM (still covered in flowers) smiles sheepishly. PO (right, still wearing the beret, the wire ribbon and both bow ties, pointer in one mitten) calmly raises its other mitten a little to stop SSIAL, deadpan.
+SSIAL (left), embarrassed, rushes up to PO and reaches for the bow ties to take them off; ALS, TARAE, MART and EG stand behind it, DOGEUM (still covered in flowers) smiles sheepishly. PO (right, still wearing the beret, the wire ribbon and both bow ties) ignores the bow ties and calmly draws a red tick in the LAST box ("이지") with a red marker. Now ALL SIX boxes on the whiteboard have red ticks. PO is deadpan.
 Bubble from SSIAL (higher, read first): "미안! 지금 다 떼 줄게!"
-Bubble from PO (lower): "…됐어. 덕분에 둘 다 꾸몄네."
+Bubble from PO (lower): "…됐어. 장점, 방금 다 찾았어."
 ```
 
 보조 문장:
