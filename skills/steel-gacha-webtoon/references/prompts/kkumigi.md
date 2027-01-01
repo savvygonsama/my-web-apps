@@ -57,11 +57,11 @@ Scene 6 of 9. SET: S1. Full decorated look.
 PO stands in the center, fully decorated (beret with the crest poking through, wire ribbon near the crest tip, two yellow bow ties, polished helmet with small glints). DOGEUM with its flowers stands next to it. ALS, SSIAL, TARAE and MART stand around them, proud of their work.
 Bubble from ALS (highest, read first): "Perfect랄까요."
 Bubble from SSIAL (middle): "100점!"
-Bubble from PO (lowest): "…고마워. 그럼 시작할게."
+Bubble from PO (lowest): "…고마워."
 
 Scene 7 of 9. SET: S1, at the whiteboard on the right.
 PO, still fully decorated, stands at the whiteboard holding a short pointer, completely serious and deadpan. The whiteboard shows a big title reading exactly "새해 기획안" and below it a few simple boxes and arrows with no text. The others sit on stools facing the board, blank-faced, still holding their wet wipe, wire and basket.
-Bubble from PO: "…올해 우리 팀 기획안이야."
+Bubble from PO: "…그럼, 올해 기획안 발표할게."
 
 Scene 8 of 9. SET: S1, at the paper wall. GREY scene.
 EG (right, facing left, grey side visible, deadpan) lifts the corner of SSIAL's paper with one mitten, revealing PO's full paper reading exactly "올해는 일 좀 꾸미기", with "일" now clearly visible.
