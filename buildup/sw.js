@@ -4,12 +4,12 @@
    - 아이콘·매니페스트: 바뀌지 않으므로 저장본 먼저
    새 버전을 올릴 때는 VERSION 숫자를 올린다. */
 const PREFIX = "buildup-";
-const VERSION = 1;
+const VERSION = 2;
 const CACHE = PREFIX + "v" + VERSION;
 const TIMEOUT = 2500;
 const SHELL = [
   "./", "./index.html", "./manifest.json",
-  "./js/data.js", "./js/days-w1.js", "./js/days-w2.js", "./js/days-w3.js", "./js/days-w4.js", "./js/app.js",
+  "./js/data.js", "./js/days-w1.js", "./js/days-w2.js", "./js/days-w3.js", "./js/days-w4.js", "./js/days-daily.js", "./js/days-biz.js", "./js/app.js",
   "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./apple-touch-icon.png"
 ];
 async function fill(onlyMissing) {
