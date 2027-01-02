@@ -21,6 +21,7 @@
 | 📖 **ことば日和** | 일본어 어휘 확장. `index.html`은 중급(N3), `beginner.html`은 초급판 | [`kotoba-biyori/`](kotoba-biyori/) |
 | 🗣️ **ROUNDTABLE** | 토론형 영어 회화 쉐도잉. 하루 20분 | [`roundtable/`](roundtable/) |
 | 🧱 **BUILD-UP** | 문장을 늘려 가는 영어 쉐도잉. 뼈대 문장 하나에서 이유·조건·부탁·대안·두 번째 문장을 하나씩 붙여 두세 문장까지 늘리며 단계마다 3번 따라 읽습니다. 카테고리 탭으로 고릅니다: **일상 회화**(B1+~B2, 7회차) · **비즈니스 회화**(B2, 7회차, 전화·납기·가격·클레임·회의·후속 연락) · **시사·논지**(B2~B2+, 30회차). 진도는 카테고리마다 따로 남습니다. 읽는 화면 바로 아래에 구조 해설과 표현 노트, 조립 퀴즈, 여기까지 저장. 음성·속도·끊어 읽기·자동 진행은 ROUNDTABLE과 같습니다. 원고는 `js/days-*.js` | [`buildup/`](buildup/) |
+| 🧱 **BUILD-UP 中文** | BUILD-UP의 중국어판. 영어판과 같은 내용·같은 구성(일상 회화 7 · 비즈니스 회화 7 · 시사·논지 30회차)을 중국어 어순으로 다시 써서, 뼈대 한 문장을 두세 문장까지 늘리며 따라 읽습니다. 모든 한자 위에 성조 색 병음(켬/끔), 중국어 음성(zh-CN), 한국어로 쓴 어법 해설(把·被·越…越…·只有…才… 등)과 표현 노트. 진도는 영어판과 따로 남습니다. 병음은 pinyin-pro(MIT)를 앱 안에 넣어 오프라인에서도 붙습니다. 원고 검사는 `node tools/check.js --py` | [`buildup-zh/`](buildup-zh/) |
 | 🍵 **茶馆 CHÁGUǍN** | 중국어 일상 회화 쉐도잉. HSK 3~4급, 병음과 성조 색 표시 | [`chaguan/`](chaguan/) |
 | 🧭 **스틸 워크 스타일** | 8축 32문항 자가진단. 결과를 에피소드로 읽고, 코드를 주고받아 1:1 궁합과 팀 지도까지 | [`workstyle/`](workstyle/) |
 | 🏭 **코일센터 경영 시뮬레이터** | 해외 코일센터 사장으로 4년. 호황·공급과잉·불황·회복을 한 번씩 겪으며 발주·재고·증설을 결정 | [`coil-center/`](coil-center/) |
@@ -59,6 +60,7 @@
 | ことば日和 初級 | https://savvygonsama.github.io/my-web-apps/kotoba-biyori/beginner.html |
 | ROUNDTABLE | https://savvygonsama.github.io/my-web-apps/roundtable/ |
 | BUILD-UP | https://savvygonsama.github.io/my-web-apps/buildup/ |
+| BUILD-UP 中文 | https://savvygonsama.github.io/my-web-apps/buildup-zh/ |
 | 茶馆 CHÁGUǍN | https://savvygonsama.github.io/my-web-apps/chaguan/ |
 | 스틸 워크 스타일 | https://savvygonsama.github.io/my-web-apps/workstyle/ |
 | 코일센터 경영 시뮬레이터 | https://savvygonsama.github.io/my-web-apps/coil-center/ |
